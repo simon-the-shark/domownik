@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Apteczka</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#A3B8FF}a:hover{color:#DCE3FF}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.card{background:#1C2342;border-radius:22px;padding:14px 16px}
+.hs{font:700 17px/22px Gabarito,sans-serif;margin:0;color:#F2EEE4}
+.badge{display:inline-flex;align-items:center;gap:4px;font:600 12px/16px Onest,sans-serif;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.meta{font-size:14px;line-height:19px;color:#A9ADC2}
+.item{display:flex;gap:12px;padding:12px 0;border-top:1px solid #2E3760}
+.ico{width:40px;height:40px;border-radius:10px;background:#22392E;color:#9FD0B0;display:flex;align-items:center;justify-content:center;flex:none}
+.nm{font:600 16px/22px Onest,sans-serif}
+.bar{height:6px;border-radius:999px;background:#2E3760;overflow:hidden;margin-top:8px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font:500 12px/16px Onest,sans-serif;color:#A9ADC2;text-decoration:none;min-width:58px}
+</style>
+</helmet>
+<div style="width:390px;min-height:1100px;box-sizing:border-box;background:#131830;color:#F2EEE4;font-family:Onest,sans-serif;position:relative">
+  <div style="padding:60px 16px 120px;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;padding:0 4px">
+      <div>
+        <h1 style="margin:0;font:800 30px/34px Gabarito,sans-serif;letter-spacing:-0.4px">Apteczka</h1>
+        <div class="meta">Szymon · leczenie cukrzycy</div>
+      </div>
+      <button type="button" aria-label="Szukaj leku" style="width:44px;height:44px;border-radius:999px;border:0;background:#1C2342;color:#F2EEE4;display:flex;align-items:center;justify-content:center"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg></button>
+    </div>
+
+    <div role="tablist" aria-label="Działy apteczki" style="display:flex;background:#232B4E;border-radius:999px;padding:4px">
+      <button role="tab" aria-selected="true" type="button" style="flex:1;height:36px;border-radius:999px;border:0;background:#2A3566;color:#DCE3FF;font:600 14px/19px Onest,sans-serif">Cukrzyca</button>
+      <button role="tab" aria-selected="false" type="button" style="flex:1;height:36px;border-radius:999px;border:0;background:none;color:#A9ADC2;font:600 14px/19px Onest,sans-serif">Pozostałe leki · 14</button>
+    </div>
+
+    <div style="background:#22392E;color:#CDEBD6;border-radius:22px;padding:16px;position:relative;overflow:hidden">
+      <svg width="110" height="110" viewBox="0 0 110 110" style="position:absolute;right:-22px;top:-22px" aria-hidden="true"><circle cx="55" cy="55" r="40" fill="none" stroke="#9FD0B0" stroke-width="2.5" stroke-dasharray="0.1 8.5" stroke-linecap="round" opacity="0.5"/></svg>
+      <div style="font:600 14px/19px Onest,sans-serif">Następny wykup</div>
+      <div style="font:800 30px/34px Gabarito,sans-serif;letter-spacing:-0.3px;margin-top:2px">za 9 dni</div>
+      <div style="font-size:15px;line-height:21px;margin-top:4px">Sensory, 12 grudnia. Można iść do apteki już od 8 grudnia.</div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button type="button" style="height:40px;padding:0 16px;border-radius:999px;border:0;background:#9FD0B0;color:#0F2A1C;font:600 14px/19px Onest,sans-serif">Zapisz wykup</button>
+        <button type="button" style="height:40px;padding:0 16px;border-radius:999px;border:0;background:transparent;color:#CDEBD6;font:600 14px/19px Onest,sans-serif;box-shadow:inset 0 0 0 1.5px #7F86A6">Historia dla lekarza</button>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;gap:12px;align-items:center;background:#4A2A14;color:#FFD9BF">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/></svg>
+      <div style="flex:1"><div style="font:600 15px/20px Onest,sans-serif">Zlecenie na sensory kończy się za 23 dni</div><div style="font-size:14px;line-height:19px">Umów wizytę po nowe przed 26 grudnia</div></div>
+      <svg class="ic" style="width:18px;height:18px" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </div>
+
+    <div class="card">
+      <h2 class="hs" style="margin-bottom:2px">Zapasy</h2>
+      <div class="item" style="border-top:0">
+        <span class="ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg></span>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;justify-content:space-between;gap:8px"><span class="nm">Sensory</span><span class="badge" style="background:#4A2A14;color:#FFD9BF">za mało</span></div>
+          <div class="meta">1 w zapasie · obecny wymiana za 11 dni</div>
+          <div class="bar"><div style="width:22%;height:100%;background:#FFB37A"></div></div>
+          <div class="meta" style="font-size:13px;margin-top:6px;color:#FFD9BF">Skończy się 4 dni przed wykupem</div>
+        </div>
+      </div>
+      <div class="item">
+        <span class="ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M12 3v3M8 6h8v13a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z"/><path d="M8 11h4M8 15h4"/></svg></span>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;justify-content:space-between;gap:8px"><span class="nm">Insulina, peny</span><span class="meta">lodówka</span></div>
+          <div class="meta">3 peny · wystarczy na ok. 5 tyg. · partia do 03.2027</div>
+          <div class="bar"><div style="width:70%;height:100%;background:#9FD0B0"></div></div>
+        </div>
+      </div>
+      <div class="item">
+        <span class="ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10 7h4M10 11h4"/></svg></span>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;justify-content:space-between;gap:8px"><span class="nm">Paski do glukometru</span><span class="meta">szafka</span></div>
+          <div class="meta">2 opakowania · partia do 08.2027</div>
+          <div class="bar"><div style="width:85%;height:100%;background:#9FD0B0"></div></div>
+        </div>
+      </div>
+      <div class="item">
+        <span class="ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l9-9M14 6l4 4M12 4l8 8M3 21l2-2"/></svg></span>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;justify-content:space-between;gap:8px"><span class="nm">Igły do penów</span><span class="meta">szafka</span></div>
+          <div class="meta">1 opakowanie · partia do 11.2028</div>
+          <div class="bar"><div style="width:55%;height:100%;background:#9FD0B0"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav aria-label="Główna nawigacja" style="position:absolute;left:0;right:0;bottom:0;height:88px;box-sizing:border-box;padding:10px 8px 24px;background:#1C2342;border-top:1px solid #2E3760;display:flex;justify-content:space-around">
+    <a class="tab" href="Main.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>Dziś</a>
+    <a class="tab" href="Zakupy.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9h17l-1.8 9.2a1.5 1.5 0 0 1-1.5 1.3H6.8a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M8 9l3-5M16 9l-3-5"/></svg>Zakupy</a>
+    <a class="tab" href="Kalendarz.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Kalendarz</a>
+    <a class="tab" href="Rozliczenie.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Wydatki</a>
+    <a class="tab" href="Apteczka.dc.html" aria-current="page" style="color:#A3B8FF"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="18" cy="12" r="1.5" fill="currentColor"/></svg>Więcej</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1100}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

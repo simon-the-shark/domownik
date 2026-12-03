@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Nowy wydatek z paragonu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B4A9E}a:hover{color:#1C2E66}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.card{background:#FFFCF5;border-radius:22px;padding:14px 16px}
+.hs{font:700 17px/22px Gabarito,sans-serif;margin:0;color:#1F2340}
+.lbl{font:600 13px/18px Onest,sans-serif;color:#625D52;margin:0 0 6px}
+.seg{display:flex;background:#EFE7D8;border-radius:999px;padding:3px;gap:2px}
+.seg button{flex:1;height:36px;border-radius:999px;border:0;background:none;color:#625D52;font:600 14px/19px Onest,sans-serif;white-space:nowrap;padding:0 8px}
+.seg button[aria-pressed="true"]{background:#FFFCF5;color:#1F2340}
+.it{display:flex;align-items:center;gap:10px;min-height:56px;border-top:1px solid #E2D8C6}
+.pr{font:600 15px/20px Onest,sans-serif;font-variant-numeric:tabular-nums;text-align:right}
+.who{display:flex;gap:3px}
+.who button{width:32px;height:32px;border-radius:999px;border:0;background:#EFE7D8;color:#625D52;font:700 12px/1 Onest,sans-serif;padding:0}
+.meta{font-size:13px;line-height:18px;color:#625D52}
+</style>
+</helmet>
+<div style="width:390px;min-height:1160px;box-sizing:border-box;background:#F7F1E6;color:#1F2340;font-family:Onest,sans-serif;position:relative">
+  <div style="padding:56px 16px 120px;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <a href="Main.dc.html" aria-label="Zamknij" style="width:44px;height:44px;border-radius:999px;background:#FFFCF5;color:#1F2340;display:flex;align-items:center;justify-content:center"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+      <span class="meta" style="display:inline-flex;align-items:center;gap:6px;font-size:14px"><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>odczytane z paragonu</span>
+    </div>
+
+    <div style="display:flex;gap:12px;align-items:center;padding:0 4px">
+      <div style="width:64px;height:84px;border-radius:10px;background:#FFFCF5;box-shadow:inset 0 0 0 1px #E2D8C6;display:flex;flex-direction:column;gap:5px;padding:10px 9px;box-sizing:border-box" aria-label="Zdjęcie paragonu" role="img">
+        <span style="height:4px;border-radius:2px;background:#E2D8C6"></span><span style="height:4px;width:70%;border-radius:2px;background:#E2D8C6"></span><span style="height:4px;border-radius:2px;background:#E2D8C6"></span><span style="height:4px;width:50%;border-radius:2px;background:#E2D8C6"></span><span style="height:4px;border-radius:2px;background:#E2D8C6"></span>
+      </div>
+      <div style="flex:1">
+        <div style="font:600 15px/20px Onest,sans-serif">Rossmann · 2 grudnia</div>
+        <div style="font:800 34px/38px Gabarito,sans-serif;letter-spacing:-0.4px;font-variant-numeric:tabular-nums">86,47 zł</div>
+        <div class="meta">6 pozycji · w tym rabat 2,00 zł</div>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;gap:14px">
+      <div><p class="lbl">Kto zapłacił</p>
+        <div class="seg"><button type="button" aria-pressed="true">Szymon</button><button type="button" aria-pressed="false">Ola</button><button type="button" aria-pressed="false">Wspólne konto</button></div></div>
+      <div><p class="lbl">Jak dzielimy</p>
+        <div class="seg"><button type="button" aria-pressed="false">60/40</button><button type="button" aria-pressed="true">Po pozycjach</button><button type="button" aria-pressed="false">Inaczej</button></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl" style="margin:0">Kategoria</span><span style="display:inline-flex;align-items:center;gap:6px;font:600 15px/20px Onest,sans-serif">Drogeria<span style="font:500 12px/16px Onest,sans-serif;color:#625D52">podpowiedź</span></span></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px"><h2 class="hs">Pozycje</h2><span class="meta">wspólne · S · O</span></div>
+      <div class="it" style="border-top:0"><div style="flex:1;min-width:0"><div style="font-size:15px">Szampon do włosów</div></div><span class="pr">14,99</span><div class="who"><button type="button" aria-label="Wspólne">W</button><button type="button" aria-label="Szymon">S</button><button type="button" aria-label="Ola" aria-pressed="true" style="background:#E3A72F;color:#2A1C00">O</button></div></div>
+      <div class="it"><div style="flex:1;min-width:0"><div style="font-size:15px">Papier toaletowy</div></div><span class="pr">21,99</span><div class="who"><button type="button" aria-label="Wspólne" aria-pressed="true" style="background:#E4EAF8;color:#1C2E66">W</button><button type="button" aria-label="Szymon">S</button><button type="button" aria-label="Ola">O</button></div></div>
+      <div class="it"><div style="flex:1;min-width:0"><div style="font-size:15px">Płyn do płukania</div></div><span class="pr">17,49</span><div class="who"><button type="button" aria-label="Wspólne" aria-pressed="true" style="background:#E4EAF8;color:#1C2E66">W</button><button type="button" aria-label="Szymon">S</button><button type="button" aria-label="Ola">O</button></div></div>
+      <div class="it"><div style="flex:1;min-width:0"><div style="font-size:15px">Krem do golenia</div></div><span class="pr">12,99</span><div class="who"><button type="button" aria-label="Wspólne">W</button><button type="button" aria-label="Szymon" aria-pressed="true" style="background:#2B4A9E;color:#FFFCF5">S</button><button type="button" aria-label="Ola">O</button></div></div>
+      <div class="it"><div style="flex:1;min-width:0"><div style="font-size:15px">Chusteczki</div><div class="meta">6,99 − rabat 2,00</div></div><span class="pr">4,99</span><div class="who"><button type="button" aria-label="Wspólne" aria-pressed="true" style="background:#E4EAF8;color:#1C2E66">W</button><button type="button" aria-label="Szymon">S</button><button type="button" aria-label="Ola">O</button></div></div>
+      <div class="it"><div style="flex:1;min-width:0"><div style="font-size:15px">Proszek do prania</div></div><span class="pr">14,02</span><div class="who"><button type="button" aria-label="Wspólne" aria-pressed="true" style="background:#E4EAF8;color:#1C2E66">W</button><button type="button" aria-label="Szymon">S</button><button type="button" aria-label="Ola">O</button></div></div>
+    </div>
+
+    <div class="card" style="background:#E4EAF8;color:#1C2E66">
+      <div style="display:flex;justify-content:space-between;font-size:15px;line-height:22px"><span>Wspólne 58,49 zł, po 60/40</span><span style="font-variant-numeric:tabular-nums">35,09 / 23,40</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:15px;line-height:22px"><span>Na Szymona</span><span style="font-variant-numeric:tabular-nums;font-weight:600">48,08 zł</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:15px;line-height:22px"><span>Na Olę</span><span style="font-variant-numeric:tabular-nums;font-weight:600">38,39 zł</span></div>
+      <div style="border-top:1px solid #B9C6E6;margin-top:8px;padding-top:8px;font:600 15px/20px Onest,sans-serif">Ola oddaje Ci 38,39 zł z tego paragonu</div>
+    </div>
+    <button type="button" style="align-self:flex-start;background:none;border:0;padding:4px;color:#2B4A9E;font:600 14px/19px Onest,sans-serif">Zapisz jako schemat „Rossmann: kosmetyki osobno”</button>
+  </div>
+
+  <div style="position:absolute;left:0;right:0;bottom:0;padding:12px 16px 30px;background:#FFFCF5;border-top:1px solid #E2D8C6">
+    <a href="Rozliczenie.dc.html" style="height:48px;border-radius:999px;background:#2B4A9E;color:#FFFCF5;display:flex;align-items:center;justify-content:center;text-decoration:none;font:600 15px/20px Onest,sans-serif">Zapisz wydatek</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1160}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

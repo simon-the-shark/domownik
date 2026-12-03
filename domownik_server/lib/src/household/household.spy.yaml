@@ -1,0 +1,7 @@
+### A household shared by its members. Every other synced record belongs to one.
+class: Household
+table: household
+database: sync
+fields:
+  name: String
+  createdAt: DateTime

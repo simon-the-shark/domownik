@@ -1,0 +1,7 @@
+targets:
+  $default:
+    builders:
+      go_router_builder:
+        options:
+          # Two routes resolving to the same URL make the second unreachable.
+          duplicate_route_paths: error

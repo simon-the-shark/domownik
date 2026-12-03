@@ -1,0 +1,16 @@
+include: package:solvro_config/app.yaml
+
+linter:
+  rules:
+    # Suggests `new(...)` constructors (primary-constructors), which the code generators cannot parse on analyzer 13.0.0 (see AGENTS.md → Toolchain notes).
+    unnecessary_type_name_in_constructor: false
+    # Suggests `class A extends B;` (empty bodies as `;`), which analyzer 13.0.0 tooling (generators,
+    # dependency_validator, dart_code_linter) cannot parse. See AGENTS.md → Toolchain notes.
+    empty_container_bodies: false
+    # Widgetbook imports the app's widgets through package: imports by design.
+    prefer_relative_imports: false
+
+analyzer:
+  exclude:
+    - lib/**.directories.g.dart
+    - web/**

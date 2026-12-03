@@ -1,0 +1,43 @@
+# Dart / pub
+.dart_tool/
+.packages
+pubspec_overrides.yaml
+build/
+
+# FVM (the pinned version lives in .fvmrc)
+.fvm/
+
+# Env & secrets (see example.env, config/passwords.yaml is ignored in domownik_server)
+.env
+*.jks
+*.keystore
+key.properties
+
+# Mason
+.mason/
+
+# slang analyze output
+**/lib/i18n/_missing_translations.json
+**/lib/i18n/_unused_translations.json
+
+# Agent skills installed by `serverpod create` (regenerated locally). MCP config is committed.
+.dart_skills/
+.agents/
+.claude/*
+!.claude/settings.json
+.gemini/
+.codex/
+.cursor/*
+!.cursor/mcp.json
+.vscode/mcp.json
+
+# Serverpod Cloud CLI
+.scloud/
+
+# OS / IDE
+.DS_Store
+.idea/
+*.iml
+
+# Mason hook resolution
+bricks/**/pubspec.lock

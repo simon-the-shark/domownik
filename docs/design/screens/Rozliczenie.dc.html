@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Rozliczenie listopada</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B4A9E}a:hover{color:#1C2E66}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.card{background:#FFFCF5;border-radius:22px;padding:14px 16px}
+.hs{font:700 17px/22px Gabarito,sans-serif;margin:0 0 4px;color:#1F2340}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;gap:8px;align-items:center;min-height:44px;border-top:1px solid #E2D8C6;font-size:15px}
+.n{font-variant-numeric:tabular-nums;text-align:right}
+.badge{display:inline-flex;align-items:center;gap:4px;font:600 12px/16px Onest,sans-serif;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.meta{font-size:14px;line-height:19px;color:#625D52}
+.cat{display:flex;justify-content:space-between;align-items:center;min-height:44px;border-top:1px solid #E2D8C6;font-size:15px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font:500 12px/16px Onest,sans-serif;color:#625D52;text-decoration:none;min-width:58px}
+</style>
+</helmet>
+<div style="width:390px;min-height:1240px;box-sizing:border-box;background:#F7F1E6;color:#1F2340;font-family:Onest,sans-serif;position:relative">
+  <div style="padding:60px 16px 200px;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;padding:0 4px">
+      <div>
+        <h1 style="margin:0;font:800 30px/34px Gabarito,sans-serif;letter-spacing:-0.4px">Rozliczenie</h1>
+        <div class="meta">listopad 2026 · proporcja 60/40</div>
+      </div>
+      <span style="display:flex;gap:4px">
+        <button type="button" aria-label="Poprzedni miesiąc" style="width:40px;height:40px;border-radius:999px;border:0;background:#FFFCF5;color:#1F2340;display:flex;align-items:center;justify-content:center"><svg class="ic" style="width:18px;height:18px" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button type="button" aria-label="Następny miesiąc" style="width:40px;height:40px;border-radius:999px;border:0;background:#FFFCF5;color:#1F2340;display:flex;align-items:center;justify-content:center"><svg class="ic" style="width:18px;height:18px" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </span>
+    </div>
+
+    <div style="background:#E4EAF8;color:#1C2E66;border-radius:22px;padding:16px;position:relative;overflow:hidden">
+      <svg width="120" height="120" viewBox="0 0 120 120" style="position:absolute;right:-26px;top:-26px" aria-hidden="true"><circle cx="60" cy="60" r="44" fill="none" stroke="#2B4A9E" stroke-width="2.5" stroke-dasharray="0.1 8.5" stroke-linecap="round" opacity="0.6"/><circle cx="60" cy="60" r="27" fill="#E3A72F"/><circle cx="60" cy="60" r="10" fill="#2B4A9E"/></svg>
+      <div style="position:relative;font:600 14px/19px Onest,sans-serif">Ola przelewa Ci</div>
+      <div style="position:relative;font:800 36px/40px Gabarito,sans-serif;letter-spacing:-0.4px;color:#2B4A9E;font-variant-numeric:tabular-nums">620,00 zł</div>
+      <div style="position:relative;display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+        <span class="badge" style="background:#D6E8DD;color:#1F4D33"><svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Szymon zatwierdził</span>
+        <span class="badge" style="background:#FFFCF5;color:#625D52">Ola jeszcze nie</span>
+      </div>
+    </div>
+
+    <div class="card" style="background:#FADDC6;color:#3D1A00;display:flex;align-items:center;gap:12px">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5M12 16h.01"/></svg>
+      <div style="flex:1"><div style="font:600 15px/20px Onest,sans-serif">Do przejrzenia: 3</div><div style="font-size:14px;line-height:19px">2 wydatki bez podziału, 1 możliwy duplikat</div></div>
+      <svg class="ic" style="width:18px;height:18px" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </div>
+
+    <div class="card">
+      <h2 class="hs">Krok po kroku</h2>
+      <div class="ln" style="border-top:0;font:600 13px/18px Onest,sans-serif;color:#625D52;min-height:28px"><span></span><span class="n">Szymon</span><span class="n">Ola</span></div>
+      <div class="ln"><span>Zapłacone wspólne</span><span class="n">3 600,00</span><span class="n">1 400,00</span></div>
+      <div class="ln"><span>Udział 60/40</span><span class="n">3 000,00</span><span class="n">2 000,00</span></div>
+      <div class="ln"><span>Różnica</span><span class="n">+600,00</span><span class="n">−600,00</span></div>
+      <div class="ln"><span>Za drugą osobę</span><span class="n">50,00</span><span class="n">30,00</span></div>
+      <div class="ln" style="font-weight:700"><span>Saldo</span><span class="n" style="color:#2B4A9E">+620,00</span><span class="n">−620,00</span></div>
+      <div class="meta" style="margin-top:8px;font-size:13px;line-height:18px">Wspólne razem 5 000,00 zł. Każdą liczbę można stuknąć, żeby zobaczyć wydatki, z których powstała.</div>
+    </div>
+
+    <div class="card">
+      <h2 class="hs">Wspólne według kategorii</h2>
+      <div class="cat" style="border-top:0"><span>Czynsz i media</span><span style="display:flex;gap:10px;align-items:center"><span class="meta" style="font-size:13px">60/40</span><span class="n" style="width:86px">2 300,00</span></span></div>
+      <div class="cat"><span>Jedzenie</span><span style="display:flex;gap:10px;align-items:center"><span class="meta" style="font-size:13px">60/40</span><span class="n" style="width:86px">1 840,00</span></span></div>
+      <div class="cat"><span>Dom i chemia</span><span style="display:flex;gap:10px;align-items:center"><span class="meta" style="font-size:13px">60/40</span><span class="n" style="width:86px">520,00</span></span></div>
+      <div class="cat"><span>Inne</span><span style="display:flex;gap:10px;align-items:center"><span class="meta" style="font-size:13px">60/40</span><span class="n" style="width:86px">340,00</span></span></div>
+      <div class="cat" style="color:#625D52"><span>Wspólne konto, poza saldem</span><span class="n" style="width:86px">1 240,00</span></div>
+    </div>
+  </div>
+
+  <div style="position:absolute;left:16px;right:16px;bottom:100px;display:flex;gap:8px">
+    <button type="button" style="flex:1;height:48px;border-radius:999px;border:0;background:#2B4A9E;color:#FFFCF5;font:600 15px/20px Onest,sans-serif;box-shadow:0 6px 16px rgba(31,35,64,0.14),0 1px 3px rgba(31,35,64,0.10)">Wyślij Oli prośbę o przelew</button>
+    <button type="button" aria-label="Eksport do Excela" style="width:48px;height:48px;border-radius:999px;border:0;background:#FFFCF5;color:#1F2340;box-shadow:inset 0 0 0 1.5px #8A8373;display:flex;align-items:center;justify-content:center"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg></button>
+  </div>
+
+  <nav aria-label="Główna nawigacja" style="position:absolute;left:0;right:0;bottom:0;height:88px;box-sizing:border-box;padding:10px 8px 24px;background:#FFFCF5;border-top:1px solid #E2D8C6;display:flex;justify-content:space-around">
+    <a class="tab" href="Main.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>Dziś</a>
+    <a class="tab" href="Zakupy.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9h17l-1.8 9.2a1.5 1.5 0 0 1-1.5 1.3H6.8a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M8 9l3-5M16 9l-3-5"/></svg>Zakupy</a>
+    <a class="tab" href="Kalendarz.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Kalendarz</a>
+    <a class="tab" href="Rozliczenie.dc.html" aria-current="page" style="color:#2B4A9E"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" style="fill:#2B4A9E"/><path d="M9 8h6M9 12h6" style="stroke:#FFFCF5"/></svg>Wydatki</a>
+    <a class="tab" href="Apteczka.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18" cy="12" r="1.2" fill="currentColor"/></svg>Więcej</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1240}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

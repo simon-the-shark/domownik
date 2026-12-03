@@ -1,0 +1,12 @@
+name: feature
+description: Scaffolds a Domownik feature (barrel, api/, screen, route, translations, test). Run from the repo root.
+version: 0.1.0+1
+
+environment:
+  mason: ^0.1.0
+
+vars:
+  name:
+    type: string
+    description: Feature folder name from taxonomy.md (snake_case), e.g. shopping
+    prompt: Feature name?

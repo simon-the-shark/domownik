@@ -1,0 +1,39 @@
+# Taxonomy
+
+One name per domain entity across models, providers, folders, routes and commit scopes. Code is English; the UI is Polish (slang). Add a row before introducing a new entity.
+
+## Features (folders in `domownik_flutter/lib/features/`, commit scopes)
+
+| Feature | UI (pl) | Spec section | URL |
+| --- | --- | --- | --- |
+| `today` | Dziś | Quality of life: ekran Dziś | `/` |
+| `recipes` | Przepisy | Baza przepisów | `/recipes/…`, cooking mode `/recipes/:id/cook` |
+| `shopping` | Zakupy | Lista zakupów i Cookidoo | `/shopping` |
+| `medicine` | Apteczka | Apteczka | `/medicine` |
+| `calendar` | Kalendarz | Kalendarz | `/calendar` |
+| `tasks` | Zadania | Listy zadań | composed with `calendar` in the route file |
+| `deadlines` | Sejf terminów | Sejf terminów | `/deadlines` |
+| `expenses` | Wydatki | Wydatki i paragony | `/expenses/…` |
+| `inbox` | Do przejrzenia | E-mail Domownika | `/inbox` |
+| `settlement` | Rozliczenie | Rozliczenie miesiąca | `/settlement/:month` |
+| `reports` | Raport miesiąca, Statystyki | Raporty | `/reports/…` |
+| `onboarding` | Onboarding | Onboarding w 5 krokach | `/onboarding` |
+| `settings` | Ustawienia | Ustawienia | `/settings` |
+
+## Entities
+
+| Entity (model) | pl | Notes |
+| --- | --- | --- |
+| `Household` | Gospodarstwo | Two members; every synced record belongs to one. Shared offline-sync space. |
+| `Member` | Domownik / osoba | Person A (founder, `person-a`) and person B (`person-b`). |
+| `Recipe`, `Ingredient`, `RecipeStep` | Przepis, składnik, krok | `CookLog` = "kiedy robione", `RecipeRating` per member. |
+| `ShoppingItem` | Pozycja na liście | `source`: manual / recipe / cookidoo / medicine. |
+| `Store`, `StoreSection` | Sklep, dział | Store profile = ordered sections. |
+| `DiabetesSupply`, `Prescription`, `Purchase` | Sprzęt cukrzycowy, recepta/zlecenie, wykup | `Purchase.coverage` drives the next-purchase date. |
+| `Medicine` | Lek | Other medicines with expiry dates. |
+| `CalendarEvent` | Wydarzenie | Mirrors Google Calendar; "Dom" is the shared calendar. |
+| `Task`, `TaskList`, `TaskSuggestion` | Zadanie, lista, sugestia | Lists: mine / partner's / shared. A change on someone else's list is a `TaskSuggestion`. |
+| `Deadline` | Termin (sejf) | All-day event in "Dom"; `DeadlineType`. |
+| `Expense`, `ExpenseItem`, `Split`, `RecurringCharge` | Wydatek, pozycja, podział, stała opłata | `payer`: member or joint account. Amounts in grosze (`int`). |
+| `InboxDocument` | Dokument do przejrzenia | From the household e-mail; saved only after approval. |
+| `Settlement`, `SettlementAdjustment` | Rozliczenie, korekta | One per month; ratio + category exceptions. |

@@ -1,0 +1,30 @@
+services:
+  # Development services
+  postgres:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "8090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: domownik
+      POSTGRES_PASSWORD: "wnAfV7rRzFblttREW3XVPTGWLMXWPEaO"
+    volumes:
+      - domownik_data:/var/lib/postgresql/data
+
+
+  # Test services
+  postgres_test:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "9090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: domownik_test
+      POSTGRES_PASSWORD: "vqV5TiiVBr3Pe2q2HZ4876Aeuw39BLwk"
+    volumes:
+      - domownik_test_data:/var/lib/postgresql/data
+
+
+volumes:
+  domownik_data:
+  domownik_test_data:

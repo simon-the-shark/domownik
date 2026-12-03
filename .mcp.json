@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "serverpod": {
+      "command": "bash",
+      "args": [
+        "scripts/mcp.sh",
+        "serverpod",
+        "mcp-server",
+        "--server-dir",
+        "domownik_server"
+      ]
+    },
+    "dart": {
+      "command": "bash",
+      "args": [
+        "scripts/mcp.sh",
+        "dart",
+        "mcp-server"
+      ]
+    }
+  }
+}

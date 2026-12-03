@@ -1,0 +1,19 @@
+include: package:solvro_config/package.yaml
+
+linter:
+  rules:
+    unawaited_futures: true
+    avoid_print: true
+    # Serverpod endpoints and models are referenced by generated code only.
+    public_member_api_docs: false
+    # Suggests `new(...)` constructors (primary-constructors); keep classic syntax like the Flutter app.
+    unnecessary_type_name_in_constructor: false
+    # Suggests `class A extends B;` (empty bodies as `;`), which analyzer 13.0.0 tooling (generators,
+    # dependency_validator, dart_code_linter) cannot parse. See AGENTS.md → Toolchain notes.
+    empty_container_bodies: false
+
+analyzer:
+  exclude:
+    - lib/src/generated/**
+    - test/integration/test_tools/serverpod_test_tools.dart
+    - web/**

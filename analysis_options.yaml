@@ -1,0 +1,20 @@
+# Analyzer plugins must be declared at the root of a pub workspace; they apply to every package.
+plugins:
+  riverpod_lint:
+    version: ^3.2.0
+    diagnostics:
+      provider_dependencies: false
+  solvro_config:
+    version: ^1.11.0
+    # add_haptic_feedback_on_user_interaction accepts these wrappers (core/haptics.dart).
+    haptic_wrappers:
+      - AppHaptics.
+    # Shared widgets from widgets/ that trigger haptics themselves; callers then pass business-only callbacks.
+    haptic_owning_widgets: []
+
+analyzer:
+  exclude:
+    - bricks/**
+
+formatter:
+  page_width: 120

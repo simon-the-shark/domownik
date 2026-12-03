@@ -1,0 +1,19 @@
+include: package:solvro_config/commitlint.yaml
+
+rules:
+  # Feature scopes = folder names in domownik_flutter/lib/features (see taxonomy.md); add new ones in the same PR.
+  scope-enum:
+    - 2
+    - always
+    - - app
+      - server
+      - sync
+      - auth
+      - theme
+      - widgets
+      - i18n
+      - routes
+      - deps
+      - ci
+      - tooling
+      - docs

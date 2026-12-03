@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Karta przepisu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B4A9E}a:hover{color:#1C2E66}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.card{background:#FFFCF5;border-radius:22px;padding:14px 16px}
+.hs{font:700 17px/22px Gabarito,sans-serif;margin:0;color:#1F2340}
+.row{display:flex;align-items:center;gap:12px;min-height:48px;border-top:1px solid #E2D8C6;font-size:16px}
+.ck{width:22px;height:22px;border-radius:6px;box-shadow:inset 0 0 0 1.75px #8A8373;flex:none;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;color:#FFFCF5}
+.badge{display:inline-flex;align-items:center;gap:4px;font:600 12px/16px Onest,sans-serif;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.qty{width:72px;font:600 15px/20px Onest,sans-serif;font-variant-numeric:tabular-nums;color:#1F2340}
+.meta{font-size:14px;line-height:19px;color:#625D52}
+.rb{width:44px;height:44px;border-radius:999px;border:0;display:flex;align-items:center;justify-content:center;background:#FFFCF5;color:#1F2340}
+.step{display:flex;gap:12px;padding:10px 0;border-top:1px solid #E2D8C6;font-size:16px;line-height:23px}
+.num{width:28px;height:28px;border-radius:999px;background:#F2D3C6;color:#7A2C16;font:700 14px/28px Onest,sans-serif;text-align:center;flex:none}
+</style>
+</helmet>
+<div style="width:390px;min-height:1320px;box-sizing:border-box;background:#F7F1E6;color:#1F2340;font-family:Onest,sans-serif;position:relative">
+  <div style="height:280px;background:#F2D3C6;position:relative;overflow:hidden;border-radius:0 0 30px 30px;display:flex;align-items:center;justify-content:center;color:#7A2C16">
+    <svg width="220" height="220" viewBox="0 0 220 220" style="position:absolute;left:-40px;bottom:-70px;opacity:0.5" aria-hidden="true"><circle cx="110" cy="110" r="96" fill="none" stroke="#A8452A" stroke-width="3" stroke-dasharray="0.1 11" stroke-linecap="round"/></svg>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:6px;font:500 13px/18px Onest,sans-serif"><svg class="ic" style="width:32px;height:32px" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 15l-5-5-8 9"/></svg>[ZDJĘCIE PRZEPISU]</div>
+    <div style="position:absolute;top:54px;left:16px;right:16px;display:flex;justify-content:space-between">
+      <a class="rb" href="Main.dc.html" aria-label="Wróć"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+      <span style="display:flex;gap:8px">
+        <button class="rb" type="button" aria-label="Ulubione"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="fill:#A8452A;color:#A8452A"><path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7.5 4.5 4.5 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg></button>
+        <button class="rb" type="button" aria-label="Więcej opcji"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18" cy="12" r="1.2" fill="currentColor"/></svg></button>
+      </span>
+    </div>
+  </div>
+
+  <div style="padding:16px 16px 120px;display:flex;flex-direction:column;gap:12px">
+    <div style="padding:0 4px">
+      <div style="display:flex;gap:6px;margin-bottom:8px"><span class="badge" style="background:#F2D3C6;color:#7A2C16">obiad</span><span class="badge" style="background:#F2D3C6;color:#7A2C16">zupa</span><span class="badge" style="background:#EFE7D8;color:#625D52">z linku</span></div>
+      <h1 style="margin:0;font:800 28px/32px Gabarito,sans-serif;letter-spacing:-0.3px">Żurek z jajkiem</h1>
+      <div class="meta" style="margin-top:4px">[ŹRÓDŁO PRZEPISU] · robiony 4 razy, ostatnio 12 dni temu</div>
+      <div style="display:flex;gap:16px;margin-top:12px;font:600 14px/19px Onest,sans-serif">
+        <span style="display:inline-flex;align-items:center;gap:6px"><svg class="ic" style="width:18px;height:18px;color:#A8452A" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 3h4"/></svg>45 min</span>
+        <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#2B4A9E"></span>Szymon 4/5</span>
+        <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#8E5C00"></span>Ola 5/5</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <h2 class="hs">Składniki</h2>
+        <div style="display:flex;align-items:center;gap:4px;background:#EFE7D8;border-radius:999px;padding:2px">
+          <button type="button" aria-label="Mniej porcji" style="width:36px;height:36px;border-radius:999px;border:0;background:#FFFCF5;color:#1F2340;font:600 18px/1 Onest,sans-serif">−</button>
+          <span style="font:600 14px/19px Onest,sans-serif;padding:0 6px">4 porcje</span>
+          <button type="button" aria-label="Więcej porcji" style="width:36px;height:36px;border-radius:999px;border:0;background:#FFFCF5;color:#1F2340;font:600 18px/1 Onest,sans-serif">+</button>
+        </div>
+      </div>
+      <div class="row" style="border-top:0"><span class="qty">1 l</span><span style="flex:1">zakwas na żurek</span><span class="badge" style="background:#FADDC6;color:#3D1A00">brak</span></div>
+      <div class="row"><span class="qty">300 g</span><span style="flex:1">biała kiełbasa</span><span class="badge" style="background:#FADDC6;color:#3D1A00">brak</span></div>
+      <div class="row"><span class="qty">4 szt.</span><span style="flex:1">jajka</span><span class="badge" style="background:#E4EAF8;color:#1C2E66">na liście</span></div>
+      <div class="row"><span class="qty">2 szt.</span><span style="flex:1">cebula</span><span class="badge" style="background:#E4EAF8;color:#1C2E66">na liście</span></div>
+      <div class="row"><span class="qty">3 ząbki</span><span style="flex:1">czosnek</span></div>
+      <div class="row"><span class="qty">1 łyżka</span><span style="flex:1">majeranek</span></div>
+      <a href="Zakupy.dc.html" style="margin-top:8px;height:44px;border-radius:999px;background:#E4EAF8;color:#1C2E66;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font:600 15px/20px Onest,sans-serif"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9h17l-1.8 9.2a1.5 1.5 0 0 1-1.5 1.3H6.8a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M8 9l3-5M16 9l-3-5"/></svg>Dodaj 2 brakujące do listy</a>
+    </div>
+
+    <div class="card">
+      <h2 class="hs" style="margin-bottom:6px">Kroki</h2>
+      <div class="step" style="border-top:0"><span class="num">1</span><span>Kiełbasę zalej 1,2 l wody, gotuj 20 minut na małym ogniu.</span></div>
+      <div class="step"><span class="num">2</span><span>Cebulę i czosnek podsmaż na maśle do zeszklenia.</span></div>
+      <div class="step"><span class="num">3</span><span>Wlej zakwas, dodaj majeranek i gotuj jeszcze 10 minut.</span></div>
+    </div>
+
+    <div class="card" style="background:#F3DFB0;color:#5E3F00;display:flex;gap:10px;align-items:flex-start">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/></svg>
+      <div><div style="font:600 14px/19px Onest,sans-serif">Notatka Oli</div><div style="font-size:15px;line-height:21px">Dać mniej soli, kiełbasa jest słona.</div></div>
+    </div>
+  </div>
+
+  <div style="position:absolute;left:0;right:0;bottom:0;padding:12px 16px 30px;background:#FFFCF5;border-top:1px solid #E2D8C6;display:flex;gap:8px">
+    <a href="Gotowanie.dc.html" style="flex:1;height:48px;border-radius:999px;background:#2B4A9E;color:#FFFCF5;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font:600 15px/20px Onest,sans-serif"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M2 10h20M9.5 6.5c0-1.2 1-1.3 1-2.5M14 6.5c0-1.2 1-1.3 1-2.5"/></svg>Gotuj</a>
+    <button type="button" style="height:48px;padding:0 18px;border-radius:999px;border:0;background:transparent;color:#1F2340;font:600 15px/20px Onest,sans-serif;box-shadow:inset 0 0 0 1.5px #8A8373">Oceń</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1320}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

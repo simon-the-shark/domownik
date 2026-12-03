@@ -1,0 +1,98 @@
+name: domownik_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - domownik_client
+  - domownik_server
+  - domownik_flutter
+  - packages/widgetbook
+
+dev_dependencies:
+  commitlint_cli: ^0.8.1
+  husky: ^0.1.7
+  lint_staged: ^0.5.1
+  melos: ^7.3.0
+  solvro_config: ^1.11.0
+
+# Only real packages: dart format can't parse the mustache templates in bricks/.
+lint_staged:
+  "domownik_*/{lib,test,bin}/**.dart": dart format && dart fix --apply
+  "packages/**/lib/**.dart": dart format && dart fix --apply
+
+melos:
+  scripts:
+    build_runner:
+      description: Run build_runner (riverpod, freezed, go_router, envied, flutter_gen, forms, widgetbook), then format its output.
+      # Generators ignore our 120-column width, so format afterwards, once: build_runner in one workspace package
+      # can rewrite the generated files of another.
+      run: >-
+        dart run melos exec --concurrency=1 --depends-on=build_runner -- dart run build_runner build
+        && dart format domownik_flutter packages
+
+    build_runner:watch:
+      description: Watch mode for the Flutter app.
+      run: dart run build_runner watch
+      exec:
+        concurrency: 1
+      packageFilters:
+        scope: domownik
+
+    slang:
+      description: Generate translations and check for missing or unused keys.
+      run: dart run slang && dart run slang analyze --fail-missing --fail-unused
+      exec:
+        concurrency: 1
+      packageFilters:
+        scope: domownik
+
+    analyze:
+      description: dart analyze --fatal-infos in every package.
+      run: dart analyze --fatal-infos .
+      exec:
+        concurrency: 1
+
+    format:
+      description: Check formatting of every package (bricks/ excluded, it holds mustache templates).
+      run: dart format --output=none --set-exit-if-changed .
+      exec:
+        concurrency: 1
+
+    metrics:
+      description: dart_code_linter (via solvro_config) - unused files/code, unnecessary nullable parameters, metrics.
+      run: scripts/check_metrics.sh
+
+    deps:
+      description: dependency_validator (via solvro_config) - missing, unused and misplaced dependencies.
+      run: dart run dependency_validator
+
+    check_imports:
+      description: Enforce feature isolation in the Flutter app.
+      run: scripts/check_imports.sh
+
+    test:
+      description: Flutter app tests.
+      run: flutter test
+      exec:
+        concurrency: 1
+      packageFilters:
+        scope: domownik
+        dirExists: test
+
+    test:server:
+      description: Server tests (embedded PostgreSQL, no Docker needed).
+      run: dart test
+      exec:
+        concurrency: 1
+      packageFilters:
+        scope: domownik_server
+
+    widgetbook:
+      description: Run the Widgetbook catalogue.
+      run: flutter run -d chrome
+      exec:
+        concurrency: 1
+      packageFilters:
+        scope: domownik_widgetbook

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Onboarding</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B4A9E}a:hover{color:#1C2E66}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.h{margin:0;font:800 30px/34px Gabarito,sans-serif;letter-spacing:-0.4px}
+.p{margin:8px 0 0;font-size:16px;line-height:23px;color:#625D52}
+.card{background:#FFFCF5;border-radius:22px;padding:6px 16px}
+.row{display:flex;align-items:center;gap:12px;min-height:56px;border-top:1px solid #E2D8C6;font-size:16px}
+.fld{display:block;font:600 13px/18px Onest,sans-serif;color:#625D52;margin-bottom:6px}
+.inp{width:100%;box-sizing:border-box;height:52px;border-radius:10px;border:0;background:#EFE7D8;padding:0 14px;font:400 17px/22px Onest,sans-serif;color:#1F2340}
+.btn{height:52px;border-radius:999px;border:0;font:600 16px/22px Onest,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none}
+.tg{width:48px;height:30px;border-radius:999px;flex:none;position:relative}
+.tg i{position:absolute;top:3px;width:24px;height:24px;border-radius:50%;background:#FFFCF5}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F7F1E6;color:#1F2340;font-family:Onest,sans-serif;display:flex;flex-direction:column;padding:56px 20px 34px">
+  <div style="display:flex;align-items:center;justify-content:space-between;height:44px">
+    <div style="display:flex;gap:6px" aria-label="{{ stepLabel }}">
+      <sc-for list="{{ dots }}" as="d" hint-placeholder-count="5">
+        <span style="height:8px;border-radius:999px;width:{{ d.w }};background:{{ d.bg }}"></span>
+      </sc-for>
+    </div>
+    <span style="font:600 14px/19px Onest,sans-serif;color:#625D52">{{ stepLabel }}</span>
+  </div>
+
+  <div style="flex:1;padding-top:24px;display:flex;flex-direction:column">
+    <sc-if value="{{ s1 }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:24px">
+        <svg width="132" height="132" viewBox="0 0 132 132" role="img" aria-label="Oczko, znak Domownika"><circle cx="66" cy="66" r="58" fill="none" stroke="#2B4A9E" stroke-width="3.5" stroke-dasharray="0.1 11" stroke-linecap="round"/><circle cx="66" cy="66" r="36" fill="#E3A72F"/><circle cx="66" cy="66" r="13" fill="#2B4A9E"/></svg>
+        <div><h1 class="h">Wasz wspólny dom w jednej apce</h1><p class="p">Przepisy, zakupy, apteczka, terminy i rozliczenia. Działa też bez zasięgu.</p></div>
+        <div><label class="fld" for="nazwa">Jak nazwiecie gospodarstwo?</label><input id="nazwa" class="inp" type="text" value="Dom na Krzykach"></div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:14px;color:#625D52"><svg class="ic" style="width:18px;height:18px;color:#2E6B47" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Zalogowano kontem Google</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div><h1 class="h">Zaproś drugą osobę</h1><p class="p">Wszystko widzicie oboje. Druga osoba dołączy z linku swoim kontem Google.</p></div>
+        <div style="background:#E4EAF8;color:#1C2E66;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:14px;align-items:center">
+          <div style="width:168px;height:168px;border-radius:16px;background:#FFFCF5;display:flex;align-items:center;justify-content:center;color:#625D52;font:500 13px/18px Onest,sans-serif;text-align:center">[KOD QR<br>ZAPROSZENIA]</div>
+          <div style="font:700 22px/28px Gabarito,sans-serif;letter-spacing:2px">[KOD]</div>
+          <div style="font-size:14px;line-height:19px">Link ważny 7 dni</div>
+        </div>
+        <button type="button" class="btn" style="background:#FFFCF5;color:#1F2340;box-shadow:inset 0 0 0 1.5px #8A8373"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6"/></svg>Wyślij link</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div><h1 class="h">Kalendarze</h1><p class="p">Wybierz, które kalendarze Google pokazywać. Wydarzenia oznaczone jako prywatne druga osoba zobaczy jako „zajęty”.</p></div>
+        <div class="card">
+          <div class="row" style="border-top:0"><span style="width:10px;height:10px;border-radius:50%;background:#2B4A9E;flex:none"></span><span style="flex:1">Osobisty</span><span class="tg" role="switch" aria-checked="true" aria-label="Osobisty" style="background:#2B4A9E"><i style="right:3px"></i></span></div>
+          <div class="row"><span style="width:10px;height:10px;border-radius:50%;background:#2B4A9E;flex:none"></span><span style="flex:1">Praca</span><span class="tg" role="switch" aria-checked="false" aria-label="Praca" style="background:#8A8373"><i style="left:3px"></i></span></div>
+          <div class="row"><span style="width:10px;height:10px;border-radius:50%;background:#2B4A9E;flex:none"></span><span style="flex:1">Siłownia</span><span class="tg" role="switch" aria-checked="true" aria-label="Siłownia" style="background:#2B4A9E"><i style="right:3px"></i></span></div>
+        </div>
+        <div style="background:#F3DFB0;color:#5E3F00;border-radius:16px;padding:14px;display:flex;gap:10px;font-size:15px;line-height:21px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span>Utworzymy wspólny kalendarz „Dom” na terminy, recepty i wizyty. Zobaczycie go też w Google.</span></div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ s4 }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div><h1 class="h">Cookidoo</h1><p class="p">Przepisy dodane w Cookidoo albo na Thermomiksie trafią na listę zakupów. Odhaczanie działa w obie strony.</p></div>
+        <div style="background:#F2D3C6;color:#7A2C16;border-radius:22px;padding:16px;display:flex;gap:12px;align-items:center">
+          <svg class="ic" style="width:32px;height:32px" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M2 10h20M9.5 6.5c0-1.2 1-1.3 1-2.5M14 6.5c0-1.2 1-1.3 1-2.5"/></svg>
+          <span style="font-size:15px;line-height:21px">Jedno konto na całe gospodarstwo. Bez Cookidoo lista działa tak samo.</span>
+        </div>
+        <div><label class="fld" for="ck">E-mail konta Cookidoo</label><input id="ck" class="inp" type="email" placeholder="ty@przyklad.pl"></div>
+        <div><label class="fld" for="ckh">Hasło</label><input id="ckh" class="inp" type="password" placeholder="Hasło do Cookidoo"></div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ s5 }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div><h1 class="h">Jak dzielicie wspólne wydatki?</h1><p class="p">Proporcję zmienicie w każdej chwili, od wybranego miesiąca. Wyjątki dla kategorii dodacie później.</p></div>
+        <div style="background:#FFFCF5;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span style="display:flex;align-items:center;gap:8px"><span style="width:28px;height:28px;border-radius:50%;background:#2B4A9E;color:#FFFCF5;display:inline-flex;align-items:center;justify-content:center;font:700 13px/1 Onest,sans-serif">S</span><span style="font:800 30px/34px Gabarito,sans-serif;color:#2B4A9E;font-variant-numeric:tabular-nums">{{ a }}%</span></span>
+            <span style="display:flex;align-items:center;gap:8px"><span style="font:800 30px/34px Gabarito,sans-serif;color:#8E5C00;font-variant-numeric:tabular-nums">{{ b }}%</span><span style="width:28px;height:28px;border-radius:50%;background:#E3A72F;color:#2A1C00;display:inline-flex;align-items:center;justify-content:center;font:700 13px/1 Onest,sans-serif">O</span></span>
+          </div>
+          <div style="display:flex;height:12px;border-radius:999px;overflow:hidden;gap:3px" aria-hidden="true"><span style="width:{{ a }}%;background:#2B4A9E;border-radius:999px"></span><span style="flex:1;background:#E3A72F;border-radius:999px"></span></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <sc-for list="{{ presets }}" as="p" hint-placeholder-count="4">
+              <button type="button" onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" style="height:40px;padding:0 14px;border-radius:999px;border:0;font:600 14px/19px Onest,sans-serif;background:{{ p.bg }};color:{{ p.fg }}">{{ p.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="display:flex;gap:8px">
+    <sc-if value="{{ canBack }}" hint-placeholder-val="{{ false }}">
+      <button type="button" class="btn" onClick="{{ back }}" aria-label="Wstecz" style="width:52px;background:#FFFCF5;color:#1F2340;box-shadow:inset 0 0 0 1.5px #8A8373"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    </sc-if>
+    <sc-if value="{{ canSkip }}" hint-placeholder-val="{{ false }}">
+      <button type="button" class="btn" onClick="{{ next }}" style="padding:0 18px;background:transparent;color:#2B4A9E">Pomiń</button>
+    </sc-if>
+    <sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}">
+      <button type="button" class="btn" onClick="{{ next }}" style="flex:1;background:#2B4A9E;color:#FFFCF5">{{ nextLabel }}</button>
+    </sc-if>
+    <sc-if value="{{ isLast }}" hint-placeholder-val="{{ false }}">
+      <a class="btn" href="Main.dc.html" style="flex:1;background:#2B4A9E;color:#FFFCF5">Gotowe, do domu</a>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: 0, a: 60 };
+  }
+  renderVals() {
+    const n = 5;
+    const step = this.state.step;
+    const a = this.state.a;
+    const labels = ["Załóż gospodarstwo", "Dalej", "Połącz kalendarze", "Połącz Cookidoo", ""];
+    return {
+      s1: step === 0, s2: step === 1, s3: step === 2, s4: step === 3, s5: step === 4,
+      stepLabel: "Krok " + (step + 1) + " z " + n,
+      dots: Array.from({ length: n }, (_, k) => ({ w: k === step ? "24px" : "8px", bg: k <= step ? "#2B4A9E" : "#E2D8C6" })),
+      canBack: step > 0,
+      canSkip: step === 1 || step === 3,
+      notLast: step < n - 1,
+      isLast: step === n - 1,
+      nextLabel: labels[step],
+      next: () => this.setState({ step: Math.min(n - 1, step + 1) }),
+      back: () => this.setState({ step: Math.max(0, step - 1) }),
+      a: a,
+      b: 100 - a,
+      presets: [50, 60, 65, 70].map((v) => ({
+        label: v + "/" + (100 - v),
+        on: v === a ? "true" : "false",
+        bg: v === a ? "#2B4A9E" : "#EFE7D8",
+        fg: v === a ? "#FFFCF5" : "#1F2340",
+        pick: () => this.setState({ a: v })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

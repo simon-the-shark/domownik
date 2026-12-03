@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: ["**"]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SERVERPOD_VERSION: "4.1.2"
+
+jobs:
+  app:
+    name: App (format, codegen, analyze, imports, tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: domownik_flutter/pubspec.yaml
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Verify formatting
+        run: dart format --output=none --set-exit-if-changed domownik_flutter domownik_server domownik_client packages
+
+      - name: Example .env
+        run: cp domownik_flutter/example.env domownik_flutter/.env
+
+      - name: Install Serverpod CLI
+        run: |
+          dart install serverpod_cli@$SERVERPOD_VERSION
+          echo "${XDG_STATE_HOME:-$HOME/.local/state}/Dart/install/bin" >> "$GITHUB_PATH"
+
+      - name: Serverpod generate
+        working-directory: domownik_server
+        run: serverpod generate
+
+      - name: Translations
+        working-directory: domownik_flutter
+        run: dart run slang && dart run slang analyze --fail-missing --fail-unused
+
+      - name: build_runner
+        run: dart run melos run build_runner --no-select
+
+      - name: Analyze
+        run: dart run melos analyze --no-select
+
+      - name: Import rules
+        run: scripts/check_imports.sh
+
+      - name: Unused code and metrics (dart_code_linter)
+        run: scripts/check_metrics.sh
+
+      - name: Dependencies (dependency_validator)
+        run: dart run dependency_validator
+
+      - name: Flutter tests
+        working-directory: domownik_flutter
+        run: flutter test
+
+  server:
+    name: Server tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: domownik_flutter/pubspec.yaml
+          cache: true
+
+      # config/test.yaml sets database.dataPath, so tests run against an embedded PostgreSQL; no Docker needed.
+      - name: Cache embedded PostgreSQL binaries
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/serverpod/pg-binaries
+          key: serverpod-pg-binaries-${{ runner.os }}-${{ env.SERVERPOD_VERSION }}
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Install Serverpod CLI
+        run: |
+          dart install serverpod_cli@$SERVERPOD_VERSION
+          echo "${XDG_STATE_HOME:-$HOME/.local/state}/Dart/install/bin" >> "$GITHUB_PATH"
+
+      - name: Serverpod generate
+        working-directory: domownik_server
+        run: serverpod generate
+
+      - name: Throwaway test passwords
+        run: scripts/generate_passwords.sh
+
+      - name: Run tests
+        working-directory: domownik_server
+        run: dart test

@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+DART=dart
+[ -x .fvm/flutter_sdk/bin/dart ] && DART=.fvm/flutter_sdk/bin/dart
+PATH="$(dirname "$DART"):$PATH" $DART run lint_staged
