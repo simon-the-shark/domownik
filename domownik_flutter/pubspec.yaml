@@ -81,7 +81,7 @@ dev_dependencies:
       ref: 7a3e2ae949a1d32f537cbad2a9fb101d8f899172
   # Caps analyzer for the generator above: master still calls NodeReplacer, which analyzer 13.1.0 removed.
   # Drop together with the git dependency.
-  analyzer: ">=13.0.0 <13.1.0"
+  analyzer: ^13.3.0
   go_router_builder: ^4.5.4
 
   solvro_config: ^1.11.0
