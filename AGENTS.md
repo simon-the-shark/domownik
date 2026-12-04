@@ -12,7 +12,7 @@ Guidance for AI coding agents (Claude Code, Cursor, Codex, …) working in this 
 - **Navigation:** `go_router` with typed routes from `go_router_builder`: the URL tree is declared once in `lib/routes/app_routes.dart`, one thin route file per screen.
 - **Immutability:** `freezed` + `fast_immutable_collections`.
 - **Lints:** `solvro_config` + `riverpod_lint`. `dart analyze --fatal-infos` must be clean. `solvro_config` also bundles `dart_code_linter` (unused files/code, unnecessary nullable parameters, metrics: `melos metrics`) and `dependency_validator` (`melos deps`); don't add either to a `pubspec.yaml` directly.
-- **Product spec:** the Domownik v1 specification (recipes, shopping + Cookidoo, medicine, calendar + tasks, deadlines, expenses, settlement). Domain names: `taxonomy.md`. Look & feel: `docs/design/`.
+- **Product spec:** the Domownik v1 specification in `docs/spec-v1.md` (recipes, shopping + Cookidoo, medicine, calendar + tasks, deadlines, expenses, settlement). Domain names: `taxonomy.md`. Look & feel: `docs/design/`.
 
 ## Golden rules
 
