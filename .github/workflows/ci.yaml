@@ -81,7 +81,7 @@ jobs:
 
       # config/test.yaml sets database.dataPath, so tests run against an embedded PostgreSQL; no Docker needed.
       - name: Cache embedded PostgreSQL binaries
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/serverpod/pg-binaries
           key: serverpod-pg-binaries-${{ runner.os }}-${{ env.SERVERPOD_VERSION }}
