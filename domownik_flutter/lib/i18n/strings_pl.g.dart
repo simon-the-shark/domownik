@@ -50,6 +50,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$more$pl more = Translations$more$pl.internal(_root);
 	late final Translations$onboarding$pl onboarding = Translations$onboarding$pl.internal(_root);
 	late final Translations$recipes$pl recipes = Translations$recipes$pl.internal(_root);
+	late final Translations$reminders$pl reminders = Translations$reminders$pl.internal(_root);
 	late final Translations$settlement$pl settlement = Translations$settlement$pl.internal(_root);
 	late final Translations$shopping$pl shopping = Translations$shopping$pl.internal(_root);
 	late final Translations$today$pl today = Translations$today$pl.internal(_root);
@@ -533,6 +534,51 @@ class Translations$recipes$pl {
 
 	late final Translations$recipes$edit$pl edit = Translations$recipes$edit$pl.internal(_root);
 	late final Translations$recipes$cooking$pl cooking = Translations$recipes$cooking$pl.internal(_root);
+}
+
+// Path: reminders
+class Translations$reminders$pl {
+	Translations$reminders$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Przypomnienia'
+	String get channel => 'Przypomnienia';
+
+	/// pl: 'Terminy, recepty, wykupy, leki i rozliczenie miesiąca'
+	String get channelDescription => 'Terminy, recepty, wykupy, leki i rozliczenie miesiąca';
+
+	/// pl: 'Termin {when}, {day}'
+	String deadline({required Object when, required Object day}) => 'Termin ${when}, ${day}';
+
+	/// pl: 'Ważny do {day}. Sprawdź apteczkę.'
+	String expiry({required Object day}) => 'Ważny do ${day}. Sprawdź apteczkę.';
+
+	/// pl: '{name}: kończy się zlecenie'
+	String prescriptionTitle({required Object name}) => '${name}: kończy się zlecenie';
+
+	/// pl: 'Umów wizytę po nowe przed {day}.'
+	String prescription({required Object day}) => 'Umów wizytę po nowe przed ${day}.';
+
+	/// pl: '{name}: wykup {when}'
+	String purchaseTitle({required Object name, required Object when}) => '${name}: wykup ${when}';
+
+	/// pl: 'Zapisz wykup w apteczce, a apka wyliczy następny.'
+	String get purchase => 'Zapisz wykup w apteczce, a apka wyliczy następny.';
+
+	/// pl: '{name}: dziś wymiana'
+	String changeTitle({required Object name}) => '${name}: dziś wymiana';
+
+	/// pl: 'Po założeniu nowej stuknij „Otwarte nowe”.'
+	String get change => 'Po założeniu nowej stuknij „Otwarte nowe”.';
+
+	/// pl: 'Czas rozliczyć: {month}'
+	String settlementTitle({required Object month}) => 'Czas rozliczyć: ${month}';
+
+	/// pl: 'Saldo i przelew czekają w wydatkach.'
+	String get settlement => 'Saldo i przelew czekają w wydatkach.';
 }
 
 // Path: settlement
@@ -3070,6 +3116,18 @@ extension on Translations {
 			'recipes.cooking.rateTitle' => 'Jak wyszło?',
 			'recipes.cooking.rateStar' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} gwiazdka', few: '${n} gwiazdki', many: '${n} gwiazdek', other: '${n} gwiazdki', ), 
 			'recipes.cooking.saveCooked' => 'Zapisz, że gotowaliśmy',
+			'reminders.channel' => 'Przypomnienia',
+			'reminders.channelDescription' => 'Terminy, recepty, wykupy, leki i rozliczenie miesiąca',
+			'reminders.deadline' => ({required Object when, required Object day}) => 'Termin ${when}, ${day}',
+			'reminders.expiry' => ({required Object day}) => 'Ważny do ${day}. Sprawdź apteczkę.',
+			'reminders.prescriptionTitle' => ({required Object name}) => '${name}: kończy się zlecenie',
+			'reminders.prescription' => ({required Object day}) => 'Umów wizytę po nowe przed ${day}.',
+			'reminders.purchaseTitle' => ({required Object name, required Object when}) => '${name}: wykup ${when}',
+			'reminders.purchase' => 'Zapisz wykup w apteczce, a apka wyliczy następny.',
+			'reminders.changeTitle' => ({required Object name}) => '${name}: dziś wymiana',
+			'reminders.change' => 'Po założeniu nowej stuknij „Otwarte nowe”.',
+			'reminders.settlementTitle' => ({required Object month}) => 'Czas rozliczyć: ${month}',
+			'reminders.settlement' => 'Saldo i przelew czekają w wydatkach.',
 			'settlement.title' => 'Rozliczenie',
 			'settlement.subtitle' => ({required Object month, required Object ratio}) => '${month} · proporcja ${ratio}',
 			'settlement.transfer' => ({required Object from, required Object to}) => 'Przelew: ${from} → ${to}',

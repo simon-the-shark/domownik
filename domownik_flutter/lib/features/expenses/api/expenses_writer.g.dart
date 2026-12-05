@@ -40,7 +40,7 @@ final class ExpensesWriterProvider extends $NotifierProvider<ExpensesWriter, voi
   }
 }
 
-String _$expensesWriterHash() => r'64ad8216eebc2329000e919e07360520e876681f';
+String _$expensesWriterHash() => r'5a985e2cc4aa53e44e9b7a07b03961b1ae8da42b';
 
 /// Writes expenses and recurring charges. Kept alive: the editor closes before an undo can run.
 

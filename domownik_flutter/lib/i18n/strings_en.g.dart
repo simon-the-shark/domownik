@@ -48,6 +48,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$more$en more = _Translations$more$en._(_root);
 	@override late final _Translations$onboarding$en onboarding = _Translations$onboarding$en._(_root);
 	@override late final _Translations$recipes$en recipes = _Translations$recipes$en._(_root);
+	@override late final _Translations$reminders$en reminders = _Translations$reminders$en._(_root);
 	@override late final _Translations$settlement$en settlement = _Translations$settlement$en._(_root);
 	@override late final _Translations$shopping$en shopping = _Translations$shopping$en._(_root);
 	@override late final _Translations$today$en today = _Translations$today$en._(_root);
@@ -298,6 +299,27 @@ class _Translations$recipes$en extends Translations$recipes$pl {
 	@override String get notFound => 'This recipe no longer exists.';
 	@override late final _Translations$recipes$edit$en edit = _Translations$recipes$edit$en._(_root);
 	@override late final _Translations$recipes$cooking$en cooking = _Translations$recipes$cooking$en._(_root);
+}
+
+// Path: reminders
+class _Translations$reminders$en extends Translations$reminders$pl {
+	_Translations$reminders$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get channel => 'Reminders';
+	@override String get channelDescription => 'Deadlines, prescriptions, purchases, medicines and settling the month';
+	@override String deadline({required Object when, required Object day}) => 'Due ${when}, ${day}';
+	@override String expiry({required Object day}) => 'Expires on ${day}. Check the cabinet.';
+	@override String prescriptionTitle({required Object name}) => '${name}: prescription ending';
+	@override String prescription({required Object day}) => 'Book a visit for a new one before ${day}.';
+	@override String purchaseTitle({required Object name, required Object when}) => '${name}: purchase ${when}';
+	@override String get purchase => 'Record the purchase in the cabinet and the app works out the next one.';
+	@override String changeTitle({required Object name}) => '${name}: change today';
+	@override String get change => 'After putting on a new one, tap “Opened a new one”.';
+	@override String settlementTitle({required Object month}) => 'Time to settle: ${month}';
+	@override String get settlement => 'The balance and the transfer are waiting in expenses.';
 }
 
 // Path: settlement
@@ -1891,6 +1913,18 @@ extension on TranslationsEn {
 			'recipes.cooking.rateTitle' => 'How was it?',
 			'recipes.cooking.rateStar' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} star', other: '${n} stars', ), 
 			'recipes.cooking.saveCooked' => 'Save that we cooked it',
+			'reminders.channel' => 'Reminders',
+			'reminders.channelDescription' => 'Deadlines, prescriptions, purchases, medicines and settling the month',
+			'reminders.deadline' => ({required Object when, required Object day}) => 'Due ${when}, ${day}',
+			'reminders.expiry' => ({required Object day}) => 'Expires on ${day}. Check the cabinet.',
+			'reminders.prescriptionTitle' => ({required Object name}) => '${name}: prescription ending',
+			'reminders.prescription' => ({required Object day}) => 'Book a visit for a new one before ${day}.',
+			'reminders.purchaseTitle' => ({required Object name, required Object when}) => '${name}: purchase ${when}',
+			'reminders.purchase' => 'Record the purchase in the cabinet and the app works out the next one.',
+			'reminders.changeTitle' => ({required Object name}) => '${name}: change today',
+			'reminders.change' => 'After putting on a new one, tap “Opened a new one”.',
+			'reminders.settlementTitle' => ({required Object month}) => 'Time to settle: ${month}',
+			'reminders.settlement' => 'The balance and the transfer are waiting in expenses.',
 			'settlement.title' => 'Settlement',
 			'settlement.subtitle' => ({required Object month, required Object ratio}) => '${month} · ratio ${ratio}',
 			'settlement.transfer' => ({required Object from, required Object to}) => 'Transfer: ${from} → ${to}',

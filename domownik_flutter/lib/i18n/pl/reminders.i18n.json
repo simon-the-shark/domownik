@@ -1,0 +1,14 @@
+{
+  "channel": "Przypomnienia",
+  "channelDescription": "Terminy, recepty, wykupy, leki i rozliczenie miesiąca",
+  "deadline": "Termin {when}, {day}",
+  "expiry": "Ważny do {day}. Sprawdź apteczkę.",
+  "prescriptionTitle": "{name}: kończy się zlecenie",
+  "prescription": "Umów wizytę po nowe przed {day}.",
+  "purchaseTitle": "{name}: wykup {when}",
+  "purchase": "Zapisz wykup w apteczce, a apka wyliczy następny.",
+  "changeTitle": "{name}: dziś wymiana",
+  "change": "Po założeniu nowej stuknij „Otwarte nowe”.",
+  "settlementTitle": "Czas rozliczyć: {month}",
+  "settlement": "Saldo i przelew czekają w wydatkach."
+}

@@ -1,0 +1,25 @@
+import "package:clock/clock.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
+import "package:riverpod_annotation/riverpod_annotation.dart";
+
+import "../core/notifications.dart";
+import "../utils/reminders.dart";
+import "active_deadlines_provider.dart";
+import "household_provider.dart";
+import "medicines_provider.dart";
+import "settings_provider.dart";
+
+part "reminders_provider.g.dart";
+
+/// Keeps this phone's reminders in step with the local data: rescheduled whenever deadlines, medicines, the
+/// household or the language change. Returns how many are scheduled. The app listens to it for its whole life.
+@riverpod
+Future<int> reminders(Ref ref) async {
+  ref.watch(settingsProvider.select((settings) => settings.locale));
+  final deadlines = await ref.watch(activeDeadlinesProvider.future);
+  final medicines = await ref.watch(medicinesProvider.future);
+  final household = await ref.watch(householdStateProvider.future);
+  final planned = plannedReminders(deadlines: deadlines, medicines: medicines, me: household.me?.id, now: clock.now());
+  await ref.read(appNotificationsProvider).replaceAll(planned);
+  return planned.length;
+}

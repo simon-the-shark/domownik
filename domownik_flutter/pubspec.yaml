@@ -68,6 +68,8 @@ dependencies:
   phosphor_flutter: ^2.1.0
   # Keeps the screen on in cooking mode (core/screen_awake.dart).
   wakelock_plus: ^1.8.2
+  flutter_local_notifications: ^23.0.4
+  timezone: ^0.11.2
 
 dev_dependencies:
   flutter_test:

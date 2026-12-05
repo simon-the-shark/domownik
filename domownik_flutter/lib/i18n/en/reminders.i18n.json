@@ -1,0 +1,14 @@
+{
+  "channel": "Reminders",
+  "channelDescription": "Deadlines, prescriptions, purchases, medicines and settling the month",
+  "deadline": "Due {when}, {day}",
+  "expiry": "Expires on {day}. Check the cabinet.",
+  "prescriptionTitle": "{name}: prescription ending",
+  "prescription": "Book a visit for a new one before {day}.",
+  "purchaseTitle": "{name}: purchase {when}",
+  "purchase": "Record the purchase in the cabinet and the app works out the next one.",
+  "changeTitle": "{name}: change today",
+  "change": "After putting on a new one, tap “Opened a new one”.",
+  "settlementTitle": "Time to settle: {month}",
+  "settlement": "The balance and the transfer are waiting in expenses."
+}
