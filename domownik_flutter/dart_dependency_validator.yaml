@@ -52,3 +52,4 @@ ignore:
   - integration_test
   - mocktail
   - patrol
+  - phosphor_flutter
