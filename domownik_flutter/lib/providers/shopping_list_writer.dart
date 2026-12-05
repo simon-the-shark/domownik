@@ -36,4 +36,8 @@ class ShoppingListWriter extends _$ShoppingListWriter {
       return ShoppingItem.db.insert(session, rows, transaction: transaction);
     });
   }
+
+  /// Takes back what [add] added (the "Cofnij" in the snackbar).
+  Future<void> remove(List<ShoppingItem> items) =>
+      writeInHousehold(ref, (session, transaction) => ShoppingItem.db.delete(session, items, transaction: transaction));
 }

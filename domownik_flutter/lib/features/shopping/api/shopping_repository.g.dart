@@ -35,7 +35,7 @@ final class ShoppingRepositoryProvider extends $StreamNotifierProvider<ShoppingR
   ShoppingRepository create() => ShoppingRepository();
 }
 
-String _$shoppingRepositoryHash() => r'0f3d4e545b37ce14e00d931c9faa3ba11728041b';
+String _$shoppingRepositoryHash() => r'38332337e7603cb8091daaa86ee7834597b0c6c0';
 
 /// The shared shopping list from the local database. Writes go to the household space and sync in the background.
 

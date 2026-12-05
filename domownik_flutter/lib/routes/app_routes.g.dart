@@ -12,7 +12,37 @@ RouteBase get $appShellRoute => StatefulShellRouteData.$route(
   factory: $AppShellRouteExtension._fromState,
   branches: [
     StatefulShellBranchData.$branch(
-      routes: [GoRouteData.$route(path: '/', hasOverriddenOnExit: false, factory: $TodayRoute._fromState)],
+      routes: [
+        GoRouteData.$route(
+          path: '/',
+          hasOverriddenOnExit: false,
+          factory: $TodayRoute._fromState,
+          routes: [
+            GoRouteData.$route(
+              path: 'recipes',
+              hasOverriddenOnExit: false,
+              factory: $RecipesRoute._fromState,
+              routes: [
+                GoRouteData.$route(path: 'new', hasOverriddenOnExit: false, factory: $RecipeNewRoute._fromState),
+                GoRouteData.$route(
+                  path: ':id',
+                  hasOverriddenOnExit: false,
+                  factory: $RecipeRoute._fromState,
+                  routes: [
+                    GoRouteData.$route(path: 'edit', hasOverriddenOnExit: false, factory: $RecipeEditRoute._fromState),
+                    GoRouteData.$route(
+                      path: 'cook',
+                      hasOverriddenOnExit: false,
+                      parentNavigatorKey: CookingRoute.$parentNavigatorKey,
+                      factory: $CookingRoute._fromState,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
     ),
     StatefulShellBranchData.$branch(
       routes: [GoRouteData.$route(path: '/shopping', hasOverriddenOnExit: false, factory: $ShoppingRoute._fromState)],
@@ -38,6 +68,113 @@ mixin $TodayRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $RecipesRoute on GoRouteData {
+  static RecipesRoute _fromState(GoRouterState state) => const RecipesRoute();
+
+  @override
+  String get location => GoRouteData.$location('/recipes');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $RecipeNewRoute on GoRouteData {
+  static RecipeNewRoute _fromState(GoRouterState state) => const RecipeNewRoute();
+
+  @override
+  String get location => GoRouteData.$location('/recipes/new');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $RecipeRoute on GoRouteData {
+  static RecipeRoute _fromState(GoRouterState state) => RecipeRoute(id: state.pathParameters['id']!);
+
+  RecipeRoute get _self => this as RecipeRoute;
+
+  @override
+  String get location => GoRouteData.$location('/recipes/${Uri.encodeComponent(_self.id)}');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $RecipeEditRoute on GoRouteData {
+  static RecipeEditRoute _fromState(GoRouterState state) => RecipeEditRoute(id: state.pathParameters['id']!);
+
+  RecipeEditRoute get _self => this as RecipeEditRoute;
+
+  @override
+  String get location => GoRouteData.$location('/recipes/${Uri.encodeComponent(_self.id)}/edit');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $CookingRoute on GoRouteData {
+  static CookingRoute _fromState(GoRouterState state) => CookingRoute(
+    id: state.pathParameters['id']!,
+    servings: _$convertMapValue('servings', state.uri.queryParameters, int.tryParse),
+  );
+
+  CookingRoute get _self => this as CookingRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/recipes/${Uri.encodeComponent(_self.id)}/cook',
+    queryParams: {if (_self.servings != null) 'servings': _self.servings!.toString()},
+  );
 
   @override
   void go(BuildContext context) => context.go(location);
@@ -126,6 +263,11 @@ mixin $MoreRoute on GoRouteData {
 
   @override
   void replace(BuildContext context) => context.replace(location);
+}
+
+T? _$convertMapValue<T>(String key, Map<String, String> map, T? Function(String) converter) {
+  final value = map[key];
+  return value == null ? null : converter(value);
 }
 
 RouteBase get $signInRoute =>

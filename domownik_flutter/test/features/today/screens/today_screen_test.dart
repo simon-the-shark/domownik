@@ -6,9 +6,12 @@ import "package:spot/spot.dart";
 import "../../../testing/pump_app.dart";
 
 void main() {
-  testWidgets("shows the title", (tester) async {
-    await pumpApp(tester, const TodayScreen());
+  testWidgets("opens recipes from their tile", (tester) async {
+    var opened = 0;
+    await pumpApp(tester, TodayScreen(onOpenRecipes: () => opened++));
 
     spot<TodayScreen>().spotText(t.today.title).existsOnce();
+    await act.tap(spotText(t.today.modules.recipes));
+    expect(opened, 1);
   });
 }

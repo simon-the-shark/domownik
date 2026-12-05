@@ -1,0 +1,214 @@
+import "dart:async";
+
+import "package:domownik_client/domownik_client.dart";
+import "package:flutter/widgets.dart";
+import "package:flutter_hooks/flutter_hooks.dart";
+import "package:gap/gap.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
+
+import "../../../config/motion_config.dart";
+import "../../../config/spacing_config.dart";
+import "../../../i18n/strings.g.dart";
+import "../../../theme/app_icons.dart";
+import "../../../theme/theme_context.dart";
+import "../../../utils/format_quantity.dart";
+import "../../../widgets/app_button.dart";
+import "../../../widgets/app_icon_button.dart";
+import "../../../widgets/app_sheet.dart";
+import "../../../widgets/empty_state.dart";
+import "../api/recipe_detail_provider.dart";
+import "../api/recipes_repository.dart";
+import "../hooks/use_countdown.dart";
+import "../models/recipe_detail.dart";
+import "../utils/parse_recipe_text.dart";
+import "../widgets/rating_sheet.dart";
+
+/// Cooking mode: ingredients first, then one large step per page, a timer when the step mentions minutes, and
+/// "done, rate it" at the end.
+class CookingScreen extends ConsumerWidget {
+  const CookingScreen({required this.id, required this.servings, required this.onClose, super.key});
+
+  final UuidValue id;
+
+  /// Servings chosen on the recipe card; null = as written.
+  final int? servings;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final close = AppIconButton(icon: AppIcons.x, tooltip: context.t.common.close, onPressed: onClose);
+    final c = context.appColors;
+    return ColoredBox(
+      color: c.bg,
+      child: SafeArea(
+        child: switch (ref.watch(recipeDetailProvider(id))) {
+          AsyncData(value: final detail?) => _Cooking(
+            detail: detail,
+            servings: servings,
+            close: close,
+            onDone: onClose,
+          ),
+          AsyncData() || AsyncError() => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: close),
+              EmptyState(message: context.t.recipes.notFound, icon: AppIcons.cookingPot),
+            ],
+          ),
+          _ => const SizedBox.shrink(),
+        },
+      ),
+    );
+  }
+}
+
+class _Cooking extends HookConsumerWidget {
+  const _Cooking({required this.detail, required this.servings, required this.close, required this.onDone});
+
+  final RecipeDetail detail;
+  final int? servings;
+  final Widget close;
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.recipes;
+    final c = context.appColors;
+    final recipe = detail.recipe;
+    final servings = this.servings ?? recipe.servings;
+    final scale = servings / recipe.servings;
+    final pages = detail.steps.length + 1;
+    final controller = usePageController();
+    final page = useState(0);
+    final countdown = useCountdown();
+    final timer = page.value == 0 ? null : findTimer(detail.steps[page.value - 1].text);
+
+    void go(int index) {
+      countdown.stop();
+      final duration = context.reduceMotion ? Duration.zero : MotionConfig.page;
+      if (duration == Duration.zero) {
+        controller.jumpToPage(index);
+      } else {
+        controller.animateToPage(index, duration: duration, curve: MotionConfig.curve);
+      }
+    }
+
+    Future<void> finish() async {
+      final rating = await showAppSheet<int?>(
+        context,
+        title: t.cooking.rateTitle,
+        builder: (sheet) => RatingSheet(onSave: (value) => Navigator.of(sheet).pop(value ?? 0)),
+      );
+      if (rating == null) return;
+      await ref.read(recipesRepositoryProvider.notifier).logCooked(recipe.id!, rating: rating == 0 ? null : rating);
+      onDone();
+    }
+
+    final left = countdown.left;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Gap(AppSpacing.md),
+          Row(
+            children: [
+              close,
+              const Gap(AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(recipe.title, style: context.typo.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(
+                      page.value == 0
+                          ? "${t.ingredients} · ${t.servings(n: servings)}"
+                          : "${t.cooking.stepOf(current: page.value, total: detail.steps.length)} · ${t.servings(n: servings)}",
+                      style: context.typo.secondary,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const Gap(AppSpacing.lg),
+          Expanded(
+            child: PageView(
+              controller: controller,
+              onPageChanged: (index) {
+                countdown.stop();
+                page.value = index;
+              },
+              children: [
+                ListView(
+                  children: [
+                    for (final item in detail.ingredients)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text:
+                                    "${formatQuantity(item.quantity == null ? null : item.quantity! * scale, item.unit)} ",
+                                style: context.typo.cookingStep.copyWith(color: c.clay),
+                              ),
+                              TextSpan(text: item.name),
+                            ],
+                          ),
+                          style: context.typo.cookingStep,
+                        ),
+                      ),
+                  ],
+                ),
+                for (final step in detail.steps)
+                  SingleChildScrollView(child: Text(step.text, style: context.typo.cookingStep)),
+              ],
+            ),
+          ),
+          if (timer != null) ...[
+            AppButton(
+              label: switch (left) {
+                null => "${t.cooking.startTimer} · ${_clock(timer)}",
+                Duration.zero => t.cooking.timerDone,
+                final left => "${_clock(left)} · ${t.cooking.stopTimer}",
+              },
+              icon: AppIcons.timer,
+              variant: AppButtonVariant.soft,
+              expand: true,
+              onPressed: left == null ? () => countdown.start(timer) : countdown.stop,
+            ),
+            const Gap(AppSpacing.sm),
+          ],
+          Row(
+            children: [
+              if (page.value > 0) ...[
+                Expanded(
+                  child: AppButton(
+                    label: t.cooking.previous,
+                    variant: AppButtonVariant.outlined,
+                    onPressed: () => go(page.value - 1),
+                  ),
+                ),
+                const Gap(AppSpacing.sm),
+              ],
+              Expanded(
+                flex: 2,
+                child: page.value < pages - 1
+                    ? AppButton(label: t.cooking.next, onPressed: () => go(page.value + 1))
+                    : AppButton(label: t.cooking.finish, onPressed: () => unawaited(finish())),
+              ),
+            ],
+          ),
+          const Gap(AppSpacing.lg),
+        ],
+      ),
+    );
+  }
+
+  static String _clock(Duration duration) {
+    final minutes = duration.inMinutes;
+    final seconds = (duration.inSeconds % Duration.secondsPerMinute).toString().padLeft(2, "0");
+    return "$minutes:$seconds";
+  }
+}

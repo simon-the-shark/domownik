@@ -1,5 +1,5 @@
-// Used by the features (HANDOFF steps 5+). Remove this line once something imports it.
-// ignore_for_file: unused-files, unused-code
+// `badge` is for the Dziś screen (deadline and medicine urgency, HANDOFF steps 5+). Remove once it is passed.
+// ignore_for_file: unnecessary-nullable
 import "package:flutter/widgets.dart";
 import "package:gap/gap.dart";
 

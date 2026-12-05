@@ -16,6 +16,7 @@ import "../../../providers/household_provider.dart";
 import "../../../providers/shopping_list_writer.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/parse_quantity_line.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_screen.dart";
@@ -28,7 +29,6 @@ import "../api/shopping_repository.dart";
 import "../models/shopping_group.dart";
 import "../providers/selected_store_provider.dart";
 import "../providers/shopping_list_provider.dart";
-import "../utils/parse_quick_item.dart";
 import "../utils/section_name.dart";
 import "../widgets/shopping_item_row.dart";
 import "../widgets/shopping_item_sheet.dart";
@@ -60,7 +60,7 @@ class ShoppingScreen extends HookConsumerWidget {
     }
 
     void addQuick(String text) {
-      final item = parseQuickItem(text);
+      final item = parseQuantityLine(text);
       if (item == null) return;
       quickAdd.clear();
       quickAddFocus.requestFocus();

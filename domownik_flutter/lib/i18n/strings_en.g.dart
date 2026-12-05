@@ -45,6 +45,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$expenses$en expenses = _Translations$expenses$en._(_root);
 	@override late final _Translations$more$en more = _Translations$more$en._(_root);
 	@override late final _Translations$onboarding$en onboarding = _Translations$onboarding$en._(_root);
+	@override late final _Translations$recipes$en recipes = _Translations$recipes$en._(_root);
 	@override late final _Translations$shopping$en shopping = _Translations$shopping$en._(_root);
 	@override late final _Translations$today$en today = _Translations$today$en._(_root);
 }
@@ -158,6 +159,60 @@ class _Translations$onboarding$en extends Translations$onboarding$pl {
 	@override late final _Translations$onboarding$ratio$en ratio = _Translations$onboarding$ratio$en._(_root);
 }
 
+// Path: recipes
+class _Translations$recipes$en extends Translations$recipes$pl {
+	_Translations$recipes$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Recipes';
+	@override String get searchHint => 'Search by name, ingredient or tag';
+	@override String get favorites => 'Favourites';
+	@override String get add => 'Add recipe';
+	@override String get empty => 'No recipes yet. Add the first one and send its ingredients to the list in one tap.';
+	@override String get noResults => 'Nothing matches your search.';
+	@override String minutes({required Object n}) => '${n} min';
+	@override String servings({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} serving',
+		other: '${n} servings',
+	);
+	@override String cooked({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'cooked once',
+		other: 'cooked ${n} times',
+	);
+	@override String lastCooked({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		zero: 'last today',
+		one: 'last yesterday',
+		other: 'last ${n} days ago',
+	);
+	@override String get neverCooked => 'not cooked yet';
+	@override String get ingredients => 'Ingredients';
+	@override String get steps => 'Steps';
+	@override String get notes => 'Note';
+	@override String get ratings => 'Ratings';
+	@override String rating({required Object name, required Object rating}) => '${name} ${rating}/5';
+	@override String get onList => 'on the list';
+	@override String get missing => 'missing';
+	@override String get markMissingHint => 'Tap an ingredient you don\'t have at home.';
+	@override String addMissing({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Add ${n} missing item to the list',
+		other: 'Add ${n} missing items to the list',
+	);
+	@override String addedToList({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Added ${n} ingredient to the list',
+		other: 'Added ${n} ingredients to the list',
+	);
+	@override String get cook => 'Cook';
+	@override String get favorite => 'Add to favourites';
+	@override String get unfavorite => 'Remove from favourites';
+	@override String get lessServings => 'Fewer servings';
+	@override String get moreServings => 'More servings';
+	@override String get notFound => 'This recipe no longer exists.';
+	@override late final _Translations$recipes$edit$en edit = _Translations$recipes$edit$en._(_root);
+	@override late final _Translations$recipes$cooking$en cooking = _Translations$recipes$cooking$en._(_root);
+}
+
 // Path: shopping
 class _Translations$shopping$en extends Translations$shopping$pl {
 	_Translations$shopping$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -203,6 +258,7 @@ class _Translations$today$en extends Translations$today$pl {
 
 	// Translations
 	@override String get title => 'Today';
+	@override late final _Translations$today$modules$en modules = _Translations$today$modules$en._(_root);
 }
 
 // Path: common.tabs
@@ -312,6 +368,55 @@ class _Translations$onboarding$ratio$en extends Translations$onboarding$ratio$pl
 	@override String get hint => 'Category and single-expense exceptions are set with the expenses.';
 }
 
+// Path: recipes.edit
+class _Translations$recipes$edit$en extends Translations$recipes$edit$pl {
+	_Translations$recipes$edit$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get newTitle => 'New recipe';
+	@override String get editTitle => 'Edit recipe';
+	@override String get titleLabel => 'Name';
+	@override String get titleHint => 'e.g. Sour rye soup';
+	@override String get servingsLabel => 'Servings';
+	@override String get minutesLabel => 'Time (min)';
+	@override String get sourceLabel => 'Source';
+	@override String get sourceHint => 'e.g. from mum, a website';
+	@override String get sourceUrlLabel => 'Link';
+	@override String get tagsLabel => 'Tags';
+	@override String get tagsHint => 'dinner, quick, Thermomix';
+	@override String get ingredientsLabel => 'Ingredients, one per line';
+	@override String get ingredientsHint => '300 g white sausage\n2 onions\nSauce:\n1 tbsp honey';
+	@override String get stepsLabel => 'Steps, one per line';
+	@override String get stepsHint => 'Fry the onion in butter.\nAdd water and simmer for 20 minutes.';
+	@override String get notesLabel => 'Note';
+	@override String get notesHint => 'e.g. use less salt';
+	@override String get deleteRecipe => 'Delete recipe';
+}
+
+// Path: recipes.cooking
+class _Translations$recipes$cooking$en extends Translations$recipes$cooking$pl {
+	_Translations$recipes$cooking$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String stepOf({required Object current, required Object total}) => 'Step ${current} of ${total}';
+	@override String get next => 'Next';
+	@override String get previous => 'Back';
+	@override String get startTimer => 'Start timer';
+	@override String get stopTimer => 'Stop';
+	@override String get timerDone => 'Time\'s up';
+	@override String get finish => 'Done, rate the dish';
+	@override String get rateTitle => 'How was it?';
+	@override String rateStar({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} star',
+		other: '${n} stars',
+	);
+	@override String get saveCooked => 'Save that we cooked it';
+}
+
 // Path: shopping.sources
 class _Translations$shopping$sources$en extends Translations$shopping$sources$pl {
 	_Translations$shopping$sources$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -375,6 +480,17 @@ class _Translations$shopping$item$en extends Translations$shopping$item$pl {
 	@override String get unitLabel => 'Unit';
 	@override String get sectionLabel => 'Section';
 	@override String addedBy({required Object name}) => 'Added by ${name}';
+}
+
+// Path: today.modules
+class _Translations$today$modules$en extends Translations$today$modules$pl {
+	_Translations$today$modules$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get recipes => 'Recipes';
+	@override String get recipesStatus => 'Your recipe base';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -467,6 +583,61 @@ extension on TranslationsEn {
 			'onboarding.ratio.title' => 'How do you split shared expenses?',
 			'onboarding.ratio.subtitle' => 'The first number is your share. You can change it later from a chosen month.',
 			'onboarding.ratio.hint' => 'Category and single-expense exceptions are set with the expenses.',
+			'recipes.title' => 'Recipes',
+			'recipes.searchHint' => 'Search by name, ingredient or tag',
+			'recipes.favorites' => 'Favourites',
+			'recipes.add' => 'Add recipe',
+			'recipes.empty' => 'No recipes yet. Add the first one and send its ingredients to the list in one tap.',
+			'recipes.noResults' => 'Nothing matches your search.',
+			'recipes.minutes' => ({required Object n}) => '${n} min',
+			'recipes.servings' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} serving', other: '${n} servings', ), 
+			'recipes.cooked' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'cooked once', other: 'cooked ${n} times', ), 
+			'recipes.lastCooked' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'last today', one: 'last yesterday', other: 'last ${n} days ago', ), 
+			'recipes.neverCooked' => 'not cooked yet',
+			'recipes.ingredients' => 'Ingredients',
+			'recipes.steps' => 'Steps',
+			'recipes.notes' => 'Note',
+			'recipes.ratings' => 'Ratings',
+			'recipes.rating' => ({required Object name, required Object rating}) => '${name} ${rating}/5',
+			'recipes.onList' => 'on the list',
+			'recipes.missing' => 'missing',
+			'recipes.markMissingHint' => 'Tap an ingredient you don\'t have at home.',
+			'recipes.addMissing' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Add ${n} missing item to the list', other: 'Add ${n} missing items to the list', ), 
+			'recipes.addedToList' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Added ${n} ingredient to the list', other: 'Added ${n} ingredients to the list', ), 
+			'recipes.cook' => 'Cook',
+			'recipes.favorite' => 'Add to favourites',
+			'recipes.unfavorite' => 'Remove from favourites',
+			'recipes.lessServings' => 'Fewer servings',
+			'recipes.moreServings' => 'More servings',
+			'recipes.notFound' => 'This recipe no longer exists.',
+			'recipes.edit.newTitle' => 'New recipe',
+			'recipes.edit.editTitle' => 'Edit recipe',
+			'recipes.edit.titleLabel' => 'Name',
+			'recipes.edit.titleHint' => 'e.g. Sour rye soup',
+			'recipes.edit.servingsLabel' => 'Servings',
+			'recipes.edit.minutesLabel' => 'Time (min)',
+			'recipes.edit.sourceLabel' => 'Source',
+			'recipes.edit.sourceHint' => 'e.g. from mum, a website',
+			'recipes.edit.sourceUrlLabel' => 'Link',
+			'recipes.edit.tagsLabel' => 'Tags',
+			'recipes.edit.tagsHint' => 'dinner, quick, Thermomix',
+			'recipes.edit.ingredientsLabel' => 'Ingredients, one per line',
+			'recipes.edit.ingredientsHint' => '300 g white sausage\n2 onions\nSauce:\n1 tbsp honey',
+			'recipes.edit.stepsLabel' => 'Steps, one per line',
+			'recipes.edit.stepsHint' => 'Fry the onion in butter.\nAdd water and simmer for 20 minutes.',
+			'recipes.edit.notesLabel' => 'Note',
+			'recipes.edit.notesHint' => 'e.g. use less salt',
+			'recipes.edit.deleteRecipe' => 'Delete recipe',
+			'recipes.cooking.stepOf' => ({required Object current, required Object total}) => 'Step ${current} of ${total}',
+			'recipes.cooking.next' => 'Next',
+			'recipes.cooking.previous' => 'Back',
+			'recipes.cooking.startTimer' => 'Start timer',
+			'recipes.cooking.stopTimer' => 'Stop',
+			'recipes.cooking.timerDone' => 'Time\'s up',
+			'recipes.cooking.finish' => 'Done, rate the dish',
+			'recipes.cooking.rateTitle' => 'How was it?',
+			'recipes.cooking.rateStar' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} star', other: '${n} stars', ), 
+			'recipes.cooking.saveCooked' => 'Save that we cooked it',
 			'shopping.title' => 'Shopping list',
 			'shopping.summary' => ({required Object toBuy, required Object checked}) => '${toBuy} to buy · ${checked} checked',
 			'shopping.quickAddHint' => 'Add an item, e.g. 2 l milk',
@@ -512,6 +683,8 @@ extension on TranslationsEn {
 			'shopping.item.sectionLabel' => 'Section',
 			'shopping.item.addedBy' => ({required Object name}) => 'Added by ${name}',
 			'today.title' => 'Today',
+			'today.modules.recipes' => 'Recipes',
+			'today.modules.recipesStatus' => 'Your recipe base',
 			_ => null,
 		};
 	}

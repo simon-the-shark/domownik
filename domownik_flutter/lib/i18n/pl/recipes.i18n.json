@@ -1,0 +1,92 @@
+{
+  "title": "Przepisy",
+  "searchHint": "Szukaj po nazwie, składniku albo tagu",
+  "favorites": "Ulubione",
+  "add": "Dodaj przepis",
+  "empty": "Nie macie jeszcze przepisów. Dodajcie pierwszy, a jego składniki jednym ruchem trafią na listę.",
+  "noResults": "Nic nie pasuje do wyszukiwania.",
+  "minutes": "{n} min",
+  "servings(param=n)": {
+    "one": "{n} porcja",
+    "few": "{n} porcje",
+    "many": "{n} porcji",
+    "other": "{n} porcji"
+  },
+  "cooked(param=n)": {
+    "one": "robiony {n} raz",
+    "few": "robiony {n} razy",
+    "many": "robiony {n} razy",
+    "other": "robiony {n} razy"
+  },
+  "lastCooked(param=n)": {
+    "zero": "ostatnio dziś",
+    "one": "ostatnio wczoraj",
+    "few": "ostatnio {n} dni temu",
+    "many": "ostatnio {n} dni temu",
+    "other": "ostatnio {n} dnia temu"
+  },
+  "neverCooked": "jeszcze nie robiony",
+  "ingredients": "Składniki",
+  "steps": "Kroki",
+  "notes": "Notatka",
+  "ratings": "Oceny",
+  "rating": "{name} {rating}/5",
+  "onList": "na liście",
+  "missing": "brak",
+  "markMissingHint": "Dotknij składnika, którego brakuje w domu.",
+  "addMissing(param=n)": {
+    "one": "Dodaj {n} brakujący do listy",
+    "few": "Dodaj {n} brakujące do listy",
+    "many": "Dodaj {n} brakujących do listy",
+    "other": "Dodaj {n} brakującego do listy"
+  },
+  "addedToList(param=n)": {
+    "one": "Dodano {n} składnik do listy",
+    "few": "Dodano {n} składniki do listy",
+    "many": "Dodano {n} składników do listy",
+    "other": "Dodano {n} składnika do listy"
+  },
+  "cook": "Gotuj",
+  "favorite": "Dodaj do ulubionych",
+  "unfavorite": "Usuń z ulubionych",
+  "lessServings": "Mniej porcji",
+  "moreServings": "Więcej porcji",
+  "notFound": "Tego przepisu już nie ma.",
+  "edit": {
+    "newTitle": "Nowy przepis",
+    "editTitle": "Edytuj przepis",
+    "titleLabel": "Nazwa",
+    "titleHint": "np. Żurek z jajkiem",
+    "servingsLabel": "Porcje",
+    "minutesLabel": "Czas (min)",
+    "sourceLabel": "Źródło",
+    "sourceHint": "np. od mamy, Kwestia Smaku",
+    "sourceUrlLabel": "Link",
+    "tagsLabel": "Tagi",
+    "tagsHint": "obiad, szybkie, Thermomix",
+    "ingredientsLabel": "Składniki, każdy w osobnej linii",
+    "ingredientsHint": "300 g białej kiełbasy\n2 szt. cebuli\nSos:\n1 łyżka miodu",
+    "stepsLabel": "Kroki, każdy w osobnej linii",
+    "stepsHint": "Cebulę podsmaż na maśle.\nZalej wodą i gotuj 20 minut.",
+    "notesLabel": "Notatka",
+    "notesHint": "np. dać mniej soli",
+    "deleteRecipe": "Usuń przepis"
+  },
+  "cooking": {
+    "stepOf": "Krok {current} z {total}",
+    "next": "Dalej",
+    "previous": "Wstecz",
+    "startTimer": "Start minutnika",
+    "stopTimer": "Zatrzymaj",
+    "timerDone": "Czas minął",
+    "finish": "Gotowe, oceń danie",
+    "rateTitle": "Jak wyszło?",
+    "rateStar(param=n)": {
+      "one": "{n} gwiazdka",
+      "few": "{n} gwiazdki",
+      "many": "{n} gwiazdek",
+      "other": "{n} gwiazdki"
+    },
+    "saveCooked": "Zapisz, że gotowaliśmy"
+  }
+}

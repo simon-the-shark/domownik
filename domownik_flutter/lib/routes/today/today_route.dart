@@ -3,10 +3,12 @@ import "package:go_router/go_router.dart";
 
 import "../../features/today/today.dart";
 import "../app_routes.dart";
+import "../recipes/recipes_route.dart";
 
 class TodayRoute extends GoRouteData with $TodayRoute {
   const TodayRoute();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) => const TodayScreen();
+  Widget build(BuildContext context, GoRouterState state) =>
+      TodayScreen(onOpenRecipes: () => const RecipesRoute().go(context));
 }

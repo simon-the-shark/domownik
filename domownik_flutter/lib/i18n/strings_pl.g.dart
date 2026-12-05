@@ -47,6 +47,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$expenses$pl expenses = Translations$expenses$pl.internal(_root);
 	late final Translations$more$pl more = Translations$more$pl.internal(_root);
 	late final Translations$onboarding$pl onboarding = Translations$onboarding$pl.internal(_root);
+	late final Translations$recipes$pl recipes = Translations$recipes$pl.internal(_root);
 	late final Translations$shopping$pl shopping = Translations$shopping$pl.internal(_root);
 	late final Translations$today$pl today = Translations$today$pl.internal(_root);
 }
@@ -257,6 +258,125 @@ class Translations$onboarding$pl {
 	late final Translations$onboarding$ratio$pl ratio = Translations$onboarding$ratio$pl.internal(_root);
 }
 
+// Path: recipes
+class Translations$recipes$pl {
+	Translations$recipes$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Przepisy'
+	String get title => 'Przepisy';
+
+	/// pl: 'Szukaj po nazwie, składniku albo tagu'
+	String get searchHint => 'Szukaj po nazwie, składniku albo tagu';
+
+	/// pl: 'Ulubione'
+	String get favorites => 'Ulubione';
+
+	/// pl: 'Dodaj przepis'
+	String get add => 'Dodaj przepis';
+
+	/// pl: 'Nie macie jeszcze przepisów. Dodajcie pierwszy, a jego składniki jednym ruchem trafią na listę.'
+	String get empty => 'Nie macie jeszcze przepisów. Dodajcie pierwszy, a jego składniki jednym ruchem trafią na listę.';
+
+	/// pl: 'Nic nie pasuje do wyszukiwania.'
+	String get noResults => 'Nic nie pasuje do wyszukiwania.';
+
+	/// pl: '{n} min'
+	String minutes({required Object n}) => '${n} min';
+
+	/// pl: '(one) {{n} porcja} (few) {{n} porcje} (many) {{n} porcji} (other) {{n} porcji}'
+	String servings({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		one: '${n} porcja',
+		few: '${n} porcje',
+		many: '${n} porcji',
+		other: '${n} porcji',
+	);
+
+	/// pl: '(one) {robiony {n} raz} (few) {robiony {n} razy} (many) {robiony {n} razy} (other) {robiony {n} razy}'
+	String cooked({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		one: 'robiony ${n} raz',
+		few: 'robiony ${n} razy',
+		many: 'robiony ${n} razy',
+		other: 'robiony ${n} razy',
+	);
+
+	/// pl: '(zero) {ostatnio dziś} (one) {ostatnio wczoraj} (few) {ostatnio {n} dni temu} (many) {ostatnio {n} dni temu} (other) {ostatnio {n} dnia temu}'
+	String lastCooked({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		zero: 'ostatnio dziś',
+		one: 'ostatnio wczoraj',
+		few: 'ostatnio ${n} dni temu',
+		many: 'ostatnio ${n} dni temu',
+		other: 'ostatnio ${n} dnia temu',
+	);
+
+	/// pl: 'jeszcze nie robiony'
+	String get neverCooked => 'jeszcze nie robiony';
+
+	/// pl: 'Składniki'
+	String get ingredients => 'Składniki';
+
+	/// pl: 'Kroki'
+	String get steps => 'Kroki';
+
+	/// pl: 'Notatka'
+	String get notes => 'Notatka';
+
+	/// pl: 'Oceny'
+	String get ratings => 'Oceny';
+
+	/// pl: '{name} {rating}/5'
+	String rating({required Object name, required Object rating}) => '${name} ${rating}/5';
+
+	/// pl: 'na liście'
+	String get onList => 'na liście';
+
+	/// pl: 'brak'
+	String get missing => 'brak';
+
+	/// pl: 'Dotknij składnika, którego brakuje w domu.'
+	String get markMissingHint => 'Dotknij składnika, którego brakuje w domu.';
+
+	/// pl: '(one) {Dodaj {n} brakujący do listy} (few) {Dodaj {n} brakujące do listy} (many) {Dodaj {n} brakujących do listy} (other) {Dodaj {n} brakującego do listy}'
+	String addMissing({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		one: 'Dodaj ${n} brakujący do listy',
+		few: 'Dodaj ${n} brakujące do listy',
+		many: 'Dodaj ${n} brakujących do listy',
+		other: 'Dodaj ${n} brakującego do listy',
+	);
+
+	/// pl: '(one) {Dodano {n} składnik do listy} (few) {Dodano {n} składniki do listy} (many) {Dodano {n} składników do listy} (other) {Dodano {n} składnika do listy}'
+	String addedToList({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		one: 'Dodano ${n} składnik do listy',
+		few: 'Dodano ${n} składniki do listy',
+		many: 'Dodano ${n} składników do listy',
+		other: 'Dodano ${n} składnika do listy',
+	);
+
+	/// pl: 'Gotuj'
+	String get cook => 'Gotuj';
+
+	/// pl: 'Dodaj do ulubionych'
+	String get favorite => 'Dodaj do ulubionych';
+
+	/// pl: 'Usuń z ulubionych'
+	String get unfavorite => 'Usuń z ulubionych';
+
+	/// pl: 'Mniej porcji'
+	String get lessServings => 'Mniej porcji';
+
+	/// pl: 'Więcej porcji'
+	String get moreServings => 'Więcej porcji';
+
+	/// pl: 'Tego przepisu już nie ma.'
+	String get notFound => 'Tego przepisu już nie ma.';
+
+	late final Translations$recipes$edit$pl edit = Translations$recipes$edit$pl.internal(_root);
+	late final Translations$recipes$cooking$pl cooking = Translations$recipes$cooking$pl.internal(_root);
+}
+
 // Path: shopping
 class Translations$shopping$pl {
 	Translations$shopping$pl.internal(this._root);
@@ -341,6 +461,8 @@ class Translations$today$pl {
 
 	/// pl: 'Dziś'
 	String get title => 'Dziś';
+
+	late final Translations$today$modules$pl modules = Translations$today$modules$pl.internal(_root);
 }
 
 // Path: common.tabs
@@ -520,6 +642,113 @@ class Translations$onboarding$ratio$pl {
 	String get hint => 'Wyjątki dla kategorii i pojedynczych wydatków ustawisz przy wydatkach.';
 }
 
+// Path: recipes.edit
+class Translations$recipes$edit$pl {
+	Translations$recipes$edit$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Nowy przepis'
+	String get newTitle => 'Nowy przepis';
+
+	/// pl: 'Edytuj przepis'
+	String get editTitle => 'Edytuj przepis';
+
+	/// pl: 'Nazwa'
+	String get titleLabel => 'Nazwa';
+
+	/// pl: 'np. Żurek z jajkiem'
+	String get titleHint => 'np. Żurek z jajkiem';
+
+	/// pl: 'Porcje'
+	String get servingsLabel => 'Porcje';
+
+	/// pl: 'Czas (min)'
+	String get minutesLabel => 'Czas (min)';
+
+	/// pl: 'Źródło'
+	String get sourceLabel => 'Źródło';
+
+	/// pl: 'np. od mamy, Kwestia Smaku'
+	String get sourceHint => 'np. od mamy, Kwestia Smaku';
+
+	/// pl: 'Link'
+	String get sourceUrlLabel => 'Link';
+
+	/// pl: 'Tagi'
+	String get tagsLabel => 'Tagi';
+
+	/// pl: 'obiad, szybkie, Thermomix'
+	String get tagsHint => 'obiad, szybkie, Thermomix';
+
+	/// pl: 'Składniki, każdy w osobnej linii'
+	String get ingredientsLabel => 'Składniki, każdy w osobnej linii';
+
+	/// pl: '300 g białej kiełbasy 2 szt. cebuli Sos: 1 łyżka miodu'
+	String get ingredientsHint => '300 g białej kiełbasy\n2 szt. cebuli\nSos:\n1 łyżka miodu';
+
+	/// pl: 'Kroki, każdy w osobnej linii'
+	String get stepsLabel => 'Kroki, każdy w osobnej linii';
+
+	/// pl: 'Cebulę podsmaż na maśle. Zalej wodą i gotuj 20 minut.'
+	String get stepsHint => 'Cebulę podsmaż na maśle.\nZalej wodą i gotuj 20 minut.';
+
+	/// pl: 'Notatka'
+	String get notesLabel => 'Notatka';
+
+	/// pl: 'np. dać mniej soli'
+	String get notesHint => 'np. dać mniej soli';
+
+	/// pl: 'Usuń przepis'
+	String get deleteRecipe => 'Usuń przepis';
+}
+
+// Path: recipes.cooking
+class Translations$recipes$cooking$pl {
+	Translations$recipes$cooking$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Krok {current} z {total}'
+	String stepOf({required Object current, required Object total}) => 'Krok ${current} z ${total}';
+
+	/// pl: 'Dalej'
+	String get next => 'Dalej';
+
+	/// pl: 'Wstecz'
+	String get previous => 'Wstecz';
+
+	/// pl: 'Start minutnika'
+	String get startTimer => 'Start minutnika';
+
+	/// pl: 'Zatrzymaj'
+	String get stopTimer => 'Zatrzymaj';
+
+	/// pl: 'Czas minął'
+	String get timerDone => 'Czas minął';
+
+	/// pl: 'Gotowe, oceń danie'
+	String get finish => 'Gotowe, oceń danie';
+
+	/// pl: 'Jak wyszło?'
+	String get rateTitle => 'Jak wyszło?';
+
+	/// pl: '(one) {{n} gwiazdka} (few) {{n} gwiazdki} (many) {{n} gwiazdek} (other) {{n} gwiazdki}'
+	String rateStar({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		one: '${n} gwiazdka',
+		few: '${n} gwiazdki',
+		many: '${n} gwiazdek',
+		other: '${n} gwiazdki',
+	);
+
+	/// pl: 'Zapisz, że gotowaliśmy'
+	String get saveCooked => 'Zapisz, że gotowaliśmy';
+}
+
 // Path: shopping.sources
 class Translations$shopping$sources$pl {
 	Translations$shopping$sources$pl.internal(this._root);
@@ -643,6 +872,21 @@ class Translations$shopping$item$pl {
 	String addedBy({required Object name}) => 'Dodał(a) ${name}';
 }
 
+// Path: today.modules
+class Translations$today$modules$pl {
+	Translations$today$modules$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Przepisy'
+	String get recipes => 'Przepisy';
+
+	/// pl: 'Baza przepisów'
+	String get recipesStatus => 'Baza przepisów';
+}
+
 /// The flat map containing all translations for locale <pl>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -733,6 +977,61 @@ extension on Translations {
 			'onboarding.ratio.title' => 'Jak dzielicie wspólne wydatki?',
 			'onboarding.ratio.subtitle' => 'Pierwsza liczba to Twój udział. Zmienisz to później od wybranego miesiąca.',
 			'onboarding.ratio.hint' => 'Wyjątki dla kategorii i pojedynczych wydatków ustawisz przy wydatkach.',
+			'recipes.title' => 'Przepisy',
+			'recipes.searchHint' => 'Szukaj po nazwie, składniku albo tagu',
+			'recipes.favorites' => 'Ulubione',
+			'recipes.add' => 'Dodaj przepis',
+			'recipes.empty' => 'Nie macie jeszcze przepisów. Dodajcie pierwszy, a jego składniki jednym ruchem trafią na listę.',
+			'recipes.noResults' => 'Nic nie pasuje do wyszukiwania.',
+			'recipes.minutes' => ({required Object n}) => '${n} min',
+			'recipes.servings' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} porcja', few: '${n} porcje', many: '${n} porcji', other: '${n} porcji', ), 
+			'recipes.cooked' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: 'robiony ${n} raz', few: 'robiony ${n} razy', many: 'robiony ${n} razy', other: 'robiony ${n} razy', ), 
+			'recipes.lastCooked' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, zero: 'ostatnio dziś', one: 'ostatnio wczoraj', few: 'ostatnio ${n} dni temu', many: 'ostatnio ${n} dni temu', other: 'ostatnio ${n} dnia temu', ), 
+			'recipes.neverCooked' => 'jeszcze nie robiony',
+			'recipes.ingredients' => 'Składniki',
+			'recipes.steps' => 'Kroki',
+			'recipes.notes' => 'Notatka',
+			'recipes.ratings' => 'Oceny',
+			'recipes.rating' => ({required Object name, required Object rating}) => '${name} ${rating}/5',
+			'recipes.onList' => 'na liście',
+			'recipes.missing' => 'brak',
+			'recipes.markMissingHint' => 'Dotknij składnika, którego brakuje w domu.',
+			'recipes.addMissing' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: 'Dodaj ${n} brakujący do listy', few: 'Dodaj ${n} brakujące do listy', many: 'Dodaj ${n} brakujących do listy', other: 'Dodaj ${n} brakującego do listy', ), 
+			'recipes.addedToList' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: 'Dodano ${n} składnik do listy', few: 'Dodano ${n} składniki do listy', many: 'Dodano ${n} składników do listy', other: 'Dodano ${n} składnika do listy', ), 
+			'recipes.cook' => 'Gotuj',
+			'recipes.favorite' => 'Dodaj do ulubionych',
+			'recipes.unfavorite' => 'Usuń z ulubionych',
+			'recipes.lessServings' => 'Mniej porcji',
+			'recipes.moreServings' => 'Więcej porcji',
+			'recipes.notFound' => 'Tego przepisu już nie ma.',
+			'recipes.edit.newTitle' => 'Nowy przepis',
+			'recipes.edit.editTitle' => 'Edytuj przepis',
+			'recipes.edit.titleLabel' => 'Nazwa',
+			'recipes.edit.titleHint' => 'np. Żurek z jajkiem',
+			'recipes.edit.servingsLabel' => 'Porcje',
+			'recipes.edit.minutesLabel' => 'Czas (min)',
+			'recipes.edit.sourceLabel' => 'Źródło',
+			'recipes.edit.sourceHint' => 'np. od mamy, Kwestia Smaku',
+			'recipes.edit.sourceUrlLabel' => 'Link',
+			'recipes.edit.tagsLabel' => 'Tagi',
+			'recipes.edit.tagsHint' => 'obiad, szybkie, Thermomix',
+			'recipes.edit.ingredientsLabel' => 'Składniki, każdy w osobnej linii',
+			'recipes.edit.ingredientsHint' => '300 g białej kiełbasy\n2 szt. cebuli\nSos:\n1 łyżka miodu',
+			'recipes.edit.stepsLabel' => 'Kroki, każdy w osobnej linii',
+			'recipes.edit.stepsHint' => 'Cebulę podsmaż na maśle.\nZalej wodą i gotuj 20 minut.',
+			'recipes.edit.notesLabel' => 'Notatka',
+			'recipes.edit.notesHint' => 'np. dać mniej soli',
+			'recipes.edit.deleteRecipe' => 'Usuń przepis',
+			'recipes.cooking.stepOf' => ({required Object current, required Object total}) => 'Krok ${current} z ${total}',
+			'recipes.cooking.next' => 'Dalej',
+			'recipes.cooking.previous' => 'Wstecz',
+			'recipes.cooking.startTimer' => 'Start minutnika',
+			'recipes.cooking.stopTimer' => 'Zatrzymaj',
+			'recipes.cooking.timerDone' => 'Czas minął',
+			'recipes.cooking.finish' => 'Gotowe, oceń danie',
+			'recipes.cooking.rateTitle' => 'Jak wyszło?',
+			'recipes.cooking.rateStar' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} gwiazdka', few: '${n} gwiazdki', many: '${n} gwiazdek', other: '${n} gwiazdki', ), 
+			'recipes.cooking.saveCooked' => 'Zapisz, że gotowaliśmy',
 			'shopping.title' => 'Lista zakupów',
 			'shopping.summary' => ({required Object toBuy, required Object checked}) => '${toBuy} do kupienia · ${checked} odhaczone',
 			'shopping.quickAddHint' => 'Dodaj produkt, np. 2 l mleka',
@@ -778,6 +1077,8 @@ extension on Translations {
 			'shopping.item.sectionLabel' => 'Dział',
 			'shopping.item.addedBy' => ({required Object name}) => 'Dodał(a) ${name}',
 			'today.title' => 'Dziś',
+			'today.modules.recipes' => 'Przepisy',
+			'today.modules.recipesStatus' => 'Baza przepisów',
 			_ => null,
 		};
 	}

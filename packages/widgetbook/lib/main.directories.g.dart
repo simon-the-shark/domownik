@@ -21,6 +21,8 @@ import 'package:domownik_widgetbook/widgets/app_sheet_use_case.dart'
     as _domownik_widgetbook_widgets_app_sheet_use_case;
 import 'package:domownik_widgetbook/widgets/app_tab_bar_use_case.dart'
     as _domownik_widgetbook_widgets_app_tab_bar_use_case;
+import 'package:domownik_widgetbook/widgets/controls_use_cases.dart'
+    as _domownik_widgetbook_widgets_controls_use_cases;
 import 'package:domownik_widgetbook/widgets/layout_use_cases.dart'
     as _domownik_widgetbook_widgets_layout_use_cases;
 import 'package:domownik_widgetbook/widgets/module_tile_use_case.dart'
@@ -66,6 +68,26 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'Default',
             builder: _domownik_widgetbook_widgets_app_checkbox_use_case
                 .buildAppCheckboxUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'AppChip',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder: _domownik_widgetbook_widgets_controls_use_cases
+                .buildAppChipUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'AppIconButton',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder: _domownik_widgetbook_widgets_controls_use_cases
+                .buildAppIconButtonUseCase,
           ),
         ],
       ),
@@ -116,6 +138,16 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'Default',
             builder: _domownik_widgetbook_widgets_layout_use_cases
                 .buildEmptyStateUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'ErrorView',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder: _domownik_widgetbook_widgets_controls_use_cases
+                .buildErrorViewUseCase,
           ),
         ],
       ),

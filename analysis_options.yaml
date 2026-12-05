@@ -20,6 +20,8 @@ plugins:
       - UndoSnackbar
       - AppSegmentedControl
       - TabShell
+      - AppIconButton
+      - AppChip
 
 analyzer:
   exclude:

@@ -40,7 +40,7 @@ final class ShoppingListWriterProvider extends $NotifierProvider<ShoppingListWri
   }
 }
 
-String _$shoppingListWriterHash() => r'da5fc0a316f793f1d8c5ad45698a985aaa9af9ea';
+String _$shoppingListWriterHash() => r'b2a1b8dafc3afb783735f79ff63fcd0e0318294d';
 
 /// Adding to the shared shopping list from any module (recipes, medicine, the list itself).
 

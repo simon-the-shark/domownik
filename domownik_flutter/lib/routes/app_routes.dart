@@ -9,10 +9,18 @@ import "../widgets/tab_shell.dart";
 import "calendar/calendar_route.dart";
 import "expenses/expenses_route.dart";
 import "more/more_route.dart";
+import "recipes/cooking_route.dart";
+import "recipes/recipe_edit_route.dart";
+import "recipes/recipe_new_route.dart";
+import "recipes/recipe_route.dart";
+import "recipes/recipes_route.dart";
 import "shopping/shopping_route.dart";
 import "today/today_route.dart";
 
 part "app_routes.g.dart";
+
+/// The navigator above the tab shell, for full-screen routes (cooking mode) that hide the tab bar.
+final rootNavigatorKey = GlobalKey<NavigatorState>();
 
 // The URL tree. Top-level routes are declared here; child routes live in their own thin files under routes/ and are
 // listed in the `routes:` of their parent's annotation. go_router_builder collects the top-level ones into $appRoutes.
@@ -20,7 +28,28 @@ part "app_routes.g.dart";
 /// The tabs: Dziś, Zakupy, Kalendarz, Wydatki, Więcej, each keeping its own navigation stack.
 @TypedStatefulShellRoute<AppShellRoute>(
   branches: [
-    TypedStatefulShellBranch<TodayBranch>(routes: [TypedGoRoute<TodayRoute>(path: "/")]),
+    TypedStatefulShellBranch<TodayBranch>(
+      routes: [
+        TypedGoRoute<TodayRoute>(
+          path: "/",
+          routes: [
+            TypedGoRoute<RecipesRoute>(
+              path: "recipes",
+              routes: [
+                TypedGoRoute<RecipeNewRoute>(path: "new"),
+                TypedGoRoute<RecipeRoute>(
+                  path: ":id",
+                  routes: [
+                    TypedGoRoute<RecipeEditRoute>(path: "edit"),
+                    TypedGoRoute<CookingRoute>(path: "cook"),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    ),
     TypedStatefulShellBranch<ShoppingBranch>(routes: [TypedGoRoute<ShoppingRoute>(path: "/shopping")]),
     TypedStatefulShellBranch<CalendarBranch>(routes: [TypedGoRoute<CalendarRoute>(path: "/calendar")]),
     TypedStatefulShellBranch<ExpensesBranch>(routes: [TypedGoRoute<ExpensesRoute>(path: "/expenses")]),
