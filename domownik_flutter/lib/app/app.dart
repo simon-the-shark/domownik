@@ -4,6 +4,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../i18n/strings.g.dart";
 import "../providers/settings_provider.dart";
+import "../theme/app_scroll_behavior.dart";
 import "../theme/app_theme.dart";
 
 class App extends ConsumerWidget {
@@ -23,6 +24,7 @@ class App extends ConsumerWidget {
       locale: TranslationProvider.of(context).flutterLocale,
       supportedLocales: AppLocaleUtils.supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      scrollBehavior: const AppScrollBehavior(),
       debugShowCheckedModeBanner: false,
     );
   }

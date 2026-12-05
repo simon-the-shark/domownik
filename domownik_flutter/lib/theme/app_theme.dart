@@ -1,11 +1,51 @@
 import "package:material_ui/material_ui.dart";
 
-/// Base [ThemeData]. Colours, typography and extensions come from docs/design/tokens.json (HANDOFF step 2).
+import "../gen/fonts.gen.dart";
+import "app_colors.dart";
+import "app_page_transitions.dart";
+import "typography.dart";
+
+/// [ThemeData] is only the base: our widgets read colours and text styles from [AppColors] and [AppTypography]
+/// (`context.appColors`, `context.typo`).
 abstract class AppTheme {
-  static ThemeData light() => _base(Brightness.light);
+  static ThemeData light() => _base(Brightness.light, AppColors.light);
 
-  static ThemeData dark() => _base(Brightness.dark);
+  static ThemeData dark() => _base(Brightness.dark, AppColors.dark);
 
-  static ThemeData _base(Brightness brightness) =>
-      ThemeData(brightness: brightness, splashFactory: NoSplash.splashFactory, highlightColor: Colors.transparent);
+  static ThemeData _base(Brightness brightness, AppColors colors) {
+    const transitions = AppPageTransitionsBuilder();
+    final typography = AppTypography.from(colors);
+    return ThemeData(
+      brightness: brightness,
+      fontFamily: FontFamily.onest,
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: Colors.transparent,
+      hoverColor: Colors.transparent,
+      scaffoldBackgroundColor: colors.bg,
+      canvasColor: colors.bg,
+      colorScheme: ColorScheme.fromSeed(seedColor: colors.cobalt, brightness: brightness).copyWith(
+        primary: colors.cobalt,
+        onPrimary: colors.onCobalt,
+        surface: colors.surface,
+        onSurface: colors.ink,
+        error: colors.danger,
+      ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: colors.cobalt,
+        selectionColor: colors.cobaltSoft,
+        selectionHandleColor: colors.cobalt,
+      ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: transitions,
+          TargetPlatform.iOS: transitions,
+          TargetPlatform.macOS: transitions,
+          TargetPlatform.linux: transitions,
+          TargetPlatform.windows: transitions,
+          TargetPlatform.fuchsia: transitions,
+        },
+      ),
+      extensions: [colors, typography],
+    );
+  }
 }
