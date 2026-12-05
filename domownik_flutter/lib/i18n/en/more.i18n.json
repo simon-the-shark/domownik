@@ -11,5 +11,11 @@
   "waitingForPartner": "The other person hasn't joined yet.",
   "signOut": "Sign out",
   "ratio": "Split of shared expenses",
-  "copy": "Copy"
+  "copy": "Copy",
+  "modules": {
+    "recipes": "Recipes",
+    "medicine": "Medicine cabinet",
+    "deadlines": "Deadline safe",
+    "charges": "Recurring charges"
+  }
 }

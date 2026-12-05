@@ -372,6 +372,8 @@ class Translations$more$pl {
 
 	/// pl: 'Kopiuj'
 	String get copy => 'Kopiuj';
+
+	late final Translations$more$modules$pl modules = Translations$more$modules$pl.internal(_root);
 }
 
 // Path: onboarding
@@ -1654,6 +1656,27 @@ class Translations$medicine$history$pl {
 	);
 }
 
+// Path: more.modules
+class Translations$more$modules$pl {
+	Translations$more$modules$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Przepisy'
+	String get recipes => 'Przepisy';
+
+	/// pl: 'Apteczka'
+	String get medicine => 'Apteczka';
+
+	/// pl: 'Sejf terminów'
+	String get deadlines => 'Sejf terminów';
+
+	/// pl: 'Stałe opłaty'
+	String get charges => 'Stałe opłaty';
+}
+
 // Path: onboarding.household
 class Translations$onboarding$household$pl {
 	Translations$onboarding$household$pl.internal(this._root);
@@ -2708,6 +2731,10 @@ extension on Translations {
 			'more.signOut' => 'Wyloguj',
 			'more.ratio' => 'Podział wspólnych wydatków',
 			'more.copy' => 'Kopiuj',
+			'more.modules.recipes' => 'Przepisy',
+			'more.modules.medicine' => 'Apteczka',
+			'more.modules.deadlines' => 'Sejf terminów',
+			'more.modules.charges' => 'Stałe opłaty',
 			'onboarding.title' => 'Onboarding',
 			'onboarding.step' => ({required Object current, required Object count}) => 'Krok ${current} z ${count}',
 			'onboarding.next' => 'Dalej',
@@ -2844,12 +2871,12 @@ extension on Translations {
 			'shopping.sources.recipe' => 'przepis',
 			'shopping.sources.cookidoo' => 'Cookidoo',
 			'shopping.sources.medicine' => 'apteczka',
+			_ => null,
+		} ?? switch (path) {
 			'shopping.sections.vegetables' => 'Warzywa i owoce',
 			'shopping.sections.bakery' => 'Pieczywo',
 			'shopping.sections.dairy' => 'Nabiał',
 			'shopping.sections.meat' => 'Mięso i ryby',
-			_ => null,
-		} ?? switch (path) {
 			'shopping.sections.dry' => 'Produkty suche',
 			'shopping.sections.frozen' => 'Mrożonki',
 			'shopping.sections.drinks' => 'Napoje',

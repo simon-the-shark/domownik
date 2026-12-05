@@ -218,6 +218,7 @@ class _Translations$more$en extends Translations$more$pl {
 	@override String get signOut => 'Sign out';
 	@override String get ratio => 'Split of shared expenses';
 	@override String get copy => 'Copy';
+	@override late final _Translations$more$modules$en modules = _Translations$more$modules$en._(_root);
 }
 
 // Path: onboarding
@@ -894,6 +895,19 @@ class _Translations$medicine$history$en extends Translations$medicine$history$pl
 		one: 'for ${n} day',
 		other: 'for ${n} days',
 	);
+}
+
+// Path: more.modules
+class _Translations$more$modules$en extends Translations$more$modules$pl {
+	_Translations$more$modules$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get recipes => 'Recipes';
+	@override String get medicine => 'Medicine cabinet';
+	@override String get deadlines => 'Deadline safe';
+	@override String get charges => 'Recurring charges';
 }
 
 // Path: onboarding.household
@@ -1644,6 +1658,10 @@ extension on TranslationsEn {
 			'more.signOut' => 'Sign out',
 			'more.ratio' => 'Split of shared expenses',
 			'more.copy' => 'Copy',
+			'more.modules.recipes' => 'Recipes',
+			'more.modules.medicine' => 'Medicine cabinet',
+			'more.modules.deadlines' => 'Deadline safe',
+			'more.modules.charges' => 'Recurring charges',
 			'onboarding.title' => 'Onboarding',
 			'onboarding.step' => ({required Object current, required Object count}) => 'Step ${current} of ${count}',
 			'onboarding.next' => 'Next',
@@ -1780,12 +1798,12 @@ extension on TranslationsEn {
 			'shopping.sources.recipe' => 'recipe',
 			'shopping.sources.cookidoo' => 'Cookidoo',
 			'shopping.sources.medicine' => 'medicine',
+			_ => null,
+		} ?? switch (path) {
 			'shopping.sections.vegetables' => 'Fruit & vegetables',
 			'shopping.sections.bakery' => 'Bakery',
 			'shopping.sections.dairy' => 'Dairy',
 			'shopping.sections.meat' => 'Meat & fish',
-			_ => null,
-		} ?? switch (path) {
 			'shopping.sections.dry' => 'Dry goods',
 			'shopping.sections.frozen' => 'Frozen',
 			'shopping.sections.drinks' => 'Drinks',

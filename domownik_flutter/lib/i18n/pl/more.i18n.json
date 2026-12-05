@@ -11,5 +11,11 @@
   "waitingForPartner": "Druga osoba jeszcze nie dołączyła.",
   "signOut": "Wyloguj",
   "ratio": "Podział wspólnych wydatków",
-  "copy": "Kopiuj"
+  "copy": "Kopiuj",
+  "modules": {
+    "recipes": "Przepisy",
+    "medicine": "Apteczka",
+    "deadlines": "Sejf terminów",
+    "charges": "Stałe opłaty"
+  }
 }
