@@ -8,6 +8,7 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 
 import "../../../config/motion_config.dart";
 import "../../../config/spacing_config.dart";
+import "../../../hooks/use_keep_screen_on.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
@@ -81,6 +82,7 @@ class _Cooking extends HookConsumerWidget {
     final controller = usePageController();
     final page = useState(0);
     final countdown = useCountdown();
+    useKeepScreenOn();
     final timer = page.value == 0 ? null : findTimer(detail.steps[page.value - 1].text);
 
     void go(int index) {
