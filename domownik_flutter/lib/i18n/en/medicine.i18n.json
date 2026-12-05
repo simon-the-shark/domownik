@@ -1,0 +1,98 @@
+{
+  "title": "Medicine cabinet",
+  "subtitleDiabetes": "{name} · diabetes care",
+  "subtitleShared": "Diabetes and other medicines",
+  "tabs": {
+    "diabetes": "Diabetes",
+    "medicines": "Other medicines · {n}"
+  },
+  "add": "Add",
+  "next": {
+    "title": "Next purchase",
+    "detail": "{name}, {day}.",
+    "detailEarliest": "{name}, {day}. You can go to the pharmacy from {earliest}.",
+    "record": "Record purchase",
+    "history": "History for the doctor",
+    "noneTitle": "No purchase planned",
+    "noneHint": "Record a purchase and the app works out when the next one is due."
+  },
+  "prescription": {
+    "ending": "{name}: prescription ends {when}",
+    "ended": "{name}: prescription has ended",
+    "hint": "Book a visit for a new one before {day}",
+    "hintEnded": "Book a visit for a new one"
+  },
+  "supplies": {
+    "title": "Supplies",
+    "empty": "Add insulin, sensors, strips or needles. The app keeps an eye on prescriptions, purchases and batch dates.",
+    "batch": "batch until {date}",
+    "nextPurchase": "purchase {when}",
+    "presets": {
+      "insulin": "Insulin",
+      "sensors": "Sensors",
+      "strips": "Glucose test strips",
+      "lancets": "Lancets",
+      "needles": "Pen needles",
+      "infusionSets": "Infusion sets",
+      "patches": "Patches"
+    }
+  },
+  "medicines": {
+    "searchHint": "Search by name, substance, note",
+    "empty": "The cabinet is empty. Add medicines with their expiry dates and the app reminds you before they expire.",
+    "noResults": "Nothing matches the search.",
+    "expiredTitle": "Expired",
+    "expiredHint": "Expired medicines go to the collection bin at a pharmacy.",
+    "validTitle": "Medicines",
+    "expiresOn": "valid until {date}",
+    "expired": "expired",
+    "runningOut": "Running out",
+    "addedToList": "{name} is on the shopping list"
+  },
+  "sheet": {
+    "newMedicine": "New medicine",
+    "newSupply": "New diabetes supply",
+    "editTitle": "Edit",
+    "kindLabel": "Section",
+    "nameLabel": "Name",
+    "nameHint": "as on the box",
+    "substanceLabel": "Active substance",
+    "substanceHint": "e.g. paracetamol",
+    "strengthLabel": "Form and strength",
+    "strengthHint": "e.g. 500 mg tablets",
+    "quantityLabel": "Quantity",
+    "quantityHint": "e.g. 2 boxes",
+    "locationLabel": "Where",
+    "locationHint": "e.g. fridge, bathroom cabinet",
+    "whoLabel": "For",
+    "notesLabel": "What for, note",
+    "notesHint": "e.g. for fever",
+    "expiresLabel": "Valid until",
+    "batchLabel": "Batch valid until",
+    "prescriptionLabel": "Prescription or order valid until",
+    "earliestLabel": "Next purchase allowed from",
+    "noDosage": "The app never suggests a dosage. Always follow your doctor and the leaflet."
+  },
+  "purchase": {
+    "title": "Record purchase",
+    "itemLabel": "What",
+    "dateLabel": "When",
+    "coverageLabel": "How long it lasts",
+    "months(param=n)": {
+      "one": "{n} month",
+      "other": "{n} months"
+    },
+    "quantityLabel": "How much",
+    "quantityHint": "e.g. 3 boxes",
+    "saved": "Purchase recorded, next one {day}",
+    "noSupplies": "Add a diabetes supply first."
+  },
+  "history": {
+    "title": "Purchase history",
+    "empty": "No purchases yet.",
+    "coverage(param=n)": {
+      "one": "for {n} day",
+      "other": "for {n} days"
+    }
+  }
+}

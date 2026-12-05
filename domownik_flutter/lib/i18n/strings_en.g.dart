@@ -44,6 +44,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$common$en common = _Translations$common$en._(_root);
 	@override late final _Translations$deadlines$en deadlines = _Translations$deadlines$en._(_root);
 	@override late final _Translations$expenses$en expenses = _Translations$expenses$en._(_root);
+	@override late final _Translations$medicine$en medicine = _Translations$medicine$en._(_root);
 	@override late final _Translations$more$en more = _Translations$more$en._(_root);
 	@override late final _Translations$onboarding$en onboarding = _Translations$onboarding$en._(_root);
 	@override late final _Translations$recipes$en recipes = _Translations$recipes$en._(_root);
@@ -162,6 +163,27 @@ class _Translations$expenses$en extends Translations$expenses$pl {
 
 	// Translations
 	@override String get title => 'Expenses';
+}
+
+// Path: medicine
+class _Translations$medicine$en extends Translations$medicine$pl {
+	_Translations$medicine$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Medicine cabinet';
+	@override String subtitleDiabetes({required Object name}) => '${name} · diabetes care';
+	@override String get subtitleShared => 'Diabetes and other medicines';
+	@override late final _Translations$medicine$tabs$en tabs = _Translations$medicine$tabs$en._(_root);
+	@override String get add => 'Add';
+	@override late final _Translations$medicine$next$en next = _Translations$medicine$next$en._(_root);
+	@override late final _Translations$medicine$prescription$en prescription = _Translations$medicine$prescription$en._(_root);
+	@override late final _Translations$medicine$supplies$en supplies = _Translations$medicine$supplies$en._(_root);
+	@override late final _Translations$medicine$medicines$en medicines = _Translations$medicine$medicines$en._(_root);
+	@override late final _Translations$medicine$sheet$en sheet = _Translations$medicine$sheet$en._(_root);
+	@override late final _Translations$medicine$purchase$en purchase = _Translations$medicine$purchase$en._(_root);
+	@override late final _Translations$medicine$history$en history = _Translations$medicine$history$en._(_root);
 }
 
 // Path: more
@@ -554,6 +576,146 @@ class _Translations$deadlines$sheet$en extends Translations$deadlines$sheet$pl {
 	@override String get notesHint => 'e.g. the blue car, policy in the drawer';
 }
 
+// Path: medicine.tabs
+class _Translations$medicine$tabs$en extends Translations$medicine$tabs$pl {
+	_Translations$medicine$tabs$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get diabetes => 'Diabetes';
+	@override String medicines({required Object n}) => 'Other medicines · ${n}';
+}
+
+// Path: medicine.next
+class _Translations$medicine$next$en extends Translations$medicine$next$pl {
+	_Translations$medicine$next$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Next purchase';
+	@override String detail({required Object name, required Object day}) => '${name}, ${day}.';
+	@override String detailEarliest({required Object name, required Object day, required Object earliest}) => '${name}, ${day}. You can go to the pharmacy from ${earliest}.';
+	@override String get record => 'Record purchase';
+	@override String get history => 'History for the doctor';
+	@override String get noneTitle => 'No purchase planned';
+	@override String get noneHint => 'Record a purchase and the app works out when the next one is due.';
+}
+
+// Path: medicine.prescription
+class _Translations$medicine$prescription$en extends Translations$medicine$prescription$pl {
+	_Translations$medicine$prescription$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String ending({required Object name, required Object when}) => '${name}: prescription ends ${when}';
+	@override String ended({required Object name}) => '${name}: prescription has ended';
+	@override String hint({required Object day}) => 'Book a visit for a new one before ${day}';
+	@override String get hintEnded => 'Book a visit for a new one';
+}
+
+// Path: medicine.supplies
+class _Translations$medicine$supplies$en extends Translations$medicine$supplies$pl {
+	_Translations$medicine$supplies$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Supplies';
+	@override String get empty => 'Add insulin, sensors, strips or needles. The app keeps an eye on prescriptions, purchases and batch dates.';
+	@override String batch({required Object date}) => 'batch until ${date}';
+	@override String nextPurchase({required Object when}) => 'purchase ${when}';
+	@override late final _Translations$medicine$supplies$presets$en presets = _Translations$medicine$supplies$presets$en._(_root);
+}
+
+// Path: medicine.medicines
+class _Translations$medicine$medicines$en extends Translations$medicine$medicines$pl {
+	_Translations$medicine$medicines$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get searchHint => 'Search by name, substance, note';
+	@override String get empty => 'The cabinet is empty. Add medicines with their expiry dates and the app reminds you before they expire.';
+	@override String get noResults => 'Nothing matches the search.';
+	@override String get expiredTitle => 'Expired';
+	@override String get expiredHint => 'Expired medicines go to the collection bin at a pharmacy.';
+	@override String get validTitle => 'Medicines';
+	@override String expiresOn({required Object date}) => 'valid until ${date}';
+	@override String get expired => 'expired';
+	@override String get runningOut => 'Running out';
+	@override String addedToList({required Object name}) => '${name} is on the shopping list';
+}
+
+// Path: medicine.sheet
+class _Translations$medicine$sheet$en extends Translations$medicine$sheet$pl {
+	_Translations$medicine$sheet$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get newMedicine => 'New medicine';
+	@override String get newSupply => 'New diabetes supply';
+	@override String get editTitle => 'Edit';
+	@override String get kindLabel => 'Section';
+	@override String get nameLabel => 'Name';
+	@override String get nameHint => 'as on the box';
+	@override String get substanceLabel => 'Active substance';
+	@override String get substanceHint => 'e.g. paracetamol';
+	@override String get strengthLabel => 'Form and strength';
+	@override String get strengthHint => 'e.g. 500 mg tablets';
+	@override String get quantityLabel => 'Quantity';
+	@override String get quantityHint => 'e.g. 2 boxes';
+	@override String get locationLabel => 'Where';
+	@override String get locationHint => 'e.g. fridge, bathroom cabinet';
+	@override String get whoLabel => 'For';
+	@override String get notesLabel => 'What for, note';
+	@override String get notesHint => 'e.g. for fever';
+	@override String get expiresLabel => 'Valid until';
+	@override String get batchLabel => 'Batch valid until';
+	@override String get prescriptionLabel => 'Prescription or order valid until';
+	@override String get earliestLabel => 'Next purchase allowed from';
+	@override String get noDosage => 'The app never suggests a dosage. Always follow your doctor and the leaflet.';
+}
+
+// Path: medicine.purchase
+class _Translations$medicine$purchase$en extends Translations$medicine$purchase$pl {
+	_Translations$medicine$purchase$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Record purchase';
+	@override String get itemLabel => 'What';
+	@override String get dateLabel => 'When';
+	@override String get coverageLabel => 'How long it lasts';
+	@override String months({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} month',
+		other: '${n} months',
+	);
+	@override String get quantityLabel => 'How much';
+	@override String get quantityHint => 'e.g. 3 boxes';
+	@override String saved({required Object day}) => 'Purchase recorded, next one ${day}';
+	@override String get noSupplies => 'Add a diabetes supply first.';
+}
+
+// Path: medicine.history
+class _Translations$medicine$history$en extends Translations$medicine$history$pl {
+	_Translations$medicine$history$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Purchase history';
+	@override String get empty => 'No purchases yet.';
+	@override String coverage({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'for ${n} day',
+		other: 'for ${n} days',
+	);
+}
+
 // Path: onboarding.household
 class _Translations$onboarding$household$en extends Translations$onboarding$household$pl {
 	_Translations$onboarding$household$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -760,6 +922,13 @@ class _Translations$today$modules$en extends Translations$today$modules$pl {
 	@override String get recipesStatus => 'Your recipe base';
 	@override String get deadlines => 'Deadlines';
 	@override String get deadlinesEmpty => 'Nothing in the safe';
+	@override String get medicine => 'Medicine cabinet';
+	@override String get medicineEmpty => 'Medicines and diabetes supplies';
+	@override String medicineNext({required Object name, required Object when}) => '${name}: purchase ${when}';
+	@override String medicineExpired({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} expired',
+		other: '${n} expired',
+	);
 }
 
 // Path: calendar.tasks.repeat
@@ -815,6 +984,22 @@ class _Translations$calendar$tasks$sheet$en extends Translations$calendar$tasks$
 	@override String get listLabel => 'List';
 	@override String get moveToShared => 'Move to shared';
 	@override String get reopen => 'Reopen';
+}
+
+// Path: medicine.supplies.presets
+class _Translations$medicine$supplies$presets$en extends Translations$medicine$supplies$presets$pl {
+	_Translations$medicine$supplies$presets$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get insulin => 'Insulin';
+	@override String get sensors => 'Sensors';
+	@override String get strips => 'Glucose test strips';
+	@override String get lancets => 'Lancets';
+	@override String get needles => 'Pen needles';
+	@override String get infusionSets => 'Infusion sets';
+	@override String get patches => 'Patches';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -1029,6 +1214,78 @@ extension on TranslationsEn {
 			'deadlines.sheet.notesLabel' => 'Note',
 			'deadlines.sheet.notesHint' => 'e.g. the blue car, policy in the drawer',
 			'expenses.title' => 'Expenses',
+			'medicine.title' => 'Medicine cabinet',
+			'medicine.subtitleDiabetes' => ({required Object name}) => '${name} · diabetes care',
+			'medicine.subtitleShared' => 'Diabetes and other medicines',
+			'medicine.tabs.diabetes' => 'Diabetes',
+			'medicine.tabs.medicines' => ({required Object n}) => 'Other medicines · ${n}',
+			'medicine.add' => 'Add',
+			'medicine.next.title' => 'Next purchase',
+			'medicine.next.detail' => ({required Object name, required Object day}) => '${name}, ${day}.',
+			'medicine.next.detailEarliest' => ({required Object name, required Object day, required Object earliest}) => '${name}, ${day}. You can go to the pharmacy from ${earliest}.',
+			'medicine.next.record' => 'Record purchase',
+			'medicine.next.history' => 'History for the doctor',
+			'medicine.next.noneTitle' => 'No purchase planned',
+			'medicine.next.noneHint' => 'Record a purchase and the app works out when the next one is due.',
+			'medicine.prescription.ending' => ({required Object name, required Object when}) => '${name}: prescription ends ${when}',
+			'medicine.prescription.ended' => ({required Object name}) => '${name}: prescription has ended',
+			'medicine.prescription.hint' => ({required Object day}) => 'Book a visit for a new one before ${day}',
+			'medicine.prescription.hintEnded' => 'Book a visit for a new one',
+			'medicine.supplies.title' => 'Supplies',
+			'medicine.supplies.empty' => 'Add insulin, sensors, strips or needles. The app keeps an eye on prescriptions, purchases and batch dates.',
+			'medicine.supplies.batch' => ({required Object date}) => 'batch until ${date}',
+			'medicine.supplies.nextPurchase' => ({required Object when}) => 'purchase ${when}',
+			'medicine.supplies.presets.insulin' => 'Insulin',
+			'medicine.supplies.presets.sensors' => 'Sensors',
+			'medicine.supplies.presets.strips' => 'Glucose test strips',
+			'medicine.supplies.presets.lancets' => 'Lancets',
+			'medicine.supplies.presets.needles' => 'Pen needles',
+			'medicine.supplies.presets.infusionSets' => 'Infusion sets',
+			'medicine.supplies.presets.patches' => 'Patches',
+			'medicine.medicines.searchHint' => 'Search by name, substance, note',
+			'medicine.medicines.empty' => 'The cabinet is empty. Add medicines with their expiry dates and the app reminds you before they expire.',
+			'medicine.medicines.noResults' => 'Nothing matches the search.',
+			'medicine.medicines.expiredTitle' => 'Expired',
+			'medicine.medicines.expiredHint' => 'Expired medicines go to the collection bin at a pharmacy.',
+			'medicine.medicines.validTitle' => 'Medicines',
+			'medicine.medicines.expiresOn' => ({required Object date}) => 'valid until ${date}',
+			'medicine.medicines.expired' => 'expired',
+			'medicine.medicines.runningOut' => 'Running out',
+			'medicine.medicines.addedToList' => ({required Object name}) => '${name} is on the shopping list',
+			'medicine.sheet.newMedicine' => 'New medicine',
+			'medicine.sheet.newSupply' => 'New diabetes supply',
+			'medicine.sheet.editTitle' => 'Edit',
+			'medicine.sheet.kindLabel' => 'Section',
+			'medicine.sheet.nameLabel' => 'Name',
+			'medicine.sheet.nameHint' => 'as on the box',
+			'medicine.sheet.substanceLabel' => 'Active substance',
+			'medicine.sheet.substanceHint' => 'e.g. paracetamol',
+			'medicine.sheet.strengthLabel' => 'Form and strength',
+			'medicine.sheet.strengthHint' => 'e.g. 500 mg tablets',
+			'medicine.sheet.quantityLabel' => 'Quantity',
+			'medicine.sheet.quantityHint' => 'e.g. 2 boxes',
+			'medicine.sheet.locationLabel' => 'Where',
+			'medicine.sheet.locationHint' => 'e.g. fridge, bathroom cabinet',
+			'medicine.sheet.whoLabel' => 'For',
+			'medicine.sheet.notesLabel' => 'What for, note',
+			'medicine.sheet.notesHint' => 'e.g. for fever',
+			'medicine.sheet.expiresLabel' => 'Valid until',
+			'medicine.sheet.batchLabel' => 'Batch valid until',
+			'medicine.sheet.prescriptionLabel' => 'Prescription or order valid until',
+			'medicine.sheet.earliestLabel' => 'Next purchase allowed from',
+			'medicine.sheet.noDosage' => 'The app never suggests a dosage. Always follow your doctor and the leaflet.',
+			'medicine.purchase.title' => 'Record purchase',
+			'medicine.purchase.itemLabel' => 'What',
+			'medicine.purchase.dateLabel' => 'When',
+			'medicine.purchase.coverageLabel' => 'How long it lasts',
+			'medicine.purchase.months' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} month', other: '${n} months', ), 
+			'medicine.purchase.quantityLabel' => 'How much',
+			'medicine.purchase.quantityHint' => 'e.g. 3 boxes',
+			'medicine.purchase.saved' => ({required Object day}) => 'Purchase recorded, next one ${day}',
+			'medicine.purchase.noSupplies' => 'Add a diabetes supply first.',
+			'medicine.history.title' => 'Purchase history',
+			'medicine.history.empty' => 'No purchases yet.',
+			'medicine.history.coverage' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'for ${n} day', other: 'for ${n} days', ), 
 			'more.title' => 'More',
 			'more.appearance' => 'Appearance',
 			'more.themeSystem' => 'System',
@@ -1180,6 +1437,10 @@ extension on TranslationsEn {
 			'today.modules.recipesStatus' => 'Your recipe base',
 			'today.modules.deadlines' => 'Deadlines',
 			'today.modules.deadlinesEmpty' => 'Nothing in the safe',
+			'today.modules.medicine' => 'Medicine cabinet',
+			'today.modules.medicineEmpty' => 'Medicines and diabetes supplies',
+			'today.modules.medicineNext' => ({required Object name, required Object when}) => '${name}: purchase ${when}',
+			'today.modules.medicineExpired' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} expired', other: '${n} expired', ), 
 			_ => null,
 		};
 	}

@@ -1,0 +1,245 @@
+import "dart:async";
+
+import "package:clock/clock.dart";
+import "package:domownik_client/domownik_client.dart";
+import "package:flutter/widgets.dart";
+import "package:flutter_hooks/flutter_hooks.dart";
+import "package:gap/gap.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
+import "package:reactive_forms/reactive_forms.dart";
+
+import "../../../config/spacing_config.dart";
+import "../../../hooks/use_form_group.dart";
+import "../../../i18n/strings.g.dart";
+import "../../../models/household_state.dart";
+import "../../../theme/app_icons.dart";
+import "../../../theme/theme_context.dart";
+import "../../../utils/dates.dart";
+import "../../../widgets/app_button.dart";
+import "../../../widgets/app_chip.dart";
+import "../../../widgets/reactive_app_text_field.dart";
+import "../api/medicine_repository.dart";
+import "../models/medicine_form.dart";
+import "optional_date_field.dart";
+
+/// Add or edit a medicine or a diabetes supply. Dosage is never asked for nor suggested.
+class MedicineSheet extends HookConsumerWidget {
+  const MedicineSheet({
+    required this.medicine,
+    required this.kind,
+    required this.household,
+    required this.onDeleted,
+    super.key,
+  });
+
+  final Medicine? medicine;
+
+  /// Section of a new item; an existing one keeps its own.
+  final MedicineKind kind;
+  final HouseholdState? household;
+  final void Function(Medicine medicine, List<MedicinePurchase> purchases) onDeleted;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.medicine.sheet;
+    final medicine = this.medicine;
+    final form = MedicineFormForm(
+      useFormGroup(
+        () => MedicineFormForm.formElements(
+          MedicineForm(
+            name: medicine?.name ?? "",
+            substance: medicine?.substance ?? "",
+            strength: medicine?.strength ?? "",
+            quantity: medicine?.quantity ?? "",
+            location: medicine?.location ?? "",
+            notes: medicine?.notes ?? "",
+          ),
+        ),
+      ),
+      null,
+      null,
+    );
+    final kind = useState(medicine?.kind ?? this.kind);
+    final whose = useState<UuidValue?>(medicine?.memberId ?? (medicine == null ? household?.me?.id : null));
+    DateTime? read(DateTime? stored) => stored == null ? null : readDay(stored);
+    final expires = useState(read(medicine?.expiresOn));
+    final prescription = useState(read(medicine?.prescriptionExpiresOn));
+    final earliest = useState(read(medicine?.earliestPurchaseOn));
+    final repository = ref.read(medicineRepositoryProvider.notifier);
+    final diabetes = kind.value == MedicineKind.diabetes;
+
+    String? text(String value) => value.trim().isEmpty ? null : value.trim();
+    DateTime? store(DateTime? day) => day == null ? null : storeDay(day);
+
+    void save() {
+      if (!form.form.valid) {
+        form.form.markAllAsTouched();
+        return;
+      }
+      final model = form.model;
+      final row = (medicine ?? Medicine(name: "", kind: kind.value, createdAt: clock.now().toUtc())).copyWith(
+        name: model.name.trim(),
+        kind: kind.value,
+        substance: text(model.substance),
+        strength: text(model.strength),
+        quantity: text(model.quantity),
+        location: text(model.location),
+        notes: text(model.notes),
+        memberId: whose.value,
+        expiresOn: store(expires.value),
+        prescriptionExpiresOn: diabetes ? store(prescription.value) : null,
+        earliestPurchaseOn: diabetes ? store(earliest.value) : null,
+      );
+      unawaited(repository.save(row));
+      Navigator.of(context).pop();
+    }
+
+    final presets = context.t.medicine.supplies.presets;
+    final me = household?.me;
+    final partner = household?.partner;
+    return SingleChildScrollView(
+      child: ReactiveForm(
+        formGroup: form.form,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(t.kindLabel, style: context.typo.secondary),
+            const Gap(AppSpacing.xs),
+            Wrap(
+              spacing: AppSpacing.xs,
+              children: [
+                AppChip(
+                  label: context.t.medicine.tabs.diabetes,
+                  icon: AppIcons.drop,
+                  selected: diabetes,
+                  onTap: () => kind.value = MedicineKind.diabetes,
+                ),
+                AppChip(
+                  label: context.t.medicine.medicines.validTitle,
+                  icon: AppIcons.pill,
+                  selected: !diabetes,
+                  onTap: () => kind.value = MedicineKind.medicine,
+                ),
+              ],
+            ),
+            const Gap(AppSpacing.md),
+            ReactiveAppTextField<String>(formControl: form.nameControl, label: t.nameLabel, hint: t.nameHint),
+            if (diabetes && medicine == null) ...[
+              const Gap(AppSpacing.xs),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  for (final name in [
+                    presets.insulin,
+                    presets.sensors,
+                    presets.strips,
+                    presets.lancets,
+                    presets.needles,
+                    presets.infusionSets,
+                    presets.patches,
+                  ])
+                    AppChip(label: name, selected: false, onTap: () => form.nameControl.value = name),
+                ],
+              ),
+            ],
+            if (!diabetes) ...[
+              const Gap(AppSpacing.md),
+              ReactiveAppTextField<String>(
+                formControl: form.substanceControl,
+                label: t.substanceLabel,
+                hint: t.substanceHint,
+              ),
+              const Gap(AppSpacing.md),
+              ReactiveAppTextField<String>(
+                formControl: form.strengthControl,
+                label: t.strengthLabel,
+                hint: t.strengthHint,
+              ),
+            ],
+            const Gap(AppSpacing.md),
+            ReactiveAppTextField<String>(
+              formControl: form.quantityControl,
+              label: t.quantityLabel,
+              hint: t.quantityHint,
+            ),
+            const Gap(AppSpacing.md),
+            ReactiveAppTextField<String>(
+              formControl: form.locationControl,
+              label: t.locationLabel,
+              hint: t.locationHint,
+            ),
+            const Gap(AppSpacing.md),
+            OptionalDateField(
+              label: diabetes ? t.batchLabel : t.expiresLabel,
+              value: expires.value,
+              onChanged: (day) => expires.value = day,
+            ),
+            if (diabetes) ...[
+              const Gap(AppSpacing.md),
+              OptionalDateField(
+                label: t.prescriptionLabel,
+                value: prescription.value,
+                onChanged: (day) => prescription.value = day,
+              ),
+              const Gap(AppSpacing.md),
+              OptionalDateField(
+                label: t.earliestLabel,
+                value: earliest.value,
+                onChanged: (day) => earliest.value = day,
+              ),
+            ],
+            const Gap(AppSpacing.md),
+            Text(t.whoLabel, style: context.typo.secondary),
+            const Gap(AppSpacing.xs),
+            Wrap(
+              spacing: AppSpacing.xs,
+              children: [
+                AppChip(
+                  label: context.t.common.shared,
+                  icon: AppIcons.users,
+                  selected: whose.value == null,
+                  onTap: () => whose.value = null,
+                ),
+                if (me != null)
+                  AppChip(label: me.name, selected: whose.value == me.id, onTap: () => whose.value = me.id),
+                if (partner != null)
+                  AppChip(
+                    label: partner.name,
+                    selected: whose.value == partner.id,
+                    onTap: () => whose.value = partner.id,
+                  ),
+              ],
+            ),
+            const Gap(AppSpacing.md),
+            ReactiveAppTextField<String>(
+              formControl: form.notesControl,
+              label: t.notesLabel,
+              hint: t.notesHint,
+              maxLines: 3,
+              minLines: 1,
+            ),
+            const Gap(AppSpacing.sm),
+            Text(t.noDosage, style: context.typo.caption.copyWith(color: context.appColors.inkMuted)),
+            const Gap(AppSpacing.lg),
+            AppButton(label: context.t.common.save, expand: true, onPressed: save),
+            if (medicine != null) ...[
+              const Gap(AppSpacing.sm),
+              AppButton(
+                label: context.t.common.delete,
+                icon: AppIcons.trash,
+                variant: AppButtonVariant.text,
+                expand: true,
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  unawaited(repository.delete(medicine).then((purchases) => onDeleted(medicine, purchases)));
+                },
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

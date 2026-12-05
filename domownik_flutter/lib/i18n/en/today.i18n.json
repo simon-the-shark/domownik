@@ -4,6 +4,13 @@
     "recipes": "Recipes",
     "recipesStatus": "Your recipe base",
     "deadlines": "Deadlines",
-    "deadlinesEmpty": "Nothing in the safe"
+    "deadlinesEmpty": "Nothing in the safe",
+    "medicine": "Medicine cabinet",
+    "medicineEmpty": "Medicines and diabetes supplies",
+    "medicineNext": "{name}: purchase {when}",
+    "medicineExpired(param=n)": {
+      "one": "{n} expired",
+      "other": "{n} expired"
+    }
   }
 }

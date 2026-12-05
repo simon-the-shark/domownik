@@ -9,6 +9,7 @@ import "../widgets/tab_shell.dart";
 import "calendar/calendar_route.dart";
 import "deadlines/deadlines_route.dart";
 import "expenses/expenses_route.dart";
+import "medicine/medicine_route.dart";
 import "more/more_route.dart";
 import "recipes/cooking_route.dart";
 import "recipes/recipe_edit_route.dart";
@@ -35,6 +36,7 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
           path: "/",
           routes: [
             TypedGoRoute<DeadlinesRoute>(path: "deadlines"),
+            TypedGoRoute<MedicineRoute>(path: "medicine"),
             TypedGoRoute<RecipesRoute>(
               path: "recipes",
               routes: [

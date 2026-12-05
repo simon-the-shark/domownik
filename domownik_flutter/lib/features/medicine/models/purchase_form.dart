@@ -1,0 +1,12 @@
+import "package:freezed_annotation/freezed_annotation.dart";
+import "package:reactive_forms_annotations/reactive_forms_annotations.dart";
+
+part "purchase_form.freezed.dart";
+part "purchase_form.gform.dart";
+
+/// How much was bought; the item, day and coverage are picked with chips.
+@freezed
+@Rf()
+abstract class PurchaseForm with _$PurchaseForm {
+  const factory PurchaseForm({@RfControl<String>() @Default("") String quantity}) = _PurchaseForm;
+}

@@ -4,6 +4,15 @@
     "recipes": "Przepisy",
     "recipesStatus": "Baza przepisów",
     "deadlines": "Terminy",
-    "deadlinesEmpty": "Nic w sejfie"
+    "deadlinesEmpty": "Nic w sejfie",
+    "medicine": "Apteczka",
+    "medicineEmpty": "Leki i sprzęt cukrzycowy",
+    "medicineNext": "{name}: wykup {when}",
+    "medicineExpired(param=n)": {
+      "one": "{n} przeterminowany",
+      "few": "{n} przeterminowane",
+      "many": "{n} przeterminowanych",
+      "other": "{n} przeterminowanego"
+    }
   }
 }

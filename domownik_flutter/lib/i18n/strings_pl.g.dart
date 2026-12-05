@@ -46,6 +46,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$common$pl common = Translations$common$pl.internal(_root);
 	late final Translations$deadlines$pl deadlines = Translations$deadlines$pl.internal(_root);
 	late final Translations$expenses$pl expenses = Translations$expenses$pl.internal(_root);
+	late final Translations$medicine$pl medicine = Translations$medicine$pl.internal(_root);
 	late final Translations$more$pl more = Translations$more$pl.internal(_root);
 	late final Translations$onboarding$pl onboarding = Translations$onboarding$pl.internal(_root);
 	late final Translations$recipes$pl recipes = Translations$recipes$pl.internal(_root);
@@ -270,6 +271,37 @@ class Translations$expenses$pl {
 
 	/// pl: 'Wydatki'
 	String get title => 'Wydatki';
+}
+
+// Path: medicine
+class Translations$medicine$pl {
+	Translations$medicine$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Apteczka'
+	String get title => 'Apteczka';
+
+	/// pl: '{name} · leczenie cukrzycy'
+	String subtitleDiabetes({required Object name}) => '${name} · leczenie cukrzycy';
+
+	/// pl: 'Cukrzyca i pozostałe leki'
+	String get subtitleShared => 'Cukrzyca i pozostałe leki';
+
+	late final Translations$medicine$tabs$pl tabs = Translations$medicine$tabs$pl.internal(_root);
+
+	/// pl: 'Dodaj'
+	String get add => 'Dodaj';
+
+	late final Translations$medicine$next$pl next = Translations$medicine$next$pl.internal(_root);
+	late final Translations$medicine$prescription$pl prescription = Translations$medicine$prescription$pl.internal(_root);
+	late final Translations$medicine$supplies$pl supplies = Translations$medicine$supplies$pl.internal(_root);
+	late final Translations$medicine$medicines$pl medicines = Translations$medicine$medicines$pl.internal(_root);
+	late final Translations$medicine$sheet$pl sheet = Translations$medicine$sheet$pl.internal(_root);
+	late final Translations$medicine$purchase$pl purchase = Translations$medicine$purchase$pl.internal(_root);
+	late final Translations$medicine$history$pl history = Translations$medicine$history$pl.internal(_root);
 }
 
 // Path: more
@@ -984,6 +1016,273 @@ class Translations$deadlines$sheet$pl {
 	String get notesHint => 'np. Skoda, polisa w szufladzie';
 }
 
+// Path: medicine.tabs
+class Translations$medicine$tabs$pl {
+	Translations$medicine$tabs$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Cukrzyca'
+	String get diabetes => 'Cukrzyca';
+
+	/// pl: 'Pozostałe leki · {n}'
+	String medicines({required Object n}) => 'Pozostałe leki · ${n}';
+}
+
+// Path: medicine.next
+class Translations$medicine$next$pl {
+	Translations$medicine$next$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Następny wykup'
+	String get title => 'Następny wykup';
+
+	/// pl: '{name}, {day}.'
+	String detail({required Object name, required Object day}) => '${name}, ${day}.';
+
+	/// pl: '{name}, {day}. Można iść do apteki już od {earliest}.'
+	String detailEarliest({required Object name, required Object day, required Object earliest}) => '${name}, ${day}. Można iść do apteki już od ${earliest}.';
+
+	/// pl: 'Zapisz wykup'
+	String get record => 'Zapisz wykup';
+
+	/// pl: 'Historia dla lekarza'
+	String get history => 'Historia dla lekarza';
+
+	/// pl: 'Brak zaplanowanego wykupu'
+	String get noneTitle => 'Brak zaplanowanego wykupu';
+
+	/// pl: 'Zapisz wykup, a apka wyliczy, kiedy iść po następny.'
+	String get noneHint => 'Zapisz wykup, a apka wyliczy, kiedy iść po następny.';
+}
+
+// Path: medicine.prescription
+class Translations$medicine$prescription$pl {
+	Translations$medicine$prescription$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: '{name}: zlecenie kończy się {when}'
+	String ending({required Object name, required Object when}) => '${name}: zlecenie kończy się ${when}';
+
+	/// pl: '{name}: zlecenie już się skończyło'
+	String ended({required Object name}) => '${name}: zlecenie już się skończyło';
+
+	/// pl: 'Umów wizytę po nowe przed {day}'
+	String hint({required Object day}) => 'Umów wizytę po nowe przed ${day}';
+
+	/// pl: 'Umów wizytę po nowe'
+	String get hintEnded => 'Umów wizytę po nowe';
+}
+
+// Path: medicine.supplies
+class Translations$medicine$supplies$pl {
+	Translations$medicine$supplies$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Zapasy'
+	String get title => 'Zapasy';
+
+	/// pl: 'Dodaj insulinę, sensory, paski albo igły. Apka przypilnuje zleceń, wykupów i ważności partii.'
+	String get empty => 'Dodaj insulinę, sensory, paski albo igły. Apka przypilnuje zleceń, wykupów i ważności partii.';
+
+	/// pl: 'partia do {date}'
+	String batch({required Object date}) => 'partia do ${date}';
+
+	/// pl: 'wykup {when}'
+	String nextPurchase({required Object when}) => 'wykup ${when}';
+
+	late final Translations$medicine$supplies$presets$pl presets = Translations$medicine$supplies$presets$pl.internal(_root);
+}
+
+// Path: medicine.medicines
+class Translations$medicine$medicines$pl {
+	Translations$medicine$medicines$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Szukaj po nazwie, substancji, notatce'
+	String get searchHint => 'Szukaj po nazwie, substancji, notatce';
+
+	/// pl: 'Apteczka jest pusta. Dodaj leki z datą ważności, a apka przypomni, zanim się przeterminują.'
+	String get empty => 'Apteczka jest pusta. Dodaj leki z datą ważności, a apka przypomni, zanim się przeterminują.';
+
+	/// pl: 'Nic nie pasuje do wyszukiwania.'
+	String get noResults => 'Nic nie pasuje do wyszukiwania.';
+
+	/// pl: 'Przeterminowane'
+	String get expiredTitle => 'Przeterminowane';
+
+	/// pl: 'Przeterminowane leki oddaje się do pojemnika w aptece.'
+	String get expiredHint => 'Przeterminowane leki oddaje się do pojemnika w aptece.';
+
+	/// pl: 'Leki'
+	String get validTitle => 'Leki';
+
+	/// pl: 'ważny do {date}'
+	String expiresOn({required Object date}) => 'ważny do ${date}';
+
+	/// pl: 'przeterminowany'
+	String get expired => 'przeterminowany';
+
+	/// pl: 'Kończy się'
+	String get runningOut => 'Kończy się';
+
+	/// pl: '{name} na liście zakupów'
+	String addedToList({required Object name}) => '${name} na liście zakupów';
+}
+
+// Path: medicine.sheet
+class Translations$medicine$sheet$pl {
+	Translations$medicine$sheet$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Nowy lek'
+	String get newMedicine => 'Nowy lek';
+
+	/// pl: 'Nowy sprzęt cukrzycowy'
+	String get newSupply => 'Nowy sprzęt cukrzycowy';
+
+	/// pl: 'Edycja'
+	String get editTitle => 'Edycja';
+
+	/// pl: 'Dział'
+	String get kindLabel => 'Dział';
+
+	/// pl: 'Nazwa'
+	String get nameLabel => 'Nazwa';
+
+	/// pl: 'tak jak na opakowaniu'
+	String get nameHint => 'tak jak na opakowaniu';
+
+	/// pl: 'Substancja czynna'
+	String get substanceLabel => 'Substancja czynna';
+
+	/// pl: 'np. paracetamol'
+	String get substanceHint => 'np. paracetamol';
+
+	/// pl: 'Postać i moc'
+	String get strengthLabel => 'Postać i moc';
+
+	/// pl: 'np. tabletki 500 mg'
+	String get strengthHint => 'np. tabletki 500 mg';
+
+	/// pl: 'Ilość'
+	String get quantityLabel => 'Ilość';
+
+	/// pl: 'np. 2 opakowania'
+	String get quantityHint => 'np. 2 opakowania';
+
+	/// pl: 'Miejsce'
+	String get locationLabel => 'Miejsce';
+
+	/// pl: 'np. lodówka, szafka w łazience'
+	String get locationHint => 'np. lodówka, szafka w łazience';
+
+	/// pl: 'Dla kogo'
+	String get whoLabel => 'Dla kogo';
+
+	/// pl: 'Na co, notatka'
+	String get notesLabel => 'Na co, notatka';
+
+	/// pl: 'np. na gorączkę'
+	String get notesHint => 'np. na gorączkę';
+
+	/// pl: 'Ważny do'
+	String get expiresLabel => 'Ważny do';
+
+	/// pl: 'Partia ważna do'
+	String get batchLabel => 'Partia ważna do';
+
+	/// pl: 'Recepta albo zlecenie ważne do'
+	String get prescriptionLabel => 'Recepta albo zlecenie ważne do';
+
+	/// pl: 'Kolejny wykup najwcześniej od'
+	String get earliestLabel => 'Kolejny wykup najwcześniej od';
+
+	/// pl: 'Apka nie podpowiada dawkowania. Zawsze według zaleceń lekarza i ulotki.'
+	String get noDosage => 'Apka nie podpowiada dawkowania. Zawsze według zaleceń lekarza i ulotki.';
+}
+
+// Path: medicine.purchase
+class Translations$medicine$purchase$pl {
+	Translations$medicine$purchase$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Zapisz wykup'
+	String get title => 'Zapisz wykup';
+
+	/// pl: 'Co'
+	String get itemLabel => 'Co';
+
+	/// pl: 'Kiedy'
+	String get dateLabel => 'Kiedy';
+
+	/// pl: 'Na jak długo wystarczy'
+	String get coverageLabel => 'Na jak długo wystarczy';
+
+	/// pl: '(one) {{n} miesiąc} (few) {{n} miesiące} (many) {{n} miesięcy} (other) {{n} miesiąca}'
+	String months({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		one: '${n} miesiąc',
+		few: '${n} miesiące',
+		many: '${n} miesięcy',
+		other: '${n} miesiąca',
+	);
+
+	/// pl: 'Ile kupione'
+	String get quantityLabel => 'Ile kupione';
+
+	/// pl: 'np. 3 opakowania'
+	String get quantityHint => 'np. 3 opakowania';
+
+	/// pl: 'Zapisano wykup, następny {day}'
+	String saved({required Object day}) => 'Zapisano wykup, następny ${day}';
+
+	/// pl: 'Najpierw dodaj sprzęt cukrzycowy.'
+	String get noSupplies => 'Najpierw dodaj sprzęt cukrzycowy.';
+}
+
+// Path: medicine.history
+class Translations$medicine$history$pl {
+	Translations$medicine$history$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Historia wykupów'
+	String get title => 'Historia wykupów';
+
+	/// pl: 'Jeszcze nie ma wykupów.'
+	String get empty => 'Jeszcze nie ma wykupów.';
+
+	/// pl: '(one) {na {n} dzień} (few) {na {n} dni} (many) {na {n} dni} (other) {na {n} dnia}'
+	String coverage({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		one: 'na ${n} dzień',
+		few: 'na ${n} dni',
+		many: 'na ${n} dni',
+		other: 'na ${n} dnia',
+	);
+}
+
 // Path: onboarding.household
 class Translations$onboarding$household$pl {
 	Translations$onboarding$household$pl.internal(this._root);
@@ -1368,6 +1667,23 @@ class Translations$today$modules$pl {
 
 	/// pl: 'Nic w sejfie'
 	String get deadlinesEmpty => 'Nic w sejfie';
+
+	/// pl: 'Apteczka'
+	String get medicine => 'Apteczka';
+
+	/// pl: 'Leki i sprzęt cukrzycowy'
+	String get medicineEmpty => 'Leki i sprzęt cukrzycowy';
+
+	/// pl: '{name}: wykup {when}'
+	String medicineNext({required Object name, required Object when}) => '${name}: wykup ${when}';
+
+	/// pl: '(one) {{n} przeterminowany} (few) {{n} przeterminowane} (many) {{n} przeterminowanych} (other) {{n} przeterminowanego}'
+	String medicineExpired({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		one: '${n} przeterminowany',
+		few: '${n} przeterminowane',
+		many: '${n} przeterminowanych',
+		other: '${n} przeterminowanego',
+	);
 }
 
 // Path: calendar.tasks.repeat
@@ -1461,6 +1777,36 @@ class Translations$calendar$tasks$sheet$pl {
 
 	/// pl: 'Przywróć'
 	String get reopen => 'Przywróć';
+}
+
+// Path: medicine.supplies.presets
+class Translations$medicine$supplies$presets$pl {
+	Translations$medicine$supplies$presets$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Insulina'
+	String get insulin => 'Insulina';
+
+	/// pl: 'Sensory'
+	String get sensors => 'Sensory';
+
+	/// pl: 'Paski do glukometru'
+	String get strips => 'Paski do glukometru';
+
+	/// pl: 'Lancety'
+	String get lancets => 'Lancety';
+
+	/// pl: 'Igły do penów'
+	String get needles => 'Igły do penów';
+
+	/// pl: 'Zestawy infuzyjne'
+	String get infusionSets => 'Zestawy infuzyjne';
+
+	/// pl: 'Plastry'
+	String get patches => 'Plastry';
 }
 
 /// The flat map containing all translations for locale <pl>.
@@ -1675,6 +2021,78 @@ extension on Translations {
 			'deadlines.sheet.notesLabel' => 'Notatka',
 			'deadlines.sheet.notesHint' => 'np. Skoda, polisa w szufladzie',
 			'expenses.title' => 'Wydatki',
+			'medicine.title' => 'Apteczka',
+			'medicine.subtitleDiabetes' => ({required Object name}) => '${name} · leczenie cukrzycy',
+			'medicine.subtitleShared' => 'Cukrzyca i pozostałe leki',
+			'medicine.tabs.diabetes' => 'Cukrzyca',
+			'medicine.tabs.medicines' => ({required Object n}) => 'Pozostałe leki · ${n}',
+			'medicine.add' => 'Dodaj',
+			'medicine.next.title' => 'Następny wykup',
+			'medicine.next.detail' => ({required Object name, required Object day}) => '${name}, ${day}.',
+			'medicine.next.detailEarliest' => ({required Object name, required Object day, required Object earliest}) => '${name}, ${day}. Można iść do apteki już od ${earliest}.',
+			'medicine.next.record' => 'Zapisz wykup',
+			'medicine.next.history' => 'Historia dla lekarza',
+			'medicine.next.noneTitle' => 'Brak zaplanowanego wykupu',
+			'medicine.next.noneHint' => 'Zapisz wykup, a apka wyliczy, kiedy iść po następny.',
+			'medicine.prescription.ending' => ({required Object name, required Object when}) => '${name}: zlecenie kończy się ${when}',
+			'medicine.prescription.ended' => ({required Object name}) => '${name}: zlecenie już się skończyło',
+			'medicine.prescription.hint' => ({required Object day}) => 'Umów wizytę po nowe przed ${day}',
+			'medicine.prescription.hintEnded' => 'Umów wizytę po nowe',
+			'medicine.supplies.title' => 'Zapasy',
+			'medicine.supplies.empty' => 'Dodaj insulinę, sensory, paski albo igły. Apka przypilnuje zleceń, wykupów i ważności partii.',
+			'medicine.supplies.batch' => ({required Object date}) => 'partia do ${date}',
+			'medicine.supplies.nextPurchase' => ({required Object when}) => 'wykup ${when}',
+			'medicine.supplies.presets.insulin' => 'Insulina',
+			'medicine.supplies.presets.sensors' => 'Sensory',
+			'medicine.supplies.presets.strips' => 'Paski do glukometru',
+			'medicine.supplies.presets.lancets' => 'Lancety',
+			'medicine.supplies.presets.needles' => 'Igły do penów',
+			'medicine.supplies.presets.infusionSets' => 'Zestawy infuzyjne',
+			'medicine.supplies.presets.patches' => 'Plastry',
+			'medicine.medicines.searchHint' => 'Szukaj po nazwie, substancji, notatce',
+			'medicine.medicines.empty' => 'Apteczka jest pusta. Dodaj leki z datą ważności, a apka przypomni, zanim się przeterminują.',
+			'medicine.medicines.noResults' => 'Nic nie pasuje do wyszukiwania.',
+			'medicine.medicines.expiredTitle' => 'Przeterminowane',
+			'medicine.medicines.expiredHint' => 'Przeterminowane leki oddaje się do pojemnika w aptece.',
+			'medicine.medicines.validTitle' => 'Leki',
+			'medicine.medicines.expiresOn' => ({required Object date}) => 'ważny do ${date}',
+			'medicine.medicines.expired' => 'przeterminowany',
+			'medicine.medicines.runningOut' => 'Kończy się',
+			'medicine.medicines.addedToList' => ({required Object name}) => '${name} na liście zakupów',
+			'medicine.sheet.newMedicine' => 'Nowy lek',
+			'medicine.sheet.newSupply' => 'Nowy sprzęt cukrzycowy',
+			'medicine.sheet.editTitle' => 'Edycja',
+			'medicine.sheet.kindLabel' => 'Dział',
+			'medicine.sheet.nameLabel' => 'Nazwa',
+			'medicine.sheet.nameHint' => 'tak jak na opakowaniu',
+			'medicine.sheet.substanceLabel' => 'Substancja czynna',
+			'medicine.sheet.substanceHint' => 'np. paracetamol',
+			'medicine.sheet.strengthLabel' => 'Postać i moc',
+			'medicine.sheet.strengthHint' => 'np. tabletki 500 mg',
+			'medicine.sheet.quantityLabel' => 'Ilość',
+			'medicine.sheet.quantityHint' => 'np. 2 opakowania',
+			'medicine.sheet.locationLabel' => 'Miejsce',
+			'medicine.sheet.locationHint' => 'np. lodówka, szafka w łazience',
+			'medicine.sheet.whoLabel' => 'Dla kogo',
+			'medicine.sheet.notesLabel' => 'Na co, notatka',
+			'medicine.sheet.notesHint' => 'np. na gorączkę',
+			'medicine.sheet.expiresLabel' => 'Ważny do',
+			'medicine.sheet.batchLabel' => 'Partia ważna do',
+			'medicine.sheet.prescriptionLabel' => 'Recepta albo zlecenie ważne do',
+			'medicine.sheet.earliestLabel' => 'Kolejny wykup najwcześniej od',
+			'medicine.sheet.noDosage' => 'Apka nie podpowiada dawkowania. Zawsze według zaleceń lekarza i ulotki.',
+			'medicine.purchase.title' => 'Zapisz wykup',
+			'medicine.purchase.itemLabel' => 'Co',
+			'medicine.purchase.dateLabel' => 'Kiedy',
+			'medicine.purchase.coverageLabel' => 'Na jak długo wystarczy',
+			'medicine.purchase.months' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} miesiąc', few: '${n} miesiące', many: '${n} miesięcy', other: '${n} miesiąca', ), 
+			'medicine.purchase.quantityLabel' => 'Ile kupione',
+			'medicine.purchase.quantityHint' => 'np. 3 opakowania',
+			'medicine.purchase.saved' => ({required Object day}) => 'Zapisano wykup, następny ${day}',
+			'medicine.purchase.noSupplies' => 'Najpierw dodaj sprzęt cukrzycowy.',
+			'medicine.history.title' => 'Historia wykupów',
+			'medicine.history.empty' => 'Jeszcze nie ma wykupów.',
+			'medicine.history.coverage' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: 'na ${n} dzień', few: 'na ${n} dni', many: 'na ${n} dni', other: 'na ${n} dnia', ), 
 			'more.title' => 'Więcej',
 			'more.appearance' => 'Wygląd',
 			'more.themeSystem' => 'Jak system',
@@ -1826,6 +2244,10 @@ extension on Translations {
 			'today.modules.recipesStatus' => 'Baza przepisów',
 			'today.modules.deadlines' => 'Terminy',
 			'today.modules.deadlinesEmpty' => 'Nic w sejfie',
+			'today.modules.medicine' => 'Apteczka',
+			'today.modules.medicineEmpty' => 'Leki i sprzęt cukrzycowy',
+			'today.modules.medicineNext' => ({required Object name, required Object when}) => '${name}: wykup ${when}',
+			'today.modules.medicineExpired' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} przeterminowany', few: '${n} przeterminowane', many: '${n} przeterminowanych', other: '${n} przeterminowanego', ), 
 			_ => null,
 		};
 	}
