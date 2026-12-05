@@ -49,4 +49,4 @@ final class MedicinePurchasesProvider
   }
 }
 
-String _$medicinePurchasesHash() => r'671ee945c18b266dd775f21659d65bb3a33f963c';
+String _$medicinePurchasesHash() => r'60fb3ff83eb17b2a2fec538e6038b2a741e6ba96';

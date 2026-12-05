@@ -1,3 +1,79 @@
 {
-  "title": "Wydatki"
+  "title": "Wydatki",
+  "monthTotal": "{month} · razem {amount}",
+  "add": "Dodaj wydatek",
+  "empty": "W tym miesiącu nic jeszcze nie ma. Dodaj paragon albo szybki wpis.",
+  "balance": {
+    "title": "Saldo miesiąca",
+    "settled": "Jesteście rozliczeni",
+    "transfer": "Przelew: {from} → {to}",
+    "joint": "Ze wspólnego konta {amount}, poza saldem",
+    "open": "Rozliczenie"
+  },
+  "due": {
+    "title": "Stałe opłaty do dodania",
+    "variable": "kwota zmienna, wpisz faktyczną",
+    "add": "Dodaj",
+    "booked": "Dodano: {title}",
+    "amountTitle": "{title}: faktyczna kwota"
+  },
+  "row": {
+    "joint": "wspólne konto",
+    "paidBy": "płaci {name}",
+    "shared": "wspólne {ratio}",
+    "only": "tylko {name}",
+    "custom": "podział {ratio}",
+    "foreign": "{amount} {currency}"
+  },
+  "edit": {
+    "newTitle": "Nowy wydatek",
+    "editTitle": "Wydatek",
+    "amountLabel": "Kwota w złotych",
+    "amountHint": "np. 86,47",
+    "titleLabel": "Co",
+    "titleHint": "np. zakupy na weekend",
+    "storeLabel": "Sklep",
+    "storeHint": "np. Biedronka",
+    "dateLabel": "Data",
+    "payerLabel": "Kto zapłacił",
+    "joint": "Wspólne konto",
+    "splitLabel": "Jak dzielimy",
+    "splitShared": "Wspólne {ratio}",
+    "splitOnly": "Tylko {name}",
+    "splitCustom": "Inaczej",
+    "customShare": "{name}: {percent}%",
+    "less": "Mniej dla: {name}",
+    "more": "Więcej dla: {name}",
+    "categoryLabel": "Kategoria",
+    "suggested": "podpowiedź ze sklepu",
+    "notesLabel": "Notatka",
+    "share": "{name}: {amount}",
+    "debt": "Do oddania: {from} → {to}, {amount}",
+    "noDebt": "Nikt nikomu nic nie oddaje",
+    "jointNote": "Ze wspólnego konta: liczy się w raportach, nie w saldzie",
+    "duplicate": "Taki paragon już jest ({store}, {day}, {amount}). Sprawdźcie, czy nie dodaliście go oboje.",
+    "save": "Zapisz wydatek",
+    "notFound": "Tego wydatku już nie ma."
+  },
+  "charges": {
+    "title": "Stałe opłaty",
+    "subtitle": "Czynsz, media, abonamenty: co miesiąc do dodania jednym tapnięciem",
+    "open": "Stałe opłaty",
+    "empty": "Dodaj czynsz, media albo abonamenty. Co miesiąc pojawią się w wydatkach do dodania.",
+    "add": "Dodaj opłatę",
+    "every": "co miesiąc, {day}. dnia",
+    "variable": "kwota zmienna",
+    "paused": "wstrzymana",
+    "sheet": {
+      "newTitle": "Nowa stała opłata",
+      "editTitle": "Stała opłata",
+      "titleLabel": "Nazwa",
+      "titleHint": "np. Czynsz",
+      "amountLabel": "Kwota",
+      "amountVariableLabel": "Przybliżona kwota",
+      "dayLabel": "Dzień miesiąca",
+      "variable": "Kwota zmienna (np. prąd)",
+      "active": "Aktywna"
+    }
+  }
 }

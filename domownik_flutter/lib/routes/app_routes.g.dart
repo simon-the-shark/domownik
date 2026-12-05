@@ -53,7 +53,29 @@ RouteBase get $appShellRoute => StatefulShellRouteData.$route(
       routes: [GoRouteData.$route(path: '/calendar', hasOverriddenOnExit: false, factory: $CalendarRoute._fromState)],
     ),
     StatefulShellBranchData.$branch(
-      routes: [GoRouteData.$route(path: '/expenses', hasOverriddenOnExit: false, factory: $ExpensesRoute._fromState)],
+      routes: [
+        GoRouteData.$route(
+          path: '/expenses',
+          hasOverriddenOnExit: false,
+          factory: $ExpensesRoute._fromState,
+          routes: [
+            GoRouteData.$route(
+              path: 'new',
+              hasOverriddenOnExit: false,
+              parentNavigatorKey: ExpenseNewRoute.$parentNavigatorKey,
+              factory: $ExpenseNewRoute._fromState,
+            ),
+            GoRouteData.$route(path: 'charges', hasOverriddenOnExit: false, factory: $RecurringChargesRoute._fromState),
+            GoRouteData.$route(path: 'settlement', hasOverriddenOnExit: false, factory: $SettlementRoute._fromState),
+            GoRouteData.$route(
+              path: ':id',
+              hasOverriddenOnExit: false,
+              parentNavigatorKey: ExpenseRoute.$parentNavigatorKey,
+              factory: $ExpenseRoute._fromState,
+            ),
+          ],
+        ),
+      ],
     ),
     StatefulShellBranchData.$branch(
       routes: [GoRouteData.$route(path: '/more', hasOverriddenOnExit: false, factory: $MoreRoute._fromState)],
@@ -272,6 +294,90 @@ mixin $ExpensesRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/expenses');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $ExpenseNewRoute on GoRouteData {
+  static ExpenseNewRoute _fromState(GoRouterState state) => ExpenseNewRoute(store: state.uri.queryParameters['store']);
+
+  ExpenseNewRoute get _self => this as ExpenseNewRoute;
+
+  @override
+  String get location =>
+      GoRouteData.$location('/expenses/new', queryParams: {if (_self.store != null) 'store': _self.store});
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $RecurringChargesRoute on GoRouteData {
+  static RecurringChargesRoute _fromState(GoRouterState state) => const RecurringChargesRoute();
+
+  @override
+  String get location => GoRouteData.$location('/expenses/charges');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $SettlementRoute on GoRouteData {
+  static SettlementRoute _fromState(GoRouterState state) => SettlementRoute(month: state.uri.queryParameters['month']);
+
+  SettlementRoute get _self => this as SettlementRoute;
+
+  @override
+  String get location =>
+      GoRouteData.$location('/expenses/settlement', queryParams: {if (_self.month != null) 'month': _self.month});
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $ExpenseRoute on GoRouteData {
+  static ExpenseRoute _fromState(GoRouterState state) => ExpenseRoute(id: state.pathParameters['id']!);
+
+  ExpenseRoute get _self => this as ExpenseRoute;
+
+  @override
+  String get location => GoRouteData.$location('/expenses/${Uri.encodeComponent(_self.id)}');
 
   @override
   void go(BuildContext context) => context.go(location);

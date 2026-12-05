@@ -39,7 +39,8 @@ import "shopping_screen_fixtures.dart";
 class ShoppingScreen extends HookConsumerWidget {
   const ShoppingScreen({required this.onAddReceipt, super.key});
 
-  final VoidCallback onAddReceipt;
+  /// Opens a new expense; gets the name of the selected store.
+  final ValueChanged<String?> onAddReceipt;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -122,7 +123,7 @@ class ShoppingScreen extends HookConsumerWidget {
             household,
             onChecked: (group, checked) => unawaited(repository.setChecked(group.items, checked: checked)),
             onEdit: edit,
-            onAddReceipt: onAddReceipt,
+            onAddReceipt: () => onAddReceipt(ref.read(selectedStoreProvider)?.name),
             onClearChecked: () => unawaited(repository.clearChecked().then(showDeleted)),
           ),
           _ => [

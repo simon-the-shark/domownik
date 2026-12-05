@@ -8,7 +8,11 @@ import "../theme/app_icons.dart";
 import "../widgets/tab_shell.dart";
 import "calendar/calendar_route.dart";
 import "deadlines/deadlines_route.dart";
+import "expenses/expense_new_route.dart";
+import "expenses/expense_route.dart";
 import "expenses/expenses_route.dart";
+import "expenses/recurring_charges_route.dart";
+import "expenses/settlement_route.dart";
 import "medicine/medicine_route.dart";
 import "more/more_route.dart";
 import "recipes/cooking_route.dart";
@@ -56,7 +60,19 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
     ),
     TypedStatefulShellBranch<ShoppingBranch>(routes: [TypedGoRoute<ShoppingRoute>(path: "/shopping")]),
     TypedStatefulShellBranch<CalendarBranch>(routes: [TypedGoRoute<CalendarRoute>(path: "/calendar")]),
-    TypedStatefulShellBranch<ExpensesBranch>(routes: [TypedGoRoute<ExpensesRoute>(path: "/expenses")]),
+    TypedStatefulShellBranch<ExpensesBranch>(
+      routes: [
+        TypedGoRoute<ExpensesRoute>(
+          path: "/expenses",
+          routes: [
+            TypedGoRoute<ExpenseNewRoute>(path: "new"),
+            TypedGoRoute<RecurringChargesRoute>(path: "charges"),
+            TypedGoRoute<SettlementRoute>(path: "settlement"),
+            TypedGoRoute<ExpenseRoute>(path: ":id"),
+          ],
+        ),
+      ],
+    ),
     TypedStatefulShellBranch<MoreBranch>(routes: [TypedGoRoute<MoreRoute>(path: "/more")]),
   ],
 )
@@ -77,7 +93,7 @@ class AppShellRoute extends StatefulShellRouteData {
       currentIndex: navigationShell.currentIndex,
       onSelect: (index) => navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex),
       cameraLabel: context.t.common.camera,
-      onCamera: () => const ExpensesRoute().go(context),
+      onCamera: () => const ExpenseNewRoute().push<void>(context),
       child: navigationShell,
     );
   }

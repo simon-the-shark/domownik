@@ -50,6 +50,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$more$pl more = Translations$more$pl.internal(_root);
 	late final Translations$onboarding$pl onboarding = Translations$onboarding$pl.internal(_root);
 	late final Translations$recipes$pl recipes = Translations$recipes$pl.internal(_root);
+	late final Translations$settlement$pl settlement = Translations$settlement$pl.internal(_root);
 	late final Translations$shopping$pl shopping = Translations$shopping$pl.internal(_root);
 	late final Translations$today$pl today = Translations$today$pl.internal(_root);
 }
@@ -217,6 +218,11 @@ class Translations$common$pl {
 
 	/// pl: 'wspólne'
 	String get shared => 'wspólne';
+
+	/// pl: '{amount} zł'
+	String money({required Object amount}) => '${amount} zł';
+
+	late final Translations$common$expenseCategories$pl expenseCategories = Translations$common$expenseCategories$pl.internal(_root);
 }
 
 // Path: deadlines
@@ -271,6 +277,21 @@ class Translations$expenses$pl {
 
 	/// pl: 'Wydatki'
 	String get title => 'Wydatki';
+
+	/// pl: '{month} · razem {amount}'
+	String monthTotal({required Object month, required Object amount}) => '${month} · razem ${amount}';
+
+	/// pl: 'Dodaj wydatek'
+	String get add => 'Dodaj wydatek';
+
+	/// pl: 'W tym miesiącu nic jeszcze nie ma. Dodaj paragon albo szybki wpis.'
+	String get empty => 'W tym miesiącu nic jeszcze nie ma. Dodaj paragon albo szybki wpis.';
+
+	late final Translations$expenses$balance$pl balance = Translations$expenses$balance$pl.internal(_root);
+	late final Translations$expenses$due$pl due = Translations$expenses$due$pl.internal(_root);
+	late final Translations$expenses$row$pl row = Translations$expenses$row$pl.internal(_root);
+	late final Translations$expenses$edit$pl edit = Translations$expenses$edit$pl.internal(_root);
+	late final Translations$expenses$charges$pl charges = Translations$expenses$charges$pl.internal(_root);
 }
 
 // Path: medicine
@@ -506,6 +527,74 @@ class Translations$recipes$pl {
 
 	late final Translations$recipes$edit$pl edit = Translations$recipes$edit$pl.internal(_root);
 	late final Translations$recipes$cooking$pl cooking = Translations$recipes$cooking$pl.internal(_root);
+}
+
+// Path: settlement
+class Translations$settlement$pl {
+	Translations$settlement$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Rozliczenie'
+	String get title => 'Rozliczenie';
+
+	/// pl: '{month} · proporcja {ratio}'
+	String subtitle({required Object month, required Object ratio}) => '${month} · proporcja ${ratio}';
+
+	/// pl: 'Przelew: {from} → {to}'
+	String transfer({required Object from, required Object to}) => 'Przelew: ${from} → ${to}';
+
+	/// pl: 'Jesteście rozliczeni'
+	String get settled => 'Jesteście rozliczeni';
+
+	/// pl: 'Zamknięte {day}'
+	String closed({required Object day}) => 'Zamknięte ${day}';
+
+	/// pl: 'Przelew zrobiony {day}'
+	String transferred({required Object day}) => 'Przelew zrobiony ${day}';
+
+	/// pl: 'Przelew jeszcze nie'
+	String get notTransferred => 'Przelew jeszcze nie';
+
+	/// pl: 'Po zamknięciu wydatki się zmieniły. Dziś saldo wynosiłoby {amount}: wyrównajcie to w następnym miesiącu.'
+	String changedAfterClosing({required Object amount}) => 'Po zamknięciu wydatki się zmieniły. Dziś saldo wynosiłoby ${amount}: wyrównajcie to w następnym miesiącu.';
+
+	/// pl: '(one) {Do przejrzenia: {n} możliwy duplikat} (few) {Do przejrzenia: {n} możliwe duplikaty} (many) {Do przejrzenia: {n} możliwych duplikatów} (other) {Do przejrzenia: {n} możliwego duplikatu}'
+	String review({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		one: 'Do przejrzenia: ${n} możliwy duplikat',
+		few: 'Do przejrzenia: ${n} możliwe duplikaty',
+		many: 'Do przejrzenia: ${n} możliwych duplikatów',
+		other: 'Do przejrzenia: ${n} możliwego duplikatu',
+	);
+
+	late final Translations$settlement$steps$pl steps = Translations$settlement$steps$pl.internal(_root);
+	late final Translations$settlement$categories$pl categories = Translations$settlement$categories$pl.internal(_root);
+
+	/// pl: 'W tym miesiącu nie ma wspólnych wydatków do rozliczenia.'
+	String get empty => 'W tym miesiącu nie ma wspólnych wydatków do rozliczenia.';
+
+	/// pl: 'Zamknij miesiąc'
+	String get close => 'Zamknij miesiąc';
+
+	/// pl: 'Zamknięto rozliczenie: {month}'
+	String closedMessage({required Object month}) => 'Zamknięto rozliczenie: ${month}';
+
+	/// pl: 'Przelew zrobiony'
+	String get markTransferred => 'Przelew zrobiony';
+
+	/// pl: 'Cofnij oznaczenie przelewu'
+	String get unmarkTransferred => 'Cofnij oznaczenie przelewu';
+
+	/// pl: 'Otwórz ponownie'
+	String get reopen => 'Otwórz ponownie';
+
+	/// pl: 'Otwarto ponownie: {month}'
+	String reopenedMessage({required Object month}) => 'Otwarto ponownie: ${month}';
+
+	/// pl: '{label}: {name}'
+	String expensesOf({required Object label, required Object name}) => '${label}: ${name}';
 }
 
 // Path: shopping
@@ -760,6 +849,12 @@ class Translations$common$validation$pl {
 
 	/// pl: 'Wpisz godzinę, np. 18:30'
 	String get time => 'Wpisz godzinę, np. 18:30';
+
+	/// pl: 'Wpisz kwotę, np. 12,50'
+	String get amount => 'Wpisz kwotę, np. 12,50';
+
+	/// pl: 'Wpisz dzień od 1 do 31'
+	String get dayOfMonth => 'Wpisz dzień od 1 do 31';
 }
 
 // Path: common.dates
@@ -908,6 +1003,51 @@ class Translations$common$deadlineTypes$pl {
 	String get other => 'Inne';
 }
 
+// Path: common.expenseCategories
+class Translations$common$expenseCategories$pl {
+	Translations$common$expenseCategories$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Spożywcze'
+	String get groceries => 'Spożywcze';
+
+	/// pl: 'Dom'
+	String get home => 'Dom';
+
+	/// pl: 'Rachunki'
+	String get bills => 'Rachunki';
+
+	/// pl: 'Transport'
+	String get transport => 'Transport';
+
+	/// pl: 'Zdrowie'
+	String get health => 'Zdrowie';
+
+	/// pl: 'Drogeria'
+	String get cosmetics => 'Drogeria';
+
+	/// pl: 'Na mieście'
+	String get eatingOut => 'Na mieście';
+
+	/// pl: 'Rozrywka'
+	String get entertainment => 'Rozrywka';
+
+	/// pl: 'Ubrania'
+	String get clothes => 'Ubrania';
+
+	/// pl: 'Prezenty'
+	String get gifts => 'Prezenty';
+
+	/// pl: 'Podróże'
+	String get travel => 'Podróże';
+
+	/// pl: 'Inne'
+	String get other => 'Inne';
+}
+
 // Path: deadlines.groups
 class Translations$deadlines$groups$pl {
 	Translations$deadlines$groups$pl.internal(this._root);
@@ -1014,6 +1154,209 @@ class Translations$deadlines$sheet$pl {
 
 	/// pl: 'np. Skoda, polisa w szufladzie'
 	String get notesHint => 'np. Skoda, polisa w szufladzie';
+}
+
+// Path: expenses.balance
+class Translations$expenses$balance$pl {
+	Translations$expenses$balance$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Saldo miesiąca'
+	String get title => 'Saldo miesiąca';
+
+	/// pl: 'Jesteście rozliczeni'
+	String get settled => 'Jesteście rozliczeni';
+
+	/// pl: 'Przelew: {from} → {to}'
+	String transfer({required Object from, required Object to}) => 'Przelew: ${from} → ${to}';
+
+	/// pl: 'Ze wspólnego konta {amount}, poza saldem'
+	String joint({required Object amount}) => 'Ze wspólnego konta ${amount}, poza saldem';
+
+	/// pl: 'Rozliczenie'
+	String get open => 'Rozliczenie';
+}
+
+// Path: expenses.due
+class Translations$expenses$due$pl {
+	Translations$expenses$due$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Stałe opłaty do dodania'
+	String get title => 'Stałe opłaty do dodania';
+
+	/// pl: 'kwota zmienna, wpisz faktyczną'
+	String get variable => 'kwota zmienna, wpisz faktyczną';
+
+	/// pl: 'Dodaj'
+	String get add => 'Dodaj';
+
+	/// pl: 'Dodano: {title}'
+	String booked({required Object title}) => 'Dodano: ${title}';
+
+	/// pl: '{title}: faktyczna kwota'
+	String amountTitle({required Object title}) => '${title}: faktyczna kwota';
+}
+
+// Path: expenses.row
+class Translations$expenses$row$pl {
+	Translations$expenses$row$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'wspólne konto'
+	String get joint => 'wspólne konto';
+
+	/// pl: 'płaci {name}'
+	String paidBy({required Object name}) => 'płaci ${name}';
+
+	/// pl: 'wspólne {ratio}'
+	String shared({required Object ratio}) => 'wspólne ${ratio}';
+
+	/// pl: 'tylko {name}'
+	String only({required Object name}) => 'tylko ${name}';
+
+	/// pl: 'podział {ratio}'
+	String custom({required Object ratio}) => 'podział ${ratio}';
+
+	/// pl: '{amount} {currency}'
+	String foreign({required Object amount, required Object currency}) => '${amount} ${currency}';
+}
+
+// Path: expenses.edit
+class Translations$expenses$edit$pl {
+	Translations$expenses$edit$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Nowy wydatek'
+	String get newTitle => 'Nowy wydatek';
+
+	/// pl: 'Wydatek'
+	String get editTitle => 'Wydatek';
+
+	/// pl: 'Kwota w złotych'
+	String get amountLabel => 'Kwota w złotych';
+
+	/// pl: 'np. 86,47'
+	String get amountHint => 'np. 86,47';
+
+	/// pl: 'Co'
+	String get titleLabel => 'Co';
+
+	/// pl: 'np. zakupy na weekend'
+	String get titleHint => 'np. zakupy na weekend';
+
+	/// pl: 'Sklep'
+	String get storeLabel => 'Sklep';
+
+	/// pl: 'np. Biedronka'
+	String get storeHint => 'np. Biedronka';
+
+	/// pl: 'Data'
+	String get dateLabel => 'Data';
+
+	/// pl: 'Kto zapłacił'
+	String get payerLabel => 'Kto zapłacił';
+
+	/// pl: 'Wspólne konto'
+	String get joint => 'Wspólne konto';
+
+	/// pl: 'Jak dzielimy'
+	String get splitLabel => 'Jak dzielimy';
+
+	/// pl: 'Wspólne {ratio}'
+	String splitShared({required Object ratio}) => 'Wspólne ${ratio}';
+
+	/// pl: 'Tylko {name}'
+	String splitOnly({required Object name}) => 'Tylko ${name}';
+
+	/// pl: 'Inaczej'
+	String get splitCustom => 'Inaczej';
+
+	/// pl: '{name}: {percent}%'
+	String customShare({required Object name, required Object percent}) => '${name}: ${percent}%';
+
+	/// pl: 'Mniej dla: {name}'
+	String less({required Object name}) => 'Mniej dla: ${name}';
+
+	/// pl: 'Więcej dla: {name}'
+	String more({required Object name}) => 'Więcej dla: ${name}';
+
+	/// pl: 'Kategoria'
+	String get categoryLabel => 'Kategoria';
+
+	/// pl: 'podpowiedź ze sklepu'
+	String get suggested => 'podpowiedź ze sklepu';
+
+	/// pl: 'Notatka'
+	String get notesLabel => 'Notatka';
+
+	/// pl: '{name}: {amount}'
+	String share({required Object name, required Object amount}) => '${name}: ${amount}';
+
+	/// pl: 'Do oddania: {from} → {to}, {amount}'
+	String debt({required Object from, required Object to, required Object amount}) => 'Do oddania: ${from} → ${to}, ${amount}';
+
+	/// pl: 'Nikt nikomu nic nie oddaje'
+	String get noDebt => 'Nikt nikomu nic nie oddaje';
+
+	/// pl: 'Ze wspólnego konta: liczy się w raportach, nie w saldzie'
+	String get jointNote => 'Ze wspólnego konta: liczy się w raportach, nie w saldzie';
+
+	/// pl: 'Taki paragon już jest ({store}, {day}, {amount}). Sprawdźcie, czy nie dodaliście go oboje.'
+	String duplicate({required Object store, required Object day, required Object amount}) => 'Taki paragon już jest (${store}, ${day}, ${amount}). Sprawdźcie, czy nie dodaliście go oboje.';
+
+	/// pl: 'Zapisz wydatek'
+	String get save => 'Zapisz wydatek';
+
+	/// pl: 'Tego wydatku już nie ma.'
+	String get notFound => 'Tego wydatku już nie ma.';
+}
+
+// Path: expenses.charges
+class Translations$expenses$charges$pl {
+	Translations$expenses$charges$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Stałe opłaty'
+	String get title => 'Stałe opłaty';
+
+	/// pl: 'Czynsz, media, abonamenty: co miesiąc do dodania jednym tapnięciem'
+	String get subtitle => 'Czynsz, media, abonamenty: co miesiąc do dodania jednym tapnięciem';
+
+	/// pl: 'Stałe opłaty'
+	String get open => 'Stałe opłaty';
+
+	/// pl: 'Dodaj czynsz, media albo abonamenty. Co miesiąc pojawią się w wydatkach do dodania.'
+	String get empty => 'Dodaj czynsz, media albo abonamenty. Co miesiąc pojawią się w wydatkach do dodania.';
+
+	/// pl: 'Dodaj opłatę'
+	String get add => 'Dodaj opłatę';
+
+	/// pl: 'co miesiąc, {day}. dnia'
+	String every({required Object day}) => 'co miesiąc, ${day}. dnia';
+
+	/// pl: 'kwota zmienna'
+	String get variable => 'kwota zmienna';
+
+	/// pl: 'wstrzymana'
+	String get paused => 'wstrzymana';
+
+	late final Translations$expenses$charges$sheet$pl sheet = Translations$expenses$charges$sheet$pl.internal(_root);
 }
 
 // Path: medicine.tabs
@@ -1525,6 +1868,57 @@ class Translations$recipes$cooking$pl {
 	String get saveCooked => 'Zapisz, że gotowaliśmy';
 }
 
+// Path: settlement.steps
+class Translations$settlement$steps$pl {
+	Translations$settlement$steps$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Krok po kroku'
+	String get title => 'Krok po kroku';
+
+	/// pl: 'Zapłacone wspólne'
+	String get paid => 'Zapłacone wspólne';
+
+	/// pl: 'Udział {ratio}'
+	String share({required Object ratio}) => 'Udział ${ratio}';
+
+	/// pl: 'Udział'
+	String get shareMixed => 'Udział';
+
+	/// pl: 'Różnica'
+	String get difference => 'Różnica';
+
+	/// pl: 'Za drugą osobę'
+	String get forOther => 'Za drugą osobę';
+
+	/// pl: 'Saldo'
+	String get balance => 'Saldo';
+
+	/// pl: 'Wspólne razem {amount}. Stuknij liczbę, żeby zobaczyć wydatki, z których powstała.'
+	String hint({required Object amount}) => 'Wspólne razem ${amount}. Stuknij liczbę, żeby zobaczyć wydatki, z których powstała.';
+}
+
+// Path: settlement.categories
+class Translations$settlement$categories$pl {
+	Translations$settlement$categories$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Wspólne według kategorii'
+	String get title => 'Wspólne według kategorii';
+
+	/// pl: 'różnie'
+	String get mixed => 'różnie';
+
+	/// pl: 'Wspólne konto, poza saldem'
+	String get joint => 'Wspólne konto, poza saldem';
+}
+
 // Path: shopping.sources
 class Translations$shopping$sources$pl {
 	Translations$shopping$sources$pl.internal(this._root);
@@ -1779,6 +2173,42 @@ class Translations$calendar$tasks$sheet$pl {
 	String get reopen => 'Przywróć';
 }
 
+// Path: expenses.charges.sheet
+class Translations$expenses$charges$sheet$pl {
+	Translations$expenses$charges$sheet$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Nowa stała opłata'
+	String get newTitle => 'Nowa stała opłata';
+
+	/// pl: 'Stała opłata'
+	String get editTitle => 'Stała opłata';
+
+	/// pl: 'Nazwa'
+	String get titleLabel => 'Nazwa';
+
+	/// pl: 'np. Czynsz'
+	String get titleHint => 'np. Czynsz';
+
+	/// pl: 'Kwota'
+	String get amountLabel => 'Kwota';
+
+	/// pl: 'Przybliżona kwota'
+	String get amountVariableLabel => 'Przybliżona kwota';
+
+	/// pl: 'Dzień miesiąca'
+	String get dayLabel => 'Dzień miesiąca';
+
+	/// pl: 'Kwota zmienna (np. prąd)'
+	String get variable => 'Kwota zmienna (np. prąd)';
+
+	/// pl: 'Aktywna'
+	String get active => 'Aktywna';
+}
+
 // Path: medicine.supplies.presets
 class Translations$medicine$supplies$presets$pl {
 	Translations$medicine$supplies$presets$pl.internal(this._root);
@@ -1916,6 +2346,8 @@ extension on Translations {
 			'common.validation.email' => 'To nie wygląda na adres e-mail',
 			'common.validation.number' => 'Wpisz liczbę',
 			'common.validation.time' => 'Wpisz godzinę, np. 18:30',
+			'common.validation.amount' => 'Wpisz kwotę, np. 12,50',
+			'common.validation.dayOfMonth' => 'Wpisz dzień od 1 do 31',
 			'common.loadError' => 'Nie udało się wczytać danych.',
 			'common.dates.months.0' => 'styczeń',
 			'common.dates.months.1' => 'luty',
@@ -1989,6 +2421,19 @@ extension on Translations {
 			'common.inDays' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, zero: 'dziś', one: 'jutro', few: 'za ${n} dni', many: 'za ${n} dni', other: 'za ${n} dnia', ), 
 			'common.daysAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} dzień temu', few: '${n} dni temu', many: '${n} dni temu', other: '${n} dnia temu', ), 
 			'common.shared' => 'wspólne',
+			'common.money' => ({required Object amount}) => '${amount} zł',
+			'common.expenseCategories.groceries' => 'Spożywcze',
+			'common.expenseCategories.home' => 'Dom',
+			'common.expenseCategories.bills' => 'Rachunki',
+			'common.expenseCategories.transport' => 'Transport',
+			'common.expenseCategories.health' => 'Zdrowie',
+			'common.expenseCategories.cosmetics' => 'Drogeria',
+			'common.expenseCategories.eatingOut' => 'Na mieście',
+			'common.expenseCategories.entertainment' => 'Rozrywka',
+			'common.expenseCategories.clothes' => 'Ubrania',
+			'common.expenseCategories.gifts' => 'Prezenty',
+			'common.expenseCategories.travel' => 'Podróże',
+			'common.expenseCategories.other' => 'Inne',
 			'deadlines.title' => 'Sejf terminów',
 			'deadlines.subtitle' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, zero: 'Brak aktywnych · widoczne w kalendarzu „Dom”', one: '${n} aktywny · widoczne w kalendarzu „Dom”', few: '${n} aktywne · widoczne w kalendarzu „Dom”', many: '${n} aktywnych · widoczne w kalendarzu „Dom”', other: '${n} aktywnego · widoczne w kalendarzu „Dom”', ), 
 			'deadlines.add' => 'Dodaj termin',
@@ -2021,6 +2466,70 @@ extension on Translations {
 			'deadlines.sheet.notesLabel' => 'Notatka',
 			'deadlines.sheet.notesHint' => 'np. Skoda, polisa w szufladzie',
 			'expenses.title' => 'Wydatki',
+			'expenses.monthTotal' => ({required Object month, required Object amount}) => '${month} · razem ${amount}',
+			'expenses.add' => 'Dodaj wydatek',
+			'expenses.empty' => 'W tym miesiącu nic jeszcze nie ma. Dodaj paragon albo szybki wpis.',
+			'expenses.balance.title' => 'Saldo miesiąca',
+			'expenses.balance.settled' => 'Jesteście rozliczeni',
+			'expenses.balance.transfer' => ({required Object from, required Object to}) => 'Przelew: ${from} → ${to}',
+			'expenses.balance.joint' => ({required Object amount}) => 'Ze wspólnego konta ${amount}, poza saldem',
+			'expenses.balance.open' => 'Rozliczenie',
+			'expenses.due.title' => 'Stałe opłaty do dodania',
+			'expenses.due.variable' => 'kwota zmienna, wpisz faktyczną',
+			'expenses.due.add' => 'Dodaj',
+			'expenses.due.booked' => ({required Object title}) => 'Dodano: ${title}',
+			'expenses.due.amountTitle' => ({required Object title}) => '${title}: faktyczna kwota',
+			'expenses.row.joint' => 'wspólne konto',
+			'expenses.row.paidBy' => ({required Object name}) => 'płaci ${name}',
+			'expenses.row.shared' => ({required Object ratio}) => 'wspólne ${ratio}',
+			'expenses.row.only' => ({required Object name}) => 'tylko ${name}',
+			'expenses.row.custom' => ({required Object ratio}) => 'podział ${ratio}',
+			'expenses.row.foreign' => ({required Object amount, required Object currency}) => '${amount} ${currency}',
+			'expenses.edit.newTitle' => 'Nowy wydatek',
+			'expenses.edit.editTitle' => 'Wydatek',
+			'expenses.edit.amountLabel' => 'Kwota w złotych',
+			'expenses.edit.amountHint' => 'np. 86,47',
+			'expenses.edit.titleLabel' => 'Co',
+			'expenses.edit.titleHint' => 'np. zakupy na weekend',
+			'expenses.edit.storeLabel' => 'Sklep',
+			'expenses.edit.storeHint' => 'np. Biedronka',
+			'expenses.edit.dateLabel' => 'Data',
+			'expenses.edit.payerLabel' => 'Kto zapłacił',
+			'expenses.edit.joint' => 'Wspólne konto',
+			'expenses.edit.splitLabel' => 'Jak dzielimy',
+			'expenses.edit.splitShared' => ({required Object ratio}) => 'Wspólne ${ratio}',
+			'expenses.edit.splitOnly' => ({required Object name}) => 'Tylko ${name}',
+			'expenses.edit.splitCustom' => 'Inaczej',
+			'expenses.edit.customShare' => ({required Object name, required Object percent}) => '${name}: ${percent}%',
+			'expenses.edit.less' => ({required Object name}) => 'Mniej dla: ${name}',
+			'expenses.edit.more' => ({required Object name}) => 'Więcej dla: ${name}',
+			'expenses.edit.categoryLabel' => 'Kategoria',
+			'expenses.edit.suggested' => 'podpowiedź ze sklepu',
+			'expenses.edit.notesLabel' => 'Notatka',
+			'expenses.edit.share' => ({required Object name, required Object amount}) => '${name}: ${amount}',
+			'expenses.edit.debt' => ({required Object from, required Object to, required Object amount}) => 'Do oddania: ${from} → ${to}, ${amount}',
+			'expenses.edit.noDebt' => 'Nikt nikomu nic nie oddaje',
+			'expenses.edit.jointNote' => 'Ze wspólnego konta: liczy się w raportach, nie w saldzie',
+			'expenses.edit.duplicate' => ({required Object store, required Object day, required Object amount}) => 'Taki paragon już jest (${store}, ${day}, ${amount}). Sprawdźcie, czy nie dodaliście go oboje.',
+			'expenses.edit.save' => 'Zapisz wydatek',
+			'expenses.edit.notFound' => 'Tego wydatku już nie ma.',
+			'expenses.charges.title' => 'Stałe opłaty',
+			'expenses.charges.subtitle' => 'Czynsz, media, abonamenty: co miesiąc do dodania jednym tapnięciem',
+			'expenses.charges.open' => 'Stałe opłaty',
+			'expenses.charges.empty' => 'Dodaj czynsz, media albo abonamenty. Co miesiąc pojawią się w wydatkach do dodania.',
+			'expenses.charges.add' => 'Dodaj opłatę',
+			'expenses.charges.every' => ({required Object day}) => 'co miesiąc, ${day}. dnia',
+			'expenses.charges.variable' => 'kwota zmienna',
+			'expenses.charges.paused' => 'wstrzymana',
+			'expenses.charges.sheet.newTitle' => 'Nowa stała opłata',
+			'expenses.charges.sheet.editTitle' => 'Stała opłata',
+			'expenses.charges.sheet.titleLabel' => 'Nazwa',
+			'expenses.charges.sheet.titleHint' => 'np. Czynsz',
+			'expenses.charges.sheet.amountLabel' => 'Kwota',
+			'expenses.charges.sheet.amountVariableLabel' => 'Przybliżona kwota',
+			'expenses.charges.sheet.dayLabel' => 'Dzień miesiąca',
+			'expenses.charges.sheet.variable' => 'Kwota zmienna (np. prąd)',
+			'expenses.charges.sheet.active' => 'Aktywna',
 			'medicine.title' => 'Apteczka',
 			'medicine.subtitleDiabetes' => ({required Object name}) => '${name} · leczenie cukrzycy',
 			'medicine.subtitleShared' => 'Cukrzyca i pozostałe leki',
@@ -2195,6 +2704,34 @@ extension on Translations {
 			'recipes.cooking.rateTitle' => 'Jak wyszło?',
 			'recipes.cooking.rateStar' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} gwiazdka', few: '${n} gwiazdki', many: '${n} gwiazdek', other: '${n} gwiazdki', ), 
 			'recipes.cooking.saveCooked' => 'Zapisz, że gotowaliśmy',
+			'settlement.title' => 'Rozliczenie',
+			'settlement.subtitle' => ({required Object month, required Object ratio}) => '${month} · proporcja ${ratio}',
+			'settlement.transfer' => ({required Object from, required Object to}) => 'Przelew: ${from} → ${to}',
+			'settlement.settled' => 'Jesteście rozliczeni',
+			'settlement.closed' => ({required Object day}) => 'Zamknięte ${day}',
+			'settlement.transferred' => ({required Object day}) => 'Przelew zrobiony ${day}',
+			'settlement.notTransferred' => 'Przelew jeszcze nie',
+			'settlement.changedAfterClosing' => ({required Object amount}) => 'Po zamknięciu wydatki się zmieniły. Dziś saldo wynosiłoby ${amount}: wyrównajcie to w następnym miesiącu.',
+			'settlement.review' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: 'Do przejrzenia: ${n} możliwy duplikat', few: 'Do przejrzenia: ${n} możliwe duplikaty', many: 'Do przejrzenia: ${n} możliwych duplikatów', other: 'Do przejrzenia: ${n} możliwego duplikatu', ), 
+			'settlement.steps.title' => 'Krok po kroku',
+			'settlement.steps.paid' => 'Zapłacone wspólne',
+			'settlement.steps.share' => ({required Object ratio}) => 'Udział ${ratio}',
+			'settlement.steps.shareMixed' => 'Udział',
+			'settlement.steps.difference' => 'Różnica',
+			'settlement.steps.forOther' => 'Za drugą osobę',
+			'settlement.steps.balance' => 'Saldo',
+			'settlement.steps.hint' => ({required Object amount}) => 'Wspólne razem ${amount}. Stuknij liczbę, żeby zobaczyć wydatki, z których powstała.',
+			'settlement.categories.title' => 'Wspólne według kategorii',
+			'settlement.categories.mixed' => 'różnie',
+			'settlement.categories.joint' => 'Wspólne konto, poza saldem',
+			'settlement.empty' => 'W tym miesiącu nie ma wspólnych wydatków do rozliczenia.',
+			'settlement.close' => 'Zamknij miesiąc',
+			'settlement.closedMessage' => ({required Object month}) => 'Zamknięto rozliczenie: ${month}',
+			'settlement.markTransferred' => 'Przelew zrobiony',
+			'settlement.unmarkTransferred' => 'Cofnij oznaczenie przelewu',
+			'settlement.reopen' => 'Otwórz ponownie',
+			'settlement.reopenedMessage' => ({required Object month}) => 'Otwarto ponownie: ${month}',
+			'settlement.expensesOf' => ({required Object label, required Object name}) => '${label}: ${name}',
 			'shopping.title' => 'Lista zakupów',
 			'shopping.summary' => ({required Object toBuy, required Object checked}) => '${toBuy} do kupienia · ${checked} odhaczone',
 			'shopping.quickAddHint' => 'Dodaj produkt, np. 2 l mleka',
@@ -2222,6 +2759,8 @@ extension on Translations {
 			'shopping.sections.frozen' => 'Mrożonki',
 			'shopping.sections.drinks' => 'Napoje',
 			'shopping.sections.sweets' => 'Słodycze i przekąski',
+			_ => null,
+		} ?? switch (path) {
 			'shopping.sections.household' => 'Chemia',
 			'shopping.sections.cosmetics' => 'Kosmetyki',
 			'shopping.sections.pharmacy' => 'Apteka',

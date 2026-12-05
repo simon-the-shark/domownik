@@ -1,3 +1,79 @@
 {
-  "title": "Expenses"
+  "title": "Expenses",
+  "monthTotal": "{month} · total {amount}",
+  "add": "Add expense",
+  "empty": "Nothing this month yet. Add a receipt or a quick entry.",
+  "balance": {
+    "title": "Month balance",
+    "settled": "You are settled",
+    "transfer": "Transfer: {from} → {to}",
+    "joint": "{amount} from the joint account, outside the balance",
+    "open": "Settlement"
+  },
+  "due": {
+    "title": "Recurring charges to add",
+    "variable": "variable amount, enter the real one",
+    "add": "Add",
+    "booked": "Added: {title}",
+    "amountTitle": "{title}: actual amount"
+  },
+  "row": {
+    "joint": "joint account",
+    "paidBy": "paid by {name}",
+    "shared": "shared {ratio}",
+    "only": "only {name}",
+    "custom": "split {ratio}",
+    "foreign": "{amount} {currency}"
+  },
+  "edit": {
+    "newTitle": "New expense",
+    "editTitle": "Expense",
+    "amountLabel": "Amount in PLN",
+    "amountHint": "e.g. 86.47",
+    "titleLabel": "What",
+    "titleHint": "e.g. weekend groceries",
+    "storeLabel": "Store",
+    "storeHint": "e.g. Biedronka",
+    "dateLabel": "Date",
+    "payerLabel": "Who paid",
+    "joint": "Joint account",
+    "splitLabel": "How we split",
+    "splitShared": "Shared {ratio}",
+    "splitOnly": "Only {name}",
+    "splitCustom": "Other",
+    "customShare": "{name}: {percent}%",
+    "less": "Less for {name}",
+    "more": "More for {name}",
+    "categoryLabel": "Category",
+    "suggested": "suggested from the store",
+    "notesLabel": "Note",
+    "share": "{name}: {amount}",
+    "debt": "To pay back: {from} → {to}, {amount}",
+    "noDebt": "Nobody owes anything",
+    "jointNote": "From the joint account: counts in reports, not in the balance",
+    "duplicate": "This receipt is already there ({store}, {day}, {amount}). Check you didn't both add it.",
+    "save": "Save expense",
+    "notFound": "This expense is gone."
+  },
+  "charges": {
+    "title": "Recurring charges",
+    "subtitle": "Rent, utilities, subscriptions: added with one tap every month",
+    "open": "Recurring charges",
+    "empty": "Add rent, utilities or subscriptions. Every month they show up in expenses, ready to add.",
+    "add": "Add charge",
+    "every": "monthly, day {day}",
+    "variable": "variable amount",
+    "paused": "paused",
+    "sheet": {
+      "newTitle": "New recurring charge",
+      "editTitle": "Recurring charge",
+      "titleLabel": "Name",
+      "titleHint": "e.g. Rent",
+      "amountLabel": "Amount",
+      "amountVariableLabel": "Approximate amount",
+      "dayLabel": "Day of the month",
+      "variable": "Variable amount (e.g. electricity)",
+      "active": "Active"
+    }
+  }
 }

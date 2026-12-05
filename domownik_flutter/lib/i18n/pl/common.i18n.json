@@ -22,7 +22,9 @@
     "required": "Uzupełnij to pole",
     "email": "To nie wygląda na adres e-mail",
     "number": "Wpisz liczbę",
-    "time": "Wpisz godzinę, np. 18:30"
+    "time": "Wpisz godzinę, np. 18:30",
+    "amount": "Wpisz kwotę, np. 12,50",
+    "dayOfMonth": "Wpisz dzień od 1 do 31"
   },
   "loadError": "Nie udało się wczytać danych.",
   "dates": {
@@ -121,5 +123,20 @@
     "many": "{n} dni temu",
     "other": "{n} dnia temu"
   },
-  "shared": "wspólne"
+  "shared": "wspólne",
+  "money": "{amount} zł",
+  "expenseCategories": {
+    "groceries": "Spożywcze",
+    "home": "Dom",
+    "bills": "Rachunki",
+    "transport": "Transport",
+    "health": "Zdrowie",
+    "cosmetics": "Drogeria",
+    "eatingOut": "Na mieście",
+    "entertainment": "Rozrywka",
+    "clothes": "Ubrania",
+    "gifts": "Prezenty",
+    "travel": "Podróże",
+    "other": "Inne"
+  }
 }

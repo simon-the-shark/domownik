@@ -22,7 +22,9 @@
     "required": "Fill in this field",
     "email": "This doesn't look like an e-mail address",
     "number": "Enter a number",
-    "time": "Enter a time, e.g. 18:30"
+    "time": "Enter a time, e.g. 18:30",
+    "amount": "Enter an amount, e.g. 12.50",
+    "dayOfMonth": "Enter a day from 1 to 31"
   },
   "loadError": "Couldn't load the data.",
   "dates": {
@@ -117,5 +119,20 @@
     "one": "{n} day ago",
     "other": "{n} days ago"
   },
-  "shared": "shared"
+  "shared": "shared",
+  "money": "PLN {amount}",
+  "expenseCategories": {
+    "groceries": "Groceries",
+    "home": "Home",
+    "bills": "Bills",
+    "transport": "Transport",
+    "health": "Health",
+    "cosmetics": "Drugstore",
+    "eatingOut": "Eating out",
+    "entertainment": "Entertainment",
+    "clothes": "Clothes",
+    "gifts": "Gifts",
+    "travel": "Travel",
+    "other": "Other"
+  }
 }

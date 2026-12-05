@@ -48,6 +48,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$more$en more = _Translations$more$en._(_root);
 	@override late final _Translations$onboarding$en onboarding = _Translations$onboarding$en._(_root);
 	@override late final _Translations$recipes$en recipes = _Translations$recipes$en._(_root);
+	@override late final _Translations$settlement$en settlement = _Translations$settlement$en._(_root);
 	@override late final _Translations$shopping$en shopping = _Translations$shopping$en._(_root);
 	@override late final _Translations$today$en today = _Translations$today$en._(_root);
 }
@@ -129,6 +130,8 @@ class _Translations$common$en extends Translations$common$pl {
 		other: '${n} days ago',
 	);
 	@override String get shared => 'shared';
+	@override String money({required Object amount}) => 'PLN ${amount}';
+	@override late final _Translations$common$expenseCategories$en expenseCategories = _Translations$common$expenseCategories$en._(_root);
 }
 
 // Path: deadlines
@@ -163,6 +166,14 @@ class _Translations$expenses$en extends Translations$expenses$pl {
 
 	// Translations
 	@override String get title => 'Expenses';
+	@override String monthTotal({required Object month, required Object amount}) => '${month} · total ${amount}';
+	@override String get add => 'Add expense';
+	@override String get empty => 'Nothing this month yet. Add a receipt or a quick entry.';
+	@override late final _Translations$expenses$balance$en balance = _Translations$expenses$balance$en._(_root);
+	@override late final _Translations$expenses$due$en due = _Translations$expenses$due$en._(_root);
+	@override late final _Translations$expenses$row$en row = _Translations$expenses$row$en._(_root);
+	@override late final _Translations$expenses$edit$en edit = _Translations$expenses$edit$en._(_root);
+	@override late final _Translations$expenses$charges$en charges = _Translations$expenses$charges$en._(_root);
 }
 
 // Path: medicine
@@ -282,6 +293,37 @@ class _Translations$recipes$en extends Translations$recipes$pl {
 	@override String get notFound => 'This recipe no longer exists.';
 	@override late final _Translations$recipes$edit$en edit = _Translations$recipes$edit$en._(_root);
 	@override late final _Translations$recipes$cooking$en cooking = _Translations$recipes$cooking$en._(_root);
+}
+
+// Path: settlement
+class _Translations$settlement$en extends Translations$settlement$pl {
+	_Translations$settlement$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Settlement';
+	@override String subtitle({required Object month, required Object ratio}) => '${month} · ratio ${ratio}';
+	@override String transfer({required Object from, required Object to}) => 'Transfer: ${from} → ${to}';
+	@override String get settled => 'You are settled';
+	@override String closed({required Object day}) => 'Closed ${day}';
+	@override String transferred({required Object day}) => 'Transferred ${day}';
+	@override String get notTransferred => 'Not transferred yet';
+	@override String changedAfterClosing({required Object amount}) => 'Expenses changed after closing. Today the balance would be ${amount}: even it out next month.';
+	@override String review({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'To review: ${n} possible duplicate',
+		other: 'To review: ${n} possible duplicates',
+	);
+	@override late final _Translations$settlement$steps$en steps = _Translations$settlement$steps$en._(_root);
+	@override late final _Translations$settlement$categories$en categories = _Translations$settlement$categories$en._(_root);
+	@override String get empty => 'No shared expenses to settle this month.';
+	@override String get close => 'Close the month';
+	@override String closedMessage({required Object month}) => 'Settlement closed: ${month}';
+	@override String get markTransferred => 'Transfer done';
+	@override String get unmarkTransferred => 'Undo transfer done';
+	@override String get reopen => 'Reopen';
+	@override String reopenedMessage({required Object month}) => 'Reopened: ${month}';
+	@override String expensesOf({required Object label, required Object name}) => '${label}: ${name}';
 }
 
 // Path: shopping
@@ -417,6 +459,8 @@ class _Translations$common$validation$en extends Translations$common$validation$
 	@override String get email => 'This doesn\'t look like an e-mail address';
 	@override String get number => 'Enter a number';
 	@override String get time => 'Enter a time, e.g. 18:30';
+	@override String get amount => 'Enter an amount, e.g. 12.50';
+	@override String get dayOfMonth => 'Enter a day from 1 to 31';
 }
 
 // Path: common.dates
@@ -516,6 +560,27 @@ class _Translations$common$deadlineTypes$en extends Translations$common$deadline
 	@override String get other => 'Other';
 }
 
+// Path: common.expenseCategories
+class _Translations$common$expenseCategories$en extends Translations$common$expenseCategories$pl {
+	_Translations$common$expenseCategories$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get groceries => 'Groceries';
+	@override String get home => 'Home';
+	@override String get bills => 'Bills';
+	@override String get transport => 'Transport';
+	@override String get health => 'Health';
+	@override String get cosmetics => 'Drugstore';
+	@override String get eatingOut => 'Eating out';
+	@override String get entertainment => 'Entertainment';
+	@override String get clothes => 'Clothes';
+	@override String get gifts => 'Gifts';
+	@override String get travel => 'Travel';
+	@override String get other => 'Other';
+}
+
 // Path: deadlines.groups
 class _Translations$deadlines$groups$en extends Translations$deadlines$groups$pl {
 	_Translations$deadlines$groups$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -574,6 +639,104 @@ class _Translations$deadlines$sheet$en extends Translations$deadlines$sheet$pl {
 	@override String get repeatLabel => 'Repeat';
 	@override String get notesLabel => 'Note';
 	@override String get notesHint => 'e.g. the blue car, policy in the drawer';
+}
+
+// Path: expenses.balance
+class _Translations$expenses$balance$en extends Translations$expenses$balance$pl {
+	_Translations$expenses$balance$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Month balance';
+	@override String get settled => 'You are settled';
+	@override String transfer({required Object from, required Object to}) => 'Transfer: ${from} → ${to}';
+	@override String joint({required Object amount}) => '${amount} from the joint account, outside the balance';
+	@override String get open => 'Settlement';
+}
+
+// Path: expenses.due
+class _Translations$expenses$due$en extends Translations$expenses$due$pl {
+	_Translations$expenses$due$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Recurring charges to add';
+	@override String get variable => 'variable amount, enter the real one';
+	@override String get add => 'Add';
+	@override String booked({required Object title}) => 'Added: ${title}';
+	@override String amountTitle({required Object title}) => '${title}: actual amount';
+}
+
+// Path: expenses.row
+class _Translations$expenses$row$en extends Translations$expenses$row$pl {
+	_Translations$expenses$row$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get joint => 'joint account';
+	@override String paidBy({required Object name}) => 'paid by ${name}';
+	@override String shared({required Object ratio}) => 'shared ${ratio}';
+	@override String only({required Object name}) => 'only ${name}';
+	@override String custom({required Object ratio}) => 'split ${ratio}';
+	@override String foreign({required Object amount, required Object currency}) => '${amount} ${currency}';
+}
+
+// Path: expenses.edit
+class _Translations$expenses$edit$en extends Translations$expenses$edit$pl {
+	_Translations$expenses$edit$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get newTitle => 'New expense';
+	@override String get editTitle => 'Expense';
+	@override String get amountLabel => 'Amount in PLN';
+	@override String get amountHint => 'e.g. 86.47';
+	@override String get titleLabel => 'What';
+	@override String get titleHint => 'e.g. weekend groceries';
+	@override String get storeLabel => 'Store';
+	@override String get storeHint => 'e.g. Biedronka';
+	@override String get dateLabel => 'Date';
+	@override String get payerLabel => 'Who paid';
+	@override String get joint => 'Joint account';
+	@override String get splitLabel => 'How we split';
+	@override String splitShared({required Object ratio}) => 'Shared ${ratio}';
+	@override String splitOnly({required Object name}) => 'Only ${name}';
+	@override String get splitCustom => 'Other';
+	@override String customShare({required Object name, required Object percent}) => '${name}: ${percent}%';
+	@override String less({required Object name}) => 'Less for ${name}';
+	@override String more({required Object name}) => 'More for ${name}';
+	@override String get categoryLabel => 'Category';
+	@override String get suggested => 'suggested from the store';
+	@override String get notesLabel => 'Note';
+	@override String share({required Object name, required Object amount}) => '${name}: ${amount}';
+	@override String debt({required Object from, required Object to, required Object amount}) => 'To pay back: ${from} → ${to}, ${amount}';
+	@override String get noDebt => 'Nobody owes anything';
+	@override String get jointNote => 'From the joint account: counts in reports, not in the balance';
+	@override String duplicate({required Object store, required Object day, required Object amount}) => 'This receipt is already there (${store}, ${day}, ${amount}). Check you didn\'t both add it.';
+	@override String get save => 'Save expense';
+	@override String get notFound => 'This expense is gone.';
+}
+
+// Path: expenses.charges
+class _Translations$expenses$charges$en extends Translations$expenses$charges$pl {
+	_Translations$expenses$charges$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Recurring charges';
+	@override String get subtitle => 'Rent, utilities, subscriptions: added with one tap every month';
+	@override String get open => 'Recurring charges';
+	@override String get empty => 'Add rent, utilities or subscriptions. Every month they show up in expenses, ready to add.';
+	@override String get add => 'Add charge';
+	@override String every({required Object day}) => 'monthly, day ${day}';
+	@override String get variable => 'variable amount';
+	@override String get paused => 'paused';
+	@override late final _Translations$expenses$charges$sheet$en sheet = _Translations$expenses$charges$sheet$en._(_root);
 }
 
 // Path: medicine.tabs
@@ -846,6 +1009,35 @@ class _Translations$recipes$cooking$en extends Translations$recipes$cooking$pl {
 	@override String get saveCooked => 'Save that we cooked it';
 }
 
+// Path: settlement.steps
+class _Translations$settlement$steps$en extends Translations$settlement$steps$pl {
+	_Translations$settlement$steps$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Step by step';
+	@override String get paid => 'Paid, shared';
+	@override String share({required Object ratio}) => 'Share ${ratio}';
+	@override String get shareMixed => 'Share';
+	@override String get difference => 'Difference';
+	@override String get forOther => 'For the other person';
+	@override String get balance => 'Balance';
+	@override String hint({required Object amount}) => 'Shared total ${amount}. Tap a number to see the expenses behind it.';
+}
+
+// Path: settlement.categories
+class _Translations$settlement$categories$en extends Translations$settlement$categories$pl {
+	_Translations$settlement$categories$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Shared by category';
+	@override String get mixed => 'mixed';
+	@override String get joint => 'Joint account, outside the balance';
+}
+
 // Path: shopping.sources
 class _Translations$shopping$sources$en extends Translations$shopping$sources$pl {
 	_Translations$shopping$sources$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -986,6 +1178,24 @@ class _Translations$calendar$tasks$sheet$en extends Translations$calendar$tasks$
 	@override String get reopen => 'Reopen';
 }
 
+// Path: expenses.charges.sheet
+class _Translations$expenses$charges$sheet$en extends Translations$expenses$charges$sheet$pl {
+	_Translations$expenses$charges$sheet$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get newTitle => 'New recurring charge';
+	@override String get editTitle => 'Recurring charge';
+	@override String get titleLabel => 'Name';
+	@override String get titleHint => 'e.g. Rent';
+	@override String get amountLabel => 'Amount';
+	@override String get amountVariableLabel => 'Approximate amount';
+	@override String get dayLabel => 'Day of the month';
+	@override String get variable => 'Variable amount (e.g. electricity)';
+	@override String get active => 'Active';
+}
+
 // Path: medicine.supplies.presets
 class _Translations$medicine$supplies$presets$en extends Translations$medicine$supplies$presets$pl {
 	_Translations$medicine$supplies$presets$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -1109,6 +1319,8 @@ extension on TranslationsEn {
 			'common.validation.email' => 'This doesn\'t look like an e-mail address',
 			'common.validation.number' => 'Enter a number',
 			'common.validation.time' => 'Enter a time, e.g. 18:30',
+			'common.validation.amount' => 'Enter an amount, e.g. 12.50',
+			'common.validation.dayOfMonth' => 'Enter a day from 1 to 31',
 			'common.loadError' => 'Couldn\'t load the data.',
 			'common.dates.months.0' => 'January',
 			'common.dates.months.1' => 'February',
@@ -1182,6 +1394,19 @@ extension on TranslationsEn {
 			'common.inDays' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'today', one: 'tomorrow', other: 'in ${n} days', ), 
 			'common.daysAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} day ago', other: '${n} days ago', ), 
 			'common.shared' => 'shared',
+			'common.money' => ({required Object amount}) => 'PLN ${amount}',
+			'common.expenseCategories.groceries' => 'Groceries',
+			'common.expenseCategories.home' => 'Home',
+			'common.expenseCategories.bills' => 'Bills',
+			'common.expenseCategories.transport' => 'Transport',
+			'common.expenseCategories.health' => 'Health',
+			'common.expenseCategories.cosmetics' => 'Drugstore',
+			'common.expenseCategories.eatingOut' => 'Eating out',
+			'common.expenseCategories.entertainment' => 'Entertainment',
+			'common.expenseCategories.clothes' => 'Clothes',
+			'common.expenseCategories.gifts' => 'Gifts',
+			'common.expenseCategories.travel' => 'Travel',
+			'common.expenseCategories.other' => 'Other',
 			'deadlines.title' => 'Deadline safe',
 			'deadlines.subtitle' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'None active · shown in the Home calendar', one: '${n} active · shown in the Home calendar', other: '${n} active · shown in the Home calendar', ), 
 			'deadlines.add' => 'Add deadline',
@@ -1214,6 +1439,70 @@ extension on TranslationsEn {
 			'deadlines.sheet.notesLabel' => 'Note',
 			'deadlines.sheet.notesHint' => 'e.g. the blue car, policy in the drawer',
 			'expenses.title' => 'Expenses',
+			'expenses.monthTotal' => ({required Object month, required Object amount}) => '${month} · total ${amount}',
+			'expenses.add' => 'Add expense',
+			'expenses.empty' => 'Nothing this month yet. Add a receipt or a quick entry.',
+			'expenses.balance.title' => 'Month balance',
+			'expenses.balance.settled' => 'You are settled',
+			'expenses.balance.transfer' => ({required Object from, required Object to}) => 'Transfer: ${from} → ${to}',
+			'expenses.balance.joint' => ({required Object amount}) => '${amount} from the joint account, outside the balance',
+			'expenses.balance.open' => 'Settlement',
+			'expenses.due.title' => 'Recurring charges to add',
+			'expenses.due.variable' => 'variable amount, enter the real one',
+			'expenses.due.add' => 'Add',
+			'expenses.due.booked' => ({required Object title}) => 'Added: ${title}',
+			'expenses.due.amountTitle' => ({required Object title}) => '${title}: actual amount',
+			'expenses.row.joint' => 'joint account',
+			'expenses.row.paidBy' => ({required Object name}) => 'paid by ${name}',
+			'expenses.row.shared' => ({required Object ratio}) => 'shared ${ratio}',
+			'expenses.row.only' => ({required Object name}) => 'only ${name}',
+			'expenses.row.custom' => ({required Object ratio}) => 'split ${ratio}',
+			'expenses.row.foreign' => ({required Object amount, required Object currency}) => '${amount} ${currency}',
+			'expenses.edit.newTitle' => 'New expense',
+			'expenses.edit.editTitle' => 'Expense',
+			'expenses.edit.amountLabel' => 'Amount in PLN',
+			'expenses.edit.amountHint' => 'e.g. 86.47',
+			'expenses.edit.titleLabel' => 'What',
+			'expenses.edit.titleHint' => 'e.g. weekend groceries',
+			'expenses.edit.storeLabel' => 'Store',
+			'expenses.edit.storeHint' => 'e.g. Biedronka',
+			'expenses.edit.dateLabel' => 'Date',
+			'expenses.edit.payerLabel' => 'Who paid',
+			'expenses.edit.joint' => 'Joint account',
+			'expenses.edit.splitLabel' => 'How we split',
+			'expenses.edit.splitShared' => ({required Object ratio}) => 'Shared ${ratio}',
+			'expenses.edit.splitOnly' => ({required Object name}) => 'Only ${name}',
+			'expenses.edit.splitCustom' => 'Other',
+			'expenses.edit.customShare' => ({required Object name, required Object percent}) => '${name}: ${percent}%',
+			'expenses.edit.less' => ({required Object name}) => 'Less for ${name}',
+			'expenses.edit.more' => ({required Object name}) => 'More for ${name}',
+			'expenses.edit.categoryLabel' => 'Category',
+			'expenses.edit.suggested' => 'suggested from the store',
+			'expenses.edit.notesLabel' => 'Note',
+			'expenses.edit.share' => ({required Object name, required Object amount}) => '${name}: ${amount}',
+			'expenses.edit.debt' => ({required Object from, required Object to, required Object amount}) => 'To pay back: ${from} → ${to}, ${amount}',
+			'expenses.edit.noDebt' => 'Nobody owes anything',
+			'expenses.edit.jointNote' => 'From the joint account: counts in reports, not in the balance',
+			'expenses.edit.duplicate' => ({required Object store, required Object day, required Object amount}) => 'This receipt is already there (${store}, ${day}, ${amount}). Check you didn\'t both add it.',
+			'expenses.edit.save' => 'Save expense',
+			'expenses.edit.notFound' => 'This expense is gone.',
+			'expenses.charges.title' => 'Recurring charges',
+			'expenses.charges.subtitle' => 'Rent, utilities, subscriptions: added with one tap every month',
+			'expenses.charges.open' => 'Recurring charges',
+			'expenses.charges.empty' => 'Add rent, utilities or subscriptions. Every month they show up in expenses, ready to add.',
+			'expenses.charges.add' => 'Add charge',
+			'expenses.charges.every' => ({required Object day}) => 'monthly, day ${day}',
+			'expenses.charges.variable' => 'variable amount',
+			'expenses.charges.paused' => 'paused',
+			'expenses.charges.sheet.newTitle' => 'New recurring charge',
+			'expenses.charges.sheet.editTitle' => 'Recurring charge',
+			'expenses.charges.sheet.titleLabel' => 'Name',
+			'expenses.charges.sheet.titleHint' => 'e.g. Rent',
+			'expenses.charges.sheet.amountLabel' => 'Amount',
+			'expenses.charges.sheet.amountVariableLabel' => 'Approximate amount',
+			'expenses.charges.sheet.dayLabel' => 'Day of the month',
+			'expenses.charges.sheet.variable' => 'Variable amount (e.g. electricity)',
+			'expenses.charges.sheet.active' => 'Active',
 			'medicine.title' => 'Medicine cabinet',
 			'medicine.subtitleDiabetes' => ({required Object name}) => '${name} · diabetes care',
 			'medicine.subtitleShared' => 'Diabetes and other medicines',
@@ -1388,6 +1677,34 @@ extension on TranslationsEn {
 			'recipes.cooking.rateTitle' => 'How was it?',
 			'recipes.cooking.rateStar' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} star', other: '${n} stars', ), 
 			'recipes.cooking.saveCooked' => 'Save that we cooked it',
+			'settlement.title' => 'Settlement',
+			'settlement.subtitle' => ({required Object month, required Object ratio}) => '${month} · ratio ${ratio}',
+			'settlement.transfer' => ({required Object from, required Object to}) => 'Transfer: ${from} → ${to}',
+			'settlement.settled' => 'You are settled',
+			'settlement.closed' => ({required Object day}) => 'Closed ${day}',
+			'settlement.transferred' => ({required Object day}) => 'Transferred ${day}',
+			'settlement.notTransferred' => 'Not transferred yet',
+			'settlement.changedAfterClosing' => ({required Object amount}) => 'Expenses changed after closing. Today the balance would be ${amount}: even it out next month.',
+			'settlement.review' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'To review: ${n} possible duplicate', other: 'To review: ${n} possible duplicates', ), 
+			'settlement.steps.title' => 'Step by step',
+			'settlement.steps.paid' => 'Paid, shared',
+			'settlement.steps.share' => ({required Object ratio}) => 'Share ${ratio}',
+			'settlement.steps.shareMixed' => 'Share',
+			'settlement.steps.difference' => 'Difference',
+			'settlement.steps.forOther' => 'For the other person',
+			'settlement.steps.balance' => 'Balance',
+			'settlement.steps.hint' => ({required Object amount}) => 'Shared total ${amount}. Tap a number to see the expenses behind it.',
+			'settlement.categories.title' => 'Shared by category',
+			'settlement.categories.mixed' => 'mixed',
+			'settlement.categories.joint' => 'Joint account, outside the balance',
+			'settlement.empty' => 'No shared expenses to settle this month.',
+			'settlement.close' => 'Close the month',
+			'settlement.closedMessage' => ({required Object month}) => 'Settlement closed: ${month}',
+			'settlement.markTransferred' => 'Transfer done',
+			'settlement.unmarkTransferred' => 'Undo transfer done',
+			'settlement.reopen' => 'Reopen',
+			'settlement.reopenedMessage' => ({required Object month}) => 'Reopened: ${month}',
+			'settlement.expensesOf' => ({required Object label, required Object name}) => '${label}: ${name}',
 			'shopping.title' => 'Shopping list',
 			'shopping.summary' => ({required Object toBuy, required Object checked}) => '${toBuy} to buy · ${checked} checked',
 			'shopping.quickAddHint' => 'Add an item, e.g. 2 l milk',
@@ -1415,6 +1732,8 @@ extension on TranslationsEn {
 			'shopping.sections.frozen' => 'Frozen',
 			'shopping.sections.drinks' => 'Drinks',
 			'shopping.sections.sweets' => 'Sweets & snacks',
+			_ => null,
+		} ?? switch (path) {
 			'shopping.sections.household' => 'Household',
 			'shopping.sections.cosmetics' => 'Toiletries',
 			'shopping.sections.pharmacy' => 'Pharmacy',

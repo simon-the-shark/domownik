@@ -25,7 +25,7 @@ class ReactiveAppTextField<T> extends ReactiveFocusableFormField<T, String> {
     Map<String, ValidationMessageFunction>? validationMessages,
     super.key,
   }) : super(
-         validationMessages: validationMessages ?? _defaultMessages(),
+         validationMessages: {..._defaultMessages(), ...?validationMessages},
          builder: (field) {
            final state = field as _ReactiveAppTextFieldState<T>;
            return AppTextField(

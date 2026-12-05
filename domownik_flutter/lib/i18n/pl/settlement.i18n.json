@@ -1,0 +1,39 @@
+{
+  "title": "Rozliczenie",
+  "subtitle": "{month} · proporcja {ratio}",
+  "transfer": "Przelew: {from} → {to}",
+  "settled": "Jesteście rozliczeni",
+  "closed": "Zamknięte {day}",
+  "transferred": "Przelew zrobiony {day}",
+  "notTransferred": "Przelew jeszcze nie",
+  "changedAfterClosing": "Po zamknięciu wydatki się zmieniły. Dziś saldo wynosiłoby {amount}: wyrównajcie to w następnym miesiącu.",
+  "review(param=n)": {
+    "one": "Do przejrzenia: {n} możliwy duplikat",
+    "few": "Do przejrzenia: {n} możliwe duplikaty",
+    "many": "Do przejrzenia: {n} możliwych duplikatów",
+    "other": "Do przejrzenia: {n} możliwego duplikatu"
+  },
+  "steps": {
+    "title": "Krok po kroku",
+    "paid": "Zapłacone wspólne",
+    "share": "Udział {ratio}",
+    "shareMixed": "Udział",
+    "difference": "Różnica",
+    "forOther": "Za drugą osobę",
+    "balance": "Saldo",
+    "hint": "Wspólne razem {amount}. Stuknij liczbę, żeby zobaczyć wydatki, z których powstała."
+  },
+  "categories": {
+    "title": "Wspólne według kategorii",
+    "mixed": "różnie",
+    "joint": "Wspólne konto, poza saldem"
+  },
+  "empty": "W tym miesiącu nie ma wspólnych wydatków do rozliczenia.",
+  "close": "Zamknij miesiąc",
+  "closedMessage": "Zamknięto rozliczenie: {month}",
+  "markTransferred": "Przelew zrobiony",
+  "unmarkTransferred": "Cofnij oznaczenie przelewu",
+  "reopen": "Otwórz ponownie",
+  "reopenedMessage": "Otwarto ponownie: {month}",
+  "expensesOf": "{label}: {name}"
+}
