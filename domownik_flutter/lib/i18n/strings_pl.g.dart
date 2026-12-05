@@ -144,6 +144,7 @@ class Translations$calendar$pl {
 	late final Translations$calendar$event$pl event = Translations$calendar$event$pl.internal(_root);
 	late final Translations$calendar$tasks$pl tasks = Translations$calendar$tasks$pl.internal(_root);
 	late final Translations$calendar$today$pl today = Translations$calendar$today$pl.internal(_root);
+	late final Translations$calendar$medicine$pl medicine = Translations$calendar$medicine$pl.internal(_root);
 }
 
 // Path: common
@@ -834,6 +835,24 @@ class Translations$calendar$today$pl {
 
 	/// pl: '{done} z {all}'
 	String tasksCount({required Object done, required Object all}) => '${done} z ${all}';
+}
+
+// Path: calendar.medicine
+class Translations$calendar$medicine$pl {
+	Translations$calendar$medicine$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: '{name}: wykup'
+	String purchase({required Object name}) => '${name}: wykup';
+
+	/// pl: '{name}: koniec zlecenia'
+	String prescriptionEnds({required Object name}) => '${name}: koniec zlecenia';
+
+	/// pl: 'Apteczka · Dom'
+	String get detail => 'Apteczka · Dom';
 }
 
 // Path: common.tabs
@@ -2441,6 +2460,9 @@ extension on Translations {
 			'calendar.today.week' => 'Tydzień',
 			'calendar.today.tasksTitle' => 'Zadania na dziś',
 			'calendar.today.tasksCount' => ({required Object done, required Object all}) => '${done} z ${all}',
+			'calendar.medicine.purchase' => ({required Object name}) => '${name}: wykup',
+			'calendar.medicine.prescriptionEnds' => ({required Object name}) => '${name}: koniec zlecenia',
+			'calendar.medicine.detail' => 'Apteczka · Dom',
 			'common.appName' => 'Domownik',
 			'common.notFound' => 'Nie ma takiej strony',
 			'common.undo' => 'Cofnij',
@@ -2868,11 +2890,11 @@ extension on Translations {
 			'shopping.recipes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} przepis', few: '${n} przepisy', many: '${n} przepisów', other: '${n} przepisu', ), 
 			'shopping.itemCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} pozycja', few: '${n} pozycje', many: '${n} pozycji', other: '${n} pozycji', ), 
 			'shopping.sources.manual' => 'ręcznie',
+			_ => null,
+		} ?? switch (path) {
 			'shopping.sources.recipe' => 'przepis',
 			'shopping.sources.cookidoo' => 'Cookidoo',
 			'shopping.sources.medicine' => 'apteczka',
-			_ => null,
-		} ?? switch (path) {
 			'shopping.sections.vegetables' => 'Warzywa i owoce',
 			'shopping.sections.bakery' => 'Pieczywo',
 			'shopping.sections.dairy' => 'Nabiał',

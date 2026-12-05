@@ -71,7 +71,7 @@ void main() {
     await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
       await pumpApp(
         tester,
-        CalendarScreen(onOpenDeadlines: () {}),
+        CalendarScreen(onOpenDeadlines: () {}, onOpenMedicine: () {}),
         overrides: [
           ...widgetTestOverrides(),
           eventsRepositoryProvider.overrideWith(_FakeEvents.new),

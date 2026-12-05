@@ -52,6 +52,14 @@ class AgendaRow extends StatelessWidget {
         "${deadlineTypeName(deadline.type)} · ${t.home}",
         Icon(deadlineTypeIcon(deadline.type), size: AppSizes.iconSmall, color: c.onMustardSoft),
       ),
+      AgendaMedicine(:final medicine, :final prescription) => (
+        c.sageSoft,
+        c.onSageSoft,
+        t.allDay,
+        prescription ? t.medicine.prescriptionEnds(name: medicine.name) : t.medicine.purchase(name: medicine.name),
+        t.medicine.detail,
+        Icon(AppIcons.drop, size: AppSizes.iconSmall, color: c.onSageSoft),
+      ),
       AgendaTask(:final task) => (
         c.surface,
         c.ink,

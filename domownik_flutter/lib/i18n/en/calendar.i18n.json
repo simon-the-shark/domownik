@@ -84,5 +84,10 @@
     "week": "Week",
     "tasksTitle": "Today's tasks",
     "tasksCount": "{done} of {all}"
+  },
+  "medicine": {
+    "purchase": "{name}: purchase",
+    "prescriptionEnds": "{name}: prescription ends",
+    "detail": "Medicine cabinet · Home"
   }
 }

@@ -84,5 +84,10 @@
     "week": "Tydzień",
     "tasksTitle": "Zadania na dziś",
     "tasksCount": "{done} z {all}"
+  },
+  "medicine": {
+    "purchase": "{name}: wykup",
+    "prescriptionEnds": "{name}: koniec zlecenia",
+    "detail": "Apteczka · Dom"
   }
 }

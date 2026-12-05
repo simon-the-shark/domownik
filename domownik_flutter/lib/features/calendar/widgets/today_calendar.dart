@@ -10,6 +10,7 @@ import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../providers/active_deadlines_provider.dart";
 import "../../../providers/household_provider.dart";
+import "../../../providers/medicines_provider.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
 import "../../../widgets/app_button.dart";
@@ -35,9 +36,10 @@ class TodayCalendar extends ConsumerWidget {
     final events = ref.watch(eventsRepositoryProvider).value ?? const IListConst<CalendarEvent>([]);
     final data = ref.watch(tasksRepositoryProvider).value ?? const TasksData();
     final deadlines = ref.watch(activeDeadlinesProvider).value ?? const IListConst<Deadline>([]);
+    final medicines = ref.watch(medicinesProvider).value ?? const IListConst<Medicine>([]);
     final repository = ref.read(tasksRepositoryProvider.notifier);
     final day = today();
-    final agenda = agendaFor(day, events, const [], deadlines: deadlines);
+    final agenda = agendaFor(day, events, const [], deadlines: deadlines, medicines: medicines);
     final tasks = todayTasks(data.tasks, day);
     final done = tasks.where((task) => task.doneAt != null).length;
 

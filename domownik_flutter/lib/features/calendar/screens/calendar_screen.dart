@@ -13,6 +13,7 @@ import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../providers/active_deadlines_provider.dart";
 import "../../../providers/household_provider.dart";
+import "../../../providers/medicines_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
@@ -42,9 +43,10 @@ enum _TaskList { mine, partner, shared }
 
 /// The week with both people's events and the "Dom" calendar, and the three task lists.
 class CalendarScreen extends HookConsumerWidget {
-  const CalendarScreen({required this.onOpenDeadlines, super.key});
+  const CalendarScreen({required this.onOpenDeadlines, required this.onOpenMedicine, super.key});
 
   final VoidCallback onOpenDeadlines;
+  final VoidCallback onOpenMedicine;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -56,6 +58,7 @@ class CalendarScreen extends HookConsumerWidget {
     final events = ref.watch(eventsRepositoryProvider);
     final tasks = ref.watch(tasksRepositoryProvider);
     final deadlines = ref.watch(activeDeadlinesProvider).value ?? const IListConst<Deadline>([]);
+    final medicines = ref.watch(medicinesProvider).value ?? const IListConst<Medicine>([]);
     final data = tasks.value ?? const TasksData();
     final me = household?.me;
     final partner = household?.partner;
@@ -120,7 +123,7 @@ class CalendarScreen extends HookConsumerWidget {
     }
 
     final allEvents = events.value ?? const IListConst<CalendarEvent>([]);
-    final agenda = agendaFor(day.value, allEvents, data.tasks, deadlines: deadlines);
+    final agenda = agendaFor(day.value, allEvents, data.tasks, deadlines: deadlines, medicines: medicines);
     final requests = [
       for (final suggestion in data.openSuggestions)
         if (data.tasks.where((task) => task.id == suggestion.taskId).firstOrNull case final task?
@@ -140,7 +143,7 @@ class CalendarScreen extends HookConsumerWidget {
         SliverToBoxAdapter(
           child: WeekStrip(
             selected: day.value,
-            busyDays: busyDays(allEvents, data.tasks, deadlines: deadlines),
+            busyDays: busyDays(allEvents, data.tasks, deadlines: deadlines, medicines: medicines),
             onSelect: (value) => day.value = value,
           ),
         ),
@@ -166,6 +169,7 @@ class CalendarScreen extends HookConsumerWidget {
                     onTap: () => switch (entry) {
                       AgendaEvent(:final event) => openEvent(event),
                       AgendaDeadline() => onOpenDeadlines(),
+                      AgendaMedicine() => onOpenMedicine(),
                       AgendaTask(:final task) => openTask(task),
                     },
                   ),

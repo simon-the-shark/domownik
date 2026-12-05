@@ -95,6 +95,7 @@ class _Translations$calendar$en extends Translations$calendar$pl {
 	@override late final _Translations$calendar$event$en event = _Translations$calendar$event$en._(_root);
 	@override late final _Translations$calendar$tasks$en tasks = _Translations$calendar$tasks$en._(_root);
 	@override late final _Translations$calendar$today$en today = _Translations$calendar$today$en._(_root);
+	@override late final _Translations$calendar$medicine$en medicine = _Translations$calendar$medicine$en._(_root);
 }
 
 // Path: common
@@ -450,6 +451,18 @@ class _Translations$calendar$today$en extends Translations$calendar$today$pl {
 	@override String get week => 'Week';
 	@override String get tasksTitle => 'Today\'s tasks';
 	@override String tasksCount({required Object done, required Object all}) => '${done} of ${all}';
+}
+
+// Path: calendar.medicine
+class _Translations$calendar$medicine$en extends Translations$calendar$medicine$pl {
+	_Translations$calendar$medicine$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String purchase({required Object name}) => '${name}: purchase';
+	@override String prescriptionEnds({required Object name}) => '${name}: prescription ends';
+	@override String get detail => 'Medicine cabinet · Home';
 }
 
 // Path: common.tabs
@@ -1368,6 +1381,9 @@ extension on TranslationsEn {
 			'calendar.today.week' => 'Week',
 			'calendar.today.tasksTitle' => 'Today\'s tasks',
 			'calendar.today.tasksCount' => ({required Object done, required Object all}) => '${done} of ${all}',
+			'calendar.medicine.purchase' => ({required Object name}) => '${name}: purchase',
+			'calendar.medicine.prescriptionEnds' => ({required Object name}) => '${name}: prescription ends',
+			'calendar.medicine.detail' => 'Medicine cabinet · Home',
 			'common.appName' => 'Domownik',
 			'common.notFound' => 'This page doesn\'t exist',
 			'common.undo' => 'Undo',
@@ -1795,11 +1811,11 @@ extension on TranslationsEn {
 			'shopping.recipes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} recipe', other: '${n} recipes', ), 
 			'shopping.itemCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} item', other: '${n} items', ), 
 			'shopping.sources.manual' => 'by hand',
+			_ => null,
+		} ?? switch (path) {
 			'shopping.sources.recipe' => 'recipe',
 			'shopping.sources.cookidoo' => 'Cookidoo',
 			'shopping.sources.medicine' => 'medicine',
-			_ => null,
-		} ?? switch (path) {
 			'shopping.sections.vegetables' => 'Fruit & vegetables',
 			'shopping.sections.bakery' => 'Bakery',
 			'shopping.sections.dairy' => 'Dairy',

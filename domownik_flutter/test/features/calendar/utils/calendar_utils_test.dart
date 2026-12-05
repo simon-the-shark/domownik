@@ -28,16 +28,26 @@ void main() {
         _event("Jutro", DateTime(2026, 12, 6, 10).toUtc()),
       ],
       [_task("Wynieść szkło", due: DateTime.utc(2026, 12, 5)), _task("Bez terminu")],
+      medicines: [
+        Medicine(
+          name: "Sensory",
+          kind: MedicineKind.diabetes,
+          nextPurchaseOn: DateTime.utc(2026, 12, 5),
+          prescriptionExpiresOn: DateTime.utc(2027),
+          createdAt: _created,
+        ),
+      ],
     );
     expect(
       agenda.map(
         (entry) => switch (entry) {
           AgendaEvent(:final event) => event.title,
           AgendaDeadline(:final deadline) => deadline.title,
+          AgendaMedicine(:final medicine, :final prescription) => "${medicine.name} $prescription",
           AgendaTask(:final task) => task.title,
         },
       ),
-      ["Wyjazd", "Basen", "Kolacja", "Wynieść szkło"],
+      ["Sensory false", "Wyjazd", "Basen", "Kolacja", "Wynieść szkło"],
     );
     expect(
       busyDays([_event("Wyjazd", DateTime.utc(2026, 12, 4), endsAt: DateTime.utc(2026, 12, 6), allDay: true)], []),
