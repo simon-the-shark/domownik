@@ -647,6 +647,9 @@ class Translations$settlement$pl {
 
 	/// pl: '{label}: {name}'
 	String expensesOf({required Object label, required Object name}) => '${label}: ${name}';
+
+	late final Translations$settlement$export$pl export = Translations$settlement$export$pl.internal(_root);
+	late final Translations$settlement$request$pl request = Translations$settlement$request$pl.internal(_root);
 }
 
 // Path: shopping
@@ -2209,6 +2212,90 @@ class Translations$settlement$categories$pl {
 	String get joint => 'Wspólne konto, poza saldem';
 }
 
+// Path: settlement.export
+class Translations$settlement$export$pl {
+	Translations$settlement$export$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Rozliczenie: {month}'
+	String title({required Object month}) => 'Rozliczenie: ${month}';
+
+	/// pl: 'Data'
+	String get date => 'Data';
+
+	/// pl: 'Co'
+	String get what => 'Co';
+
+	/// pl: 'Sklep'
+	String get store => 'Sklep';
+
+	/// pl: 'Kategoria'
+	String get category => 'Kategoria';
+
+	/// pl: 'Kto zapłacił'
+	String get payer => 'Kto zapłacił';
+
+	/// pl: 'Podział'
+	String get split => 'Podział';
+
+	/// pl: 'Kwota'
+	String get amount => 'Kwota';
+
+	/// pl: 'Udział: {name}'
+	String share({required Object name}) => 'Udział: ${name}';
+
+	/// pl: 'Wspólne konto'
+	String get joint => 'Wspólne konto';
+
+	/// pl: 'wspólne'
+	String get splitShared => 'wspólne';
+
+	/// pl: 'tylko {name}'
+	String splitOnly({required Object name}) => 'tylko ${name}';
+
+	/// pl: 'inaczej'
+	String get splitCustom => 'inaczej';
+
+	/// pl: 'po pozycjach'
+	String get splitItems => 'po pozycjach';
+
+	/// pl: 'Zapłacone wspólne (P)'
+	String get paid => 'Zapłacone wspólne (P)';
+
+	/// pl: 'Udział we wspólnych (U)'
+	String get shareOfShared => 'Udział we wspólnych (U)';
+
+	/// pl: 'Za drugą osobę (Z)'
+	String get forOther => 'Za drugą osobę (Z)';
+
+	/// pl: 'Saldo'
+	String get balance => 'Saldo';
+
+	/// pl: 'Eksportuj do arkusza'
+	String get button => 'Eksportuj do arkusza';
+
+	/// pl: 'domownik-rozliczenie-{month}.csv'
+	String fileName({required Object month}) => 'domownik-rozliczenie-${month}.csv';
+}
+
+// Path: settlement.request
+class Translations$settlement$request$pl {
+	Translations$settlement$request$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Wyślij prośbę o przelew'
+	String get button => 'Wyślij prośbę o przelew';
+
+	/// pl: '{month}: przelew {from} → {to}, {amount}. Rozliczenie jest w Domowniku.'
+	String message({required Object month, required Object from, required Object to, required Object amount}) => '${month}: przelew ${from} → ${to}, ${amount}. Rozliczenie jest w Domowniku.';
+}
+
 // Path: shopping.sources
 class Translations$shopping$sources$pl {
 	Translations$shopping$sources$pl.internal(this._root);
@@ -3156,6 +3243,28 @@ extension on Translations {
 			'settlement.reopen' => 'Otwórz ponownie',
 			'settlement.reopenedMessage' => ({required Object month}) => 'Otwarto ponownie: ${month}',
 			'settlement.expensesOf' => ({required Object label, required Object name}) => '${label}: ${name}',
+			'settlement.export.title' => ({required Object month}) => 'Rozliczenie: ${month}',
+			'settlement.export.date' => 'Data',
+			'settlement.export.what' => 'Co',
+			'settlement.export.store' => 'Sklep',
+			'settlement.export.category' => 'Kategoria',
+			'settlement.export.payer' => 'Kto zapłacił',
+			'settlement.export.split' => 'Podział',
+			'settlement.export.amount' => 'Kwota',
+			'settlement.export.share' => ({required Object name}) => 'Udział: ${name}',
+			'settlement.export.joint' => 'Wspólne konto',
+			'settlement.export.splitShared' => 'wspólne',
+			'settlement.export.splitOnly' => ({required Object name}) => 'tylko ${name}',
+			'settlement.export.splitCustom' => 'inaczej',
+			'settlement.export.splitItems' => 'po pozycjach',
+			'settlement.export.paid' => 'Zapłacone wspólne (P)',
+			'settlement.export.shareOfShared' => 'Udział we wspólnych (U)',
+			'settlement.export.forOther' => 'Za drugą osobę (Z)',
+			'settlement.export.balance' => 'Saldo',
+			'settlement.export.button' => 'Eksportuj do arkusza',
+			'settlement.export.fileName' => ({required Object month}) => 'domownik-rozliczenie-${month}.csv',
+			'settlement.request.button' => 'Wyślij prośbę o przelew',
+			'settlement.request.message' => ({required Object month, required Object from, required Object to, required Object amount}) => '${month}: przelew ${from} → ${to}, ${amount}. Rozliczenie jest w Domowniku.',
 			'shopping.title' => 'Lista zakupów',
 			'shopping.summary' => ({required Object toBuy, required Object checked}) => '${toBuy} do kupienia · ${checked} odhaczone',
 			'shopping.quickAddHint' => 'Dodaj produkt, np. 2 l mleka',

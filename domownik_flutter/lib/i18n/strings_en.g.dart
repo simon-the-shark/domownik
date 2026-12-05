@@ -351,6 +351,8 @@ class _Translations$settlement$en extends Translations$settlement$pl {
 	@override String get reopen => 'Reopen';
 	@override String reopenedMessage({required Object month}) => 'Reopened: ${month}';
 	@override String expensesOf({required Object label, required Object name}) => '${label}: ${name}';
+	@override late final _Translations$settlement$export$en export = _Translations$settlement$export$en._(_root);
+	@override late final _Translations$settlement$request$en request = _Translations$settlement$request$en._(_root);
 }
 
 // Path: shopping
@@ -1178,6 +1180,46 @@ class _Translations$settlement$categories$en extends Translations$settlement$cat
 	@override String get joint => 'Joint account, outside the balance';
 }
 
+// Path: settlement.export
+class _Translations$settlement$export$en extends Translations$settlement$export$pl {
+	_Translations$settlement$export$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String title({required Object month}) => 'Settlement: ${month}';
+	@override String get date => 'Date';
+	@override String get what => 'What';
+	@override String get store => 'Store';
+	@override String get category => 'Category';
+	@override String get payer => 'Paid by';
+	@override String get split => 'Split';
+	@override String get amount => 'Amount';
+	@override String share({required Object name}) => 'Share: ${name}';
+	@override String get joint => 'Joint account';
+	@override String get splitShared => 'shared';
+	@override String splitOnly({required Object name}) => 'only ${name}';
+	@override String get splitCustom => 'custom';
+	@override String get splitItems => 'per line';
+	@override String get paid => 'Shared paid (P)';
+	@override String get shareOfShared => 'Share of shared (U)';
+	@override String get forOther => 'For the other one (Z)';
+	@override String get balance => 'Balance';
+	@override String get button => 'Export to a spreadsheet';
+	@override String fileName({required Object month}) => 'domownik-settlement-${month}.csv';
+}
+
+// Path: settlement.request
+class _Translations$settlement$request$en extends Translations$settlement$request$pl {
+	_Translations$settlement$request$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get button => 'Send a transfer request';
+	@override String message({required Object month, required Object from, required Object to, required Object amount}) => '${month}: transfer ${from} → ${to}, ${amount}. The settlement is in Domownik.';
+}
+
 // Path: shopping.sources
 class _Translations$shopping$sources$en extends Translations$shopping$sources$pl {
 	_Translations$shopping$sources$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -1953,6 +1995,28 @@ extension on TranslationsEn {
 			'settlement.reopen' => 'Reopen',
 			'settlement.reopenedMessage' => ({required Object month}) => 'Reopened: ${month}',
 			'settlement.expensesOf' => ({required Object label, required Object name}) => '${label}: ${name}',
+			'settlement.export.title' => ({required Object month}) => 'Settlement: ${month}',
+			'settlement.export.date' => 'Date',
+			'settlement.export.what' => 'What',
+			'settlement.export.store' => 'Store',
+			'settlement.export.category' => 'Category',
+			'settlement.export.payer' => 'Paid by',
+			'settlement.export.split' => 'Split',
+			'settlement.export.amount' => 'Amount',
+			'settlement.export.share' => ({required Object name}) => 'Share: ${name}',
+			'settlement.export.joint' => 'Joint account',
+			'settlement.export.splitShared' => 'shared',
+			'settlement.export.splitOnly' => ({required Object name}) => 'only ${name}',
+			'settlement.export.splitCustom' => 'custom',
+			'settlement.export.splitItems' => 'per line',
+			'settlement.export.paid' => 'Shared paid (P)',
+			'settlement.export.shareOfShared' => 'Share of shared (U)',
+			'settlement.export.forOther' => 'For the other one (Z)',
+			'settlement.export.balance' => 'Balance',
+			'settlement.export.button' => 'Export to a spreadsheet',
+			'settlement.export.fileName' => ({required Object month}) => 'domownik-settlement-${month}.csv',
+			'settlement.request.button' => 'Send a transfer request',
+			'settlement.request.message' => ({required Object month, required Object from, required Object to, required Object amount}) => '${month}: transfer ${from} → ${to}, ${amount}. The settlement is in Domownik.',
 			'shopping.title' => 'Shopping list',
 			'shopping.summary' => ({required Object toBuy, required Object checked}) => '${toBuy} to buy · ${checked} checked',
 			'shopping.quickAddHint' => 'Add an item, e.g. 2 l milk',

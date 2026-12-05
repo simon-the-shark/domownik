@@ -8,6 +8,7 @@ import "package:skeletonizer/skeletonizer.dart";
 
 import "../../../config/household_config.dart";
 import "../../../config/spacing_config.dart";
+import "../../../core/share.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../providers/household_provider.dart";
@@ -32,6 +33,7 @@ import "../../../widgets/status_badge.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/settlement_provider.dart";
 import "../api/settlement_writer.dart";
+import "../utils/settlement_csv.dart";
 import "../utils/settlement_math.dart";
 import "../widgets/expense_list_sheet.dart";
 
@@ -79,6 +81,31 @@ class SettlementScreen extends ConsumerWidget {
         context,
         message: t.settlement.reopenedMessage(month: monthName),
         onUndo: () => unawaited(writer.restore(closed)),
+      );
+    }
+
+    void export(MonthBreakdown breakdown, List<Expense> all, int balance) => unawaited(
+      AppShare.textFile(
+        settlementCsv(
+          monthName: monthName,
+          expenses: all,
+          breakdown: breakdown,
+          balanceA: balance,
+          household: household,
+        ),
+        name: t.settlement.export.fileName(month: month),
+        mimeType: _csv,
+      ),
+    );
+
+    void requestTransfer(int balance) {
+      final a = household?.memberBySlot(MemberSlot.a)?.name ?? "A";
+      final b = household?.memberBySlot(MemberSlot.b)?.name ?? "B";
+      final (from, to) = balance >= 0 ? (b, a) : (a, b);
+      unawaited(
+        AppShare.text(
+          t.settlement.request.message(month: monthName, from: from, to: to, amount: formatMoney(balance.abs())),
+        ),
       );
     }
 
@@ -149,6 +176,13 @@ class SettlementScreen extends ConsumerWidget {
                   onPressed: interactive && !isFuture ? () => unawaited(close(breakdown)) : null,
                 )
               else ...[
+                if (balance != 0 && settlement.transferredAt == null)
+                  AppButton(
+                    label: t.settlement.request.button,
+                    icon: AppIcons.paperPlaneTilt,
+                    variant: AppButtonVariant.soft,
+                    onPressed: () => requestTransfer(balance),
+                  ),
                 if (balance != 0)
                   AppButton(
                     label: settlement.transferredAt == null
@@ -165,6 +199,13 @@ class SettlementScreen extends ConsumerWidget {
                   onPressed: () => unawaited(reopen(settlement)),
                 ),
               ],
+              if (all.isNotEmpty)
+                AppButton(
+                  label: t.settlement.export.button,
+                  icon: AppIcons.export,
+                  variant: AppButtonVariant.text,
+                  onPressed: interactive ? () => export(breakdown, all, balance) : null,
+                ),
             ],
           ),
         ),
@@ -435,3 +476,5 @@ class _CategoryRow extends StatelessWidget {
 
 const _labelFlex = 4;
 const _cellFlex = 3;
+
+const _csv = "text/csv";

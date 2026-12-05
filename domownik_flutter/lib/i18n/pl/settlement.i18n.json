@@ -35,5 +35,31 @@
   "unmarkTransferred": "Cofnij oznaczenie przelewu",
   "reopen": "Otwórz ponownie",
   "reopenedMessage": "Otwarto ponownie: {month}",
-  "expensesOf": "{label}: {name}"
+  "expensesOf": "{label}: {name}",
+  "export": {
+    "title": "Rozliczenie: {month}",
+    "date": "Data",
+    "what": "Co",
+    "store": "Sklep",
+    "category": "Kategoria",
+    "payer": "Kto zapłacił",
+    "split": "Podział",
+    "amount": "Kwota",
+    "share": "Udział: {name}",
+    "joint": "Wspólne konto",
+    "splitShared": "wspólne",
+    "splitOnly": "tylko {name}",
+    "splitCustom": "inaczej",
+    "splitItems": "po pozycjach",
+    "paid": "Zapłacone wspólne (P)",
+    "shareOfShared": "Udział we wspólnych (U)",
+    "forOther": "Za drugą osobę (Z)",
+    "balance": "Saldo",
+    "button": "Eksportuj do arkusza",
+    "fileName": "domownik-rozliczenie-{month}.csv"
+  },
+  "request": {
+    "button": "Wyślij prośbę o przelew",
+    "message": "{month}: przelew {from} → {to}, {amount}. Rozliczenie jest w Domowniku."
+  }
 }
