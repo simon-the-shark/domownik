@@ -1,4 +1,4 @@
-// Used by the tab shell and the features (HANDOFF steps 4+). Remove this line once something imports it.
+// Used by the features (HANDOFF steps 5+). Remove this line once something imports it.
 // ignore_for_file: unused-files, unused-code
 import "package:material_ui/material_ui.dart";
 

@@ -1,5 +1,3 @@
-// Used by the base widgets in widgets/ (HANDOFF step 3). Remove this line once something imports it.
-// ignore_for_file: unused-files, unused-code
 /// Spacing scale (docs/design/tokens.json → spacing). Use with `Gap(AppSpacing.md)` and `EdgeInsets`.
 abstract class AppSpacing {
   static const double xxs = 2;

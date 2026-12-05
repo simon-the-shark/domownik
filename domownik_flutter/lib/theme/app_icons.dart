@@ -1,5 +1,3 @@
-// Used by the tab shell and the features (HANDOFF steps 4+). Remove this line once something imports it.
-// ignore_for_file: unused-files, unused-code
 import "package:flutter/widgets.dart";
 
 /// Phosphor icons used by the app. Glyphs come from the `phosphor_flutter` fonts; its Dart classes extend

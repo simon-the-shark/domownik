@@ -8,5 +8,14 @@
   "add": "Dodaj",
   "delete": "Usuń",
   "edit": "Edytuj",
-  "deleted": "Usunięto „{name}”"
+  "deleted": "Usunięto „{name}”",
+  "tabs": {
+    "today": "Dziś",
+    "shopping": "Zakupy",
+    "calendar": "Kalendarz",
+    "expenses": "Wydatki",
+    "more": "Więcej"
+  },
+  "camera": "Aparat",
+  "back": "Wstecz"
 }

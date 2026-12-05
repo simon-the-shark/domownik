@@ -18,6 +18,8 @@ plugins:
       - AppTabBar
       - ModuleTile
       - UndoSnackbar
+      - AppSegmentedControl
+      - TabShell
 
 analyzer:
   exclude:

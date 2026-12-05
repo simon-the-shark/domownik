@@ -1,5 +1,3 @@
-// Used by the base widgets in widgets/ (HANDOFF step 3). Remove this line once something imports it.
-// ignore_for_file: unused-files, unused-code
 import "package:flutter/widgets.dart";
 
 /// Shadows (docs/design/tokens.json → shadow). Only for things that float above the content.

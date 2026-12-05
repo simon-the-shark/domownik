@@ -5,7 +5,21 @@ rules:
   scope-enum:
     - 2
     - always
-    - - app
+    - - today
+      - shopping
+      - recipes
+      - medicine
+      - calendar
+      - tasks
+      - deadlines
+      - expenses
+      - inbox
+      - settlement
+      - reports
+      - onboarding
+      - settings
+      - more
+      - app
       - server
       - sync
       - auth

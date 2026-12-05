@@ -1,5 +1,3 @@
-// Used by the tab shell and the features (HANDOFF steps 4+). Remove this line once something imports it.
-// ignore_for_file: unused-files, unused-code, unnecessary-nullable
 import "package:flutter/widgets.dart";
 
 import "../config/spacing_config.dart";

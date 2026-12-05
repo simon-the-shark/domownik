@@ -19,6 +19,7 @@ One name per domain entity across models, providers, folders, routes and commit 
 | `reports` | Raport miesiąca, Statystyki | Raporty | `/reports/…` |
 | `onboarding` | Onboarding | Onboarding w 5 krokach | `/onboarding` |
 | `settings` | Ustawienia | Ustawienia | `/settings` |
+| `more` | Więcej | Menu zakładki „Więcej”: przepisy, apteczka, sejf, rozliczenie, ustawienia | `/more` |
 
 ## Entities
 

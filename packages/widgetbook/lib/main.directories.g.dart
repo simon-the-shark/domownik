@@ -21,6 +21,8 @@ import 'package:domownik_widgetbook/widgets/app_sheet_use_case.dart'
     as _domownik_widgetbook_widgets_app_sheet_use_case;
 import 'package:domownik_widgetbook/widgets/app_tab_bar_use_case.dart'
     as _domownik_widgetbook_widgets_app_tab_bar_use_case;
+import 'package:domownik_widgetbook/widgets/layout_use_cases.dart'
+    as _domownik_widgetbook_widgets_layout_use_cases;
 import 'package:domownik_widgetbook/widgets/module_tile_use_case.dart'
     as _domownik_widgetbook_widgets_module_tile_use_case;
 import 'package:domownik_widgetbook/widgets/oczko_use_case.dart'
@@ -68,6 +70,26 @@ final directories = <_widgetbook.WidgetbookNode>[
         ],
       ),
       _widgetbook.WidgetbookComponent(
+        name: 'AppScreen',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder: _domownik_widgetbook_widgets_layout_use_cases
+                .buildAppScreenUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'AppSegmentedControl',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder: _domownik_widgetbook_widgets_layout_use_cases
+                .buildAppSegmentedControlUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
         name: 'AppSheet',
         useCases: [
           _widgetbook.WidgetbookUseCase(
@@ -84,6 +106,16 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'Default',
             builder: _domownik_widgetbook_widgets_app_tab_bar_use_case
                 .buildAppTabBarUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'EmptyState',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder: _domownik_widgetbook_widgets_layout_use_cases
+                .buildEmptyStateUseCase,
           ),
         ],
       ),
@@ -144,6 +176,16 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'Default',
             builder: _domownik_widgetbook_widgets_status_badge_use_case
                 .buildStatusBadgeUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'TabShell',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder: _domownik_widgetbook_widgets_layout_use_cases
+                .buildTabShellUseCase,
           ),
         ],
       ),

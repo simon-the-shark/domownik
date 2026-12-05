@@ -8,5 +8,14 @@
   "add": "Add",
   "delete": "Delete",
   "edit": "Edit",
-  "deleted": "Deleted “{name}”"
+  "deleted": "Deleted “{name}”",
+  "tabs": {
+    "today": "Today",
+    "shopping": "Shopping",
+    "calendar": "Calendar",
+    "expenses": "Expenses",
+    "more": "More"
+  },
+  "camera": "Camera",
+  "back": "Back"
 }

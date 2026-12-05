@@ -1,16 +1,69 @@
 import "package:flutter/widgets.dart";
 import "package:go_router/go_router.dart";
 
+import "../i18n/strings.g.dart";
+import "../theme/app_icons.dart";
+import "../widgets/tab_shell.dart";
+import "calendar/calendar_route.dart";
+import "expenses/expenses_route.dart";
+import "more/more_route.dart";
+import "shopping/shopping_route.dart";
+import "today/today_route.dart";
+
 part "app_routes.g.dart";
 
 // The URL tree. Top-level routes are declared here; child routes live in their own thin files under routes/ and are
 // listed in the `routes:` of their parent's annotation. go_router_builder collects the top-level ones into $appRoutes.
 
-/// `/`. Replaced by the tab shell (StatefulShellRoute) once the first feature lands.
-@TypedGoRoute<IndexRoute>(path: "/")
-class IndexRoute extends GoRouteData with $IndexRoute {
-  const IndexRoute();
+/// The tabs: Dziś, Zakupy, Kalendarz, Wydatki, Więcej, each keeping its own navigation stack.
+@TypedStatefulShellRoute<AppShellRoute>(
+  branches: [
+    TypedStatefulShellBranch<TodayBranch>(routes: [TypedGoRoute<TodayRoute>(path: "/")]),
+    TypedStatefulShellBranch<ShoppingBranch>(routes: [TypedGoRoute<ShoppingRoute>(path: "/shopping")]),
+    TypedStatefulShellBranch<CalendarBranch>(routes: [TypedGoRoute<CalendarRoute>(path: "/calendar")]),
+    TypedStatefulShellBranch<ExpensesBranch>(routes: [TypedGoRoute<ExpensesRoute>(path: "/expenses")]),
+    TypedStatefulShellBranch<MoreBranch>(routes: [TypedGoRoute<MoreRoute>(path: "/more")]),
+  ],
+)
+class AppShellRoute extends StatefulShellRouteData {
+  const AppShellRoute();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) => const SizedBox.shrink();
+  Widget builder(BuildContext context, GoRouterState state, StatefulNavigationShell navigationShell) {
+    final tabs = context.t.common.tabs;
+    return TabShell(
+      items: [
+        (icon: AppIcons.house, activeIcon: AppIcons.houseFill, label: tabs.today),
+        (icon: AppIcons.basket, activeIcon: AppIcons.basketFill, label: tabs.shopping),
+        (icon: AppIcons.calendarBlank, activeIcon: AppIcons.calendarBlankFill, label: tabs.calendar),
+        (icon: AppIcons.receipt, activeIcon: AppIcons.receiptFill, label: tabs.expenses),
+        (icon: AppIcons.dotsThree, activeIcon: AppIcons.dotsThreeFill, label: tabs.more),
+      ],
+      currentIndex: navigationShell.currentIndex,
+      onSelect: (index) => navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex),
+      cameraLabel: context.t.common.camera,
+      onCamera: () => const ExpensesRoute().go(context),
+      child: navigationShell,
+    );
+  }
+}
+
+class TodayBranch extends StatefulShellBranchData {
+  const TodayBranch();
+}
+
+class ShoppingBranch extends StatefulShellBranchData {
+  const ShoppingBranch();
+}
+
+class CalendarBranch extends StatefulShellBranchData {
+  const CalendarBranch();
+}
+
+class ExpensesBranch extends StatefulShellBranchData {
+  const ExpensesBranch();
+}
+
+class MoreBranch extends StatefulShellBranchData {
+  const MoreBranch();
 }
