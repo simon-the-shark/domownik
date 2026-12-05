@@ -46,5 +46,30 @@ void main() {
     expect(breakdown.joint.amount, 124000);
     expect(breakdown.sharedTotal, 500000);
     expect(breakdown.categories.map((c) => c.category), [ExpenseCategory.home, ExpenseCategory.groceries]);
+    expect(breakdown.categories.map((c) => c.ratioA), [6000, 6000]);
+    expect(breakdown.commonRatioA, 6000);
+  });
+
+  test("a category split differently (rent 50/50) shows its own ratio and makes the total mixed", () {
+    final rent = splitAmount(amount: 250000, split: SplitKind.household, ratioA: 5000, payer: PersonSlot.a);
+    final breakdown = MonthBreakdown.of([
+      _expense(100, _a, SplitKind.household, category: ExpenseCategory.groceries),
+      _expense(33, _b, SplitKind.household, category: ExpenseCategory.groceries),
+      Expense(
+        title: "Czynsz",
+        amount: 250000,
+        currency: "PLN",
+        category: ExpenseCategory.bills,
+        spentOn: DateTime.utc(2026, 11, 10),
+        payerId: _a,
+        split: SplitKind.household,
+        shareA: rent.a,
+        shareB: rent.b,
+        createdAt: DateTime.utc(2026, 11, 10),
+      ),
+    ], _slotOf);
+    final ratios = {for (final category in breakdown.categories) category.category: category.ratioA};
+    expect(ratios, {ExpenseCategory.bills: 5000, ExpenseCategory.groceries: 6000});
+    expect(breakdown.commonRatioA, isNull);
   });
 }

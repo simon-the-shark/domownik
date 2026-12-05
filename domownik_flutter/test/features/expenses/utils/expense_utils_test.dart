@@ -1,5 +1,6 @@
 import "package:domownik/features/expenses/utils/due_charges.dart";
 import "package:domownik/features/expenses/utils/store_hints.dart";
+import "package:domownik/utils/category_ratio.dart";
 import "package:domownik/utils/expense_duplicates.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
@@ -58,5 +59,22 @@ void main() {
     expect(chargeDay(charges.first, "2027-02"), DateTime(2027, 2, 28));
     expect(dueCharges(charges, today), [charges.first]);
     expect(dueCharges(charges, DateTime(2027, 2, 27)), isEmpty);
+  });
+
+  test("category exceptions and saved schemes", () {
+    final exceptions = {ExpenseCategory.bills: 5000}.lock;
+    expect(ratioFor(ExpenseCategory.bills, exceptions, 6000), 5000);
+    expect(ratioFor(ExpenseCategory.groceries, exceptions, 6000), 6000);
+
+    SplitScheme scheme(String name, String? store, int month) =>
+        SplitScheme(name: name, store: store, split: SplitKind.onlyB, createdAt: DateTime.utc(2026, month));
+    final schemes = [
+      scheme("stary", "Rossmann", 1),
+      scheme("nowy", "rossmann ", 6),
+      scheme("bez sklepu", null, 7),
+    ].lock;
+    expect(schemeFor(" ROSSMANN", schemes)?.name, "nowy");
+    expect(schemeFor("Biedronka", schemes), isNull);
+    expect(schemeFor("", schemes), isNull);
   });
 }

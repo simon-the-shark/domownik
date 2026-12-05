@@ -76,5 +76,27 @@
       "variable": "Kwota zmienna (np. prąd)",
       "active": "Aktywna"
     }
+  },
+  "ratios": {
+    "open": "Proporcje",
+    "title": "Proporcje",
+    "subtitle": "Jak dzielicie wspólne wydatki",
+    "householdTitle": "Proporcja domu",
+    "newOnly": "Dotyczy nowych wydatków. Zapisane zostają podzielone tak jak były.",
+    "categoriesTitle": "Wyjątki dla kategorii",
+    "categoriesHint": "Np. czynsz po połowie, a jedzenie według proporcji domu.",
+    "exception": "wyjątek",
+    "likeHouseholdShort": "jak w domu",
+    "likeHousehold": "Jak w domu ({ratio})",
+    "ownRatio": "Inna proporcja",
+    "categorySaved": "Zapisano: {category}",
+    "schemesTitle": "Schematy",
+    "schemesEmpty": "Zapisz schemat w wydatku, np. Rossmann: tylko Ola, kosmetyki. Przy tym sklepie wypełni się sam.",
+    "schemeNameLabel": "Nazwa schematu",
+    "schemeNameHint": "np. Rossmann: kosmetyki osobno",
+    "saveScheme": "Zapisz jako schemat",
+    "schemeSaved": "Zapisano schemat {name}",
+    "schemeApplied": "schemat: {name}",
+    "byHousehold": "wspólne według proporcji"
   }
 }

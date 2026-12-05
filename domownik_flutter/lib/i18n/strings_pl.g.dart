@@ -294,6 +294,7 @@ class Translations$expenses$pl {
 	late final Translations$expenses$row$pl row = Translations$expenses$row$pl.internal(_root);
 	late final Translations$expenses$edit$pl edit = Translations$expenses$edit$pl.internal(_root);
 	late final Translations$expenses$charges$pl charges = Translations$expenses$charges$pl.internal(_root);
+	late final Translations$expenses$ratios$pl ratios = Translations$expenses$ratios$pl.internal(_root);
 }
 
 // Path: medicine
@@ -1409,6 +1410,75 @@ class Translations$expenses$charges$pl {
 	String get paused => 'wstrzymana';
 
 	late final Translations$expenses$charges$sheet$pl sheet = Translations$expenses$charges$sheet$pl.internal(_root);
+}
+
+// Path: expenses.ratios
+class Translations$expenses$ratios$pl {
+	Translations$expenses$ratios$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Proporcje'
+	String get open => 'Proporcje';
+
+	/// pl: 'Proporcje'
+	String get title => 'Proporcje';
+
+	/// pl: 'Jak dzielicie wspólne wydatki'
+	String get subtitle => 'Jak dzielicie wspólne wydatki';
+
+	/// pl: 'Proporcja domu'
+	String get householdTitle => 'Proporcja domu';
+
+	/// pl: 'Dotyczy nowych wydatków. Zapisane zostają podzielone tak jak były.'
+	String get newOnly => 'Dotyczy nowych wydatków. Zapisane zostają podzielone tak jak były.';
+
+	/// pl: 'Wyjątki dla kategorii'
+	String get categoriesTitle => 'Wyjątki dla kategorii';
+
+	/// pl: 'Np. czynsz po połowie, a jedzenie według proporcji domu.'
+	String get categoriesHint => 'Np. czynsz po połowie, a jedzenie według proporcji domu.';
+
+	/// pl: 'wyjątek'
+	String get exception => 'wyjątek';
+
+	/// pl: 'jak w domu'
+	String get likeHouseholdShort => 'jak w domu';
+
+	/// pl: 'Jak w domu ({ratio})'
+	String likeHousehold({required Object ratio}) => 'Jak w domu (${ratio})';
+
+	/// pl: 'Inna proporcja'
+	String get ownRatio => 'Inna proporcja';
+
+	/// pl: 'Zapisano: {category}'
+	String categorySaved({required Object category}) => 'Zapisano: ${category}';
+
+	/// pl: 'Schematy'
+	String get schemesTitle => 'Schematy';
+
+	/// pl: 'Zapisz schemat w wydatku, np. Rossmann: tylko Ola, kosmetyki. Przy tym sklepie wypełni się sam.'
+	String get schemesEmpty => 'Zapisz schemat w wydatku, np. Rossmann: tylko Ola, kosmetyki. Przy tym sklepie wypełni się sam.';
+
+	/// pl: 'Nazwa schematu'
+	String get schemeNameLabel => 'Nazwa schematu';
+
+	/// pl: 'np. Rossmann: kosmetyki osobno'
+	String get schemeNameHint => 'np. Rossmann: kosmetyki osobno';
+
+	/// pl: 'Zapisz jako schemat'
+	String get saveScheme => 'Zapisz jako schemat';
+
+	/// pl: 'Zapisano schemat {name}'
+	String schemeSaved({required Object name}) => 'Zapisano schemat ${name}';
+
+	/// pl: 'schemat: {name}'
+	String schemeApplied({required Object name}) => 'schemat: ${name}';
+
+	/// pl: 'wspólne według proporcji'
+	String get byHousehold => 'wspólne według proporcji';
 }
 
 // Path: medicine.tabs
@@ -2727,6 +2797,26 @@ extension on Translations {
 			'expenses.charges.sheet.dayLabel' => 'Dzień miesiąca',
 			'expenses.charges.sheet.variable' => 'Kwota zmienna (np. prąd)',
 			'expenses.charges.sheet.active' => 'Aktywna',
+			'expenses.ratios.open' => 'Proporcje',
+			'expenses.ratios.title' => 'Proporcje',
+			'expenses.ratios.subtitle' => 'Jak dzielicie wspólne wydatki',
+			'expenses.ratios.householdTitle' => 'Proporcja domu',
+			'expenses.ratios.newOnly' => 'Dotyczy nowych wydatków. Zapisane zostają podzielone tak jak były.',
+			'expenses.ratios.categoriesTitle' => 'Wyjątki dla kategorii',
+			'expenses.ratios.categoriesHint' => 'Np. czynsz po połowie, a jedzenie według proporcji domu.',
+			'expenses.ratios.exception' => 'wyjątek',
+			'expenses.ratios.likeHouseholdShort' => 'jak w domu',
+			'expenses.ratios.likeHousehold' => ({required Object ratio}) => 'Jak w domu (${ratio})',
+			'expenses.ratios.ownRatio' => 'Inna proporcja',
+			'expenses.ratios.categorySaved' => ({required Object category}) => 'Zapisano: ${category}',
+			'expenses.ratios.schemesTitle' => 'Schematy',
+			'expenses.ratios.schemesEmpty' => 'Zapisz schemat w wydatku, np. Rossmann: tylko Ola, kosmetyki. Przy tym sklepie wypełni się sam.',
+			'expenses.ratios.schemeNameLabel' => 'Nazwa schematu',
+			'expenses.ratios.schemeNameHint' => 'np. Rossmann: kosmetyki osobno',
+			'expenses.ratios.saveScheme' => 'Zapisz jako schemat',
+			'expenses.ratios.schemeSaved' => ({required Object name}) => 'Zapisano schemat ${name}',
+			'expenses.ratios.schemeApplied' => ({required Object name}) => 'schemat: ${name}',
+			'expenses.ratios.byHousehold' => 'wspólne według proporcji',
 			'medicine.title' => 'Apteczka',
 			'medicine.subtitleDiabetes' => ({required Object name}) => '${name} · leczenie cukrzycy',
 			'medicine.subtitleShared' => 'Cukrzyca i pozostałe leki',
@@ -2928,6 +3018,8 @@ extension on Translations {
 			'settlement.transferred' => ({required Object day}) => 'Przelew zrobiony ${day}',
 			'settlement.notTransferred' => 'Przelew jeszcze nie',
 			'settlement.changedAfterClosing' => ({required Object amount}) => 'Po zamknięciu wydatki się zmieniły. Dziś saldo wynosiłoby ${amount}: wyrównajcie to w następnym miesiącu.',
+			_ => null,
+		} ?? switch (path) {
 			'settlement.review' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: 'Do przejrzenia: ${n} możliwy duplikat', few: 'Do przejrzenia: ${n} możliwe duplikaty', many: 'Do przejrzenia: ${n} możliwych duplikatów', other: 'Do przejrzenia: ${n} możliwego duplikatu', ), 
 			'settlement.steps.title' => 'Krok po kroku',
 			'settlement.steps.paid' => 'Zapłacone wspólne',
@@ -2948,8 +3040,6 @@ extension on Translations {
 			'settlement.reopen' => 'Otwórz ponownie',
 			'settlement.reopenedMessage' => ({required Object month}) => 'Otwarto ponownie: ${month}',
 			'settlement.expensesOf' => ({required Object label, required Object name}) => '${label}: ${name}',
-			_ => null,
-		} ?? switch (path) {
 			'shopping.title' => 'Lista zakupów',
 			'shopping.summary' => ({required Object toBuy, required Object checked}) => '${toBuy} do kupienia · ${checked} odhaczone',
 			'shopping.quickAddHint' => 'Dodaj produkt, np. 2 l mleka',

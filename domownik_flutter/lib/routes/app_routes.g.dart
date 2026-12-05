@@ -67,6 +67,7 @@ RouteBase get $appShellRoute => StatefulShellRouteData.$route(
             ),
             GoRouteData.$route(path: 'charges', hasOverriddenOnExit: false, factory: $RecurringChargesRoute._fromState),
             GoRouteData.$route(path: 'settlement', hasOverriddenOnExit: false, factory: $SettlementRoute._fromState),
+            GoRouteData.$route(path: 'ratios', hasOverriddenOnExit: false, factory: $SplitRulesRoute._fromState),
             GoRouteData.$route(
               path: ':id',
               hasOverriddenOnExit: false,
@@ -357,6 +358,25 @@ mixin $SettlementRoute on GoRouteData {
   @override
   String get location =>
       GoRouteData.$location('/expenses/settlement', queryParams: {if (_self.month != null) 'month': _self.month});
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $SplitRulesRoute on GoRouteData {
+  static SplitRulesRoute _fromState(GoRouterState state) => const SplitRulesRoute();
+
+  @override
+  String get location => GoRouteData.$location('/expenses/ratios');
 
   @override
   void go(BuildContext context) => context.go(location);

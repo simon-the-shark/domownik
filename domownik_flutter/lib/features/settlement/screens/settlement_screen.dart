@@ -133,7 +133,7 @@ class SettlementScreen extends ConsumerWidget {
         const SliverGap(AppSpacing.md),
         if (breakdown.categories.isNotEmpty || breakdown.joint.amount > 0) ...[
           SliverToBoxAdapter(
-            child: _Categories(breakdown: breakdown, ratioA: ratioA, onShow: interactive ? showExpenses : (_, _) {}),
+            child: _Categories(breakdown: breakdown, onShow: interactive ? showExpenses : (_, _) {}),
           ),
           const SliverGap(AppSpacing.md),
         ],
@@ -275,7 +275,7 @@ class _Steps extends StatelessWidget {
     final t = context.t.settlement;
     final a = household?.memberBySlot(MemberSlot.a)?.name ?? "A";
     final b = household?.memberBySlot(MemberSlot.b)?.name ?? "B";
-    final mixed = breakdown.categories.any((category) => !category.householdRatio);
+    final common = breakdown.categories.isEmpty ? ratioA : breakdown.commonRatioA;
     String signed(int value) => value > 0 ? "+${formatMoney(value)}" : formatMoney(value);
 
     Widget row(String label, PerPerson? values, {String Function(int)? format, bool strong = false}) {
@@ -306,7 +306,7 @@ class _Steps extends StatelessWidget {
           const Gap(AppSpacing.sm),
           _TableRow(label: "", style: context.typo.secondary, cells: [(text: a, onTap: null), (text: b, onTap: null)]),
           row(t.steps.paid, breakdown.paidShared),
-          row(mixed ? t.steps.shareMixed : t.steps.share(ratio: formatRatio(ratioA)), breakdown.shareShared),
+          row(common == null ? t.steps.shareMixed : t.steps.share(ratio: formatRatio(common)), breakdown.shareShared),
           _TableRow(
             label: t.steps.difference,
             style: context.typo.body,
@@ -367,10 +367,9 @@ class _TableRow extends StatelessWidget {
 }
 
 class _Categories extends StatelessWidget {
-  const _Categories({required this.breakdown, required this.ratioA, required this.onShow});
+  const _Categories({required this.breakdown, required this.onShow});
 
   final MonthBreakdown breakdown;
-  final int ratioA;
   final void Function(String title, List<Expense> expenses) onShow;
 
   @override
@@ -385,7 +384,10 @@ class _Categories extends StatelessWidget {
           for (final category in breakdown.categories)
             _CategoryRow(
               label: expenseCategoryName(category.category),
-              ratio: category.householdRatio ? formatRatio(ratioA) : t.mixed,
+              ratio: switch (category.ratioA) {
+                final ratio? => formatRatio(ratio),
+                null => t.mixed,
+              },
               amount: category.amount,
               onTap: () => onShow(expenseCategoryName(category.category), category.expenses),
             ),

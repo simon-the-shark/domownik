@@ -176,6 +176,7 @@ class _Translations$expenses$en extends Translations$expenses$pl {
 	@override late final _Translations$expenses$row$en row = _Translations$expenses$row$en._(_root);
 	@override late final _Translations$expenses$edit$en edit = _Translations$expenses$edit$en._(_root);
 	@override late final _Translations$expenses$charges$en charges = _Translations$expenses$charges$en._(_root);
+	@override late final _Translations$expenses$ratios$en ratios = _Translations$expenses$ratios$en._(_root);
 }
 
 // Path: medicine
@@ -769,6 +770,35 @@ class _Translations$expenses$charges$en extends Translations$expenses$charges$pl
 	@override String get variable => 'variable amount';
 	@override String get paused => 'paused';
 	@override late final _Translations$expenses$charges$sheet$en sheet = _Translations$expenses$charges$sheet$en._(_root);
+}
+
+// Path: expenses.ratios
+class _Translations$expenses$ratios$en extends Translations$expenses$ratios$pl {
+	_Translations$expenses$ratios$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get open => 'Ratios';
+	@override String get title => 'Ratios';
+	@override String get subtitle => 'How you split shared expenses';
+	@override String get householdTitle => 'Household ratio';
+	@override String get newOnly => 'Applies to new expenses. Saved ones keep their split.';
+	@override String get categoriesTitle => 'Category exceptions';
+	@override String get categoriesHint => 'E.g. rent half and half, food by the household ratio.';
+	@override String get exception => 'exception';
+	@override String get likeHouseholdShort => 'household ratio';
+	@override String likeHousehold({required Object ratio}) => 'Household ratio (${ratio})';
+	@override String get ownRatio => 'Other ratio';
+	@override String categorySaved({required Object category}) => 'Saved: ${category}';
+	@override String get schemesTitle => 'Schemes';
+	@override String get schemesEmpty => 'Save a scheme from an expense, e.g. Rossmann: only Ola, cosmetics. It fills in by itself at that store.';
+	@override String get schemeNameLabel => 'Scheme name';
+	@override String get schemeNameHint => 'e.g. Rossmann: cosmetics separately';
+	@override String get saveScheme => 'Save as a scheme';
+	@override String schemeSaved({required Object name}) => 'Saved scheme ${name}';
+	@override String schemeApplied({required Object name}) => 'scheme: ${name}';
+	@override String get byHousehold => 'shared by the ratio';
 }
 
 // Path: medicine.tabs
@@ -1612,6 +1642,26 @@ extension on TranslationsEn {
 			'expenses.charges.sheet.dayLabel' => 'Day of the month',
 			'expenses.charges.sheet.variable' => 'Variable amount (e.g. electricity)',
 			'expenses.charges.sheet.active' => 'Active',
+			'expenses.ratios.open' => 'Ratios',
+			'expenses.ratios.title' => 'Ratios',
+			'expenses.ratios.subtitle' => 'How you split shared expenses',
+			'expenses.ratios.householdTitle' => 'Household ratio',
+			'expenses.ratios.newOnly' => 'Applies to new expenses. Saved ones keep their split.',
+			'expenses.ratios.categoriesTitle' => 'Category exceptions',
+			'expenses.ratios.categoriesHint' => 'E.g. rent half and half, food by the household ratio.',
+			'expenses.ratios.exception' => 'exception',
+			'expenses.ratios.likeHouseholdShort' => 'household ratio',
+			'expenses.ratios.likeHousehold' => ({required Object ratio}) => 'Household ratio (${ratio})',
+			'expenses.ratios.ownRatio' => 'Other ratio',
+			'expenses.ratios.categorySaved' => ({required Object category}) => 'Saved: ${category}',
+			'expenses.ratios.schemesTitle' => 'Schemes',
+			'expenses.ratios.schemesEmpty' => 'Save a scheme from an expense, e.g. Rossmann: only Ola, cosmetics. It fills in by itself at that store.',
+			'expenses.ratios.schemeNameLabel' => 'Scheme name',
+			'expenses.ratios.schemeNameHint' => 'e.g. Rossmann: cosmetics separately',
+			'expenses.ratios.saveScheme' => 'Save as a scheme',
+			'expenses.ratios.schemeSaved' => ({required Object name}) => 'Saved scheme ${name}',
+			'expenses.ratios.schemeApplied' => ({required Object name}) => 'scheme: ${name}',
+			'expenses.ratios.byHousehold' => 'shared by the ratio',
 			'medicine.title' => 'Medicine cabinet',
 			'medicine.subtitleDiabetes' => ({required Object name}) => '${name} · diabetes care',
 			'medicine.subtitleShared' => 'Diabetes and other medicines',
@@ -1813,6 +1863,8 @@ extension on TranslationsEn {
 			'settlement.transferred' => ({required Object day}) => 'Transferred ${day}',
 			'settlement.notTransferred' => 'Not transferred yet',
 			'settlement.changedAfterClosing' => ({required Object amount}) => 'Expenses changed after closing. Today the balance would be ${amount}: even it out next month.',
+			_ => null,
+		} ?? switch (path) {
 			'settlement.review' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'To review: ${n} possible duplicate', other: 'To review: ${n} possible duplicates', ), 
 			'settlement.steps.title' => 'Step by step',
 			'settlement.steps.paid' => 'Paid, shared',
@@ -1833,8 +1885,6 @@ extension on TranslationsEn {
 			'settlement.reopen' => 'Reopen',
 			'settlement.reopenedMessage' => ({required Object month}) => 'Reopened: ${month}',
 			'settlement.expensesOf' => ({required Object label, required Object name}) => '${label}: ${name}',
-			_ => null,
-		} ?? switch (path) {
 			'shopping.title' => 'Shopping list',
 			'shopping.summary' => ({required Object toBuy, required Object checked}) => '${toBuy} to buy · ${checked} checked',
 			'shopping.quickAddHint' => 'Add an item, e.g. 2 l milk',

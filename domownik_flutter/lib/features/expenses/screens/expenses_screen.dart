@@ -14,10 +14,12 @@ import "../../../config/household_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
+import "../../../providers/category_ratios_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/month_expenses_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/category_ratio.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/expense_labels.dart";
 import "../../../utils/expense_split.dart";
@@ -45,6 +47,7 @@ class ExpensesScreen extends HookConsumerWidget {
     required this.onAdd,
     required this.onOpen,
     required this.onOpenCharges,
+    required this.onOpenRatios,
     required this.onOpenSettlement,
     super.key,
   });
@@ -52,6 +55,7 @@ class ExpensesScreen extends HookConsumerWidget {
   final VoidCallback onAdd;
   final ValueChanged<UuidValue> onOpen;
   final VoidCallback onOpenCharges;
+  final VoidCallback onOpenRatios;
 
   /// Gets the month shown ("2026-12").
   final ValueChanged<String> onOpenSettlement;
@@ -63,6 +67,7 @@ class ExpensesScreen extends HookConsumerWidget {
     final household = ref.watch(householdStateProvider).value;
     final expenses = ref.watch(monthExpensesProvider(month.value));
     final charges = ref.watch(recurringChargesProvider).value ?? const IListConst<RecurringCharge>([]);
+    final exceptions = ref.watch(categoryRatiosProvider).value ?? const IMapConst<ExpenseCategory, int>({});
     final writer = ref.read(expensesWriterProvider.notifier);
     final isCurrent = month.value == monthKey(today());
     final due = isCurrent ? dueCharges(charges, today()) : const <RecurringCharge>[];
@@ -81,7 +86,7 @@ class ExpensesScreen extends HookConsumerWidget {
       final payer = household?.slotOf(charge.payerId);
       final ratio = charge.split == SplitKind.custom
           ? charge.customRatioA ?? HouseholdConfig.defaultRatioA
-          : household?.ratioA ?? HouseholdConfig.defaultRatioA;
+          : ratioFor(charge.category, exceptions, household?.ratioA ?? HouseholdConfig.defaultRatioA);
       final shares = splitAmount(amount: amount, split: charge.split, ratioA: ratio, payer: payer);
       final booked = await writer.bookCharge(
         charge,
@@ -113,6 +118,7 @@ class ExpensesScreen extends HookConsumerWidget {
       title: t.expenses.title,
       subtitle: total == null ? monthName : t.expenses.monthTotal(month: monthName, amount: formatMoney(total)),
       trailing: [
+        AppIconButton(icon: AppIcons.scales, tooltip: t.expenses.ratios.open, onPressed: onOpenRatios),
         AppIconButton(icon: AppIcons.repeat, tooltip: t.expenses.charges.open, onPressed: onOpenCharges),
         AppIconButton(icon: AppIcons.plus, tooltip: t.expenses.add, onPressed: onAdd),
       ],

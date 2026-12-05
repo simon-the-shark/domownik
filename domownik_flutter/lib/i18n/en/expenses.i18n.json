@@ -76,5 +76,27 @@
       "variable": "Variable amount (e.g. electricity)",
       "active": "Active"
     }
+  },
+  "ratios": {
+    "open": "Ratios",
+    "title": "Ratios",
+    "subtitle": "How you split shared expenses",
+    "householdTitle": "Household ratio",
+    "newOnly": "Applies to new expenses. Saved ones keep their split.",
+    "categoriesTitle": "Category exceptions",
+    "categoriesHint": "E.g. rent half and half, food by the household ratio.",
+    "exception": "exception",
+    "likeHouseholdShort": "household ratio",
+    "likeHousehold": "Household ratio ({ratio})",
+    "ownRatio": "Other ratio",
+    "categorySaved": "Saved: {category}",
+    "schemesTitle": "Schemes",
+    "schemesEmpty": "Save a scheme from an expense, e.g. Rossmann: only Ola, cosmetics. It fills in by itself at that store.",
+    "schemeNameLabel": "Scheme name",
+    "schemeNameHint": "e.g. Rossmann: cosmetics separately",
+    "saveScheme": "Save as a scheme",
+    "schemeSaved": "Saved scheme {name}",
+    "schemeApplied": "scheme: {name}",
+    "byHousehold": "shared by the ratio"
   }
 }

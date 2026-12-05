@@ -34,3 +34,12 @@ List<String> knownStores(IList<Expense> history) {
       if (expense.store case final store? when seen.add(_key(store))) store.trim(),
   ];
 }
+
+/// The saved scheme for [store] (ignoring case), the newest when there are several.
+SplitScheme? schemeFor(String store, IList<SplitScheme> schemes) {
+  final key = _key(store);
+  if (key.isEmpty) return null;
+  final matching = schemes.where((scheme) => _key(scheme.store ?? "") == key).toList()
+    ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  return matching.firstOrNull;
+}

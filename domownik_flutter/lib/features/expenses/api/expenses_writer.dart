@@ -74,4 +74,52 @@ class ExpensesWriter extends _$ExpensesWriter {
         await Expense.db.deleteRow(session, booked.expense, transaction: transaction);
         await RecurringCharge.db.updateRow(session, booked.before, transaction: transaction);
       });
+
+  /// Sets [category]'s exception to the household ratio; null removes it. Returns the rows it replaced, for undo.
+  Future<List<CategoryRatio>> setCategoryRatio(ExpenseCategory category, int? ratioA) =>
+      writeInHousehold(ref, (session, transaction) async {
+        final before = await CategoryRatio.db.find(
+          session,
+          where: (t) => t.category.equals(category),
+          transaction: transaction,
+        );
+        await CategoryRatio.db.delete(session, before, transaction: transaction);
+        if (ratioA != null) {
+          await CategoryRatio.db.insertRow(
+            session,
+            CategoryRatio(category: category, ratioA: ratioA, createdAt: clock.now().toUtc()),
+            transaction: transaction,
+          );
+        }
+        return before;
+      });
+
+  /// Puts back the exceptions replaced by [setCategoryRatio].
+  Future<void> restoreCategoryRatio(ExpenseCategory category, List<CategoryRatio> before) =>
+      writeInHousehold(ref, (session, transaction) async {
+        final now = await CategoryRatio.db.find(
+          session,
+          where: (t) => t.category.equals(category),
+          transaction: transaction,
+        );
+        await CategoryRatio.db.delete(session, now, transaction: transaction);
+        await CategoryRatio.db.insert(session, before, transaction: transaction);
+      });
+
+  Future<void> saveScheme(SplitScheme scheme) => writeInHousehold(
+    ref,
+    (session, transaction) => scheme.id == null
+        ? SplitScheme.db.insertRow(session, scheme.copyWith(createdAt: clock.now().toUtc()), transaction: transaction)
+        : SplitScheme.db.updateRow(session, scheme, transaction: transaction),
+  );
+
+  Future<void> deleteScheme(SplitScheme scheme) => writeInHousehold(
+    ref,
+    (session, transaction) => SplitScheme.db.deleteRow(session, scheme, transaction: transaction),
+  );
+
+  Future<void> restoreScheme(SplitScheme scheme) => writeInHousehold(
+    ref,
+    (session, transaction) => SplitScheme.db.insertRow(session, scheme, transaction: transaction),
+  );
 }

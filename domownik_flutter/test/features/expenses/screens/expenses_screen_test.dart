@@ -19,6 +19,7 @@ void main() {
       await pumpApp(
         tester,
         ExpensesScreen(
+          onOpenRatios: () {},
           onAdd: () {},
           onOpen: (id) => opened.add(id.uuid),
           onOpenCharges: () {},

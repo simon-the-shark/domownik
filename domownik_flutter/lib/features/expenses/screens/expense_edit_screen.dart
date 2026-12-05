@@ -16,10 +16,12 @@ import "../../../hooks/use_form_group.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../models/person_slot.dart";
+import "../../../providers/category_ratios_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/month_expenses_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/category_ratio.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/expense_duplicates.dart";
 import "../../../utils/expense_labels.dart";
@@ -32,16 +34,20 @@ import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_date_picker.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
+import "../../../widgets/app_sheet.dart";
 import "../../../widgets/empty_state.dart";
 import "../../../widgets/error_view.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/expense_by_id_provider.dart";
 import "../api/expenses_writer.dart";
+import "../api/split_schemes_provider.dart";
 import "../api/store_history_provider.dart";
 import "../models/expense_form.dart";
+import "../utils/scheme_summary.dart";
 import "../utils/store_hints.dart";
 import "../widgets/payer_split_fields.dart";
+import "../widgets/scheme_name_sheet.dart";
 
 /// New expense (no [id]; [store] pre-filled from the shopping list) or editing an existing one.
 class ExpenseEditScreen extends ConsumerWidget {
@@ -98,6 +104,8 @@ class _ExpenseEditForm extends HookConsumerWidget {
     final expense = this.expense;
     final household = ref.watch(householdStateProvider).value;
     final history = ref.watch(storeHistoryProvider).value ?? const IListConst<Expense>([]);
+    final schemes = ref.watch(splitSchemesProvider).value ?? const IListConst<SplitScheme>([]);
+    final exceptions = ref.watch(categoryRatiosProvider).value ?? const IMapConst<ExpenseCategory, int>({});
     final form = ExpenseFormForm(
       useFormGroup(
         () => ExpenseFormForm.formElements(
@@ -122,6 +130,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
     );
     final category = useState(expense?.category ?? ExpenseCategory.groceries);
     final suggested = useState(false);
+    final appliedScheme = useState<String?>(null);
     final categoryTouched = useRef(expense != null);
     final amountText = useStream(form.amountControl.valueChanges, initialData: form.amountControl.value).data ?? "";
     final storeText = useStream(form.storeControl.valueChanges, initialData: form.storeControl.value).data ?? "";
@@ -129,8 +138,18 @@ class _ExpenseEditForm extends HookConsumerWidget {
     final writer = ref.read(expensesWriterProvider.notifier);
 
     void applyHint(String value) {
+      if (categoryTouched.value) return;
+      if (schemeFor(value, schemes) case final scheme?) {
+        split.value = scheme.split;
+        if (scheme.customRatioA case final ratio?) customRatioA.value = ratio;
+        if (scheme.category case final saved?) category.value = saved;
+        appliedScheme.value = scheme.name;
+        suggested.value = true;
+        return;
+      }
+      appliedScheme.value = null;
       final hint = storeHint(value, history);
-      if (hint == null || categoryTouched.value) return;
+      if (hint == null) return;
       category.value = hint.category;
       split.value = hint.split;
       suggested.value = true;
@@ -139,12 +158,11 @@ class _ExpenseEditForm extends HookConsumerWidget {
     useEffect(() {
       if (expense == null && storeText.isNotEmpty) applyHint(storeText);
       return null;
-    }, [storeText, history.length]);
+    }, [storeText, history.length, schemes.length]);
 
     final amount = parseMoney(amountText) ?? 0;
-    final ratio = split.value == SplitKind.custom
-        ? customRatioA.value
-        : household?.ratioA ?? HouseholdConfig.defaultRatioA;
+    final householdRatioA = ratioFor(category.value, exceptions, household?.ratioA ?? HouseholdConfig.defaultRatioA);
+    final ratio = split.value == SplitKind.custom ? customRatioA.value : householdRatioA;
     final payerSlot = household?.slotOf(payer.value);
     final shares = splitAmount(amount: amount, split: split.value, ratioA: ratio, payer: payerSlot);
     final storeName = storeText.trim().isEmpty ? null : storeText.trim();
@@ -191,6 +209,34 @@ class _ExpenseEditForm extends HookConsumerWidget {
               );
       unawaited(writer.save(row));
       onDone();
+    }
+
+    Future<void> saveScheme() async {
+      final custom = split.value == SplitKind.custom ? customRatioA.value : null;
+      final summary = schemeSummary(
+        store: storeName,
+        split: split.value,
+        customRatioA: custom,
+        category: category.value,
+        household: household,
+      );
+      final name = await showAppSheet<String>(
+        context,
+        title: t.expenses.ratios.saveScheme,
+        builder: (_) => SchemeNameSheet(initial: storeName ?? "", summary: summary),
+      );
+      if (name == null) return;
+      final scheme = SplitScheme(
+        name: name,
+        store: storeName,
+        split: split.value,
+        customRatioA: custom,
+        category: category.value,
+        createdAt: clock.now().toUtc(),
+      );
+      await writer.saveScheme(scheme);
+      if (!context.mounted) return;
+      showUndoSnackbar(context, message: t.expenses.ratios.schemeSaved(name: name));
     }
 
     void delete(Expense expense) {
@@ -294,6 +340,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
                         payer: payer.value,
                         split: split.value,
                         customRatioA: customRatioA.value,
+                        householdRatioA: householdRatioA,
                         onPayer: (value) => payer.value = value,
                         onSplit: (value) => split.value = value,
                         onCustomRatioA: (value) => customRatioA.value = value,
@@ -303,7 +350,10 @@ class _ExpenseEditForm extends HookConsumerWidget {
                         children: [
                           Expanded(child: Text(t.expenses.edit.categoryLabel, style: context.typo.secondary)),
                           if (suggested.value && !categoryTouched.value)
-                            Text(t.expenses.edit.suggested, style: context.typo.caption),
+                            Text(switch (appliedScheme.value) {
+                              final name? => t.expenses.ratios.schemeApplied(name: name),
+                              null => t.expenses.edit.suggested,
+                            }, style: context.typo.caption),
                         ],
                       ),
                       const Gap(AppSpacing.xs),
@@ -326,7 +376,14 @@ class _ExpenseEditForm extends HookConsumerWidget {
                     ],
                   ),
                 ),
-                const Gap(AppSpacing.md),
+                AppButton(
+                  label: t.expenses.ratios.saveScheme,
+                  icon: AppIcons.star,
+                  variant: AppButtonVariant.text,
+                  size: AppButtonSize.small,
+                  onPressed: () => unawaited(saveScheme()),
+                ),
+                const Gap(AppSpacing.sm),
                 _Summary(household: household, payer: payer.value, shares: shares),
                 const Gap(AppSpacing.md),
                 ReactiveAppTextField<String>(

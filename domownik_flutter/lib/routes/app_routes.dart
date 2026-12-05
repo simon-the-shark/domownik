@@ -13,6 +13,7 @@ import "expenses/expense_route.dart";
 import "expenses/expenses_route.dart";
 import "expenses/recurring_charges_route.dart";
 import "expenses/settlement_route.dart";
+import "expenses/split_rules_route.dart";
 import "medicine/medicine_route.dart";
 import "more/more_route.dart";
 import "recipes/cooking_route.dart";
@@ -68,6 +69,7 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
             TypedGoRoute<ExpenseNewRoute>(path: "new"),
             TypedGoRoute<RecurringChargesRoute>(path: "charges"),
             TypedGoRoute<SettlementRoute>(path: "settlement"),
+            TypedGoRoute<SplitRulesRoute>(path: "ratios"),
             TypedGoRoute<ExpenseRoute>(path: ":id"),
           ],
         ),

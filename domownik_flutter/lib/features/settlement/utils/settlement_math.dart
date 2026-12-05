@@ -1,12 +1,14 @@
 import "package:domownik_client/domownik_client.dart";
 
+import "../../../config/household_config.dart";
 import "../../../models/person_slot.dart";
 
 /// One number of the step-by-step breakdown for both persons, with the expenses it comes from.
 typedef PerPerson = ({int a, int b, List<Expense> expensesA, List<Expense> expensesB});
 
-/// A shared category: total, and whether every expense in it used the household ratio.
-typedef CategoryTotal = ({ExpenseCategory category, int amount, bool householdRatio, List<Expense> expenses});
+/// A shared category: total, and person A's share when every expense in it was split the same way
+/// (null when they differ).
+typedef CategoryTotal = ({ExpenseCategory category, int amount, int? ratioA, List<Expense> expenses});
 
 /// The month's settlement, the same steps as in the spec: S_A = P_A − U_A + Z_A→B − Z_B→A.
 class MonthBreakdown {
@@ -55,12 +57,7 @@ class MonthBreakdown {
     }
     final categories = [
       for (final MapEntry(key: category, value: items) in byCategory.entries)
-        (
-          category: category,
-          amount: sum(items, (e) => e.amount),
-          householdRatio: items.every((e) => e.split == SplitKind.household),
-          expenses: items,
-        ),
+        (category: category, amount: sum(items, (e) => e.amount), ratioA: _commonRatio(items), expenses: items),
     ]..sort((x, y) => y.amount.compareTo(x.amount));
     return MonthBreakdown._(
       paidShared: (a: sum(paidA, (e) => e.amount), b: sum(paidB, (e) => e.amount), expensesA: paidA, expensesB: paidB),
@@ -97,4 +94,21 @@ class MonthBreakdown {
 
   /// Positive: B transfers this to A.
   int get balanceA => differenceA + forOther.a - forOther.b;
+
+  /// Person A's share of every shared expense when it is the same for all of them, else null.
+  int? get commonRatioA {
+    final ratios = {for (final category in categories) category.ratioA};
+    return ratios.length == 1 ? ratios.single : null;
+  }
+}
+
+/// The split used by all [expenses] (rounded to the ratio step, as grosze are rounded), or null when they differ.
+int? _commonRatio(List<Expense> expenses) {
+  final ratios = {
+    for (final expense in expenses)
+      if (expense.amount > 0)
+        (expense.shareA * HouseholdConfig.ratioScale / expense.amount / HouseholdConfig.ratioStep).round() *
+            HouseholdConfig.ratioStep,
+  };
+  return ratios.length == 1 ? ratios.single : null;
 }

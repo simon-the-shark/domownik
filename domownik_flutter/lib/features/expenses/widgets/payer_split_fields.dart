@@ -2,7 +2,6 @@ import "package:domownik_client/domownik_client.dart";
 import "package:flutter/widgets.dart";
 import "package:gap/gap.dart";
 
-import "../../../config/household_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
@@ -10,7 +9,7 @@ import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/format_ratio.dart";
 import "../../../widgets/app_chip.dart";
-import "../../../widgets/app_icon_button.dart";
+import "ratio_stepper.dart";
 
 /// Who paid and how the expense is split; with "Inaczej", a stepper for person A's share.
 class PayerSplitFields extends StatelessWidget {
@@ -19,6 +18,7 @@ class PayerSplitFields extends StatelessWidget {
     required this.payer,
     required this.split,
     required this.customRatioA,
+    required this.householdRatioA,
     required this.onPayer,
     required this.onSplit,
     required this.onCustomRatioA,
@@ -31,6 +31,9 @@ class PayerSplitFields extends StatelessWidget {
   final UuidValue? payer;
   final SplitKind split;
   final int customRatioA;
+
+  /// Person A's share for "Wspólne": the household ratio or the category's exception (see `ratioFor`).
+  final int householdRatioA;
   final ValueChanged<UuidValue?> onPayer;
   final ValueChanged<SplitKind> onSplit;
   final ValueChanged<int> onCustomRatioA;
@@ -42,7 +45,6 @@ class PayerSplitFields extends StatelessWidget {
     final b = household?.memberBySlot(MemberSlot.b);
     final nameA = a?.name ?? "A";
     final nameB = b?.name ?? "B";
-    final percentA = (customRatioA * 100 / HouseholdConfig.ratioScale).round();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -65,10 +67,7 @@ class PayerSplitFields extends StatelessWidget {
           runSpacing: AppSpacing.xs,
           children: [
             for (final (kind, label) in [
-              (
-                SplitKind.household,
-                t.splitShared(ratio: formatRatio(household?.ratioA ?? HouseholdConfig.defaultRatioA)),
-              ),
+              (SplitKind.household, t.splitShared(ratio: formatRatio(householdRatioA))),
               (SplitKind.onlyA, t.splitOnly(name: nameA)),
               if (b != null) (SplitKind.onlyB, t.splitOnly(name: nameB)),
               (SplitKind.custom, t.splitCustom),
@@ -78,29 +77,7 @@ class PayerSplitFields extends StatelessWidget {
         ),
         if (split == SplitKind.custom) ...[
           const Gap(AppSpacing.sm),
-          Row(
-            children: [
-              AppIconButton(
-                icon: AppIcons.minus,
-                tooltip: t.less(name: nameA),
-                onPressed: () =>
-                    onCustomRatioA((customRatioA - HouseholdConfig.ratioStep).clamp(0, HouseholdConfig.ratioScale)),
-              ),
-              Expanded(
-                child: Text(
-                  "${t.customShare(name: nameA, percent: percentA)} · ${t.customShare(name: nameB, percent: 100 - percentA)}",
-                  style: context.typo.bodyStrong,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              AppIconButton(
-                icon: AppIcons.plus,
-                tooltip: t.more(name: nameA),
-                onPressed: () =>
-                    onCustomRatioA((customRatioA + HouseholdConfig.ratioStep).clamp(0, HouseholdConfig.ratioScale)),
-              ),
-            ],
-          ),
+          RatioStepper(ratioA: customRatioA, nameA: nameA, nameB: nameB, onChanged: onCustomRatioA),
         ],
       ],
     );

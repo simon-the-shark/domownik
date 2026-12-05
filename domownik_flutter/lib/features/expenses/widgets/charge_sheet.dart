@@ -2,6 +2,7 @@ import "dart:async";
 
 import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
+import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
@@ -13,8 +14,10 @@ import "../../../config/spacing_config.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
+import "../../../providers/category_ratios_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/category_ratio.dart";
 import "../../../utils/expense_labels.dart";
 import "../../../utils/money.dart";
 import "../../../widgets/app_button.dart";
@@ -57,6 +60,7 @@ class ChargeSheet extends HookConsumerWidget {
     final category = useState(charge?.category ?? ExpenseCategory.bills);
     final variable = useState(charge?.variable ?? false);
     final active = useState(charge?.active ?? true);
+    final exceptions = ref.watch(categoryRatiosProvider).value ?? const IMapConst<ExpenseCategory, int>({});
     final writer = ref.read(expensesWriterProvider.notifier);
     final messages = context.t.common.validation;
 
@@ -123,6 +127,7 @@ class ChargeSheet extends HookConsumerWidget {
               payer: payer.value,
               split: split.value,
               customRatioA: customRatioA.value,
+              householdRatioA: ratioFor(category.value, exceptions, household?.ratioA ?? HouseholdConfig.defaultRatioA),
               onPayer: (value) => payer.value = value,
               onSplit: (value) => split.value = value,
               onCustomRatioA: (value) => customRatioA.value = value,
