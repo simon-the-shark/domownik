@@ -39,7 +39,7 @@ void main() {
           expensesWriterProvider.overrideWith(() => _FakeWriter(saved)),
           monthExpensesProvider("2026-12").overrideWith((ref) => Stream.value(const IListConst([]))),
           storeHistoryProvider.overrideWith(
-            (ref) => Future.value(
+            (ref) => Future.syncValue(
               [
                 Expense(
                   title: "Rossmann",
