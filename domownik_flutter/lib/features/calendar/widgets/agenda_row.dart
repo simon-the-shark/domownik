@@ -1,0 +1,85 @@
+import "package:domownik_client/domownik_client.dart";
+import "package:flutter/widgets.dart";
+import "package:gap/gap.dart";
+
+import "../../../config/spacing_config.dart";
+import "../../../i18n/strings.g.dart";
+import "../../../models/household_state.dart";
+import "../../../models/person_slot.dart";
+import "../../../theme/app_icons.dart";
+import "../../../theme/theme_context.dart";
+import "../../../utils/dates.dart";
+import "../../../widgets/app_card.dart";
+import "../../../widgets/person_avatar.dart";
+import "../../../widgets/status_badge.dart";
+import "../models/agenda_entry.dart";
+
+/// An event (in its person's colour, "Dom" in mustard) or a task due that day.
+class AgendaRow extends StatelessWidget {
+  const AgendaRow({required this.entry, required this.household, required this.onTap, super.key});
+
+  final AgendaEntry entry;
+  final HouseholdState? household;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.calendar;
+    final c = context.appColors;
+    final (Color color, Color onColor, String time, String title, String detail, Widget? trailing) = switch (entry) {
+      AgendaEvent(:final event) => () {
+        final member = household?.memberById(event.memberId);
+        final endsAt = event.endsAt;
+        final whose = member == null ? t.home : t.calendarOf(name: member.name);
+        final (background, foreground) = member?.personSlot == PersonSlot.a && !event.allDay
+            ? (c.cobaltSoft, c.onCobaltSoft)
+            : (c.mustardSoft, c.onMustardSoft);
+        return (
+          background,
+          foreground,
+          event.allDay ? t.allDay : formatTime(event.startsAt),
+          event.title,
+          [if (!event.allDay && endsAt != null) t.until(time: formatTime(endsAt)), ?event.place, whose].join(" · "),
+          member == null ? null : PersonDot(slot: member.personSlot),
+        );
+      }(),
+      AgendaTask(:final task) => (
+        c.surface,
+        c.ink,
+        "",
+        task.title,
+        switch (household?.memberById(task.ownerId)) {
+          final owner? => owner.name,
+          null => context.t.calendar.tasks.shared,
+        },
+        StatusBadge(label: t.taskBadge, tone: StatusTone.neutral, icon: AppIcons.listChecks),
+      ),
+    };
+    return AppCard(
+      onTap: onTap,
+      color: color,
+      radius: AppRadius.md,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+      semanticLabel: [time, title, detail].where((part) => part.isNotEmpty).join(", "),
+      child: Row(
+        children: [
+          SizedBox(
+            width: AppSizes.tap,
+            child: Text(time, style: context.typo.secondary.copyWith(color: onColor)),
+          ),
+          const Gap(AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: context.typo.bodyStrong.copyWith(color: onColor)),
+                if (detail.isNotEmpty) Text(detail, style: context.typo.secondary.copyWith(color: onColor)),
+              ],
+            ),
+          ),
+          ?trailing,
+        ],
+      ),
+    );
+  }
+}

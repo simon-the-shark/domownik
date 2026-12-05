@@ -1,3 +1,82 @@
 {
-  "title": "Kalendarz"
+  "title": "Kalendarz i zadania",
+  "subtitle": "{monthYear} · {week}",
+  "previousWeek": "Poprzedni tydzień",
+  "nextWeek": "Następny tydzień",
+  "addEvent": "Dodaj wydarzenie",
+  "nothingThisDay": "Tego dnia nic nie ma.",
+  "allDay": "cały dzień",
+  "until": "do {time}",
+  "home": "Dom",
+  "calendarOf": "kalendarz: {name}",
+  "taskBadge": "zadanie",
+  "event": {
+    "newTitle": "Nowe wydarzenie",
+    "editTitle": "Wydarzenie",
+    "titleLabel": "Co",
+    "titleHint": "np. Odbiór komody",
+    "dayLabel": "Dzień",
+    "allDayLabel": "Cały dzień",
+    "startLabel": "Od",
+    "endLabel": "Do",
+    "placeLabel": "Gdzie",
+    "notesLabel": "Notatka",
+    "whoLabel": "Czyje",
+    "endBeforeStart": "Koniec musi być po początku"
+  },
+  "tasks": {
+    "title": "Zadania",
+    "mine": "Moje",
+    "partner": "{name}",
+    "shared": "Wspólne",
+    "addHint": "Dodaj zadanie",
+    "empty": "Pusto. Dopisz coś powyżej.",
+    "take": "Biorę to",
+    "due": "do {day}",
+    "overdue": "po terminie: {day}",
+    "repeat": {
+      "none": "Nie powtarza się",
+      "daily": "codziennie",
+      "weekly": "co tydzień",
+      "weeklyOn": "co tydzień, {weekday}",
+      "monthly": "co miesiąc"
+    },
+    "pending": {
+      "complete": "Prośba o odhaczenie, decyduje {name}",
+      "delete": "Prośba o usunięcie, decyduje {name}",
+      "moveToShared": "Prośba o przeniesienie do wspólnych, decyduje {name}"
+    },
+    "request": {
+      "complete": "{name} prosi o odhaczenie: {task}",
+      "delete": "{name} prosi o usunięcie: {task}",
+      "moveToShared": "{name} prosi o przeniesienie do wspólnych: {task}"
+    },
+    "accept": "Zatwierdź",
+    "reject": "Odrzuć",
+    "requestSent": "Wysłano prośbę, decyduje {name}",
+    "done": "Zrobione",
+    "doneBy": "zrobił(a) {name}",
+    "sheet": {
+      "title": "Zadanie",
+      "titleLabel": "Co",
+      "notesLabel": "Notatka",
+      "dueLabel": "Termin",
+      "repeatLabel": "Powtarzanie",
+      "listLabel": "Lista",
+      "moveToShared": "Przenieś do wspólnych",
+      "reopen": "Przywróć"
+    },
+    "dueToday": "na dziś",
+    "dueTomorrow": "na jutro",
+    "dueWeekday": "do {weekday}",
+    "weekdaysUntil": [
+      "poniedziałku",
+      "wtorku",
+      "środy",
+      "czwartku",
+      "piątku",
+      "soboty",
+      "niedzieli"
+    ]
+  }
 }

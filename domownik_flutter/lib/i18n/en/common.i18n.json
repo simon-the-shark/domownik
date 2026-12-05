@@ -21,7 +21,77 @@
   "validation": {
     "required": "Fill in this field",
     "email": "This doesn't look like an e-mail address",
-    "number": "Enter a number"
+    "number": "Enter a number",
+    "time": "Enter a time, e.g. 18:30"
   },
-  "loadError": "Couldn't load the data."
+  "loadError": "Couldn't load the data.",
+  "dates": {
+    "months": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ],
+    "monthsOf": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ],
+    "weekdaysShort": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun"
+    ],
+    "weekdaysLong": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ],
+    "monthYear": "{month} {year}",
+    "dayMonth": "{month} {day}",
+    "dayMonthYear": "{month} {day}, {year}",
+    "week": "week {n}",
+    "today": "today",
+    "tomorrow": "tomorrow",
+    "yesterday": "yesterday",
+    "pickDate": "Pick a date",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "noDate": "No date",
+    "clear": "Clear",
+    "onWeekday": [
+      "on Mondays",
+      "on Tuesdays",
+      "on Wednesdays",
+      "on Thursdays",
+      "on Fridays",
+      "on Saturdays",
+      "on Sundays"
+    ]
+  }
 }

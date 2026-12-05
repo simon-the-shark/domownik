@@ -1,0 +1,32 @@
+import "package:domownik_client/domownik_client.dart";
+
+import "../../../utils/dates.dart";
+import "../models/agenda_entry.dart";
+
+/// Local calendar days an event covers (all-day events are stored as days, timed ones as instants).
+Iterable<DateTime> eventDays(CalendarEvent event) sync* {
+  final start = event.allDay ? readDay(event.startsAt) : dateOnly(event.startsAt);
+  final endsAt = event.endsAt;
+  final end = endsAt == null ? start : (event.allDay ? readDay(endsAt) : dateOnly(endsAt));
+  for (var day = start; !day.isAfter(end); day = DateTime(day.year, day.month, day.day + 1)) {
+    yield day;
+  }
+}
+
+/// What happens on [day]: all-day events first, then timed ones by start, then open tasks due that day.
+List<AgendaEntry> agendaFor(DateTime day, Iterable<CalendarEvent> events, Iterable<Task> tasks) {
+  final dayEvents = events.where((event) => eventDays(event).any((covered) => isSameDay(covered, day))).toList()
+    ..sort((a, b) => a.allDay == b.allDay ? a.startsAt.compareTo(b.startsAt) : (a.allDay ? -1 : 1));
+  return [
+    for (final event in dayEvents) AgendaEntry.event(event),
+    for (final task in tasks)
+      if (task.doneAt == null && task.dueOn != null && isSameDay(readDay(task.dueOn!), day)) AgendaEntry.task(task),
+  ];
+}
+
+/// Days of [events] and open [tasks] with a due date, for the dots in the week strip.
+Set<DateTime> busyDays(Iterable<CalendarEvent> events, Iterable<Task> tasks) => {
+  for (final event in events) ...eventDays(event),
+  for (final task in tasks)
+    if (task.doneAt == null && task.dueOn != null) readDay(task.dueOn!),
+};

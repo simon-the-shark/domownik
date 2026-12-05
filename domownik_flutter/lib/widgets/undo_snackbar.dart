@@ -16,11 +16,14 @@ class UndoSnackbar extends StatelessWidget {
   const UndoSnackbar({required this.message, required this.onUndo, super.key});
 
   final String message;
-  final VoidCallback onUndo;
+
+  /// Null for a plain message without the "Cofnij" action.
+  final VoidCallback? onUndo;
 
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
+    final onUndo = this.onUndo;
     return Semantics(
       liveRegion: true,
       child: DecoratedBox(
@@ -38,19 +41,23 @@ class UndoSnackbar extends StatelessWidget {
                 Expanded(
                   child: Text(message, style: context.typo.body.copyWith(color: c.onInverse)),
                 ),
-                Pressable(
-                  onTap: onUndo,
-                  shape: AppShapes.pill,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: AppSizes.tap, minWidth: AppSizes.tap),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                      child: Center(
-                        child: Text(context.t.common.undo, style: context.typo.button.copyWith(color: c.inverseAction)),
+                if (onUndo != null)
+                  Pressable(
+                    onTap: onUndo,
+                    shape: AppShapes.pill,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: AppSizes.tap, minWidth: AppSizes.tap),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                        child: Center(
+                          child: Text(
+                            context.t.common.undo,
+                            style: context.typo.button.copyWith(color: c.inverseAction),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
               ],
             ),
           ),
@@ -64,7 +71,7 @@ OverlayEntry? _current;
 Timer? _timer;
 
 /// Shows an [UndoSnackbar] above the tab bar for 5 s, replacing the previous one.
-void showUndoSnackbar(BuildContext context, {required String message, required VoidCallback onUndo}) {
+void showUndoSnackbar(BuildContext context, {required String message, VoidCallback? onUndo}) {
   final overlay = Overlay.of(context, rootOverlay: true);
   final reduceMotion = context.reduceMotion;
   hideUndoSnackbar();
@@ -74,10 +81,12 @@ void showUndoSnackbar(BuildContext context, {required String message, required V
       final bottom = MediaQuery.paddingOf(context).bottom + AppSizes.tabBar + AppSpacing.md;
       final bar = UndoSnackbar(
         message: message,
-        onUndo: () {
-          hideUndoSnackbar();
-          onUndo();
-        },
+        onUndo: onUndo == null
+            ? null
+            : () {
+                hideUndoSnackbar();
+                onUndo();
+              },
       );
       return Positioned(
         left: AppSpacing.lg,

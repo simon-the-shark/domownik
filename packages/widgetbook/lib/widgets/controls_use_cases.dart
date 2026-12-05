@@ -1,5 +1,6 @@
 import "package:domownik/theme/app_icons.dart";
 import "package:domownik/widgets/app_chip.dart";
+import "package:domownik/widgets/app_date_picker.dart";
 import "package:domownik/widgets/app_icon_button.dart";
 import "package:domownik/widgets/error_view.dart";
 import "package:flutter/widgets.dart";
@@ -28,3 +29,9 @@ Widget buildAppChipUseCase(BuildContext context) => Center(
 @widgetbook.UseCase(name: "Default", type: ErrorView)
 Widget buildErrorViewUseCase(BuildContext context) =>
     Center(child: ErrorView(Exception("offline"), stackTrace: StackTrace.empty));
+
+@widgetbook.UseCase(name: "Default", type: AppMonthGrid)
+Widget buildAppMonthGridUseCase(BuildContext context) => Padding(
+  padding: const EdgeInsets.all(16),
+  child: AppMonthGrid(selected: DateTime(2026, 12, 5), onSelected: (_) {}),
+);

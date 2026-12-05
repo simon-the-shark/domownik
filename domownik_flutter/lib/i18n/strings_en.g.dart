@@ -78,7 +78,19 @@ class _Translations$calendar$en extends Translations$calendar$pl {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Calendar';
+	@override String get title => 'Calendar & tasks';
+	@override String subtitle({required Object monthYear, required Object week}) => '${monthYear} · ${week}';
+	@override String get previousWeek => 'Previous week';
+	@override String get nextWeek => 'Next week';
+	@override String get addEvent => 'Add event';
+	@override String get nothingThisDay => 'Nothing on this day.';
+	@override String get allDay => 'all day';
+	@override String until({required Object time}) => 'until ${time}';
+	@override String get home => 'Home';
+	@override String calendarOf({required Object name}) => '${name}\'s calendar';
+	@override String get taskBadge => 'task';
+	@override late final _Translations$calendar$event$en event = _Translations$calendar$event$en._(_root);
+	@override late final _Translations$calendar$tasks$en tasks = _Translations$calendar$tasks$en._(_root);
 }
 
 // Path: common
@@ -103,6 +115,7 @@ class _Translations$common$en extends Translations$common$pl {
 	@override String get back => 'Back';
 	@override late final _Translations$common$validation$en validation = _Translations$common$validation$en._(_root);
 	@override String get loadError => 'Couldn\'t load the data.';
+	@override late final _Translations$common$dates$en dates = _Translations$common$dates$en._(_root);
 }
 
 // Path: expenses
@@ -261,6 +274,66 @@ class _Translations$today$en extends Translations$today$pl {
 	@override late final _Translations$today$modules$en modules = _Translations$today$modules$en._(_root);
 }
 
+// Path: calendar.event
+class _Translations$calendar$event$en extends Translations$calendar$event$pl {
+	_Translations$calendar$event$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get newTitle => 'New event';
+	@override String get editTitle => 'Event';
+	@override String get titleLabel => 'What';
+	@override String get titleHint => 'e.g. Furniture delivery';
+	@override String get dayLabel => 'Day';
+	@override String get allDayLabel => 'All day';
+	@override String get startLabel => 'From';
+	@override String get endLabel => 'To';
+	@override String get placeLabel => 'Where';
+	@override String get notesLabel => 'Note';
+	@override String get whoLabel => 'Whose';
+	@override String get endBeforeStart => 'The end must be after the start';
+}
+
+// Path: calendar.tasks
+class _Translations$calendar$tasks$en extends Translations$calendar$tasks$pl {
+	_Translations$calendar$tasks$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Tasks';
+	@override String get mine => 'Mine';
+	@override String partner({required Object name}) => '${name}';
+	@override String get shared => 'Shared';
+	@override String get addHint => 'Add a task';
+	@override String get empty => 'Empty. Add something above.';
+	@override String get take => 'I\'ll do it';
+	@override String due({required Object day}) => 'by ${day}';
+	@override String overdue({required Object day}) => 'overdue: ${day}';
+	@override late final _Translations$calendar$tasks$repeat$en repeat = _Translations$calendar$tasks$repeat$en._(_root);
+	@override late final _Translations$calendar$tasks$pending$en pending = _Translations$calendar$tasks$pending$en._(_root);
+	@override late final _Translations$calendar$tasks$request$en request = _Translations$calendar$tasks$request$en._(_root);
+	@override String get accept => 'Accept';
+	@override String get reject => 'Reject';
+	@override String requestSent({required Object name}) => 'Request sent to ${name}';
+	@override String get done => 'Done';
+	@override String doneBy({required Object name}) => 'done by ${name}';
+	@override late final _Translations$calendar$tasks$sheet$en sheet = _Translations$calendar$tasks$sheet$en._(_root);
+	@override String get dueToday => 'today';
+	@override String get dueTomorrow => 'tomorrow';
+	@override String dueWeekday({required Object weekday}) => 'by ${weekday}';
+	@override List<String> get weekdaysUntil => [
+		'Monday',
+		'Tuesday',
+		'Wednesday',
+		'Thursday',
+		'Friday',
+		'Saturday',
+		'Sunday',
+	];
+}
+
 // Path: common.tabs
 class _Translations$common$tabs$en extends Translations$common$tabs$pl {
 	_Translations$common$tabs$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -285,6 +358,83 @@ class _Translations$common$validation$en extends Translations$common$validation$
 	@override String get required => 'Fill in this field';
 	@override String get email => 'This doesn\'t look like an e-mail address';
 	@override String get number => 'Enter a number';
+	@override String get time => 'Enter a time, e.g. 18:30';
+}
+
+// Path: common.dates
+class _Translations$common$dates$en extends Translations$common$dates$pl {
+	_Translations$common$dates$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override List<String> get months => [
+		'January',
+		'February',
+		'March',
+		'April',
+		'May',
+		'June',
+		'July',
+		'August',
+		'September',
+		'October',
+		'November',
+		'December',
+	];
+	@override List<String> get monthsOf => [
+		'January',
+		'February',
+		'March',
+		'April',
+		'May',
+		'June',
+		'July',
+		'August',
+		'September',
+		'October',
+		'November',
+		'December',
+	];
+	@override List<String> get weekdaysShort => [
+		'Mon',
+		'Tue',
+		'Wed',
+		'Thu',
+		'Fri',
+		'Sat',
+		'Sun',
+	];
+	@override List<String> get weekdaysLong => [
+		'Monday',
+		'Tuesday',
+		'Wednesday',
+		'Thursday',
+		'Friday',
+		'Saturday',
+		'Sunday',
+	];
+	@override String monthYear({required Object month, required Object year}) => '${month} ${year}';
+	@override String dayMonth({required Object month, required Object day}) => '${month} ${day}';
+	@override String dayMonthYear({required Object month, required Object day, required Object year}) => '${month} ${day}, ${year}';
+	@override String week({required Object n}) => 'week ${n}';
+	@override String get today => 'today';
+	@override String get tomorrow => 'tomorrow';
+	@override String get yesterday => 'yesterday';
+	@override String get pickDate => 'Pick a date';
+	@override String get previousMonth => 'Previous month';
+	@override String get nextMonth => 'Next month';
+	@override String get noDate => 'No date';
+	@override String get clear => 'Clear';
+	@override List<String> get onWeekday => [
+		'on Mondays',
+		'on Tuesdays',
+		'on Wednesdays',
+		'on Thursdays',
+		'on Fridays',
+		'on Saturdays',
+		'on Sundays',
+	];
 }
 
 // Path: onboarding.household
@@ -493,6 +643,61 @@ class _Translations$today$modules$en extends Translations$today$modules$pl {
 	@override String get recipesStatus => 'Your recipe base';
 }
 
+// Path: calendar.tasks.repeat
+class _Translations$calendar$tasks$repeat$en extends Translations$calendar$tasks$repeat$pl {
+	_Translations$calendar$tasks$repeat$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get none => 'Doesn\'t repeat';
+	@override String get daily => 'daily';
+	@override String get weekly => 'weekly';
+	@override String weeklyOn({required Object weekday}) => 'weekly, ${weekday}';
+	@override String get monthly => 'monthly';
+}
+
+// Path: calendar.tasks.pending
+class _Translations$calendar$tasks$pending$en extends Translations$calendar$tasks$pending$pl {
+	_Translations$calendar$tasks$pending$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String complete({required Object name}) => 'Waiting for ${name} to check it off';
+	@override String delete({required Object name}) => 'Waiting for ${name} to delete it';
+	@override String moveToShared({required Object name}) => 'Waiting for ${name} to move it to shared';
+}
+
+// Path: calendar.tasks.request
+class _Translations$calendar$tasks$request$en extends Translations$calendar$tasks$request$pl {
+	_Translations$calendar$tasks$request$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String complete({required Object name, required Object task}) => '${name} asks to check off: ${task}';
+	@override String delete({required Object name, required Object task}) => '${name} asks to delete: ${task}';
+	@override String moveToShared({required Object name, required Object task}) => '${name} asks to move to shared: ${task}';
+}
+
+// Path: calendar.tasks.sheet
+class _Translations$calendar$tasks$sheet$en extends Translations$calendar$tasks$sheet$pl {
+	_Translations$calendar$tasks$sheet$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Task';
+	@override String get titleLabel => 'What';
+	@override String get notesLabel => 'Note';
+	@override String get dueLabel => 'Due';
+	@override String get repeatLabel => 'Repeat';
+	@override String get listLabel => 'List';
+	@override String get moveToShared => 'Move to shared';
+	@override String get reopen => 'Reopen';
+}
+
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -513,7 +718,72 @@ extension on TranslationsEn {
 			'auth.createAccount' => 'Create account',
 			'auth.changeEmail' => 'Change address',
 			'auth.error' => 'That didn\'t work. Check your connection and try again.',
-			'calendar.title' => 'Calendar',
+			'calendar.title' => 'Calendar & tasks',
+			'calendar.subtitle' => ({required Object monthYear, required Object week}) => '${monthYear} · ${week}',
+			'calendar.previousWeek' => 'Previous week',
+			'calendar.nextWeek' => 'Next week',
+			'calendar.addEvent' => 'Add event',
+			'calendar.nothingThisDay' => 'Nothing on this day.',
+			'calendar.allDay' => 'all day',
+			'calendar.until' => ({required Object time}) => 'until ${time}',
+			'calendar.home' => 'Home',
+			'calendar.calendarOf' => ({required Object name}) => '${name}\'s calendar',
+			'calendar.taskBadge' => 'task',
+			'calendar.event.newTitle' => 'New event',
+			'calendar.event.editTitle' => 'Event',
+			'calendar.event.titleLabel' => 'What',
+			'calendar.event.titleHint' => 'e.g. Furniture delivery',
+			'calendar.event.dayLabel' => 'Day',
+			'calendar.event.allDayLabel' => 'All day',
+			'calendar.event.startLabel' => 'From',
+			'calendar.event.endLabel' => 'To',
+			'calendar.event.placeLabel' => 'Where',
+			'calendar.event.notesLabel' => 'Note',
+			'calendar.event.whoLabel' => 'Whose',
+			'calendar.event.endBeforeStart' => 'The end must be after the start',
+			'calendar.tasks.title' => 'Tasks',
+			'calendar.tasks.mine' => 'Mine',
+			'calendar.tasks.partner' => ({required Object name}) => '${name}',
+			'calendar.tasks.shared' => 'Shared',
+			'calendar.tasks.addHint' => 'Add a task',
+			'calendar.tasks.empty' => 'Empty. Add something above.',
+			'calendar.tasks.take' => 'I\'ll do it',
+			'calendar.tasks.due' => ({required Object day}) => 'by ${day}',
+			'calendar.tasks.overdue' => ({required Object day}) => 'overdue: ${day}',
+			'calendar.tasks.repeat.none' => 'Doesn\'t repeat',
+			'calendar.tasks.repeat.daily' => 'daily',
+			'calendar.tasks.repeat.weekly' => 'weekly',
+			'calendar.tasks.repeat.weeklyOn' => ({required Object weekday}) => 'weekly, ${weekday}',
+			'calendar.tasks.repeat.monthly' => 'monthly',
+			'calendar.tasks.pending.complete' => ({required Object name}) => 'Waiting for ${name} to check it off',
+			'calendar.tasks.pending.delete' => ({required Object name}) => 'Waiting for ${name} to delete it',
+			'calendar.tasks.pending.moveToShared' => ({required Object name}) => 'Waiting for ${name} to move it to shared',
+			'calendar.tasks.request.complete' => ({required Object name, required Object task}) => '${name} asks to check off: ${task}',
+			'calendar.tasks.request.delete' => ({required Object name, required Object task}) => '${name} asks to delete: ${task}',
+			'calendar.tasks.request.moveToShared' => ({required Object name, required Object task}) => '${name} asks to move to shared: ${task}',
+			'calendar.tasks.accept' => 'Accept',
+			'calendar.tasks.reject' => 'Reject',
+			'calendar.tasks.requestSent' => ({required Object name}) => 'Request sent to ${name}',
+			'calendar.tasks.done' => 'Done',
+			'calendar.tasks.doneBy' => ({required Object name}) => 'done by ${name}',
+			'calendar.tasks.sheet.title' => 'Task',
+			'calendar.tasks.sheet.titleLabel' => 'What',
+			'calendar.tasks.sheet.notesLabel' => 'Note',
+			'calendar.tasks.sheet.dueLabel' => 'Due',
+			'calendar.tasks.sheet.repeatLabel' => 'Repeat',
+			'calendar.tasks.sheet.listLabel' => 'List',
+			'calendar.tasks.sheet.moveToShared' => 'Move to shared',
+			'calendar.tasks.sheet.reopen' => 'Reopen',
+			'calendar.tasks.dueToday' => 'today',
+			'calendar.tasks.dueTomorrow' => 'tomorrow',
+			'calendar.tasks.dueWeekday' => ({required Object weekday}) => 'by ${weekday}',
+			'calendar.tasks.weekdaysUntil.0' => 'Monday',
+			'calendar.tasks.weekdaysUntil.1' => 'Tuesday',
+			'calendar.tasks.weekdaysUntil.2' => 'Wednesday',
+			'calendar.tasks.weekdaysUntil.3' => 'Thursday',
+			'calendar.tasks.weekdaysUntil.4' => 'Friday',
+			'calendar.tasks.weekdaysUntil.5' => 'Saturday',
+			'calendar.tasks.weekdaysUntil.6' => 'Sunday',
 			'common.appName' => 'Domownik',
 			'common.notFound' => 'This page doesn\'t exist',
 			'common.undo' => 'Undo',
@@ -534,7 +804,65 @@ extension on TranslationsEn {
 			'common.validation.required' => 'Fill in this field',
 			'common.validation.email' => 'This doesn\'t look like an e-mail address',
 			'common.validation.number' => 'Enter a number',
+			'common.validation.time' => 'Enter a time, e.g. 18:30',
 			'common.loadError' => 'Couldn\'t load the data.',
+			'common.dates.months.0' => 'January',
+			'common.dates.months.1' => 'February',
+			'common.dates.months.2' => 'March',
+			'common.dates.months.3' => 'April',
+			'common.dates.months.4' => 'May',
+			'common.dates.months.5' => 'June',
+			'common.dates.months.6' => 'July',
+			'common.dates.months.7' => 'August',
+			'common.dates.months.8' => 'September',
+			'common.dates.months.9' => 'October',
+			'common.dates.months.10' => 'November',
+			'common.dates.months.11' => 'December',
+			'common.dates.monthsOf.0' => 'January',
+			'common.dates.monthsOf.1' => 'February',
+			'common.dates.monthsOf.2' => 'March',
+			'common.dates.monthsOf.3' => 'April',
+			'common.dates.monthsOf.4' => 'May',
+			'common.dates.monthsOf.5' => 'June',
+			'common.dates.monthsOf.6' => 'July',
+			'common.dates.monthsOf.7' => 'August',
+			'common.dates.monthsOf.8' => 'September',
+			'common.dates.monthsOf.9' => 'October',
+			'common.dates.monthsOf.10' => 'November',
+			'common.dates.monthsOf.11' => 'December',
+			'common.dates.weekdaysShort.0' => 'Mon',
+			'common.dates.weekdaysShort.1' => 'Tue',
+			'common.dates.weekdaysShort.2' => 'Wed',
+			'common.dates.weekdaysShort.3' => 'Thu',
+			'common.dates.weekdaysShort.4' => 'Fri',
+			'common.dates.weekdaysShort.5' => 'Sat',
+			'common.dates.weekdaysShort.6' => 'Sun',
+			'common.dates.weekdaysLong.0' => 'Monday',
+			'common.dates.weekdaysLong.1' => 'Tuesday',
+			'common.dates.weekdaysLong.2' => 'Wednesday',
+			'common.dates.weekdaysLong.3' => 'Thursday',
+			'common.dates.weekdaysLong.4' => 'Friday',
+			'common.dates.weekdaysLong.5' => 'Saturday',
+			'common.dates.weekdaysLong.6' => 'Sunday',
+			'common.dates.monthYear' => ({required Object month, required Object year}) => '${month} ${year}',
+			'common.dates.dayMonth' => ({required Object month, required Object day}) => '${month} ${day}',
+			'common.dates.dayMonthYear' => ({required Object month, required Object day, required Object year}) => '${month} ${day}, ${year}',
+			'common.dates.week' => ({required Object n}) => 'week ${n}',
+			'common.dates.today' => 'today',
+			'common.dates.tomorrow' => 'tomorrow',
+			'common.dates.yesterday' => 'yesterday',
+			'common.dates.pickDate' => 'Pick a date',
+			'common.dates.previousMonth' => 'Previous month',
+			'common.dates.nextMonth' => 'Next month',
+			'common.dates.noDate' => 'No date',
+			'common.dates.clear' => 'Clear',
+			'common.dates.onWeekday.0' => 'on Mondays',
+			'common.dates.onWeekday.1' => 'on Tuesdays',
+			'common.dates.onWeekday.2' => 'on Wednesdays',
+			'common.dates.onWeekday.3' => 'on Thursdays',
+			'common.dates.onWeekday.4' => 'on Fridays',
+			'common.dates.onWeekday.5' => 'on Saturdays',
+			'common.dates.onWeekday.6' => 'on Sundays',
 			'expenses.title' => 'Expenses',
 			'more.title' => 'More',
 			'more.appearance' => 'Appearance',

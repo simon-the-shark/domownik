@@ -105,8 +105,41 @@ class Translations$calendar$pl {
 
 	// Translations
 
-	/// pl: 'Kalendarz'
-	String get title => 'Kalendarz';
+	/// pl: 'Kalendarz i zadania'
+	String get title => 'Kalendarz i zadania';
+
+	/// pl: '{monthYear} · {week}'
+	String subtitle({required Object monthYear, required Object week}) => '${monthYear} · ${week}';
+
+	/// pl: 'Poprzedni tydzień'
+	String get previousWeek => 'Poprzedni tydzień';
+
+	/// pl: 'Następny tydzień'
+	String get nextWeek => 'Następny tydzień';
+
+	/// pl: 'Dodaj wydarzenie'
+	String get addEvent => 'Dodaj wydarzenie';
+
+	/// pl: 'Tego dnia nic nie ma.'
+	String get nothingThisDay => 'Tego dnia nic nie ma.';
+
+	/// pl: 'cały dzień'
+	String get allDay => 'cały dzień';
+
+	/// pl: 'do {time}'
+	String until({required Object time}) => 'do ${time}';
+
+	/// pl: 'Dom'
+	String get home => 'Dom';
+
+	/// pl: 'kalendarz: {name}'
+	String calendarOf({required Object name}) => 'kalendarz: ${name}';
+
+	/// pl: 'zadanie'
+	String get taskBadge => 'zadanie';
+
+	late final Translations$calendar$event$pl event = Translations$calendar$event$pl.internal(_root);
+	late final Translations$calendar$tasks$pl tasks = Translations$calendar$tasks$pl.internal(_root);
 }
 
 // Path: common
@@ -159,6 +192,8 @@ class Translations$common$pl {
 
 	/// pl: 'Nie udało się wczytać danych.'
 	String get loadError => 'Nie udało się wczytać danych.';
+
+	late final Translations$common$dates$pl dates = Translations$common$dates$pl.internal(_root);
 }
 
 // Path: expenses
@@ -465,6 +500,127 @@ class Translations$today$pl {
 	late final Translations$today$modules$pl modules = Translations$today$modules$pl.internal(_root);
 }
 
+// Path: calendar.event
+class Translations$calendar$event$pl {
+	Translations$calendar$event$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Nowe wydarzenie'
+	String get newTitle => 'Nowe wydarzenie';
+
+	/// pl: 'Wydarzenie'
+	String get editTitle => 'Wydarzenie';
+
+	/// pl: 'Co'
+	String get titleLabel => 'Co';
+
+	/// pl: 'np. Odbiór komody'
+	String get titleHint => 'np. Odbiór komody';
+
+	/// pl: 'Dzień'
+	String get dayLabel => 'Dzień';
+
+	/// pl: 'Cały dzień'
+	String get allDayLabel => 'Cały dzień';
+
+	/// pl: 'Od'
+	String get startLabel => 'Od';
+
+	/// pl: 'Do'
+	String get endLabel => 'Do';
+
+	/// pl: 'Gdzie'
+	String get placeLabel => 'Gdzie';
+
+	/// pl: 'Notatka'
+	String get notesLabel => 'Notatka';
+
+	/// pl: 'Czyje'
+	String get whoLabel => 'Czyje';
+
+	/// pl: 'Koniec musi być po początku'
+	String get endBeforeStart => 'Koniec musi być po początku';
+}
+
+// Path: calendar.tasks
+class Translations$calendar$tasks$pl {
+	Translations$calendar$tasks$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Zadania'
+	String get title => 'Zadania';
+
+	/// pl: 'Moje'
+	String get mine => 'Moje';
+
+	/// pl: '{name}'
+	String partner({required Object name}) => '${name}';
+
+	/// pl: 'Wspólne'
+	String get shared => 'Wspólne';
+
+	/// pl: 'Dodaj zadanie'
+	String get addHint => 'Dodaj zadanie';
+
+	/// pl: 'Pusto. Dopisz coś powyżej.'
+	String get empty => 'Pusto. Dopisz coś powyżej.';
+
+	/// pl: 'Biorę to'
+	String get take => 'Biorę to';
+
+	/// pl: 'do {day}'
+	String due({required Object day}) => 'do ${day}';
+
+	/// pl: 'po terminie: {day}'
+	String overdue({required Object day}) => 'po terminie: ${day}';
+
+	late final Translations$calendar$tasks$repeat$pl repeat = Translations$calendar$tasks$repeat$pl.internal(_root);
+	late final Translations$calendar$tasks$pending$pl pending = Translations$calendar$tasks$pending$pl.internal(_root);
+	late final Translations$calendar$tasks$request$pl request = Translations$calendar$tasks$request$pl.internal(_root);
+
+	/// pl: 'Zatwierdź'
+	String get accept => 'Zatwierdź';
+
+	/// pl: 'Odrzuć'
+	String get reject => 'Odrzuć';
+
+	/// pl: 'Wysłano prośbę, decyduje {name}'
+	String requestSent({required Object name}) => 'Wysłano prośbę, decyduje ${name}';
+
+	/// pl: 'Zrobione'
+	String get done => 'Zrobione';
+
+	/// pl: 'zrobił(a) {name}'
+	String doneBy({required Object name}) => 'zrobił(a) ${name}';
+
+	late final Translations$calendar$tasks$sheet$pl sheet = Translations$calendar$tasks$sheet$pl.internal(_root);
+
+	/// pl: 'na dziś'
+	String get dueToday => 'na dziś';
+
+	/// pl: 'na jutro'
+	String get dueTomorrow => 'na jutro';
+
+	/// pl: 'do {weekday}'
+	String dueWeekday({required Object weekday}) => 'do ${weekday}';
+
+	List<String> get weekdaysUntil => [
+		'poniedziałku',
+		'wtorku',
+		'środy',
+		'czwartku',
+		'piątku',
+		'soboty',
+		'niedzieli',
+	];
+}
+
 // Path: common.tabs
 class Translations$common$tabs$pl {
 	Translations$common$tabs$pl.internal(this._root);
@@ -505,6 +661,110 @@ class Translations$common$validation$pl {
 
 	/// pl: 'Wpisz liczbę'
 	String get number => 'Wpisz liczbę';
+
+	/// pl: 'Wpisz godzinę, np. 18:30'
+	String get time => 'Wpisz godzinę, np. 18:30';
+}
+
+// Path: common.dates
+class Translations$common$dates$pl {
+	Translations$common$dates$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	List<String> get months => [
+		'styczeń',
+		'luty',
+		'marzec',
+		'kwiecień',
+		'maj',
+		'czerwiec',
+		'lipiec',
+		'sierpień',
+		'wrzesień',
+		'październik',
+		'listopad',
+		'grudzień',
+	];
+	List<String> get monthsOf => [
+		'stycznia',
+		'lutego',
+		'marca',
+		'kwietnia',
+		'maja',
+		'czerwca',
+		'lipca',
+		'sierpnia',
+		'września',
+		'października',
+		'listopada',
+		'grudnia',
+	];
+	List<String> get weekdaysShort => [
+		'pon',
+		'wt',
+		'śr',
+		'czw',
+		'pt',
+		'sob',
+		'nd',
+	];
+	List<String> get weekdaysLong => [
+		'poniedziałek',
+		'wtorek',
+		'środa',
+		'czwartek',
+		'piątek',
+		'sobota',
+		'niedziela',
+	];
+
+	/// pl: '{month} {year}'
+	String monthYear({required Object month, required Object year}) => '${month} ${year}';
+
+	/// pl: '{day} {month}'
+	String dayMonth({required Object day, required Object month}) => '${day} ${month}';
+
+	/// pl: '{day} {month} {year}'
+	String dayMonthYear({required Object day, required Object month, required Object year}) => '${day} ${month} ${year}';
+
+	/// pl: 'tydzień {n}'
+	String week({required Object n}) => 'tydzień ${n}';
+
+	/// pl: 'dziś'
+	String get today => 'dziś';
+
+	/// pl: 'jutro'
+	String get tomorrow => 'jutro';
+
+	/// pl: 'wczoraj'
+	String get yesterday => 'wczoraj';
+
+	/// pl: 'Wybierz datę'
+	String get pickDate => 'Wybierz datę';
+
+	/// pl: 'Poprzedni miesiąc'
+	String get previousMonth => 'Poprzedni miesiąc';
+
+	/// pl: 'Następny miesiąc'
+	String get nextMonth => 'Następny miesiąc';
+
+	/// pl: 'Bez daty'
+	String get noDate => 'Bez daty';
+
+	/// pl: 'Wyczyść'
+	String get clear => 'Wyczyść';
+
+	List<String> get onWeekday => [
+		'w poniedziałek',
+		'we wtorek',
+		'w środę',
+		'w czwartek',
+		'w piątek',
+		'w sobotę',
+		'w niedzielę',
+	];
 }
 
 // Path: onboarding.household
@@ -887,6 +1147,99 @@ class Translations$today$modules$pl {
 	String get recipesStatus => 'Baza przepisów';
 }
 
+// Path: calendar.tasks.repeat
+class Translations$calendar$tasks$repeat$pl {
+	Translations$calendar$tasks$repeat$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Nie powtarza się'
+	String get none => 'Nie powtarza się';
+
+	/// pl: 'codziennie'
+	String get daily => 'codziennie';
+
+	/// pl: 'co tydzień'
+	String get weekly => 'co tydzień';
+
+	/// pl: 'co tydzień, {weekday}'
+	String weeklyOn({required Object weekday}) => 'co tydzień, ${weekday}';
+
+	/// pl: 'co miesiąc'
+	String get monthly => 'co miesiąc';
+}
+
+// Path: calendar.tasks.pending
+class Translations$calendar$tasks$pending$pl {
+	Translations$calendar$tasks$pending$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Prośba o odhaczenie, decyduje {name}'
+	String complete({required Object name}) => 'Prośba o odhaczenie, decyduje ${name}';
+
+	/// pl: 'Prośba o usunięcie, decyduje {name}'
+	String delete({required Object name}) => 'Prośba o usunięcie, decyduje ${name}';
+
+	/// pl: 'Prośba o przeniesienie do wspólnych, decyduje {name}'
+	String moveToShared({required Object name}) => 'Prośba o przeniesienie do wspólnych, decyduje ${name}';
+}
+
+// Path: calendar.tasks.request
+class Translations$calendar$tasks$request$pl {
+	Translations$calendar$tasks$request$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: '{name} prosi o odhaczenie: {task}'
+	String complete({required Object name, required Object task}) => '${name} prosi o odhaczenie: ${task}';
+
+	/// pl: '{name} prosi o usunięcie: {task}'
+	String delete({required Object name, required Object task}) => '${name} prosi o usunięcie: ${task}';
+
+	/// pl: '{name} prosi o przeniesienie do wspólnych: {task}'
+	String moveToShared({required Object name, required Object task}) => '${name} prosi o przeniesienie do wspólnych: ${task}';
+}
+
+// Path: calendar.tasks.sheet
+class Translations$calendar$tasks$sheet$pl {
+	Translations$calendar$tasks$sheet$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Zadanie'
+	String get title => 'Zadanie';
+
+	/// pl: 'Co'
+	String get titleLabel => 'Co';
+
+	/// pl: 'Notatka'
+	String get notesLabel => 'Notatka';
+
+	/// pl: 'Termin'
+	String get dueLabel => 'Termin';
+
+	/// pl: 'Powtarzanie'
+	String get repeatLabel => 'Powtarzanie';
+
+	/// pl: 'Lista'
+	String get listLabel => 'Lista';
+
+	/// pl: 'Przenieś do wspólnych'
+	String get moveToShared => 'Przenieś do wspólnych';
+
+	/// pl: 'Przywróć'
+	String get reopen => 'Przywróć';
+}
+
 /// The flat map containing all translations for locale <pl>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -907,7 +1260,72 @@ extension on Translations {
 			'auth.createAccount' => 'Załóż konto',
 			'auth.changeEmail' => 'Zmień adres',
 			'auth.error' => 'Nie udało się. Sprawdź połączenie i spróbuj jeszcze raz.',
-			'calendar.title' => 'Kalendarz',
+			'calendar.title' => 'Kalendarz i zadania',
+			'calendar.subtitle' => ({required Object monthYear, required Object week}) => '${monthYear} · ${week}',
+			'calendar.previousWeek' => 'Poprzedni tydzień',
+			'calendar.nextWeek' => 'Następny tydzień',
+			'calendar.addEvent' => 'Dodaj wydarzenie',
+			'calendar.nothingThisDay' => 'Tego dnia nic nie ma.',
+			'calendar.allDay' => 'cały dzień',
+			'calendar.until' => ({required Object time}) => 'do ${time}',
+			'calendar.home' => 'Dom',
+			'calendar.calendarOf' => ({required Object name}) => 'kalendarz: ${name}',
+			'calendar.taskBadge' => 'zadanie',
+			'calendar.event.newTitle' => 'Nowe wydarzenie',
+			'calendar.event.editTitle' => 'Wydarzenie',
+			'calendar.event.titleLabel' => 'Co',
+			'calendar.event.titleHint' => 'np. Odbiór komody',
+			'calendar.event.dayLabel' => 'Dzień',
+			'calendar.event.allDayLabel' => 'Cały dzień',
+			'calendar.event.startLabel' => 'Od',
+			'calendar.event.endLabel' => 'Do',
+			'calendar.event.placeLabel' => 'Gdzie',
+			'calendar.event.notesLabel' => 'Notatka',
+			'calendar.event.whoLabel' => 'Czyje',
+			'calendar.event.endBeforeStart' => 'Koniec musi być po początku',
+			'calendar.tasks.title' => 'Zadania',
+			'calendar.tasks.mine' => 'Moje',
+			'calendar.tasks.partner' => ({required Object name}) => '${name}',
+			'calendar.tasks.shared' => 'Wspólne',
+			'calendar.tasks.addHint' => 'Dodaj zadanie',
+			'calendar.tasks.empty' => 'Pusto. Dopisz coś powyżej.',
+			'calendar.tasks.take' => 'Biorę to',
+			'calendar.tasks.due' => ({required Object day}) => 'do ${day}',
+			'calendar.tasks.overdue' => ({required Object day}) => 'po terminie: ${day}',
+			'calendar.tasks.repeat.none' => 'Nie powtarza się',
+			'calendar.tasks.repeat.daily' => 'codziennie',
+			'calendar.tasks.repeat.weekly' => 'co tydzień',
+			'calendar.tasks.repeat.weeklyOn' => ({required Object weekday}) => 'co tydzień, ${weekday}',
+			'calendar.tasks.repeat.monthly' => 'co miesiąc',
+			'calendar.tasks.pending.complete' => ({required Object name}) => 'Prośba o odhaczenie, decyduje ${name}',
+			'calendar.tasks.pending.delete' => ({required Object name}) => 'Prośba o usunięcie, decyduje ${name}',
+			'calendar.tasks.pending.moveToShared' => ({required Object name}) => 'Prośba o przeniesienie do wspólnych, decyduje ${name}',
+			'calendar.tasks.request.complete' => ({required Object name, required Object task}) => '${name} prosi o odhaczenie: ${task}',
+			'calendar.tasks.request.delete' => ({required Object name, required Object task}) => '${name} prosi o usunięcie: ${task}',
+			'calendar.tasks.request.moveToShared' => ({required Object name, required Object task}) => '${name} prosi o przeniesienie do wspólnych: ${task}',
+			'calendar.tasks.accept' => 'Zatwierdź',
+			'calendar.tasks.reject' => 'Odrzuć',
+			'calendar.tasks.requestSent' => ({required Object name}) => 'Wysłano prośbę, decyduje ${name}',
+			'calendar.tasks.done' => 'Zrobione',
+			'calendar.tasks.doneBy' => ({required Object name}) => 'zrobił(a) ${name}',
+			'calendar.tasks.sheet.title' => 'Zadanie',
+			'calendar.tasks.sheet.titleLabel' => 'Co',
+			'calendar.tasks.sheet.notesLabel' => 'Notatka',
+			'calendar.tasks.sheet.dueLabel' => 'Termin',
+			'calendar.tasks.sheet.repeatLabel' => 'Powtarzanie',
+			'calendar.tasks.sheet.listLabel' => 'Lista',
+			'calendar.tasks.sheet.moveToShared' => 'Przenieś do wspólnych',
+			'calendar.tasks.sheet.reopen' => 'Przywróć',
+			'calendar.tasks.dueToday' => 'na dziś',
+			'calendar.tasks.dueTomorrow' => 'na jutro',
+			'calendar.tasks.dueWeekday' => ({required Object weekday}) => 'do ${weekday}',
+			'calendar.tasks.weekdaysUntil.0' => 'poniedziałku',
+			'calendar.tasks.weekdaysUntil.1' => 'wtorku',
+			'calendar.tasks.weekdaysUntil.2' => 'środy',
+			'calendar.tasks.weekdaysUntil.3' => 'czwartku',
+			'calendar.tasks.weekdaysUntil.4' => 'piątku',
+			'calendar.tasks.weekdaysUntil.5' => 'soboty',
+			'calendar.tasks.weekdaysUntil.6' => 'niedzieli',
 			'common.appName' => 'Domownik',
 			'common.notFound' => 'Nie ma takiej strony',
 			'common.undo' => 'Cofnij',
@@ -928,7 +1346,65 @@ extension on Translations {
 			'common.validation.required' => 'Uzupełnij to pole',
 			'common.validation.email' => 'To nie wygląda na adres e-mail',
 			'common.validation.number' => 'Wpisz liczbę',
+			'common.validation.time' => 'Wpisz godzinę, np. 18:30',
 			'common.loadError' => 'Nie udało się wczytać danych.',
+			'common.dates.months.0' => 'styczeń',
+			'common.dates.months.1' => 'luty',
+			'common.dates.months.2' => 'marzec',
+			'common.dates.months.3' => 'kwiecień',
+			'common.dates.months.4' => 'maj',
+			'common.dates.months.5' => 'czerwiec',
+			'common.dates.months.6' => 'lipiec',
+			'common.dates.months.7' => 'sierpień',
+			'common.dates.months.8' => 'wrzesień',
+			'common.dates.months.9' => 'październik',
+			'common.dates.months.10' => 'listopad',
+			'common.dates.months.11' => 'grudzień',
+			'common.dates.monthsOf.0' => 'stycznia',
+			'common.dates.monthsOf.1' => 'lutego',
+			'common.dates.monthsOf.2' => 'marca',
+			'common.dates.monthsOf.3' => 'kwietnia',
+			'common.dates.monthsOf.4' => 'maja',
+			'common.dates.monthsOf.5' => 'czerwca',
+			'common.dates.monthsOf.6' => 'lipca',
+			'common.dates.monthsOf.7' => 'sierpnia',
+			'common.dates.monthsOf.8' => 'września',
+			'common.dates.monthsOf.9' => 'października',
+			'common.dates.monthsOf.10' => 'listopada',
+			'common.dates.monthsOf.11' => 'grudnia',
+			'common.dates.weekdaysShort.0' => 'pon',
+			'common.dates.weekdaysShort.1' => 'wt',
+			'common.dates.weekdaysShort.2' => 'śr',
+			'common.dates.weekdaysShort.3' => 'czw',
+			'common.dates.weekdaysShort.4' => 'pt',
+			'common.dates.weekdaysShort.5' => 'sob',
+			'common.dates.weekdaysShort.6' => 'nd',
+			'common.dates.weekdaysLong.0' => 'poniedziałek',
+			'common.dates.weekdaysLong.1' => 'wtorek',
+			'common.dates.weekdaysLong.2' => 'środa',
+			'common.dates.weekdaysLong.3' => 'czwartek',
+			'common.dates.weekdaysLong.4' => 'piątek',
+			'common.dates.weekdaysLong.5' => 'sobota',
+			'common.dates.weekdaysLong.6' => 'niedziela',
+			'common.dates.monthYear' => ({required Object month, required Object year}) => '${month} ${year}',
+			'common.dates.dayMonth' => ({required Object day, required Object month}) => '${day} ${month}',
+			'common.dates.dayMonthYear' => ({required Object day, required Object month, required Object year}) => '${day} ${month} ${year}',
+			'common.dates.week' => ({required Object n}) => 'tydzień ${n}',
+			'common.dates.today' => 'dziś',
+			'common.dates.tomorrow' => 'jutro',
+			'common.dates.yesterday' => 'wczoraj',
+			'common.dates.pickDate' => 'Wybierz datę',
+			'common.dates.previousMonth' => 'Poprzedni miesiąc',
+			'common.dates.nextMonth' => 'Następny miesiąc',
+			'common.dates.noDate' => 'Bez daty',
+			'common.dates.clear' => 'Wyczyść',
+			'common.dates.onWeekday.0' => 'w poniedziałek',
+			'common.dates.onWeekday.1' => 'we wtorek',
+			'common.dates.onWeekday.2' => 'w środę',
+			'common.dates.onWeekday.3' => 'w czwartek',
+			'common.dates.onWeekday.4' => 'w piątek',
+			'common.dates.onWeekday.5' => 'w sobotę',
+			'common.dates.onWeekday.6' => 'w niedzielę',
 			'expenses.title' => 'Wydatki',
 			'more.title' => 'Więcej',
 			'more.appearance' => 'Wygląd',

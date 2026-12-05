@@ -92,6 +92,16 @@ final directories = <_widgetbook.WidgetbookNode>[
         ],
       ),
       _widgetbook.WidgetbookComponent(
+        name: 'AppMonthGrid',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder: _domownik_widgetbook_widgets_controls_use_cases
+                .buildAppMonthGridUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
         name: 'AppScreen',
         useCases: [
           _widgetbook.WidgetbookUseCase(

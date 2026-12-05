@@ -21,7 +21,77 @@
   "validation": {
     "required": "Uzupełnij to pole",
     "email": "To nie wygląda na adres e-mail",
-    "number": "Wpisz liczbę"
+    "number": "Wpisz liczbę",
+    "time": "Wpisz godzinę, np. 18:30"
   },
-  "loadError": "Nie udało się wczytać danych."
+  "loadError": "Nie udało się wczytać danych.",
+  "dates": {
+    "months": [
+      "styczeń",
+      "luty",
+      "marzec",
+      "kwiecień",
+      "maj",
+      "czerwiec",
+      "lipiec",
+      "sierpień",
+      "wrzesień",
+      "październik",
+      "listopad",
+      "grudzień"
+    ],
+    "monthsOf": [
+      "stycznia",
+      "lutego",
+      "marca",
+      "kwietnia",
+      "maja",
+      "czerwca",
+      "lipca",
+      "sierpnia",
+      "września",
+      "października",
+      "listopada",
+      "grudnia"
+    ],
+    "weekdaysShort": [
+      "pon",
+      "wt",
+      "śr",
+      "czw",
+      "pt",
+      "sob",
+      "nd"
+    ],
+    "weekdaysLong": [
+      "poniedziałek",
+      "wtorek",
+      "środa",
+      "czwartek",
+      "piątek",
+      "sobota",
+      "niedziela"
+    ],
+    "monthYear": "{month} {year}",
+    "dayMonth": "{day} {month}",
+    "dayMonthYear": "{day} {month} {year}",
+    "week": "tydzień {n}",
+    "today": "dziś",
+    "tomorrow": "jutro",
+    "yesterday": "wczoraj",
+    "pickDate": "Wybierz datę",
+    "previousMonth": "Poprzedni miesiąc",
+    "nextMonth": "Następny miesiąc",
+    "noDate": "Bez daty",
+    "clear": "Wyczyść",
+    "onWeekday": [
+      "w poniedziałek",
+      "we wtorek",
+      "w środę",
+      "w czwartek",
+      "w piątek",
+      "w sobotę",
+      "w niedzielę"
+    ]
+  }
 }
