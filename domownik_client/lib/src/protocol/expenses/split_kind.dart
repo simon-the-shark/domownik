@@ -21,7 +21,10 @@ enum SplitKind implements _isc.SerializableModel {
   onlyB,
 
   /// Custom split; shareA/shareB hold it.
-  custom;
+  custom,
+
+  /// Split per receipt line (ExpenseItem); shareA/shareB are the sums of the lines.
+  items;
 
   static SplitKind fromJson(String name) {
     switch (name) {
@@ -33,6 +36,8 @@ enum SplitKind implements _isc.SerializableModel {
         return SplitKind.onlyB;
       case 'custom':
         return SplitKind.custom;
+      case 'items':
+        return SplitKind.items;
       default:
         throw ArgumentError('Value "$name" cannot be converted to "SplitKind"');
     }

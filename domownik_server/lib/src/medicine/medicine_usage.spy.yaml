@@ -1,0 +1,11 @@
+### One unit of a diabetes supply used up (a sensor changed, a pen finished): the usage history for the doctor.
+class: MedicineUsage
+table: medicine_usage
+database: sync
+fields:
+  medicineId: UuidValue
+  usedOn: DateTime
+  usedBy: UuidValue?
+indexes:
+  medicine_usage_medicine_idx:
+    fields: medicineId

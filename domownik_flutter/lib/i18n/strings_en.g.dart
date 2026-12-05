@@ -713,6 +713,7 @@ class _Translations$expenses$row$en extends Translations$expenses$row$pl {
 	@override String only({required Object name}) => 'only ${name}';
 	@override String custom({required Object ratio}) => 'split ${ratio}';
 	@override String foreign({required Object amount, required Object currency}) => '${amount} ${currency}';
+	@override String get items => 'per line';
 }
 
 // Path: expenses.edit
@@ -1544,6 +1545,7 @@ extension on TranslationsEn {
 			'expenses.row.only' => ({required Object name}) => 'only ${name}',
 			'expenses.row.custom' => ({required Object ratio}) => 'split ${ratio}',
 			'expenses.row.foreign' => ({required Object amount, required Object currency}) => '${amount} ${currency}',
+			'expenses.row.items' => 'per line',
 			'expenses.edit.newTitle' => 'New expense',
 			'expenses.edit.editTitle' => 'Expense',
 			'expenses.edit.amountLabel' => 'Amount in PLN',
@@ -1810,9 +1812,9 @@ extension on TranslationsEn {
 			'shopping.empty' => 'The list is empty. Add something above or add ingredients from a recipe.',
 			'shopping.recipes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} recipe', other: '${n} recipes', ), 
 			'shopping.itemCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} item', other: '${n} items', ), 
-			'shopping.sources.manual' => 'by hand',
 			_ => null,
 		} ?? switch (path) {
+			'shopping.sources.manual' => 'by hand',
 			'shopping.sources.recipe' => 'recipe',
 			'shopping.sources.cookidoo' => 'Cookidoo',
 			'shopping.sources.medicine' => 'medicine',

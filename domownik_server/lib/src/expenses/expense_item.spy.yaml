@@ -1,0 +1,16 @@
+### A receipt line of an expense split per line. Amounts in grosze; amount is after discount.
+class: ExpenseItem
+table: expense_item
+database: sync
+fields:
+  expenseId: UuidValue
+  name: String
+  amount: int
+  discount: int
+  split: SplitKind
+  shareA: int
+  shareB: int
+  position: int
+indexes:
+  expense_item_expense_idx:
+    fields: expenseId

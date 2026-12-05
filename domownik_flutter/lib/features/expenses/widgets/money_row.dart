@@ -82,6 +82,7 @@ String expenseDetail(Expense expense, HouseholdState? household) {
       SplitKind.onlyA => labels.only(name: a),
       SplitKind.onlyB => labels.only(name: b),
       SplitKind.custom => labels.custom(ratio: ratio),
+      SplitKind.items => labels.items,
     },
   ].join(" · ");
 }

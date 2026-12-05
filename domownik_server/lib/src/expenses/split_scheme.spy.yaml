@@ -1,0 +1,14 @@
+### A saved way of splitting, e.g. "Rossmann: kosmetyki osobno".
+class: SplitScheme
+table: split_scheme
+database: sync
+fields:
+  name: String
+  store: String?
+  split: SplitKind
+  ### Person A's share in basis points for SplitKind.custom.
+  customRatioA: int?
+  category: ExpenseCategory?
+  ### Receipt lines not split by the household ratio: one "keyword<TAB>split" per line (split by its enum name).
+  itemRules: String?
+  createdAt: DateTime

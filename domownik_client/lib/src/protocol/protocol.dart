@@ -21,10 +21,13 @@ import 'calendar/calendar_event.dart' as _i2b1t099;
 import 'deadlines/deadline.dart' as _ii30g6w8;
 import 'deadlines/deadline_repeat.dart' as _ir4jx1b9;
 import 'deadlines/deadline_type.dart' as _isinkn0g;
+import 'expenses/category_ratio.dart' as _icm7vm9l;
 import 'expenses/expense.dart' as _irrz92md;
 import 'expenses/expense_category.dart' as _i8meinv7;
+import 'expenses/expense_item.dart' as _in1mu8ek;
 import 'expenses/recurring_charge.dart' as _ihw4cj81;
 import 'expenses/split_kind.dart' as _i0a88o6h;
+import 'expenses/split_scheme.dart' as _i2wvzd05;
 import 'household/household.dart' as _i6mgtzds;
 import 'household/household_error.dart' as _imkc3jn4;
 import 'household/household_exception.dart' as _iz8cudb7;
@@ -34,6 +37,7 @@ import 'household/member_slot.dart' as _ildvlu02;
 import 'medicine/medicine.dart' as _ic8z97i1;
 import 'medicine/medicine_kind.dart' as _i2pzyydp;
 import 'medicine/medicine_purchase.dart' as _iep200ya;
+import 'medicine/medicine_usage.dart' as _iojwrr05;
 import 'recipes/cook_log.dart' as _itfe53dt;
 import 'recipes/ingredient.dart' as _ij1ssjuv;
 import 'recipes/recipe.dart' as _ihz7f6c5;
@@ -51,10 +55,13 @@ export 'calendar/calendar_event.dart';
 export 'deadlines/deadline.dart';
 export 'deadlines/deadline_repeat.dart';
 export 'deadlines/deadline_type.dart';
+export 'expenses/category_ratio.dart';
 export 'expenses/expense.dart';
 export 'expenses/expense_category.dart';
+export 'expenses/expense_item.dart';
 export 'expenses/recurring_charge.dart';
 export 'expenses/split_kind.dart';
+export 'expenses/split_scheme.dart';
 export 'household/household.dart';
 export 'household/household_error.dart';
 export 'household/household_exception.dart';
@@ -64,6 +71,7 @@ export 'household/member_slot.dart';
 export 'medicine/medicine.dart';
 export 'medicine/medicine_kind.dart';
 export 'medicine/medicine_purchase.dart';
+export 'medicine/medicine_usage.dart';
 export 'recipes/cook_log.dart';
 export 'recipes/ingredient.dart';
 export 'recipes/recipe.dart';
@@ -95,10 +103,13 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       _isc.getType<_ii30g6w8.Deadline>,
       _isc.getType<_ir4jx1b9.DeadlineRepeat>,
       _isc.getType<_isinkn0g.DeadlineType>,
+      _isc.getType<_icm7vm9l.CategoryRatio>,
       _isc.getType<_irrz92md.Expense>,
       _isc.getType<_i8meinv7.ExpenseCategory>,
+      _isc.getType<_in1mu8ek.ExpenseItem>,
       _isc.getType<_ihw4cj81.RecurringCharge>,
       _isc.getType<_i0a88o6h.SplitKind>,
+      _isc.getType<_i2wvzd05.SplitScheme>,
       _isc.getType<_i6mgtzds.Household>,
       _isc.getType<_imkc3jn4.HouseholdError>,
       _isc.getType<_iz8cudb7.HouseholdException>,
@@ -108,6 +119,7 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       _isc.getType<_ic8z97i1.Medicine>,
       _isc.getType<_i2pzyydp.MedicineKind>,
       _isc.getType<_iep200ya.MedicinePurchase>,
+      _isc.getType<_iojwrr05.MedicineUsage>,
       _isc.getType<_itfe53dt.CookLog>,
       _isc.getType<_ij1ssjuv.Ingredient>,
       _isc.getType<_ihz7f6c5.Recipe>,
@@ -125,10 +137,13 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       _isc.getType<_ii30g6w8.Deadline?>,
       _isc.getType<_ir4jx1b9.DeadlineRepeat?>,
       _isc.getType<_isinkn0g.DeadlineType?>,
+      _isc.getType<_icm7vm9l.CategoryRatio?>,
       _isc.getType<_irrz92md.Expense?>,
       _isc.getType<_i8meinv7.ExpenseCategory?>,
+      _isc.getType<_in1mu8ek.ExpenseItem?>,
       _isc.getType<_ihw4cj81.RecurringCharge?>,
       _isc.getType<_i0a88o6h.SplitKind?>,
+      _isc.getType<_i2wvzd05.SplitScheme?>,
       _isc.getType<_i6mgtzds.Household?>,
       _isc.getType<_imkc3jn4.HouseholdError?>,
       _isc.getType<_iz8cudb7.HouseholdException?>,
@@ -138,6 +153,7 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       _isc.getType<_ic8z97i1.Medicine?>,
       _isc.getType<_i2pzyydp.MedicineKind?>,
       _isc.getType<_iep200ya.MedicinePurchase?>,
+      _isc.getType<_iojwrr05.MedicineUsage?>,
       _isc.getType<_itfe53dt.CookLog?>,
       _isc.getType<_ij1ssjuv.Ingredient?>,
       _isc.getType<_ihz7f6c5.Recipe?>,
@@ -158,10 +174,13 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       'Deadline',
       'DeadlineRepeat',
       'DeadlineType',
+      'CategoryRatio',
       'Expense',
       'ExpenseCategory',
+      'ExpenseItem',
       'RecurringCharge',
       'SplitKind',
+      'SplitScheme',
       'Household',
       'HouseholdError',
       'HouseholdException',
@@ -171,6 +190,7 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       'Medicine',
       'MedicineKind',
       'MedicinePurchase',
+      'MedicineUsage',
       'CookLog',
       'Ingredient',
       'Recipe',
@@ -253,6 +273,49 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       foreignKeys: [
         _isd.ForeignKeyDefinition(
           constraintName: 'calendar_event_fk_0',
+          columns: ['spaceId'],
+          referenceTable: 'offline_sync_spaces',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isd.ForeignKeyAction.noAction,
+          onDelete: _isd.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [],
+      managed: true,
+    ),
+    _isd.TableDefinition(
+      name: 'category_ratio',
+      dartName: 'CategoryRatio',
+      schema: 'public',
+      module: 'domownik',
+      columns: [
+        _isd.ColumnDefinition(
+          name: 'id',
+          columnType: _isd.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isd.ColumnDefinition(name: 'spaceId', columnType: _isd.ColumnType.bigint, isNullable: true, dartType: 'int?'),
+        _isd.ColumnDefinition(
+          name: 'category',
+          columnType: _isd.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:ExpenseCategory',
+        ),
+        _isd.ColumnDefinition(name: 'ratioA', columnType: _isd.ColumnType.bigint, isNullable: false, dartType: 'int'),
+        _isd.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isd.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+      ],
+      foreignKeys: [
+        _isd.ForeignKeyDefinition(
+          constraintName: 'category_ratio_fk_0',
           columns: ['spaceId'],
           referenceTable: 'offline_sync_spaces',
           referenceTableSchema: 'public',
@@ -491,6 +554,65 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       managed: true,
     ),
     _isd.TableDefinition(
+      name: 'expense_item',
+      dartName: 'ExpenseItem',
+      schema: 'public',
+      module: 'domownik',
+      columns: [
+        _isd.ColumnDefinition(
+          name: 'id',
+          columnType: _isd.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isd.ColumnDefinition(name: 'spaceId', columnType: _isd.ColumnType.bigint, isNullable: true, dartType: 'int?'),
+        _isd.ColumnDefinition(
+          name: 'expenseId',
+          columnType: _isd.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isd.ColumnDefinition(name: 'name', columnType: _isd.ColumnType.text, isNullable: false, dartType: 'String'),
+        _isd.ColumnDefinition(name: 'amount', columnType: _isd.ColumnType.bigint, isNullable: false, dartType: 'int'),
+        _isd.ColumnDefinition(name: 'discount', columnType: _isd.ColumnType.bigint, isNullable: false, dartType: 'int'),
+        _isd.ColumnDefinition(
+          name: 'split',
+          columnType: _isd.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:SplitKind',
+        ),
+        _isd.ColumnDefinition(name: 'shareA', columnType: _isd.ColumnType.bigint, isNullable: false, dartType: 'int'),
+        _isd.ColumnDefinition(name: 'shareB', columnType: _isd.ColumnType.bigint, isNullable: false, dartType: 'int'),
+        _isd.ColumnDefinition(name: 'position', columnType: _isd.ColumnType.bigint, isNullable: false, dartType: 'int'),
+      ],
+      foreignKeys: [
+        _isd.ForeignKeyDefinition(
+          constraintName: 'expense_item_fk_0',
+          columns: ['spaceId'],
+          referenceTable: 'offline_sync_spaces',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isd.ForeignKeyAction.noAction,
+          onDelete: _isd.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isd.IndexDefinition(
+          indexName: 'expense_item_expense_idx',
+          tableSpace: null,
+          elements: [
+            _isd.IndexElementDefinition(type: _isd.IndexElementDefinitionType.column, definition: 'expenseId'),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isd.TableDefinition(
       name: 'household',
       dartName: 'Household',
       schema: 'public',
@@ -671,6 +793,14 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
           isNullable: true,
           dartType: 'DateTime?',
         ),
+        _isd.ColumnDefinition(name: 'stock', columnType: _isd.ColumnType.bigint, isNullable: true, dartType: 'int?'),
+        _isd.ColumnDefinition(name: 'wearDays', columnType: _isd.ColumnType.bigint, isNullable: true, dartType: 'int?'),
+        _isd.ColumnDefinition(
+          name: 'inUseSince',
+          columnType: _isd.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
         _isd.ColumnDefinition(
           name: 'createdAt',
           columnType: _isd.ColumnType.timestampWithoutTimeZone,
@@ -731,6 +861,7 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
           isNullable: false,
           dartType: 'int',
         ),
+        _isd.ColumnDefinition(name: 'units', columnType: _isd.ColumnType.bigint, isNullable: true, dartType: 'int?'),
         _isd.ColumnDefinition(
           name: 'purchasedBy',
           columnType: _isd.ColumnType.uuid,
@@ -753,6 +884,65 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       indexes: [
         _isd.IndexDefinition(
           indexName: 'medicine_purchase_medicine_idx',
+          tableSpace: null,
+          elements: [
+            _isd.IndexElementDefinition(type: _isd.IndexElementDefinitionType.column, definition: 'medicineId'),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isd.TableDefinition(
+      name: 'medicine_usage',
+      dartName: 'MedicineUsage',
+      schema: 'public',
+      module: 'domownik',
+      columns: [
+        _isd.ColumnDefinition(
+          name: 'id',
+          columnType: _isd.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isd.ColumnDefinition(name: 'spaceId', columnType: _isd.ColumnType.bigint, isNullable: true, dartType: 'int?'),
+        _isd.ColumnDefinition(
+          name: 'medicineId',
+          columnType: _isd.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isd.ColumnDefinition(
+          name: 'usedOn',
+          columnType: _isd.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isd.ColumnDefinition(
+          name: 'usedBy',
+          columnType: _isd.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
+      ],
+      foreignKeys: [
+        _isd.ForeignKeyDefinition(
+          constraintName: 'medicine_usage_fk_0',
+          columns: ['spaceId'],
+          referenceTable: 'offline_sync_spaces',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isd.ForeignKeyAction.noAction,
+          onDelete: _isd.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isd.IndexDefinition(
+          indexName: 'medicine_usage_medicine_idx',
           tableSpace: null,
           elements: [
             _isd.IndexElementDefinition(type: _isd.IndexElementDefinitionType.column, definition: 'medicineId'),
@@ -1141,6 +1331,68 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       managed: true,
     ),
     _isd.TableDefinition(
+      name: 'split_scheme',
+      dartName: 'SplitScheme',
+      schema: 'public',
+      module: 'domownik',
+      columns: [
+        _isd.ColumnDefinition(
+          name: 'id',
+          columnType: _isd.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isd.ColumnDefinition(name: 'spaceId', columnType: _isd.ColumnType.bigint, isNullable: true, dartType: 'int?'),
+        _isd.ColumnDefinition(name: 'name', columnType: _isd.ColumnType.text, isNullable: false, dartType: 'String'),
+        _isd.ColumnDefinition(name: 'store', columnType: _isd.ColumnType.text, isNullable: true, dartType: 'String?'),
+        _isd.ColumnDefinition(
+          name: 'split',
+          columnType: _isd.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:SplitKind',
+        ),
+        _isd.ColumnDefinition(
+          name: 'customRatioA',
+          columnType: _isd.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isd.ColumnDefinition(
+          name: 'category',
+          columnType: _isd.ColumnType.text,
+          isNullable: true,
+          dartType: 'protocol:ExpenseCategory?',
+        ),
+        _isd.ColumnDefinition(
+          name: 'itemRules',
+          columnType: _isd.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isd.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isd.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+      ],
+      foreignKeys: [
+        _isd.ForeignKeyDefinition(
+          constraintName: 'split_scheme_fk_0',
+          columns: ['spaceId'],
+          referenceTable: 'offline_sync_spaces',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isd.ForeignKeyAction.noAction,
+          onDelete: _isd.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [],
+      managed: true,
+    ),
+    _isd.TableDefinition(
       name: 'store',
       dartName: 'Store',
       schema: 'public',
@@ -1363,17 +1615,26 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     if (t == _isinkn0g.DeadlineType) {
       return _isinkn0g.DeadlineType.fromJson(data) as T;
     }
+    if (t == _icm7vm9l.CategoryRatio) {
+      return _icm7vm9l.CategoryRatio.fromJson(data) as T;
+    }
     if (t == _irrz92md.Expense) {
       return _irrz92md.Expense.fromJson(data) as T;
     }
     if (t == _i8meinv7.ExpenseCategory) {
       return _i8meinv7.ExpenseCategory.fromJson(data) as T;
     }
+    if (t == _in1mu8ek.ExpenseItem) {
+      return _in1mu8ek.ExpenseItem.fromJson(data) as T;
+    }
     if (t == _ihw4cj81.RecurringCharge) {
       return _ihw4cj81.RecurringCharge.fromJson(data) as T;
     }
     if (t == _i0a88o6h.SplitKind) {
       return _i0a88o6h.SplitKind.fromJson(data) as T;
+    }
+    if (t == _i2wvzd05.SplitScheme) {
+      return _i2wvzd05.SplitScheme.fromJson(data) as T;
     }
     if (t == _i6mgtzds.Household) {
       return _i6mgtzds.Household.fromJson(data) as T;
@@ -1401,6 +1662,9 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     }
     if (t == _iep200ya.MedicinePurchase) {
       return _iep200ya.MedicinePurchase.fromJson(data) as T;
+    }
+    if (t == _iojwrr05.MedicineUsage) {
+      return _iojwrr05.MedicineUsage.fromJson(data) as T;
     }
     if (t == _itfe53dt.CookLog) {
       return _itfe53dt.CookLog.fromJson(data) as T;
@@ -1453,17 +1717,26 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     if (t == _isc.getType<_isinkn0g.DeadlineType?>()) {
       return (data != null ? _isinkn0g.DeadlineType.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_icm7vm9l.CategoryRatio?>()) {
+      return (data != null ? _icm7vm9l.CategoryRatio.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_irrz92md.Expense?>()) {
       return (data != null ? _irrz92md.Expense.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_i8meinv7.ExpenseCategory?>()) {
       return (data != null ? _i8meinv7.ExpenseCategory.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_in1mu8ek.ExpenseItem?>()) {
+      return (data != null ? _in1mu8ek.ExpenseItem.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_ihw4cj81.RecurringCharge?>()) {
       return (data != null ? _ihw4cj81.RecurringCharge.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_i0a88o6h.SplitKind?>()) {
       return (data != null ? _i0a88o6h.SplitKind.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i2wvzd05.SplitScheme?>()) {
+      return (data != null ? _i2wvzd05.SplitScheme.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_i6mgtzds.Household?>()) {
       return (data != null ? _i6mgtzds.Household.fromJson(data) : null) as T;
@@ -1491,6 +1764,9 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     }
     if (t == _isc.getType<_iep200ya.MedicinePurchase?>()) {
       return (data != null ? _iep200ya.MedicinePurchase.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iojwrr05.MedicineUsage?>()) {
+      return (data != null ? _iojwrr05.MedicineUsage.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_itfe53dt.CookLog?>()) {
       return (data != null ? _itfe53dt.CookLog.fromJson(data) : null) as T;
@@ -1547,10 +1823,13 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       _ii30g6w8.Deadline => 'Deadline',
       _ir4jx1b9.DeadlineRepeat => 'DeadlineRepeat',
       _isinkn0g.DeadlineType => 'DeadlineType',
+      _icm7vm9l.CategoryRatio => 'CategoryRatio',
       _irrz92md.Expense => 'Expense',
       _i8meinv7.ExpenseCategory => 'ExpenseCategory',
+      _in1mu8ek.ExpenseItem => 'ExpenseItem',
       _ihw4cj81.RecurringCharge => 'RecurringCharge',
       _i0a88o6h.SplitKind => 'SplitKind',
+      _i2wvzd05.SplitScheme => 'SplitScheme',
       _i6mgtzds.Household => 'Household',
       _imkc3jn4.HouseholdError => 'HouseholdError',
       _iz8cudb7.HouseholdException => 'HouseholdException',
@@ -1560,6 +1839,7 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       _ic8z97i1.Medicine => 'Medicine',
       _i2pzyydp.MedicineKind => 'MedicineKind',
       _iep200ya.MedicinePurchase => 'MedicinePurchase',
+      _iojwrr05.MedicineUsage => 'MedicineUsage',
       _itfe53dt.CookLog => 'CookLog',
       _ij1ssjuv.Ingredient => 'Ingredient',
       _ihz7f6c5.Recipe => 'Recipe',
@@ -1595,14 +1875,20 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
         return 'DeadlineRepeat';
       case _isinkn0g.DeadlineType():
         return 'DeadlineType';
+      case _icm7vm9l.CategoryRatio():
+        return 'CategoryRatio';
       case _irrz92md.Expense():
         return 'Expense';
       case _i8meinv7.ExpenseCategory():
         return 'ExpenseCategory';
+      case _in1mu8ek.ExpenseItem():
+        return 'ExpenseItem';
       case _ihw4cj81.RecurringCharge():
         return 'RecurringCharge';
       case _i0a88o6h.SplitKind():
         return 'SplitKind';
+      case _i2wvzd05.SplitScheme():
+        return 'SplitScheme';
       case _i6mgtzds.Household():
         return 'Household';
       case _imkc3jn4.HouseholdError():
@@ -1621,6 +1907,8 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
         return 'MedicineKind';
       case _iep200ya.MedicinePurchase():
         return 'MedicinePurchase';
+      case _iojwrr05.MedicineUsage():
+        return 'MedicineUsage';
       case _itfe53dt.CookLog():
         return 'CookLog';
       case _ij1ssjuv.Ingredient():
@@ -1681,17 +1969,26 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     if (dataClassName == 'DeadlineType') {
       return deserialize<_isinkn0g.DeadlineType>(data['data']);
     }
+    if (dataClassName == 'CategoryRatio') {
+      return deserialize<_icm7vm9l.CategoryRatio>(data['data']);
+    }
     if (dataClassName == 'Expense') {
       return deserialize<_irrz92md.Expense>(data['data']);
     }
     if (dataClassName == 'ExpenseCategory') {
       return deserialize<_i8meinv7.ExpenseCategory>(data['data']);
     }
+    if (dataClassName == 'ExpenseItem') {
+      return deserialize<_in1mu8ek.ExpenseItem>(data['data']);
+    }
     if (dataClassName == 'RecurringCharge') {
       return deserialize<_ihw4cj81.RecurringCharge>(data['data']);
     }
     if (dataClassName == 'SplitKind') {
       return deserialize<_i0a88o6h.SplitKind>(data['data']);
+    }
+    if (dataClassName == 'SplitScheme') {
+      return deserialize<_i2wvzd05.SplitScheme>(data['data']);
     }
     if (dataClassName == 'Household') {
       return deserialize<_i6mgtzds.Household>(data['data']);
@@ -1719,6 +2016,9 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     }
     if (dataClassName == 'MedicinePurchase') {
       return deserialize<_iep200ya.MedicinePurchase>(data['data']);
+    }
+    if (dataClassName == 'MedicineUsage') {
+      return deserialize<_iojwrr05.MedicineUsage>(data['data']);
     }
     if (dataClassName == 'CookLog') {
       return deserialize<_itfe53dt.CookLog>(data['data']);
@@ -1811,10 +2111,16 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
         return _i2b1t099.CalendarEvent.t;
       case _ii30g6w8.Deadline:
         return _ii30g6w8.Deadline.t;
+      case _icm7vm9l.CategoryRatio:
+        return _icm7vm9l.CategoryRatio.t;
       case _irrz92md.Expense:
         return _irrz92md.Expense.t;
+      case _in1mu8ek.ExpenseItem:
+        return _in1mu8ek.ExpenseItem.t;
       case _ihw4cj81.RecurringCharge:
         return _ihw4cj81.RecurringCharge.t;
+      case _i2wvzd05.SplitScheme:
+        return _i2wvzd05.SplitScheme.t;
       case _i6mgtzds.Household:
         return _i6mgtzds.Household.t;
       case _iz8ynt8q.Member:
@@ -1823,6 +2129,8 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
         return _ic8z97i1.Medicine.t;
       case _iep200ya.MedicinePurchase:
         return _iep200ya.MedicinePurchase.t;
+      case _iojwrr05.MedicineUsage:
+        return _iojwrr05.MedicineUsage.t;
       case _itfe53dt.CookLog:
         return _itfe53dt.CookLog.t;
       case _ij1ssjuv.Ingredient:

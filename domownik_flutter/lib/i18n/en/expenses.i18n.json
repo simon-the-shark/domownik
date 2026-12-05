@@ -23,7 +23,8 @@
     "shared": "shared {ratio}",
     "only": "only {name}",
     "custom": "split {ratio}",
-    "foreign": "{amount} {currency}"
+    "foreign": "{amount} {currency}",
+    "items": "per line"
   },
   "edit": {
     "newTitle": "New expense",

@@ -7,14 +7,15 @@ import "../models/person_slot.dart";
 typedef Shares = ({int a, int b});
 
 /// Splits [amount] for [split]. [ratioA] is the household's (or the custom) share of A in basis points;
-/// the grosz left over by rounding goes to whoever paid (A for the joint account).
+/// the grosz left over by rounding goes to whoever paid (A for the joint account). [SplitKind.items] is split line
+/// by line by the caller; here it falls back to [ratioA] (a receipt without lines yet).
 Shares splitAmount({required int amount, required SplitKind split, required int ratioA, PersonSlot? payer}) {
   switch (split) {
     case SplitKind.onlyA:
       return (a: amount, b: 0);
     case SplitKind.onlyB:
       return (a: 0, b: amount);
-    case SplitKind.household || SplitKind.custom:
+    case SplitKind.household || SplitKind.custom || SplitKind.items:
       final a = amount * ratioA ~/ HouseholdConfig.ratioScale;
       final b = amount * (HouseholdConfig.ratioScale - ratioA) ~/ HouseholdConfig.ratioScale;
       final rest = amount - a - b;

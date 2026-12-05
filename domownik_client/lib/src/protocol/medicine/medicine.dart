@@ -34,6 +34,9 @@ abstract class Medicine implements _isd.TableRow<_isc.UuidValue?>, _isc.Protocol
     this.prescriptionExpiresOn,
     this.nextPurchaseOn,
     this.earliestPurchaseOn,
+    this.stock,
+    this.wearDays,
+    this.inUseSince,
     required this.createdAt,
   });
 
@@ -52,6 +55,9 @@ abstract class Medicine implements _isd.TableRow<_isc.UuidValue?>, _isc.Protocol
     DateTime? prescriptionExpiresOn,
     DateTime? nextPurchaseOn,
     DateTime? earliestPurchaseOn,
+    int? stock,
+    int? wearDays,
+    DateTime? inUseSince,
     required DateTime createdAt,
   }) = _MedicineImpl;
 
@@ -81,6 +87,11 @@ abstract class Medicine implements _isd.TableRow<_isc.UuidValue?>, _isc.Protocol
       earliestPurchaseOn: jsonSerialization['earliestPurchaseOn'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['earliestPurchaseOn']),
+      stock: jsonSerialization['stock'] as int?,
+      wearDays: jsonSerialization['wearDays'] as int?,
+      inUseSince: jsonSerialization['inUseSince'] == null
+          ? null
+          : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['inUseSince']),
       createdAt: _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
     );
   }
@@ -122,6 +133,15 @@ abstract class Medicine implements _isd.TableRow<_isc.UuidValue?>, _isc.Protocol
   /// Diabetes supplies: the order allows the next purchase only from this day.
   DateTime? earliestPurchaseOn;
 
+  /// Diabetes supplies: units in stock (sensors, pens, boxes), lowered by "zużyte".
+  int? stock;
+
+  /// Diabetes supplies: how many days one unit lasts (a sensor: 14).
+  int? wearDays;
+
+  /// Diabetes supplies: when the unit in use was put on.
+  DateTime? inUseSince;
+
   DateTime createdAt;
 
   @override
@@ -145,6 +165,9 @@ abstract class Medicine implements _isd.TableRow<_isc.UuidValue?>, _isc.Protocol
     DateTime? prescriptionExpiresOn = const _isc.$UndefinedDateTime(),
     DateTime? nextPurchaseOn = const _isc.$UndefinedDateTime(),
     DateTime? earliestPurchaseOn = const _isc.$UndefinedDateTime(),
+    int? stock,
+    int? wearDays,
+    DateTime? inUseSince = const _isc.$UndefinedDateTime(),
     DateTime? createdAt,
   });
   @override
@@ -165,6 +188,9 @@ abstract class Medicine implements _isd.TableRow<_isc.UuidValue?>, _isc.Protocol
       if (prescriptionExpiresOn != null) 'prescriptionExpiresOn': prescriptionExpiresOn?.toJson(),
       if (nextPurchaseOn != null) 'nextPurchaseOn': nextPurchaseOn?.toJson(),
       if (earliestPurchaseOn != null) 'earliestPurchaseOn': earliestPurchaseOn?.toJson(),
+      if (stock != null) 'stock': stock,
+      if (wearDays != null) 'wearDays': wearDays,
+      if (inUseSince != null) 'inUseSince': inUseSince?.toJson(),
       'createdAt': createdAt.toJson(),
     };
   }
@@ -187,6 +213,9 @@ abstract class Medicine implements _isd.TableRow<_isc.UuidValue?>, _isc.Protocol
       if (prescriptionExpiresOn != null) 'prescriptionExpiresOn': prescriptionExpiresOn?.toJson(),
       if (nextPurchaseOn != null) 'nextPurchaseOn': nextPurchaseOn?.toJson(),
       if (earliestPurchaseOn != null) 'earliestPurchaseOn': earliestPurchaseOn?.toJson(),
+      if (stock != null) 'stock': stock,
+      if (wearDays != null) 'wearDays': wearDays,
+      if (inUseSince != null) 'inUseSince': inUseSince?.toJson(),
       'createdAt': createdAt.toJson(),
     };
   }
@@ -237,6 +266,9 @@ class _MedicineImpl extends Medicine {
     DateTime? prescriptionExpiresOn,
     DateTime? nextPurchaseOn,
     DateTime? earliestPurchaseOn,
+    int? stock,
+    int? wearDays,
+    DateTime? inUseSince,
     required DateTime createdAt,
   }) : super._(
          id: id,
@@ -253,6 +285,9 @@ class _MedicineImpl extends Medicine {
          prescriptionExpiresOn: prescriptionExpiresOn,
          nextPurchaseOn: nextPurchaseOn,
          earliestPurchaseOn: earliestPurchaseOn,
+         stock: stock,
+         wearDays: wearDays,
+         inUseSince: inUseSince,
          createdAt: createdAt,
        );
 
@@ -275,6 +310,9 @@ class _MedicineImpl extends Medicine {
     DateTime? prescriptionExpiresOn = const _isc.$UndefinedDateTime(),
     DateTime? nextPurchaseOn = const _isc.$UndefinedDateTime(),
     DateTime? earliestPurchaseOn = const _isc.$UndefinedDateTime(),
+    Object? stock = _Undefined,
+    Object? wearDays = _Undefined,
+    DateTime? inUseSince = const _isc.$UndefinedDateTime(),
     DateTime? createdAt,
   }) {
     return Medicine(
@@ -294,6 +332,9 @@ class _MedicineImpl extends Medicine {
           : prescriptionExpiresOn,
       nextPurchaseOn: nextPurchaseOn is _isc.UndefinedSentinel ? this.nextPurchaseOn : nextPurchaseOn,
       earliestPurchaseOn: earliestPurchaseOn is _isc.UndefinedSentinel ? this.earliestPurchaseOn : earliestPurchaseOn,
+      stock: stock is int? ? stock : this.stock,
+      wearDays: wearDays is int? ? wearDays : this.wearDays,
+      inUseSince: inUseSince is _isc.UndefinedSentinel ? this.inUseSince : inUseSince,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -332,6 +373,12 @@ class MedicineUpdateTable extends _isd.UpdateTable<MedicineTable> {
   _isd.ColumnValue<DateTime, DateTime> earliestPurchaseOn(DateTime? value) =>
       _isd.ColumnValue(table.earliestPurchaseOn, value);
 
+  _isd.ColumnValue<int, int> stock(int? value) => _isd.ColumnValue(table.stock, value);
+
+  _isd.ColumnValue<int, int> wearDays(int? value) => _isd.ColumnValue(table.wearDays, value);
+
+  _isd.ColumnValue<DateTime, DateTime> inUseSince(DateTime? value) => _isd.ColumnValue(table.inUseSince, value);
+
   _isd.ColumnValue<DateTime, DateTime> createdAt(DateTime value) => _isd.ColumnValue(table.createdAt, value);
 }
 
@@ -351,6 +398,9 @@ class MedicineTable extends _isd.Table<_isc.UuidValue?> {
     prescriptionExpiresOn = _isd.ColumnDateTime('prescriptionExpiresOn', this);
     nextPurchaseOn = _isd.ColumnDateTime('nextPurchaseOn', this);
     earliestPurchaseOn = _isd.ColumnDateTime('earliestPurchaseOn', this);
+    stock = _isd.ColumnInt('stock', this);
+    wearDays = _isd.ColumnInt('wearDays', this);
+    inUseSince = _isd.ColumnDateTime('inUseSince', this);
     createdAt = _isd.ColumnDateTime('createdAt', this);
   }
 
@@ -386,6 +436,15 @@ class MedicineTable extends _isd.Table<_isc.UuidValue?> {
   /// Diabetes supplies: the order allows the next purchase only from this day.
   late final _isd.ColumnDateTime earliestPurchaseOn;
 
+  /// Diabetes supplies: units in stock (sensors, pens, boxes), lowered by "zużyte".
+  late final _isd.ColumnInt stock;
+
+  /// Diabetes supplies: how many days one unit lasts (a sensor: 14).
+  late final _isd.ColumnInt wearDays;
+
+  /// Diabetes supplies: when the unit in use was put on.
+  late final _isd.ColumnDateTime inUseSince;
+
   late final _isd.ColumnDateTime createdAt;
 
   @override
@@ -404,6 +463,9 @@ class MedicineTable extends _isd.Table<_isc.UuidValue?> {
     prescriptionExpiresOn,
     nextPurchaseOn,
     earliestPurchaseOn,
+    stock,
+    wearDays,
+    inUseSince,
     createdAt,
   ];
 }

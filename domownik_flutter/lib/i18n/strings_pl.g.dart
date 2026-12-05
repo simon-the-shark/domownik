@@ -1278,6 +1278,9 @@ class Translations$expenses$row$pl {
 
 	/// pl: '{amount} {currency}'
 	String foreign({required Object amount, required Object currency}) => '${amount} ${currency}';
+
+	/// pl: 'po pozycjach'
+	String get items => 'po pozycjach';
 }
 
 // Path: expenses.edit
@@ -2623,6 +2626,7 @@ extension on Translations {
 			'expenses.row.only' => ({required Object name}) => 'tylko ${name}',
 			'expenses.row.custom' => ({required Object ratio}) => 'podział ${ratio}',
 			'expenses.row.foreign' => ({required Object amount, required Object currency}) => '${amount} ${currency}',
+			'expenses.row.items' => 'po pozycjach',
 			'expenses.edit.newTitle' => 'Nowy wydatek',
 			'expenses.edit.editTitle' => 'Wydatek',
 			'expenses.edit.amountLabel' => 'Kwota w złotych',
@@ -2889,9 +2893,9 @@ extension on Translations {
 			'shopping.empty' => 'Lista jest pusta. Dopisz coś powyżej albo dodaj składniki z przepisu.',
 			'shopping.recipes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} przepis', few: '${n} przepisy', many: '${n} przepisów', other: '${n} przepisu', ), 
 			'shopping.itemCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} pozycja', few: '${n} pozycje', many: '${n} pozycji', other: '${n} pozycji', ), 
-			'shopping.sources.manual' => 'ręcznie',
 			_ => null,
 		} ?? switch (path) {
+			'shopping.sources.manual' => 'ręcznie',
 			'shopping.sources.recipe' => 'przepis',
 			'shopping.sources.cookidoo' => 'Cookidoo',
 			'shopping.sources.medicine' => 'apteczka',

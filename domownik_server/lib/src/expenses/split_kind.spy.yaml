@@ -8,3 +8,5 @@ values:
   - onlyB
   ### Custom split; shareA/shareB hold it.
   - custom
+  ### Split per receipt line (ExpenseItem); shareA/shareB are the sums of the lines.
+  - items

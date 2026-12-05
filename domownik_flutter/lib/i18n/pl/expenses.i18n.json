@@ -23,7 +23,8 @@
     "shared": "wspólne {ratio}",
     "only": "tylko {name}",
     "custom": "podział {ratio}",
-    "foreign": "{amount} {currency}"
+    "foreign": "{amount} {currency}",
+    "items": "po pozycjach"
   },
   "edit": {
     "newTitle": "Nowy wydatek",

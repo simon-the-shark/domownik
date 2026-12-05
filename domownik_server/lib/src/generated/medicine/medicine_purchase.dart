@@ -23,6 +23,7 @@ abstract class MedicinePurchase implements _is.TableRow<_is.UuidValue?>, _is.Pro
     required this.purchasedOn,
     this.quantity,
     required this.coverageDays,
+    this.units,
     this.purchasedBy,
   });
 
@@ -33,6 +34,7 @@ abstract class MedicinePurchase implements _is.TableRow<_is.UuidValue?>, _is.Pro
     required DateTime purchasedOn,
     String? quantity,
     required int coverageDays,
+    int? units,
     _is.UuidValue? purchasedBy,
   }) = _MedicinePurchaseImpl;
 
@@ -44,6 +46,7 @@ abstract class MedicinePurchase implements _is.TableRow<_is.UuidValue?>, _is.Pro
       purchasedOn: _is.DateTimeJsonExtension.fromJson(jsonSerialization['purchasedOn']),
       quantity: jsonSerialization['quantity'] as String?,
       coverageDays: jsonSerialization['coverageDays'] as int,
+      units: jsonSerialization['units'] as int?,
       purchasedBy: jsonSerialization['purchasedBy'] == null
           ? null
           : _is.UuidValueJsonExtension.fromJson(jsonSerialization['purchasedBy']),
@@ -68,6 +71,9 @@ abstract class MedicinePurchase implements _is.TableRow<_is.UuidValue?>, _is.Pro
 
   int coverageDays;
 
+  /// Units bought, added to Medicine.stock.
+  int? units;
+
   _is.UuidValue? purchasedBy;
 
   @override
@@ -83,6 +89,7 @@ abstract class MedicinePurchase implements _is.TableRow<_is.UuidValue?>, _is.Pro
     DateTime? purchasedOn,
     String? quantity,
     int? coverageDays,
+    int? units,
     _is.UuidValue? purchasedBy = const _is.$UndefinedUuidValue(),
   });
   @override
@@ -95,6 +102,7 @@ abstract class MedicinePurchase implements _is.TableRow<_is.UuidValue?>, _is.Pro
       'purchasedOn': purchasedOn.toJson(),
       if (quantity != null) 'quantity': quantity,
       'coverageDays': coverageDays,
+      if (units != null) 'units': units,
       if (purchasedBy != null) 'purchasedBy': purchasedBy?.toJson(),
     };
   }
@@ -109,6 +117,7 @@ abstract class MedicinePurchase implements _is.TableRow<_is.UuidValue?>, _is.Pro
       'purchasedOn': purchasedOn.toJson(),
       if (quantity != null) 'quantity': quantity,
       'coverageDays': coverageDays,
+      if (units != null) 'units': units,
       if (purchasedBy != null) 'purchasedBy': purchasedBy?.toJson(),
     };
   }
@@ -151,6 +160,7 @@ class _MedicinePurchaseImpl extends MedicinePurchase {
     required DateTime purchasedOn,
     String? quantity,
     required int coverageDays,
+    int? units,
     _is.UuidValue? purchasedBy,
   }) : super._(
          id: id,
@@ -159,6 +169,7 @@ class _MedicinePurchaseImpl extends MedicinePurchase {
          purchasedOn: purchasedOn,
          quantity: quantity,
          coverageDays: coverageDays,
+         units: units,
          purchasedBy: purchasedBy,
        );
 
@@ -173,6 +184,7 @@ class _MedicinePurchaseImpl extends MedicinePurchase {
     DateTime? purchasedOn,
     Object? quantity = _Undefined,
     int? coverageDays,
+    Object? units = _Undefined,
     _is.UuidValue? purchasedBy = const _is.$UndefinedUuidValue(),
   }) {
     return MedicinePurchase(
@@ -182,6 +194,7 @@ class _MedicinePurchaseImpl extends MedicinePurchase {
       purchasedOn: purchasedOn ?? this.purchasedOn,
       quantity: quantity is String? ? quantity : this.quantity,
       coverageDays: coverageDays ?? this.coverageDays,
+      units: units is int? ? units : this.units,
       purchasedBy: purchasedBy is _is.UndefinedSentinel ? this.purchasedBy : purchasedBy,
     );
   }
@@ -201,6 +214,8 @@ class MedicinePurchaseUpdateTable extends _is.UpdateTable<MedicinePurchaseTable>
 
   _is.ColumnValue<int, int> coverageDays(int value) => _is.ColumnValue(table.coverageDays, value);
 
+  _is.ColumnValue<int, int> units(int? value) => _is.ColumnValue(table.units, value);
+
   _is.ColumnValue<_is.UuidValue, _is.UuidValue> purchasedBy(_is.UuidValue? value) =>
       _is.ColumnValue(table.purchasedBy, value);
 }
@@ -213,6 +228,7 @@ class MedicinePurchaseTable extends _is.Table<_is.UuidValue?> {
     purchasedOn = _is.ColumnDateTime('purchasedOn', this);
     quantity = _is.ColumnString('quantity', this);
     coverageDays = _is.ColumnInt('coverageDays', this);
+    units = _is.ColumnInt('units', this);
     purchasedBy = _is.ColumnUuid('purchasedBy', this);
   }
 
@@ -229,10 +245,13 @@ class MedicinePurchaseTable extends _is.Table<_is.UuidValue?> {
 
   late final _is.ColumnInt coverageDays;
 
+  /// Units bought, added to Medicine.stock.
+  late final _is.ColumnInt units;
+
   late final _is.ColumnUuid purchasedBy;
 
   @override
-  List<_is.Column> get columns => [id, spaceId, medicineId, purchasedOn, quantity, coverageDays, purchasedBy];
+  List<_is.Column> get columns => [id, spaceId, medicineId, purchasedOn, quantity, coverageDays, units, purchasedBy];
 }
 
 class MedicinePurchaseInclude extends _is.IncludeObject {
