@@ -4,6 +4,7 @@ import "package:domownik/features/calendar/api/tasks_repository.dart";
 import "package:domownik/features/calendar/calendar.dart";
 import "package:domownik/features/calendar/models/tasks_data.dart";
 import "package:domownik/i18n/strings.g.dart";
+import "package:domownik/providers/active_deadlines_provider.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -70,11 +71,12 @@ void main() {
     await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
       await pumpApp(
         tester,
-        const CalendarScreen(),
+        CalendarScreen(onOpenDeadlines: () {}),
         overrides: [
           ...widgetTestOverrides(),
           eventsRepositoryProvider.overrideWith(_FakeEvents.new),
           tasksRepositoryProvider.overrideWith(() => tasks),
+          activeDeadlinesProvider.overrideWith((ref) => Stream.value(const IListConst([]))),
         ],
       );
       await tester.pump();

@@ -38,7 +38,14 @@ class AppChip extends StatelessWidget {
                   Icon(icon, size: AppSizes.iconSmall, color: foreground),
                   const Gap(AppSpacing.xs),
                 ],
-                Text(label, style: context.typo.secondary.copyWith(color: foreground)),
+                Flexible(
+                  child: Text(
+                    label,
+                    style: context.typo.secondary.copyWith(color: foreground),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ],
             ),
           ),

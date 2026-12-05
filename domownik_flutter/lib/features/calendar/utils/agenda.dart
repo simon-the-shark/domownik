@@ -13,19 +13,31 @@ Iterable<DateTime> eventDays(CalendarEvent event) sync* {
   }
 }
 
-/// What happens on [day]: all-day events first, then timed ones by start, then open tasks due that day.
-List<AgendaEntry> agendaFor(DateTime day, Iterable<CalendarEvent> events, Iterable<Task> tasks) {
+/// What happens on [day]: deadlines and all-day events first, then timed ones by start, then open tasks due.
+List<AgendaEntry> agendaFor(
+  DateTime day,
+  Iterable<CalendarEvent> events,
+  Iterable<Task> tasks, {
+  Iterable<Deadline> deadlines = const [],
+}) {
   final dayEvents = events.where((event) => eventDays(event).any((covered) => isSameDay(covered, day))).toList()
     ..sort((a, b) => a.allDay == b.allDay ? a.startsAt.compareTo(b.startsAt) : (a.allDay ? -1 : 1));
   return [
+    for (final deadline in deadlines)
+      if (isSameDay(readDay(deadline.dueOn), day)) AgendaEntry.deadline(deadline),
     for (final event in dayEvents) AgendaEntry.event(event),
     for (final task in tasks)
       if (task.doneAt == null && task.dueOn != null && isSameDay(readDay(task.dueOn!), day)) AgendaEntry.task(task),
   ];
 }
 
-/// Days of [events] and open [tasks] with a due date, for the dots in the week strip.
-Set<DateTime> busyDays(Iterable<CalendarEvent> events, Iterable<Task> tasks) => {
+/// Days of [events], [deadlines] and open [tasks] with a due date, for the dots in the week strip.
+Set<DateTime> busyDays(
+  Iterable<CalendarEvent> events,
+  Iterable<Task> tasks, {
+  Iterable<Deadline> deadlines = const [],
+}) => {
+  for (final deadline in deadlines) readDay(deadline.dueOn),
   for (final event in events) ...eventDays(event),
   for (final task in tasks)
     if (task.doneAt == null && task.dueOn != null) readDay(task.dueOn!),

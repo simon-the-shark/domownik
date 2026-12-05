@@ -32,6 +32,7 @@ void main() {
       agenda.map(
         (entry) => switch (entry) {
           AgendaEvent(:final event) => event.title,
+          AgendaDeadline(:final deadline) => deadline.title,
           AgendaTask(:final task) => task.title,
         },
       ),

@@ -44,6 +44,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$auth$pl auth = Translations$auth$pl.internal(_root);
 	late final Translations$calendar$pl calendar = Translations$calendar$pl.internal(_root);
 	late final Translations$common$pl common = Translations$common$pl.internal(_root);
+	late final Translations$deadlines$pl deadlines = Translations$deadlines$pl.internal(_root);
 	late final Translations$expenses$pl expenses = Translations$expenses$pl.internal(_root);
 	late final Translations$more$pl more = Translations$more$pl.internal(_root);
 	late final Translations$onboarding$pl onboarding = Translations$onboarding$pl.internal(_root);
@@ -194,6 +195,69 @@ class Translations$common$pl {
 	String get loadError => 'Nie udało się wczytać danych.';
 
 	late final Translations$common$dates$pl dates = Translations$common$dates$pl.internal(_root);
+	late final Translations$common$deadlineTypes$pl deadlineTypes = Translations$common$deadlineTypes$pl.internal(_root);
+
+	/// pl: '(zero) {dziś} (one) {jutro} (few) {za {n} dni} (many) {za {n} dni} (other) {za {n} dnia}'
+	String inDays({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		zero: 'dziś',
+		one: 'jutro',
+		few: 'za ${n} dni',
+		many: 'za ${n} dni',
+		other: 'za ${n} dnia',
+	);
+
+	/// pl: '(one) {{n} dzień temu} (few) {{n} dni temu} (many) {{n} dni temu} (other) {{n} dnia temu}'
+	String daysAgo({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		one: '${n} dzień temu',
+		few: '${n} dni temu',
+		many: '${n} dni temu',
+		other: '${n} dnia temu',
+	);
+
+	/// pl: 'wspólne'
+	String get shared => 'wspólne';
+}
+
+// Path: deadlines
+class Translations$deadlines$pl {
+	Translations$deadlines$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Sejf terminów'
+	String get title => 'Sejf terminów';
+
+	/// pl: '(zero) {Brak aktywnych · widoczne w kalendarzu „Dom”} (one) {{n} aktywny · widoczne w kalendarzu „Dom”} (few) {{n} aktywne · widoczne w kalendarzu „Dom”} (many) {{n} aktywnych · widoczne w kalendarzu „Dom”} (other) {{n} aktywnego · widoczne w kalendarzu „Dom”}'
+	String subtitle({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		zero: 'Brak aktywnych · widoczne w kalendarzu „Dom”',
+		one: '${n} aktywny · widoczne w kalendarzu „Dom”',
+		few: '${n} aktywne · widoczne w kalendarzu „Dom”',
+		many: '${n} aktywnych · widoczne w kalendarzu „Dom”',
+		other: '${n} aktywnego · widoczne w kalendarzu „Dom”',
+	);
+
+	/// pl: 'Dodaj termin'
+	String get add => 'Dodaj termin';
+
+	/// pl: 'Sejf jest pusty. Dodajcie OC, przegląd, dowody i gwarancje, a apka przypomni o nich w kalendarzu.'
+	String get empty => 'Sejf jest pusty. Dodajcie OC, przegląd, dowody i gwarancje, a apka przypomni o nich w kalendarzu.';
+
+	late final Translations$deadlines$groups$pl groups = Translations$deadlines$groups$pl.internal(_root);
+
+	/// pl: 'po terminie'
+	String get overdue => 'po terminie';
+
+	/// pl: 'Załatwione'
+	String get done => 'Załatwione';
+
+	/// pl: 'Załatwione, następny termin: {day}'
+	String doneNext({required Object day}) => 'Załatwione, następny termin: ${day}';
+
+	late final Translations$deadlines$repeat$pl repeat = Translations$deadlines$repeat$pl.internal(_root);
+	late final Translations$deadlines$templates$pl templates = Translations$deadlines$templates$pl.internal(_root);
+	late final Translations$deadlines$sheet$pl sheet = Translations$deadlines$sheet$pl.internal(_root);
 }
 
 // Path: expenses
@@ -767,6 +831,159 @@ class Translations$common$dates$pl {
 	];
 }
 
+// Path: common.deadlineTypes
+class Translations$common$deadlineTypes$pl {
+	Translations$common$deadlineTypes$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'OC i AC'
+	String get carInsurance => 'OC i AC';
+
+	/// pl: 'Przegląd auta'
+	String get carInspection => 'Przegląd auta';
+
+	/// pl: 'Dowód osobisty'
+	String get idCard => 'Dowód osobisty';
+
+	/// pl: 'Paszport'
+	String get passport => 'Paszport';
+
+	/// pl: 'Prawo jazdy'
+	String get drivingLicence => 'Prawo jazdy';
+
+	/// pl: 'Gwarancja'
+	String get warranty => 'Gwarancja';
+
+	/// pl: 'Umowa najmu'
+	String get lease => 'Umowa najmu';
+
+	/// pl: 'Internet i telefon'
+	String get internetPhone => 'Internet i telefon';
+
+	/// pl: 'Badania'
+	String get medicalCheck => 'Badania';
+
+	/// pl: 'Abonament'
+	String get subscription => 'Abonament';
+
+	/// pl: 'Faktura'
+	String get invoice => 'Faktura';
+
+	/// pl: 'Inne'
+	String get other => 'Inne';
+}
+
+// Path: deadlines.groups
+class Translations$deadlines$groups$pl {
+	Translations$deadlines$groups$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'W ciągu 7 dni'
+	String get week => 'W ciągu 7 dni';
+
+	/// pl: 'W najbliższych 2 miesiącach'
+	String get soon => 'W najbliższych 2 miesiącach';
+
+	/// pl: 'Później'
+	String get later => 'Później';
+}
+
+// Path: deadlines.repeat
+class Translations$deadlines$repeat$pl {
+	Translations$deadlines$repeat$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'jednorazowo'
+	String get once => 'jednorazowo';
+
+	/// pl: 'co rok'
+	String get yearly => 'co rok';
+
+	/// pl: 'co 2 lata'
+	String get everyTwoYears => 'co 2 lata';
+}
+
+// Path: deadlines.templates
+class Translations$deadlines$templates$pl {
+	Translations$deadlines$templates$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Szablony sezonowe'
+	String get title => 'Szablony sezonowe';
+
+	/// pl: 'Dodaj jednym ruchem'
+	String get hint => 'Dodaj jednym ruchem';
+
+	/// pl: 'szablon sezonowy'
+	String get badge => 'szablon sezonowy';
+
+	/// pl: 'Zmiana opon na letnie'
+	String get tyresSpring => 'Zmiana opon na letnie';
+
+	/// pl: 'Zmiana opon na zimowe'
+	String get tyresAutumn => 'Zmiana opon na zimowe';
+
+	/// pl: 'PIT za {year}'
+	String pit({required Object year}) => 'PIT za ${year}';
+
+	/// pl: 'Odpowietrzyć grzejniki'
+	String get radiators => 'Odpowietrzyć grzejniki';
+
+	/// pl: 'Przegląd apteczki'
+	String get medicineCheck => 'Przegląd apteczki';
+}
+
+// Path: deadlines.sheet
+class Translations$deadlines$sheet$pl {
+	Translations$deadlines$sheet$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Nowy termin'
+	String get newTitle => 'Nowy termin';
+
+	/// pl: 'Termin'
+	String get editTitle => 'Termin';
+
+	/// pl: 'Rodzaj'
+	String get typeLabel => 'Rodzaj';
+
+	/// pl: 'Nazwa'
+	String get titleLabel => 'Nazwa';
+
+	/// pl: 'np. OC i AC auta'
+	String get titleHint => 'np. OC i AC auta';
+
+	/// pl: 'Data'
+	String get dueLabel => 'Data';
+
+	/// pl: 'Czyje'
+	String get whoLabel => 'Czyje';
+
+	/// pl: 'Powtarzanie'
+	String get repeatLabel => 'Powtarzanie';
+
+	/// pl: 'Notatka'
+	String get notesLabel => 'Notatka';
+
+	/// pl: 'np. Skoda, polisa w szufladzie'
+	String get notesHint => 'np. Skoda, polisa w szufladzie';
+}
+
 // Path: onboarding.household
 class Translations$onboarding$household$pl {
 	Translations$onboarding$household$pl.internal(this._root);
@@ -1145,6 +1362,12 @@ class Translations$today$modules$pl {
 
 	/// pl: 'Baza przepisów'
 	String get recipesStatus => 'Baza przepisów';
+
+	/// pl: 'Terminy'
+	String get deadlines => 'Terminy';
+
+	/// pl: 'Nic w sejfie'
+	String get deadlinesEmpty => 'Nic w sejfie';
 }
 
 // Path: calendar.tasks.repeat
@@ -1405,6 +1628,52 @@ extension on Translations {
 			'common.dates.onWeekday.4' => 'w piątek',
 			'common.dates.onWeekday.5' => 'w sobotę',
 			'common.dates.onWeekday.6' => 'w niedzielę',
+			'common.deadlineTypes.carInsurance' => 'OC i AC',
+			'common.deadlineTypes.carInspection' => 'Przegląd auta',
+			'common.deadlineTypes.idCard' => 'Dowód osobisty',
+			'common.deadlineTypes.passport' => 'Paszport',
+			'common.deadlineTypes.drivingLicence' => 'Prawo jazdy',
+			'common.deadlineTypes.warranty' => 'Gwarancja',
+			'common.deadlineTypes.lease' => 'Umowa najmu',
+			'common.deadlineTypes.internetPhone' => 'Internet i telefon',
+			'common.deadlineTypes.medicalCheck' => 'Badania',
+			'common.deadlineTypes.subscription' => 'Abonament',
+			'common.deadlineTypes.invoice' => 'Faktura',
+			'common.deadlineTypes.other' => 'Inne',
+			'common.inDays' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, zero: 'dziś', one: 'jutro', few: 'za ${n} dni', many: 'za ${n} dni', other: 'za ${n} dnia', ), 
+			'common.daysAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} dzień temu', few: '${n} dni temu', many: '${n} dni temu', other: '${n} dnia temu', ), 
+			'common.shared' => 'wspólne',
+			'deadlines.title' => 'Sejf terminów',
+			'deadlines.subtitle' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, zero: 'Brak aktywnych · widoczne w kalendarzu „Dom”', one: '${n} aktywny · widoczne w kalendarzu „Dom”', few: '${n} aktywne · widoczne w kalendarzu „Dom”', many: '${n} aktywnych · widoczne w kalendarzu „Dom”', other: '${n} aktywnego · widoczne w kalendarzu „Dom”', ), 
+			'deadlines.add' => 'Dodaj termin',
+			'deadlines.empty' => 'Sejf jest pusty. Dodajcie OC, przegląd, dowody i gwarancje, a apka przypomni o nich w kalendarzu.',
+			'deadlines.groups.week' => 'W ciągu 7 dni',
+			'deadlines.groups.soon' => 'W najbliższych 2 miesiącach',
+			'deadlines.groups.later' => 'Później',
+			'deadlines.overdue' => 'po terminie',
+			'deadlines.done' => 'Załatwione',
+			'deadlines.doneNext' => ({required Object day}) => 'Załatwione, następny termin: ${day}',
+			'deadlines.repeat.once' => 'jednorazowo',
+			'deadlines.repeat.yearly' => 'co rok',
+			'deadlines.repeat.everyTwoYears' => 'co 2 lata',
+			'deadlines.templates.title' => 'Szablony sezonowe',
+			'deadlines.templates.hint' => 'Dodaj jednym ruchem',
+			'deadlines.templates.badge' => 'szablon sezonowy',
+			'deadlines.templates.tyresSpring' => 'Zmiana opon na letnie',
+			'deadlines.templates.tyresAutumn' => 'Zmiana opon na zimowe',
+			'deadlines.templates.pit' => ({required Object year}) => 'PIT za ${year}',
+			'deadlines.templates.radiators' => 'Odpowietrzyć grzejniki',
+			'deadlines.templates.medicineCheck' => 'Przegląd apteczki',
+			'deadlines.sheet.newTitle' => 'Nowy termin',
+			'deadlines.sheet.editTitle' => 'Termin',
+			'deadlines.sheet.typeLabel' => 'Rodzaj',
+			'deadlines.sheet.titleLabel' => 'Nazwa',
+			'deadlines.sheet.titleHint' => 'np. OC i AC auta',
+			'deadlines.sheet.dueLabel' => 'Data',
+			'deadlines.sheet.whoLabel' => 'Czyje',
+			'deadlines.sheet.repeatLabel' => 'Powtarzanie',
+			'deadlines.sheet.notesLabel' => 'Notatka',
+			'deadlines.sheet.notesHint' => 'np. Skoda, polisa w szufladzie',
 			'expenses.title' => 'Wydatki',
 			'more.title' => 'Więcej',
 			'more.appearance' => 'Wygląd',
@@ -1555,6 +1824,8 @@ extension on Translations {
 			'today.title' => 'Dziś',
 			'today.modules.recipes' => 'Przepisy',
 			'today.modules.recipesStatus' => 'Baza przepisów',
+			'today.modules.deadlines' => 'Terminy',
+			'today.modules.deadlinesEmpty' => 'Nic w sejfie',
 			_ => null,
 		};
 	}

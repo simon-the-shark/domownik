@@ -11,6 +11,7 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
+import "../../../providers/active_deadlines_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
@@ -41,7 +42,9 @@ enum _TaskList { mine, partner, shared }
 
 /// The week with both people's events and the "Dom" calendar, and the three task lists.
 class CalendarScreen extends HookConsumerWidget {
-  const CalendarScreen({super.key});
+  const CalendarScreen({required this.onOpenDeadlines, super.key});
+
+  final VoidCallback onOpenDeadlines;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -52,6 +55,7 @@ class CalendarScreen extends HookConsumerWidget {
     final household = ref.watch(householdStateProvider).value;
     final events = ref.watch(eventsRepositoryProvider);
     final tasks = ref.watch(tasksRepositoryProvider);
+    final deadlines = ref.watch(activeDeadlinesProvider).value ?? const IListConst<Deadline>([]);
     final data = tasks.value ?? const TasksData();
     final me = household?.me;
     final partner = household?.partner;
@@ -116,7 +120,7 @@ class CalendarScreen extends HookConsumerWidget {
     }
 
     final allEvents = events.value ?? const IListConst<CalendarEvent>([]);
-    final agenda = agendaFor(day.value, allEvents, data.tasks);
+    final agenda = agendaFor(day.value, allEvents, data.tasks, deadlines: deadlines);
     final requests = [
       for (final suggestion in data.openSuggestions)
         if (data.tasks.where((task) => task.id == suggestion.taskId).firstOrNull case final task?
@@ -136,7 +140,7 @@ class CalendarScreen extends HookConsumerWidget {
         SliverToBoxAdapter(
           child: WeekStrip(
             selected: day.value,
-            busyDays: busyDays(allEvents, data.tasks),
+            busyDays: busyDays(allEvents, data.tasks, deadlines: deadlines),
             onSelect: (value) => day.value = value,
           ),
         ),
@@ -161,6 +165,7 @@ class CalendarScreen extends HookConsumerWidget {
                     household: household,
                     onTap: () => switch (entry) {
                       AgendaEvent(:final event) => openEvent(event),
+                      AgendaDeadline() => onOpenDeadlines(),
                       AgendaTask(:final task) => openTask(task),
                     },
                   ),

@@ -42,6 +42,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$auth$en auth = _Translations$auth$en._(_root);
 	@override late final _Translations$calendar$en calendar = _Translations$calendar$en._(_root);
 	@override late final _Translations$common$en common = _Translations$common$en._(_root);
+	@override late final _Translations$deadlines$en deadlines = _Translations$deadlines$en._(_root);
 	@override late final _Translations$expenses$en expenses = _Translations$expenses$en._(_root);
 	@override late final _Translations$more$en more = _Translations$more$en._(_root);
 	@override late final _Translations$onboarding$en onboarding = _Translations$onboarding$en._(_root);
@@ -116,6 +117,41 @@ class _Translations$common$en extends Translations$common$pl {
 	@override late final _Translations$common$validation$en validation = _Translations$common$validation$en._(_root);
 	@override String get loadError => 'Couldn\'t load the data.';
 	@override late final _Translations$common$dates$en dates = _Translations$common$dates$en._(_root);
+	@override late final _Translations$common$deadlineTypes$en deadlineTypes = _Translations$common$deadlineTypes$en._(_root);
+	@override String inDays({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		zero: 'today',
+		one: 'tomorrow',
+		other: 'in ${n} days',
+	);
+	@override String daysAgo({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} day ago',
+		other: '${n} days ago',
+	);
+	@override String get shared => 'shared';
+}
+
+// Path: deadlines
+class _Translations$deadlines$en extends Translations$deadlines$pl {
+	_Translations$deadlines$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Deadline safe';
+	@override String subtitle({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		zero: 'None active · shown in the Home calendar',
+		one: '${n} active · shown in the Home calendar',
+		other: '${n} active · shown in the Home calendar',
+	);
+	@override String get add => 'Add deadline';
+	@override String get empty => 'The safe is empty. Add insurance, car inspection, IDs and warranties, and they\'ll show up in the calendar.';
+	@override late final _Translations$deadlines$groups$en groups = _Translations$deadlines$groups$en._(_root);
+	@override String get overdue => 'overdue';
+	@override String get done => 'Done';
+	@override String doneNext({required Object day}) => 'Done, next one: ${day}';
+	@override late final _Translations$deadlines$repeat$en repeat = _Translations$deadlines$repeat$en._(_root);
+	@override late final _Translations$deadlines$templates$en templates = _Translations$deadlines$templates$en._(_root);
+	@override late final _Translations$deadlines$sheet$en sheet = _Translations$deadlines$sheet$en._(_root);
 }
 
 // Path: expenses
@@ -437,6 +473,87 @@ class _Translations$common$dates$en extends Translations$common$dates$pl {
 	];
 }
 
+// Path: common.deadlineTypes
+class _Translations$common$deadlineTypes$en extends Translations$common$deadlineTypes$pl {
+	_Translations$common$deadlineTypes$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get carInsurance => 'Car insurance';
+	@override String get carInspection => 'Car inspection';
+	@override String get idCard => 'ID card';
+	@override String get passport => 'Passport';
+	@override String get drivingLicence => 'Driving licence';
+	@override String get warranty => 'Warranty';
+	@override String get lease => 'Lease';
+	@override String get internetPhone => 'Internet & phone';
+	@override String get medicalCheck => 'Medical check';
+	@override String get subscription => 'Subscription';
+	@override String get invoice => 'Invoice';
+	@override String get other => 'Other';
+}
+
+// Path: deadlines.groups
+class _Translations$deadlines$groups$en extends Translations$deadlines$groups$pl {
+	_Translations$deadlines$groups$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get week => 'Within 7 days';
+	@override String get soon => 'In the next 2 months';
+	@override String get later => 'Later';
+}
+
+// Path: deadlines.repeat
+class _Translations$deadlines$repeat$en extends Translations$deadlines$repeat$pl {
+	_Translations$deadlines$repeat$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get once => 'one-off';
+	@override String get yearly => 'yearly';
+	@override String get everyTwoYears => 'every 2 years';
+}
+
+// Path: deadlines.templates
+class _Translations$deadlines$templates$en extends Translations$deadlines$templates$pl {
+	_Translations$deadlines$templates$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Seasonal templates';
+	@override String get hint => 'Add in one tap';
+	@override String get badge => 'seasonal template';
+	@override String get tyresSpring => 'Summer tyres';
+	@override String get tyresAutumn => 'Winter tyres';
+	@override String pit({required Object year}) => 'Tax return for ${year}';
+	@override String get radiators => 'Bleed the radiators';
+	@override String get medicineCheck => 'Check the medicine cabinet';
+}
+
+// Path: deadlines.sheet
+class _Translations$deadlines$sheet$en extends Translations$deadlines$sheet$pl {
+	_Translations$deadlines$sheet$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get newTitle => 'New deadline';
+	@override String get editTitle => 'Deadline';
+	@override String get typeLabel => 'Type';
+	@override String get titleLabel => 'Name';
+	@override String get titleHint => 'e.g. Car insurance';
+	@override String get dueLabel => 'Date';
+	@override String get whoLabel => 'Whose';
+	@override String get repeatLabel => 'Repeat';
+	@override String get notesLabel => 'Note';
+	@override String get notesHint => 'e.g. the blue car, policy in the drawer';
+}
+
 // Path: onboarding.household
 class _Translations$onboarding$household$en extends Translations$onboarding$household$pl {
 	_Translations$onboarding$household$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -641,6 +758,8 @@ class _Translations$today$modules$en extends Translations$today$modules$pl {
 	// Translations
 	@override String get recipes => 'Recipes';
 	@override String get recipesStatus => 'Your recipe base';
+	@override String get deadlines => 'Deadlines';
+	@override String get deadlinesEmpty => 'Nothing in the safe';
 }
 
 // Path: calendar.tasks.repeat
@@ -863,6 +982,52 @@ extension on TranslationsEn {
 			'common.dates.onWeekday.4' => 'on Fridays',
 			'common.dates.onWeekday.5' => 'on Saturdays',
 			'common.dates.onWeekday.6' => 'on Sundays',
+			'common.deadlineTypes.carInsurance' => 'Car insurance',
+			'common.deadlineTypes.carInspection' => 'Car inspection',
+			'common.deadlineTypes.idCard' => 'ID card',
+			'common.deadlineTypes.passport' => 'Passport',
+			'common.deadlineTypes.drivingLicence' => 'Driving licence',
+			'common.deadlineTypes.warranty' => 'Warranty',
+			'common.deadlineTypes.lease' => 'Lease',
+			'common.deadlineTypes.internetPhone' => 'Internet & phone',
+			'common.deadlineTypes.medicalCheck' => 'Medical check',
+			'common.deadlineTypes.subscription' => 'Subscription',
+			'common.deadlineTypes.invoice' => 'Invoice',
+			'common.deadlineTypes.other' => 'Other',
+			'common.inDays' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'today', one: 'tomorrow', other: 'in ${n} days', ), 
+			'common.daysAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} day ago', other: '${n} days ago', ), 
+			'common.shared' => 'shared',
+			'deadlines.title' => 'Deadline safe',
+			'deadlines.subtitle' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'None active · shown in the Home calendar', one: '${n} active · shown in the Home calendar', other: '${n} active · shown in the Home calendar', ), 
+			'deadlines.add' => 'Add deadline',
+			'deadlines.empty' => 'The safe is empty. Add insurance, car inspection, IDs and warranties, and they\'ll show up in the calendar.',
+			'deadlines.groups.week' => 'Within 7 days',
+			'deadlines.groups.soon' => 'In the next 2 months',
+			'deadlines.groups.later' => 'Later',
+			'deadlines.overdue' => 'overdue',
+			'deadlines.done' => 'Done',
+			'deadlines.doneNext' => ({required Object day}) => 'Done, next one: ${day}',
+			'deadlines.repeat.once' => 'one-off',
+			'deadlines.repeat.yearly' => 'yearly',
+			'deadlines.repeat.everyTwoYears' => 'every 2 years',
+			'deadlines.templates.title' => 'Seasonal templates',
+			'deadlines.templates.hint' => 'Add in one tap',
+			'deadlines.templates.badge' => 'seasonal template',
+			'deadlines.templates.tyresSpring' => 'Summer tyres',
+			'deadlines.templates.tyresAutumn' => 'Winter tyres',
+			'deadlines.templates.pit' => ({required Object year}) => 'Tax return for ${year}',
+			'deadlines.templates.radiators' => 'Bleed the radiators',
+			'deadlines.templates.medicineCheck' => 'Check the medicine cabinet',
+			'deadlines.sheet.newTitle' => 'New deadline',
+			'deadlines.sheet.editTitle' => 'Deadline',
+			'deadlines.sheet.typeLabel' => 'Type',
+			'deadlines.sheet.titleLabel' => 'Name',
+			'deadlines.sheet.titleHint' => 'e.g. Car insurance',
+			'deadlines.sheet.dueLabel' => 'Date',
+			'deadlines.sheet.whoLabel' => 'Whose',
+			'deadlines.sheet.repeatLabel' => 'Repeat',
+			'deadlines.sheet.notesLabel' => 'Note',
+			'deadlines.sheet.notesHint' => 'e.g. the blue car, policy in the drawer',
 			'expenses.title' => 'Expenses',
 			'more.title' => 'More',
 			'more.appearance' => 'Appearance',
@@ -1013,6 +1178,8 @@ extension on TranslationsEn {
 			'today.title' => 'Today',
 			'today.modules.recipes' => 'Recipes',
 			'today.modules.recipesStatus' => 'Your recipe base',
+			'today.modules.deadlines' => 'Deadlines',
+			'today.modules.deadlinesEmpty' => 'Nothing in the safe',
 			_ => null,
 		};
 	}

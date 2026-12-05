@@ -56,11 +56,12 @@ extension AgendaEntryPatterns on AgendaEntry {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AgendaEvent value)?  event,TResult Function( AgendaTask value)?  task,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AgendaEvent value)?  event,TResult Function( AgendaDeadline value)?  deadline,TResult Function( AgendaTask value)?  task,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AgendaEvent() when event != null:
-return event(_that);case AgendaTask() when task != null:
+return event(_that);case AgendaDeadline() when deadline != null:
+return deadline(_that);case AgendaTask() when task != null:
 return task(_that);case _:
   return orElse();
 
@@ -79,11 +80,12 @@ return task(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AgendaEvent value)  event,required TResult Function( AgendaTask value)  task,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AgendaEvent value)  event,required TResult Function( AgendaDeadline value)  deadline,required TResult Function( AgendaTask value)  task,}){
 final _that = this;
 switch (_that) {
 case AgendaEvent():
-return event(_that);case AgendaTask():
+return event(_that);case AgendaDeadline():
+return deadline(_that);case AgendaTask():
 return task(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -98,11 +100,12 @@ return task(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AgendaEvent value)?  event,TResult? Function( AgendaTask value)?  task,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AgendaEvent value)?  event,TResult? Function( AgendaDeadline value)?  deadline,TResult? Function( AgendaTask value)?  task,}){
 final _that = this;
 switch (_that) {
 case AgendaEvent() when event != null:
-return event(_that);case AgendaTask() when task != null:
+return event(_that);case AgendaDeadline() when deadline != null:
+return deadline(_that);case AgendaTask() when task != null:
 return task(_that);case _:
   return null;
 
@@ -120,10 +123,11 @@ return task(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( CalendarEvent event)?  event,TResult Function( Task task)?  task,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( CalendarEvent event)?  event,TResult Function( Deadline deadline)?  deadline,TResult Function( Task task)?  task,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AgendaEvent() when event != null:
-return event(_that.event);case AgendaTask() when task != null:
+return event(_that.event);case AgendaDeadline() when deadline != null:
+return deadline(_that.deadline);case AgendaTask() when task != null:
 return task(_that.task);case _:
   return orElse();
 
@@ -142,10 +146,11 @@ return task(_that.task);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( CalendarEvent event)  event,required TResult Function( Task task)  task,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( CalendarEvent event)  event,required TResult Function( Deadline deadline)  deadline,required TResult Function( Task task)  task,}) {final _that = this;
 switch (_that) {
 case AgendaEvent():
-return event(_that.event);case AgendaTask():
+return event(_that.event);case AgendaDeadline():
+return deadline(_that.deadline);case AgendaTask():
 return task(_that.task);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -160,10 +165,11 @@ return task(_that.task);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( CalendarEvent event)?  event,TResult? Function( Task task)?  task,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( CalendarEvent event)?  event,TResult? Function( Deadline deadline)?  deadline,TResult? Function( Task task)?  task,}) {final _that = this;
 switch (_that) {
 case AgendaEvent() when event != null:
-return event(_that.event);case AgendaTask() when task != null:
+return event(_that.event);case AgendaDeadline() when deadline != null:
+return deadline(_that.deadline);case AgendaTask() when task != null:
 return task(_that.task);case _:
   return null;
 
@@ -234,6 +240,74 @@ class _$AgendaEventCopyWithImpl<$Res>
   return _then(AgendaEvent(
 null == event ? _self.event : event // ignore: cast_nullable_to_non_nullable
 as CalendarEvent,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AgendaDeadline implements AgendaEntry {
+  const AgendaDeadline(this.deadline);
+  
+
+ final  Deadline deadline;
+
+/// Create a copy of AgendaEntry
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AgendaDeadlineCopyWith<AgendaDeadline> get copyWith => _$AgendaDeadlineCopyWithImpl<AgendaDeadline>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AgendaDeadline&&(identical(other.deadline, deadline) || other.deadline == deadline));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,deadline);
+}
+
+@override
+String toString() {
+    return 'AgendaEntry.deadline(deadline: $deadline)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AgendaDeadlineCopyWith<$Res> implements $AgendaEntryCopyWith<$Res> {
+  factory $AgendaDeadlineCopyWith(AgendaDeadline value, $Res Function(AgendaDeadline) _then) = _$AgendaDeadlineCopyWithImpl;
+@useResult
+$Res call({
+ Deadline deadline
+});
+
+
+
+
+}
+/// @nodoc
+class _$AgendaDeadlineCopyWithImpl<$Res>
+    implements $AgendaDeadlineCopyWith<$Res> {
+  _$AgendaDeadlineCopyWithImpl(this._self, this._then);
+
+  final AgendaDeadline _self;
+  final $Res Function(AgendaDeadline) _then;
+
+/// Create a copy of AgendaEntry
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? deadline = null,}) {
+  return _then(AgendaDeadline(
+null == deadline ? _self.deadline : deadline // ignore: cast_nullable_to_non_nullable
+as Deadline,
   ));
 }
 

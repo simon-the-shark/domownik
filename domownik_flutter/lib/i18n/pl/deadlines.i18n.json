@@ -1,0 +1,47 @@
+{
+  "title": "Sejf terminów",
+  "subtitle(param=n)": {
+    "zero": "Brak aktywnych · widoczne w kalendarzu „Dom”",
+    "one": "{n} aktywny · widoczne w kalendarzu „Dom”",
+    "few": "{n} aktywne · widoczne w kalendarzu „Dom”",
+    "many": "{n} aktywnych · widoczne w kalendarzu „Dom”",
+    "other": "{n} aktywnego · widoczne w kalendarzu „Dom”"
+  },
+  "add": "Dodaj termin",
+  "empty": "Sejf jest pusty. Dodajcie OC, przegląd, dowody i gwarancje, a apka przypomni o nich w kalendarzu.",
+  "groups": {
+    "week": "W ciągu 7 dni",
+    "soon": "W najbliższych 2 miesiącach",
+    "later": "Później"
+  },
+  "overdue": "po terminie",
+  "done": "Załatwione",
+  "doneNext": "Załatwione, następny termin: {day}",
+  "repeat": {
+    "once": "jednorazowo",
+    "yearly": "co rok",
+    "everyTwoYears": "co 2 lata"
+  },
+  "templates": {
+    "title": "Szablony sezonowe",
+    "hint": "Dodaj jednym ruchem",
+    "badge": "szablon sezonowy",
+    "tyresSpring": "Zmiana opon na letnie",
+    "tyresAutumn": "Zmiana opon na zimowe",
+    "pit": "PIT za {year}",
+    "radiators": "Odpowietrzyć grzejniki",
+    "medicineCheck": "Przegląd apteczki"
+  },
+  "sheet": {
+    "newTitle": "Nowy termin",
+    "editTitle": "Termin",
+    "typeLabel": "Rodzaj",
+    "titleLabel": "Nazwa",
+    "titleHint": "np. OC i AC auta",
+    "dueLabel": "Data",
+    "whoLabel": "Czyje",
+    "repeatLabel": "Powtarzanie",
+    "notesLabel": "Notatka",
+    "notesHint": "np. Skoda, polisa w szufladzie"
+  }
+}

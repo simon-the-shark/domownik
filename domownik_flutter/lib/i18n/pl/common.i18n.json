@@ -93,5 +93,33 @@
       "w sobotę",
       "w niedzielę"
     ]
-  }
+  },
+  "deadlineTypes": {
+    "carInsurance": "OC i AC",
+    "carInspection": "Przegląd auta",
+    "idCard": "Dowód osobisty",
+    "passport": "Paszport",
+    "drivingLicence": "Prawo jazdy",
+    "warranty": "Gwarancja",
+    "lease": "Umowa najmu",
+    "internetPhone": "Internet i telefon",
+    "medicalCheck": "Badania",
+    "subscription": "Abonament",
+    "invoice": "Faktura",
+    "other": "Inne"
+  },
+  "inDays(param=n)": {
+    "zero": "dziś",
+    "one": "jutro",
+    "few": "za {n} dni",
+    "many": "za {n} dni",
+    "other": "za {n} dnia"
+  },
+  "daysAgo(param=n)": {
+    "one": "{n} dzień temu",
+    "few": "{n} dni temu",
+    "many": "{n} dni temu",
+    "other": "{n} dnia temu"
+  },
+  "shared": "wspólne"
 }

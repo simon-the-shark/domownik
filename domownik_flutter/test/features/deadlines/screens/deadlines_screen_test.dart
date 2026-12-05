@@ -1,0 +1,69 @@
+import "package:clock/clock.dart";
+import "package:domownik/features/deadlines/api/deadlines_repository.dart";
+import "package:domownik/features/deadlines/deadlines.dart";
+import "package:domownik/i18n/strings.g.dart";
+import "package:domownik/providers/active_deadlines_provider.dart";
+import "package:domownik_client/domownik_client.dart";
+import "package:fast_immutable_collections/fast_immutable_collections.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:spot/spot.dart";
+
+import "../../../testing/fake_household.dart";
+import "../../../testing/pump_app.dart";
+
+class _FakeDeadlines extends DeadlinesRepository {
+  _FakeDeadlines(this.done);
+
+  final List<String> done;
+
+  @override
+  Future<Deadline?> markDone(Deadline deadline) async {
+    done.add(deadline.title);
+    return null;
+  }
+}
+
+Deadline _deadline(String title, DateTime dueOn) => Deadline(
+  title: title,
+  type: DeadlineType.carInspection,
+  dueOn: dueOn,
+  repeat: DeadlineRepeat.yearly,
+  createdAt: DateTime.utc(2026),
+);
+
+void main() {
+  testWidgets("groups the timeline and deals with a deadline", (tester) async {
+    usePhoneSize(tester);
+    final done = <String>[];
+    await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
+      await pumpApp(
+        tester,
+        DeadlinesScreen(onBack: () {}),
+        overrides: [
+          ...widgetTestOverrides(),
+          deadlinesRepositoryProvider.overrideWith(() => _FakeDeadlines(done)),
+          activeDeadlinesProvider.overrideWith(
+            (ref) => Stream.value(
+              [
+                _deadline("Przegląd auta", DateTime.utc(2026, 12, 8)),
+                _deadline("Paszport", DateTime.utc(2027, 6)),
+              ].lock,
+            ),
+          ),
+        ],
+      );
+      await tester.pump();
+
+      spotText(t.deadlines.subtitle(n: 2)).existsOnce();
+      spotText(t.deadlines.groups.week.toUpperCase()).existsOnce();
+      spotText(t.deadlines.groups.later.toUpperCase()).existsOnce();
+      spotText(t.deadlines.templates.title).existsOnce();
+
+      await act.tap(spotText(t.deadlines.done));
+      await tester.pumpAndSettle();
+      expect(done, ["Przegląd auta"]);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    });
+  });
+}

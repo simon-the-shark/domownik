@@ -1,0 +1,194 @@
+import "dart:async";
+
+import "package:clock/clock.dart";
+import "package:domownik_client/domownik_client.dart";
+import "package:flutter/widgets.dart";
+import "package:flutter_hooks/flutter_hooks.dart";
+import "package:gap/gap.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
+import "package:reactive_forms/reactive_forms.dart";
+
+import "../../../config/spacing_config.dart";
+import "../../../hooks/use_form_group.dart";
+import "../../../i18n/strings.g.dart";
+import "../../../models/household_state.dart";
+import "../../../theme/app_icons.dart";
+import "../../../theme/theme_context.dart";
+import "../../../utils/dates.dart";
+import "../../../utils/deadline_labels.dart";
+import "../../../widgets/app_button.dart";
+import "../../../widgets/app_chip.dart";
+import "../../../widgets/app_date_picker.dart";
+import "../../../widgets/reactive_app_text_field.dart";
+import "../api/deadlines_repository.dart";
+import "../models/deadline_form.dart";
+import "../utils/deadline_repeat_name.dart";
+
+/// Add or edit a deadline. Picking a type fills in the name while it is still empty or the previous type's name.
+class DeadlineSheet extends HookConsumerWidget {
+  const DeadlineSheet({required this.deadline, required this.household, required this.onDeleted, super.key});
+
+  final Deadline? deadline;
+  final HouseholdState? household;
+  final ValueChanged<Deadline> onDeleted;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.deadlines.sheet;
+    final deadline = this.deadline;
+    final form = DeadlineFormForm(
+      useFormGroup(
+        () => DeadlineFormForm.formElements(DeadlineForm(title: deadline?.title ?? "", notes: deadline?.notes ?? "")),
+      ),
+      null,
+      null,
+    );
+    final type = useState(deadline?.type ?? DeadlineType.carInsurance);
+    final due = useState(deadline == null ? today() : readDay(deadline.dueOn));
+    final whose = useState<UuidValue?>(deadline?.memberId);
+    final repeat = useState(deadline?.repeat ?? DeadlineRepeat.yearly);
+    final repository = ref.read(deadlinesRepositoryProvider.notifier);
+
+    void pickType(DeadlineType value) {
+      final title = form.titleControl.value?.trim() ?? "";
+      if (title.isEmpty || title == deadlineTypeName(type.value)) {
+        form.titleControl.value = deadlineTypeName(value);
+      }
+      type.value = value;
+    }
+
+    void save() {
+      if (!form.form.valid) {
+        form.form.markAllAsTouched();
+        return;
+      }
+      final notes = form.model.notes.trim();
+      final row =
+          (deadline ??
+                  Deadline(
+                    title: "",
+                    type: type.value,
+                    dueOn: storeDay(due.value),
+                    repeat: repeat.value,
+                    createdAt: clock.now().toUtc(),
+                  ))
+              .copyWith(
+                title: form.model.title.trim(),
+                type: type.value,
+                dueOn: storeDay(due.value),
+                memberId: whose.value,
+                repeat: repeat.value,
+                notes: notes.isEmpty ? null : notes,
+              );
+      unawaited(repository.save(row));
+      Navigator.of(context).pop();
+    }
+
+    final me = household?.me;
+    final partner = household?.partner;
+    return SingleChildScrollView(
+      child: ReactiveForm(
+        formGroup: form.form,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(t.typeLabel, style: context.typo.secondary),
+            const Gap(AppSpacing.xs),
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                for (final value in DeadlineType.values)
+                  AppChip(
+                    label: deadlineTypeName(value),
+                    icon: deadlineTypeIcon(value),
+                    selected: type.value == value,
+                    onTap: () => pickType(value),
+                  ),
+              ],
+            ),
+            const Gap(AppSpacing.md),
+            ReactiveAppTextField<String>(formControl: form.titleControl, label: t.titleLabel, hint: t.titleHint),
+            const Gap(AppSpacing.md),
+            Text(t.dueLabel, style: context.typo.secondary),
+            const Gap(AppSpacing.xs),
+            Wrap(
+              children: [
+                AppChip(
+                  label: formatDay(due.value),
+                  icon: AppIcons.calendarBlank,
+                  selected: true,
+                  onTap: () => unawaited(
+                    showAppDatePicker(context, initial: due.value).then((day) {
+                      if (day != null) due.value = day;
+                    }),
+                  ),
+                ),
+              ],
+            ),
+            const Gap(AppSpacing.md),
+            Text(t.whoLabel, style: context.typo.secondary),
+            const Gap(AppSpacing.xs),
+            Wrap(
+              spacing: AppSpacing.xs,
+              children: [
+                AppChip(
+                  label: context.t.common.shared,
+                  icon: AppIcons.users,
+                  selected: whose.value == null,
+                  onTap: () => whose.value = null,
+                ),
+                if (me != null)
+                  AppChip(label: me.name, selected: whose.value == me.id, onTap: () => whose.value = me.id),
+                if (partner != null)
+                  AppChip(
+                    label: partner.name,
+                    selected: whose.value == partner.id,
+                    onTap: () => whose.value = partner.id,
+                  ),
+              ],
+            ),
+            const Gap(AppSpacing.md),
+            Text(t.repeatLabel, style: context.typo.secondary),
+            const Gap(AppSpacing.xs),
+            Wrap(
+              spacing: AppSpacing.xs,
+              children: [
+                for (final value in DeadlineRepeat.values)
+                  AppChip(
+                    label: deadlineRepeatName(value),
+                    selected: repeat.value == value,
+                    onTap: () => repeat.value = value,
+                  ),
+              ],
+            ),
+            const Gap(AppSpacing.md),
+            ReactiveAppTextField<String>(
+              formControl: form.notesControl,
+              label: t.notesLabel,
+              hint: t.notesHint,
+              maxLines: 3,
+              minLines: 1,
+            ),
+            const Gap(AppSpacing.lg),
+            AppButton(label: context.t.common.save, expand: true, onPressed: save),
+            if (deadline != null) ...[
+              const Gap(AppSpacing.sm),
+              AppButton(
+                label: context.t.common.delete,
+                icon: AppIcons.trash,
+                variant: AppButtonVariant.text,
+                expand: true,
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  unawaited(repository.delete(deadline).then((_) => onDeleted(deadline)));
+                },
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

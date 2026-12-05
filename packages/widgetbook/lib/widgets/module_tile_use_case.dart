@@ -14,7 +14,7 @@ Widget buildModuleTileUseCase(BuildContext context) => Center(
       tone: context.knobs.object.dropdown(label: "tone", options: ModuleTone.values),
       icon: AppIcons.shieldCheck,
       title: context.knobs.string(label: "title", initialValue: "OC auta"),
-      status: context.knobs.stringOrNull(label: "status", initialValue: "wykup za 9 dni"),
+      status: context.knobs.string(label: "status", initialValue: "wykup za 9 dni"),
       badge: context.knobs.boolean(label: "badge")
           ? const StatusBadge(label: "za 7 dni", tone: StatusTone.warning)
           : null,

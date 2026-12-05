@@ -9,6 +9,7 @@ import "../../../models/person_slot.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/deadline_labels.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/person_avatar.dart";
 import "../../../widgets/status_badge.dart";
@@ -43,6 +44,14 @@ class AgendaRow extends StatelessWidget {
           member == null ? null : PersonDot(slot: member.personSlot),
         );
       }(),
+      AgendaDeadline(:final deadline) => (
+        c.mustardSoft,
+        c.onMustardSoft,
+        t.allDay,
+        deadline.title,
+        "${deadlineTypeName(deadline.type)} · ${t.home}",
+        Icon(deadlineTypeIcon(deadline.type), size: AppSizes.iconSmall, color: c.onMustardSoft),
+      ),
       AgendaTask(:final task) => (
         c.surface,
         c.ink,

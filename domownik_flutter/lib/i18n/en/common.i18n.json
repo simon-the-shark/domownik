@@ -93,5 +93,29 @@
       "on Saturdays",
       "on Sundays"
     ]
-  }
+  },
+  "deadlineTypes": {
+    "carInsurance": "Car insurance",
+    "carInspection": "Car inspection",
+    "idCard": "ID card",
+    "passport": "Passport",
+    "drivingLicence": "Driving licence",
+    "warranty": "Warranty",
+    "lease": "Lease",
+    "internetPhone": "Internet & phone",
+    "medicalCheck": "Medical check",
+    "subscription": "Subscription",
+    "invoice": "Invoice",
+    "other": "Other"
+  },
+  "inDays(param=n)": {
+    "zero": "today",
+    "one": "tomorrow",
+    "other": "in {n} days"
+  },
+  "daysAgo(param=n)": {
+    "one": "{n} day ago",
+    "other": "{n} days ago"
+  },
+  "shared": "shared"
 }

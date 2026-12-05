@@ -1,0 +1,193 @@
+import "dart:async";
+
+import "package:domownik_client/domownik_client.dart";
+import "package:flutter/widgets.dart";
+import "package:gap/gap.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
+import "package:skeletonizer/skeletonizer.dart";
+
+import "../../../config/spacing_config.dart";
+import "../../../i18n/strings.g.dart";
+import "../../../providers/active_deadlines_provider.dart";
+import "../../../providers/household_provider.dart";
+import "../../../theme/app_icons.dart";
+import "../../../theme/theme_context.dart";
+import "../../../utils/dates.dart";
+import "../../../widgets/app_card.dart";
+import "../../../widgets/app_chip.dart";
+import "../../../widgets/app_icon_button.dart";
+import "../../../widgets/app_screen.dart";
+import "../../../widgets/app_sheet.dart";
+import "../../../widgets/empty_state.dart";
+import "../../../widgets/error_view.dart";
+import "../../../widgets/undo_snackbar.dart";
+import "../api/deadlines_repository.dart";
+import "../utils/deadline_rules.dart";
+import "../utils/seasonal_templates.dart";
+import "../widgets/deadline_row.dart";
+import "../widgets/deadline_sheet.dart";
+import "deadlines_screen_fixtures.dart";
+
+/// The deadline safe: a timeline of what's coming, the next 7 days first.
+class DeadlinesScreen extends ConsumerWidget {
+  const DeadlinesScreen({required this.onBack, super.key});
+
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t;
+    final household = ref.watch(householdStateProvider).value;
+    final repository = ref.read(deadlinesRepositoryProvider.notifier);
+    final deadlines = ref.watch(activeDeadlinesProvider);
+
+    void open(Deadline? deadline) => unawaited(
+      showAppSheet<void>(
+        context,
+        title: deadline == null ? t.deadlines.sheet.newTitle : t.deadlines.sheet.editTitle,
+        builder: (_) => DeadlineSheet(
+          deadline: deadline,
+          household: household,
+          onDeleted: (deleted) {
+            if (!context.mounted) return;
+            showUndoSnackbar(
+              context,
+              message: t.common.deleted(name: deleted.title),
+              onUndo: () => unawaited(repository.restore(deleted)),
+            );
+          },
+        ),
+      ),
+    );
+
+    Future<void> done(Deadline deadline) async {
+      final next = await repository.markDone(deadline);
+      if (!context.mounted) return;
+      showUndoSnackbar(
+        context,
+        message: next == null ? t.deadlines.done : t.deadlines.doneNext(day: formatDay(readDay(next.dueOn))),
+        onUndo: () => unawaited(repository.undoDone(deadline, next)),
+      );
+    }
+
+    List<Widget> timeline(List<Deadline> items, {required bool interactive}) => [
+      for (final group in DeadlineGroup.values)
+        if (items.where((deadline) => deadlineGroup(deadline) == group).toList() case final inGroup
+            when inGroup.isNotEmpty) ...[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: Text(
+                switch (group) {
+                  DeadlineGroup.week => t.deadlines.groups.week,
+                  DeadlineGroup.soon => t.deadlines.groups.soon,
+                  DeadlineGroup.later => t.deadlines.groups.later,
+                }.toUpperCase(),
+                style: context.typo.caption.copyWith(color: context.appColors.inkMuted),
+              ),
+            ),
+          ),
+          SliverList.list(
+            children: [
+              for (final deadline in inGroup)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: DeadlineRow(
+                    deadline: deadline,
+                    household: household,
+                    onTap: interactive ? () => open(deadline) : () {},
+                    onDone: interactive ? () => unawaited(done(deadline)) : () {},
+                  ),
+                ),
+            ],
+          ),
+          const SliverGap(AppSpacing.md),
+        ],
+    ];
+
+    final active = deadlines.value;
+    return AppScreen(
+      title: t.deadlines.title,
+      subtitle: active == null ? null : t.deadlines.subtitle(n: active.length),
+      leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: t.common.back, onPressed: onBack),
+      trailing: [AppIconButton(icon: AppIcons.plus, tooltip: t.deadlines.add, onPressed: () => open(null))],
+      slivers: [
+        ...switch (deadlines) {
+          AsyncError(:final error, :final stackTrace) => [
+            SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace)),
+          ],
+          AsyncData(:final value) when value.isEmpty => [
+            SliverToBoxAdapter(
+              child: EmptyState(
+                message: t.deadlines.empty,
+                icon: AppIcons.shieldCheck,
+                actionLabel: t.deadlines.add,
+                onAction: () => open(null),
+              ),
+            ),
+          ],
+          AsyncData(:final value) => timeline(value.toList(), interactive: true),
+          _ => [
+            Skeletonizer.sliver(
+              child: SliverMainAxisGroup(slivers: timeline(deadlinesScreenFixture, interactive: false)),
+            ),
+          ],
+        },
+        SliverToBoxAdapter(
+          child: _Templates(
+            existing: {for (final deadline in active ?? const <Deadline>[]) deadline.title},
+            onAdd: (template) => unawaited(
+              repository.save(
+                Deadline(
+                  title: template.title,
+                  type: template.type,
+                  dueOn: template.dueOn,
+                  repeat: DeadlineRepeat.yearly,
+                  notes: t.deadlines.templates.badge,
+                  createdAt: template.dueOn,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Templates extends StatelessWidget {
+  const _Templates({required this.existing, required this.onAdd});
+
+  final Set<String> existing;
+  final ValueChanged<SeasonalTemplate> onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.deadlines.templates;
+    final templates = seasonalTemplates().where((template) => !existing.contains(template.title)).toList();
+    if (templates.isEmpty) return const SizedBox.shrink();
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(t.title, style: context.typo.section),
+          Text(t.hint, style: context.typo.secondary),
+          const Gap(AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: [
+              for (final template in templates)
+                AppChip(
+                  label: "${template.title} · ${formatDay(readDay(template.dueOn))}",
+                  icon: AppIcons.plus,
+                  selected: false,
+                  onTap: () => onAdd(template),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

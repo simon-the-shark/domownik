@@ -2,6 +2,8 @@
   "title": "Today",
   "modules": {
     "recipes": "Recipes",
-    "recipesStatus": "Your recipe base"
+    "recipesStatus": "Your recipe base",
+    "deadlines": "Deadlines",
+    "deadlinesEmpty": "Nothing in the safe"
   }
 }
