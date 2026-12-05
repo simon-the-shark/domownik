@@ -57,6 +57,30 @@ class Translations$common$pl {
 
 	/// pl: 'Nie ma takiej strony'
 	String get notFound => 'Nie ma takiej strony';
+
+	/// pl: 'Cofnij'
+	String get undo => 'Cofnij';
+
+	/// pl: 'Zamknij'
+	String get close => 'Zamknij';
+
+	/// pl: 'Zapisz'
+	String get save => 'Zapisz';
+
+	/// pl: 'Anuluj'
+	String get cancel => 'Anuluj';
+
+	/// pl: 'Dodaj'
+	String get add => 'Dodaj';
+
+	/// pl: 'Usuń'
+	String get delete => 'Usuń';
+
+	/// pl: 'Edytuj'
+	String get edit => 'Edytuj';
+
+	/// pl: 'Usunięto „{name}”'
+	String get deleted => 'Usunięto „{name}”';
 }
 
 /// The flat map containing all translations for locale <pl>.
@@ -69,6 +93,14 @@ extension on Translations {
 		return switch (path) {
 			'common.appName' => 'Domownik',
 			'common.notFound' => 'Nie ma takiej strony',
+			'common.undo' => 'Cofnij',
+			'common.close' => 'Zamknij',
+			'common.save' => 'Zapisz',
+			'common.cancel' => 'Anuluj',
+			'common.add' => 'Dodaj',
+			'common.delete' => 'Usuń',
+			'common.edit' => 'Edytuj',
+			'common.deleted' => 'Usunięto „{name}”',
 			_ => null,
 		};
 	}

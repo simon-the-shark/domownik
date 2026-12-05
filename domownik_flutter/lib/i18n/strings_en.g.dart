@@ -51,6 +51,14 @@ class _Translations$common$en extends Translations$common$pl {
 	// Translations
 	@override String get appName => 'Domownik';
 	@override String get notFound => 'This page doesn\'t exist';
+	@override String get undo => 'Undo';
+	@override String get close => 'Close';
+	@override String get save => 'Save';
+	@override String get cancel => 'Cancel';
+	@override String get add => 'Add';
+	@override String get delete => 'Delete';
+	@override String get edit => 'Edit';
+	@override String get deleted => 'Deleted “{name}”';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -63,6 +71,14 @@ extension on TranslationsEn {
 		return switch (path) {
 			'common.appName' => 'Domownik',
 			'common.notFound' => 'This page doesn\'t exist',
+			'common.undo' => 'Undo',
+			'common.close' => 'Close',
+			'common.save' => 'Save',
+			'common.cancel' => 'Cancel',
+			'common.add' => 'Add',
+			'common.delete' => 'Delete',
+			'common.edit' => 'Edit',
+			'common.deleted' => 'Deleted “{name}”',
 			_ => null,
 		};
 	}

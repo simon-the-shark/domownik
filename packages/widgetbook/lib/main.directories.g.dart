@@ -11,6 +11,152 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
+import 'package:domownik_widgetbook/widgets/app_button_use_case.dart'
+    as _domownik_widgetbook_widgets_app_button_use_case;
+import 'package:domownik_widgetbook/widgets/app_card_use_case.dart'
+    as _domownik_widgetbook_widgets_app_card_use_case;
+import 'package:domownik_widgetbook/widgets/app_checkbox_use_case.dart'
+    as _domownik_widgetbook_widgets_app_checkbox_use_case;
+import 'package:domownik_widgetbook/widgets/app_sheet_use_case.dart'
+    as _domownik_widgetbook_widgets_app_sheet_use_case;
+import 'package:domownik_widgetbook/widgets/app_tab_bar_use_case.dart'
+    as _domownik_widgetbook_widgets_app_tab_bar_use_case;
+import 'package:domownik_widgetbook/widgets/module_tile_use_case.dart'
+    as _domownik_widgetbook_widgets_module_tile_use_case;
+import 'package:domownik_widgetbook/widgets/oczko_use_case.dart'
+    as _domownik_widgetbook_widgets_oczko_use_case;
+import 'package:domownik_widgetbook/widgets/person_avatar_use_case.dart'
+    as _domownik_widgetbook_widgets_person_avatar_use_case;
+import 'package:domownik_widgetbook/widgets/status_badge_use_case.dart'
+    as _domownik_widgetbook_widgets_status_badge_use_case;
+import 'package:domownik_widgetbook/widgets/undo_snackbar_use_case.dart'
+    as _domownik_widgetbook_widgets_undo_snackbar_use_case;
 import 'package:widgetbook/widgetbook.dart' as _widgetbook;
 
-final directories = <_widgetbook.WidgetbookNode>[];
+final directories = <_widgetbook.WidgetbookNode>[
+  _widgetbook.WidgetbookFolder(
+    name: 'widgets',
+    children: [
+      _widgetbook.WidgetbookComponent(
+        name: 'AppButton',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder: _domownik_widgetbook_widgets_app_button_use_case
+                .buildAppButtonUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'AppCard',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder: _domownik_widgetbook_widgets_app_card_use_case
+                .buildAppCardUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'AppCheckbox',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder: _domownik_widgetbook_widgets_app_checkbox_use_case
+                .buildAppCheckboxUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'AppSheet',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder: _domownik_widgetbook_widgets_app_sheet_use_case
+                .buildAppSheetUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'AppTabBar',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder: _domownik_widgetbook_widgets_app_tab_bar_use_case
+                .buildAppTabBarUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'ModuleTile',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder: _domownik_widgetbook_widgets_module_tile_use_case
+                .buildModuleTileUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'Oczko',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder:
+                _domownik_widgetbook_widgets_oczko_use_case.buildOczkoUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'PersonAvatar',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Single',
+            builder: _domownik_widgetbook_widgets_person_avatar_use_case
+                .buildPersonAvatarUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'PersonAvatarPair',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Pair',
+            builder: _domownik_widgetbook_widgets_person_avatar_use_case
+                .buildPersonAvatarPairUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'PersonDot',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Dot',
+            builder: _domownik_widgetbook_widgets_person_avatar_use_case
+                .buildPersonDotUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'StatusBadge',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder: _domownik_widgetbook_widgets_status_badge_use_case
+                .buildStatusBadgeUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'UndoSnackbar',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder: _domownik_widgetbook_widgets_undo_snackbar_use_case
+                .buildUndoSnackbarUseCase,
+          ),
+        ],
+      ),
+    ],
+  ),
+];

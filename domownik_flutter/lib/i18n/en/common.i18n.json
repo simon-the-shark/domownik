@@ -1,4 +1,12 @@
 {
   "appName": "Domownik",
-  "notFound": "This page doesn't exist"
+  "notFound": "This page doesn't exist",
+  "undo": "Undo",
+  "close": "Close",
+  "save": "Save",
+  "cancel": "Cancel",
+  "add": "Add",
+  "delete": "Delete",
+  "edit": "Edit",
+  "deleted": "Deleted “{name}”"
 }
