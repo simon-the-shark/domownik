@@ -197,6 +197,8 @@ class PurchaseFormForm implements FormModel<PurchaseForm, PurchaseForm> {
 
   static const String quantityControlName = "quantity";
 
+  static const String unitsControlName = "units";
+
   final FormGroup form;
 
   final String? path;
@@ -212,9 +214,15 @@ class PurchaseFormForm implements FormModel<PurchaseForm, PurchaseForm> {
 
   String quantityControlPath() => pathBuilder(quantityControlName);
 
+  String unitsControlPath() => pathBuilder(unitsControlName);
+
   String get _quantityValue => quantityControl.value ?? "";
 
+  String get _unitsValue => unitsControl.value ?? "";
+
   String get _quantityRawValue => quantityControl.value ?? "";
+
+  String get _unitsRawValue => unitsControl.value ?? "";
 
   bool get containsQuantity {
     try {
@@ -225,16 +233,37 @@ class PurchaseFormForm implements FormModel<PurchaseForm, PurchaseForm> {
     }
   }
 
+  bool get containsUnits {
+    try {
+      form.control(unitsControlPath());
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   Map<String, dynamic> get quantityErrors => quantityControl.errors;
 
+  Map<String, dynamic> get unitsErrors => unitsControl.errors;
+
   void get quantityFocus => form.focus(quantityControlPath());
+
+  void get unitsFocus => form.focus(unitsControlPath());
 
   void quantityValueUpdate(String value, {bool updateParent = true, bool emitEvent = true}) {
     quantityControl.updateValue(value, updateParent: updateParent, emitEvent: emitEvent);
   }
 
+  void unitsValueUpdate(String value, {bool updateParent = true, bool emitEvent = true}) {
+    unitsControl.updateValue(value, updateParent: updateParent, emitEvent: emitEvent);
+  }
+
   void quantityValuePatch(String value, {bool updateParent = true, bool emitEvent = true}) {
     quantityControl.patchValue(value, updateParent: updateParent, emitEvent: emitEvent);
+  }
+
+  void unitsValuePatch(String value, {bool updateParent = true, bool emitEvent = true}) {
+    unitsControl.patchValue(value, updateParent: updateParent, emitEvent: emitEvent);
   }
 
   void quantityValueReset(
@@ -251,13 +280,37 @@ class PurchaseFormForm implements FormModel<PurchaseForm, PurchaseForm> {
     disabled: disabled,
   );
 
+  void unitsValueReset(
+    String value, {
+    bool updateParent = true,
+    bool emitEvent = true,
+    bool removeFocus = false,
+    bool? disabled,
+  }) => unitsControl.reset(
+    value: value,
+    updateParent: updateParent,
+    emitEvent: emitEvent,
+    removeFocus: removeFocus,
+    disabled: disabled,
+  );
+
   FormControl<String> get quantityControl => form.control(quantityControlPath()) as FormControl<String>;
+
+  FormControl<String> get unitsControl => form.control(unitsControlPath()) as FormControl<String>;
 
   void quantitySetDisabled(bool disabled, {bool updateParent = true, bool emitEvent = true}) {
     if (disabled) {
       quantityControl.markAsDisabled(updateParent: updateParent, emitEvent: emitEvent);
     } else {
       quantityControl.markAsEnabled(updateParent: updateParent, emitEvent: emitEvent);
+    }
+  }
+
+  void unitsSetDisabled(bool disabled, {bool updateParent = true, bool emitEvent = true}) {
+    if (disabled) {
+      unitsControl.markAsDisabled(updateParent: updateParent, emitEvent: emitEvent);
+    } else {
+      unitsControl.markAsEnabled(updateParent: updateParent, emitEvent: emitEvent);
     }
   }
 
@@ -272,12 +325,12 @@ class PurchaseFormForm implements FormModel<PurchaseForm, PurchaseForm> {
         StackTrace.current,
       );
     }
-    return PurchaseForm(quantity: _quantityValue);
+    return PurchaseForm(quantity: _quantityValue, units: _unitsValue);
   }
 
   @override
   PurchaseForm get rawModel {
-    return PurchaseForm(quantity: _quantityRawValue);
+    return PurchaseForm(quantity: _quantityRawValue, units: _unitsRawValue);
   }
 
   @override
@@ -370,6 +423,14 @@ class PurchaseFormForm implements FormModel<PurchaseForm, PurchaseForm> {
       quantityControlName: FormControl<String>(
         value: purchaseForm?.quantity,
         validators: [],
+        asyncValidators: [],
+        asyncValidatorsDebounceTime: 250,
+        disabled: false,
+        touched: false,
+      ),
+      unitsControlName: FormControl<String>(
+        value: purchaseForm?.units,
+        validators: [CountValidator()],
         asyncValidators: [],
         asyncValidatorsDebounceTime: 250,
         disabled: false,

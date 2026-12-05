@@ -207,6 +207,10 @@ class MedicineFormForm implements FormModel<MedicineForm, MedicineForm> {
 
   static const String notesControlName = "notes";
 
+  static const String stockControlName = "stock";
+
+  static const String wearDaysControlName = "wearDays";
+
   final FormGroup form;
 
   final String? path;
@@ -232,6 +236,10 @@ class MedicineFormForm implements FormModel<MedicineForm, MedicineForm> {
 
   String notesControlPath() => pathBuilder(notesControlName);
 
+  String stockControlPath() => pathBuilder(stockControlName);
+
+  String wearDaysControlPath() => pathBuilder(wearDaysControlName);
+
   String get _nameValue => nameControl.value ?? "";
 
   String get _substanceValue => substanceControl.value ?? "";
@@ -244,6 +252,10 @@ class MedicineFormForm implements FormModel<MedicineForm, MedicineForm> {
 
   String get _notesValue => notesControl.value ?? "";
 
+  String get _stockValue => stockControl.value ?? "";
+
+  String get _wearDaysValue => wearDaysControl.value ?? "";
+
   String get _nameRawValue => nameControl.value ?? "";
 
   String get _substanceRawValue => substanceControl.value ?? "";
@@ -255,6 +267,10 @@ class MedicineFormForm implements FormModel<MedicineForm, MedicineForm> {
   String get _locationRawValue => locationControl.value ?? "";
 
   String get _notesRawValue => notesControl.value ?? "";
+
+  String get _stockRawValue => stockControl.value ?? "";
+
+  String get _wearDaysRawValue => wearDaysControl.value ?? "";
 
   bool get containsName {
     try {
@@ -310,6 +326,24 @@ class MedicineFormForm implements FormModel<MedicineForm, MedicineForm> {
     }
   }
 
+  bool get containsStock {
+    try {
+      form.control(stockControlPath());
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  bool get containsWearDays {
+    try {
+      form.control(wearDaysControlPath());
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   Map<String, dynamic> get nameErrors => nameControl.errors;
 
   Map<String, dynamic> get substanceErrors => substanceControl.errors;
@@ -322,6 +356,10 @@ class MedicineFormForm implements FormModel<MedicineForm, MedicineForm> {
 
   Map<String, dynamic> get notesErrors => notesControl.errors;
 
+  Map<String, dynamic> get stockErrors => stockControl.errors;
+
+  Map<String, dynamic> get wearDaysErrors => wearDaysControl.errors;
+
   void get nameFocus => form.focus(nameControlPath());
 
   void get substanceFocus => form.focus(substanceControlPath());
@@ -333,6 +371,10 @@ class MedicineFormForm implements FormModel<MedicineForm, MedicineForm> {
   void get locationFocus => form.focus(locationControlPath());
 
   void get notesFocus => form.focus(notesControlPath());
+
+  void get stockFocus => form.focus(stockControlPath());
+
+  void get wearDaysFocus => form.focus(wearDaysControlPath());
 
   void nameValueUpdate(String value, {bool updateParent = true, bool emitEvent = true}) {
     nameControl.updateValue(value, updateParent: updateParent, emitEvent: emitEvent);
@@ -358,6 +400,14 @@ class MedicineFormForm implements FormModel<MedicineForm, MedicineForm> {
     notesControl.updateValue(value, updateParent: updateParent, emitEvent: emitEvent);
   }
 
+  void stockValueUpdate(String value, {bool updateParent = true, bool emitEvent = true}) {
+    stockControl.updateValue(value, updateParent: updateParent, emitEvent: emitEvent);
+  }
+
+  void wearDaysValueUpdate(String value, {bool updateParent = true, bool emitEvent = true}) {
+    wearDaysControl.updateValue(value, updateParent: updateParent, emitEvent: emitEvent);
+  }
+
   void nameValuePatch(String value, {bool updateParent = true, bool emitEvent = true}) {
     nameControl.patchValue(value, updateParent: updateParent, emitEvent: emitEvent);
   }
@@ -380,6 +430,14 @@ class MedicineFormForm implements FormModel<MedicineForm, MedicineForm> {
 
   void notesValuePatch(String value, {bool updateParent = true, bool emitEvent = true}) {
     notesControl.patchValue(value, updateParent: updateParent, emitEvent: emitEvent);
+  }
+
+  void stockValuePatch(String value, {bool updateParent = true, bool emitEvent = true}) {
+    stockControl.patchValue(value, updateParent: updateParent, emitEvent: emitEvent);
+  }
+
+  void wearDaysValuePatch(String value, {bool updateParent = true, bool emitEvent = true}) {
+    wearDaysControl.patchValue(value, updateParent: updateParent, emitEvent: emitEvent);
   }
 
   void nameValueReset(
@@ -466,6 +524,34 @@ class MedicineFormForm implements FormModel<MedicineForm, MedicineForm> {
     disabled: disabled,
   );
 
+  void stockValueReset(
+    String value, {
+    bool updateParent = true,
+    bool emitEvent = true,
+    bool removeFocus = false,
+    bool? disabled,
+  }) => stockControl.reset(
+    value: value,
+    updateParent: updateParent,
+    emitEvent: emitEvent,
+    removeFocus: removeFocus,
+    disabled: disabled,
+  );
+
+  void wearDaysValueReset(
+    String value, {
+    bool updateParent = true,
+    bool emitEvent = true,
+    bool removeFocus = false,
+    bool? disabled,
+  }) => wearDaysControl.reset(
+    value: value,
+    updateParent: updateParent,
+    emitEvent: emitEvent,
+    removeFocus: removeFocus,
+    disabled: disabled,
+  );
+
   FormControl<String> get nameControl => form.control(nameControlPath()) as FormControl<String>;
 
   FormControl<String> get substanceControl => form.control(substanceControlPath()) as FormControl<String>;
@@ -477,6 +563,10 @@ class MedicineFormForm implements FormModel<MedicineForm, MedicineForm> {
   FormControl<String> get locationControl => form.control(locationControlPath()) as FormControl<String>;
 
   FormControl<String> get notesControl => form.control(notesControlPath()) as FormControl<String>;
+
+  FormControl<String> get stockControl => form.control(stockControlPath()) as FormControl<String>;
+
+  FormControl<String> get wearDaysControl => form.control(wearDaysControlPath()) as FormControl<String>;
 
   void nameSetDisabled(bool disabled, {bool updateParent = true, bool emitEvent = true}) {
     if (disabled) {
@@ -526,6 +616,22 @@ class MedicineFormForm implements FormModel<MedicineForm, MedicineForm> {
     }
   }
 
+  void stockSetDisabled(bool disabled, {bool updateParent = true, bool emitEvent = true}) {
+    if (disabled) {
+      stockControl.markAsDisabled(updateParent: updateParent, emitEvent: emitEvent);
+    } else {
+      stockControl.markAsEnabled(updateParent: updateParent, emitEvent: emitEvent);
+    }
+  }
+
+  void wearDaysSetDisabled(bool disabled, {bool updateParent = true, bool emitEvent = true}) {
+    if (disabled) {
+      wearDaysControl.markAsDisabled(updateParent: updateParent, emitEvent: emitEvent);
+    } else {
+      wearDaysControl.markAsEnabled(updateParent: updateParent, emitEvent: emitEvent);
+    }
+  }
+
   @override
   MedicineForm get model {
     final isValid = !currentForm.hasErrors && currentForm.errors.isEmpty;
@@ -544,6 +650,8 @@ class MedicineFormForm implements FormModel<MedicineForm, MedicineForm> {
       quantity: _quantityValue,
       location: _locationValue,
       notes: _notesValue,
+      stock: _stockValue,
+      wearDays: _wearDaysValue,
     );
   }
 
@@ -556,6 +664,8 @@ class MedicineFormForm implements FormModel<MedicineForm, MedicineForm> {
       quantity: _quantityRawValue,
       location: _locationRawValue,
       notes: _notesRawValue,
+      stock: _stockRawValue,
+      wearDays: _wearDaysRawValue,
     );
   }
 
@@ -689,6 +799,22 @@ class MedicineFormForm implements FormModel<MedicineForm, MedicineForm> {
       notesControlName: FormControl<String>(
         value: medicineForm?.notes,
         validators: [],
+        asyncValidators: [],
+        asyncValidatorsDebounceTime: 250,
+        disabled: false,
+        touched: false,
+      ),
+      stockControlName: FormControl<String>(
+        value: medicineForm?.stock,
+        validators: [CountValidator()],
+        asyncValidators: [],
+        asyncValidatorsDebounceTime: 250,
+        disabled: false,
+        touched: false,
+      ),
+      wearDaysControlName: FormControl<String>(
+        value: medicineForm?.wearDays,
+        validators: [CountValidator()],
         asyncValidators: [],
         asyncValidatorsDebounceTime: 250,
         disabled: false,

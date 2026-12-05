@@ -40,7 +40,7 @@ final class MedicineRepositoryProvider extends $NotifierProvider<MedicineReposit
   }
 }
 
-String _$medicineRepositoryHash() => r'7eef1ca0774598e501ab0a9b700ef95c1acf8b72';
+String _$medicineRepositoryHash() => r'e7b1cc77db8f53081562adfbc6bbbaa63c8c3136';
 
 /// Writes to the medicine cabinet. Reading goes through the shared `medicinesProvider`.
 

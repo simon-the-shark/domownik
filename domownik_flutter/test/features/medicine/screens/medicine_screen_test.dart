@@ -2,6 +2,7 @@ import "package:clock/clock.dart";
 import "package:domownik/features/medicine/medicine.dart";
 import "package:domownik/i18n/strings.g.dart";
 import "package:domownik/providers/medicines_provider.dart";
+import "package:domownik/widgets/app_button.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/widgets.dart";
@@ -30,6 +31,9 @@ void main() {
                   earliestPurchaseOn: DateTime.utc(2026, 12, 10),
                   prescriptionExpiresOn: DateTime.utc(2026, 12, 28),
                   location: "szafka",
+                  stock: 0,
+                  wearDays: 10,
+                  inUseSince: DateTime.utc(2026, 12),
                   createdAt: DateTime.utc(2026),
                 ),
                 Medicine(
@@ -57,6 +61,11 @@ void main() {
       spotText(t.medicine.next.detailEarliest(name: "Sensory", day: "14 grudnia", earliest: "10 grudnia")).existsOnce();
       spotText(t.medicine.prescription.ending(name: "Sensory", when: t.common.inDays(n: 23))).existsOnce();
       spotText(t.medicine.supplies.title).existsOnce();
+      spotText(t.medicine.supplies.tooFew).existsOnce();
+      spotText("${t.medicine.supplies.change(when: t.common.inDays(n: 6))} · ${t.medicine.supplies.short(n: 3)}")
+          .existsOnce();
+      spotTextWhere((text) => text.contains(t.medicine.supplies.stock(n: 0))).existsOnce();
+      spot<AppButton>().withChild(spotText(t.medicine.supplies.used)).existsOnce();
 
       await act.tap(spotText(t.medicine.tabs.medicines(n: 2)));
       await tester.pump();

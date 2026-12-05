@@ -9,24 +9,42 @@ import "../../../models/household_state.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
 
-/// Purchases of diabetes supplies, newest first, to show at the doctor's.
+/// Purchases and opened pieces of diabetes supplies, newest first, to show at the doctor's.
 class PurchaseHistory extends StatelessWidget {
-  const PurchaseHistory({required this.purchases, required this.medicines, required this.household, super.key});
+  const PurchaseHistory({
+    required this.purchases,
+    required this.usages,
+    required this.medicines,
+    required this.household,
+    super.key,
+  });
 
   final IList<MedicinePurchase> purchases;
+  final IList<MedicineUsage> usages;
   final IList<Medicine> medicines;
   final HouseholdState? household;
 
   @override
   Widget build(BuildContext context) {
     final t = context.t.medicine.history;
-    if (purchases.isEmpty) return Text(t.empty, style: context.typo.secondary);
+    if (purchases.isEmpty && usages.isEmpty) return Text(t.empty, style: context.typo.secondary);
     final names = {for (final medicine in medicines) medicine.id: medicine.name};
+    String? who(UuidValue? id) => household?.memberById(id)?.name;
+    final entries = [
+      for (final purchase in purchases)
+        (
+          day: purchase.purchasedOn,
+          medicineId: purchase.medicineId,
+          detail: [?purchase.quantity, t.coverage(n: purchase.coverageDays), ?who(purchase.purchasedBy)].join(" · "),
+        ),
+      for (final usage in usages)
+        (day: usage.usedOn, medicineId: usage.medicineId, detail: [t.used, ?who(usage.usedBy)].join(" · ")),
+    ]..sort((a, b) => b.day.compareTo(a.day));
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final purchase in purchases)
+          for (final entry in entries)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: Row(
@@ -34,22 +52,15 @@ class PurchaseHistory extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: AppSizes.tap * 2,
-                    child: Text(formatDay(readDay(purchase.purchasedOn)), style: context.typo.secondary),
+                    child: Text(formatDay(readDay(entry.day)), style: context.typo.secondary),
                   ),
                   const Gap(AppSpacing.sm),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(names[purchase.medicineId] ?? "", style: context.typo.bodyStrong),
-                        Text(
-                          [
-                            ?purchase.quantity,
-                            t.coverage(n: purchase.coverageDays),
-                            ?household?.memberById(purchase.purchasedBy)?.name,
-                          ].join(" · "),
-                          style: context.typo.secondary,
-                        ),
+                        Text(names[entry.medicineId] ?? "", style: context.typo.bodyStrong),
+                        Text(entry.detail, style: context.typo.secondary),
                       ],
                     ),
                   ),

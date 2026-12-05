@@ -7,21 +7,26 @@ import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
+import "../../../widgets/app_button.dart";
 import "../../../widgets/app_shapes.dart";
 import "../../../widgets/module_tone.dart";
 import "../../../widgets/pressable.dart";
 import "../../../widgets/status_badge.dart";
 import "../utils/medicine_rules.dart";
 
-/// A diabetes supply: quantity, batch date, where it is kept and how much of the last purchase is left.
+/// A diabetes supply: quantity, stock, batch date, where it is kept, how much of the last purchase is left
+/// and whether the stock lasts until the next purchase.
 class SupplyRow extends StatelessWidget {
-  const SupplyRow({required this.medicine, required this.left, required this.onTap, super.key});
+  const SupplyRow({required this.medicine, required this.left, required this.onTap, required this.onUse, super.key});
 
   final Medicine medicine;
 
   /// Share of the last purchase left (see `supplyLeft`); null hides the bar.
   final double? left;
   final VoidCallback onTap;
+
+  /// A new unit was opened; shown only for supplies with a stock or a wear time.
+  final VoidCallback onUse;
 
   @override
   Widget build(BuildContext context) {
@@ -30,17 +35,30 @@ class SupplyRow extends StatelessWidget {
     final (background, _, iconColor) = ModuleTone.medicine.colors(c);
     final next = medicine.nextPurchaseOn;
     final batch = expiryState(medicine.expiresOn);
+    final forecast = supplyForecast(medicine);
+    final short = forecast.shortDays > 0;
+    final counted = medicine.stock != null || medicine.wearDays != null;
     final detail = [
       ?medicine.quantity,
+      if (medicine.stock case final stock?) t.medicine.supplies.stock(n: stock),
       if (next != null) t.medicine.supplies.nextPurchase(when: t.common.inDays(n: daysFromToday(readDay(next)))),
       if (medicine.expiresOn case final expires?) t.medicine.supplies.batch(date: formatBatch(expires)),
+    ].join(" · ");
+    final changeOn = forecast.changeOn;
+    final changeIn = changeOn == null ? null : daysFromToday(changeOn);
+    final usage = [
+      if (changeIn != null && changeIn < 0)
+        t.medicine.supplies.changeOverdue
+      else if (changeIn != null)
+        t.medicine.supplies.change(when: t.common.inDays(n: changeIn)),
+      if (short) t.medicine.supplies.short(n: forecast.shortDays),
     ].join(" · ");
     final left = this.left;
     final location = medicine.location;
     return Pressable(
       onTap: onTap,
       shape: AppShapes.rounded(AppRadius.sm),
-      semanticLabel: [medicine.name, detail, ?location].join(", "),
+      semanticLabel: [medicine.name, detail, if (usage.isNotEmpty) usage, ?location].join(", "),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         child: Row(
@@ -68,12 +86,26 @@ class SupplyRow extends StatelessWidget {
                               : t.common.inDays(n: daysFromToday(readDay(medicine.expiresOn!))),
                           tone: batch == ExpiryState.expired ? StatusTone.danger : StatusTone.warning,
                         )
+                      else if (short)
+                        StatusBadge(label: t.medicine.supplies.tooFew, tone: StatusTone.warning)
                       else if (location != null)
                         Text(location, style: context.typo.secondary),
                     ],
                   ),
                   if (detail.isNotEmpty) Text(detail, style: context.typo.secondary),
+                  if (usage.isNotEmpty)
+                    Text(usage, style: context.typo.secondary.copyWith(color: short ? c.warning : null)),
                   if (left != null) ...[const Gap(AppSpacing.xs), _SupplyBar(left: left)],
+                  if (counted) ...[
+                    const Gap(AppSpacing.xs),
+                    AppButton(
+                      label: t.medicine.supplies.used,
+                      icon: AppIcons.repeat,
+                      variant: AppButtonVariant.soft,
+                      size: AppButtonSize.small,
+                      onPressed: onUse,
+                    ),
+                  ],
                 ],
               ),
             ),

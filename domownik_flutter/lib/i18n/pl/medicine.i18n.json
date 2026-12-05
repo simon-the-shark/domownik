@@ -35,7 +35,24 @@
       "needles": "Igły do penów",
       "infusionSets": "Zestawy infuzyjne",
       "patches": "Plastry"
-    }
+    },
+    "stock(param=n)": {
+      "one": "{n} w zapasie",
+      "few": "{n} w zapasie",
+      "many": "{n} w zapasie",
+      "other": "{n} w zapasie"
+    },
+    "change": "wymiana {when}",
+    "changeOverdue": "wymiana po terminie",
+    "short(param=n)": {
+      "one": "Skończy się {n} dzień przed wykupem",
+      "few": "Skończy się {n} dni przed wykupem",
+      "many": "Skończy się {n} dni przed wykupem",
+      "other": "Skończy się {n} dnia przed wykupem"
+    },
+    "tooFew": "za mało",
+    "used": "Otwarte nowe",
+    "usedSaved": "{name}: zapisano nową sztukę"
   },
   "medicines": {
     "searchHint": "Szukaj po nazwie, substancji, notatce",
@@ -71,7 +88,12 @@
     "batchLabel": "Partia ważna do",
     "prescriptionLabel": "Recepta albo zlecenie ważne do",
     "earliestLabel": "Kolejny wykup najwcześniej od",
-    "noDosage": "Apka nie podpowiada dawkowania. Zawsze według zaleceń lekarza i ulotki."
+    "noDosage": "Apka nie podpowiada dawkowania. Zawsze według zaleceń lekarza i ulotki.",
+    "stockLabel": "W zapasie",
+    "stockHint": "np. 4",
+    "wearDaysLabel": "Jedna sztuka na dni",
+    "wearDaysHint": "np. 14 dla sensora",
+    "countError": "Wpisz liczbę sztuk albo dni"
   },
   "purchase": {
     "title": "Zapisz wykup",
@@ -87,16 +109,19 @@
     "quantityLabel": "Ile kupione",
     "quantityHint": "np. 3 opakowania",
     "saved": "Zapisano wykup, następny {day}",
-    "noSupplies": "Najpierw dodaj sprzęt cukrzycowy."
+    "noSupplies": "Najpierw dodaj sprzęt cukrzycowy.",
+    "unitsLabel": "Ile sztuk do zapasu",
+    "unitsHint": "np. 6 sensorów"
   },
   "history": {
-    "title": "Historia wykupów",
-    "empty": "Jeszcze nie ma wykupów.",
+    "title": "Historia wykupów i zużycia",
+    "empty": "Jeszcze nie ma wykupów ani zużycia.",
     "coverage(param=n)": {
       "one": "na {n} dzień",
       "few": "na {n} dni",
       "many": "na {n} dni",
       "other": "na {n} dnia"
-    }
+    },
+    "used": "otwarte nowe"
   }
 }

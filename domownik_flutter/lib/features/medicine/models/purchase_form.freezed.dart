@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PurchaseForm {
 
-@RfControl<String>() String get quantity;
+@RfControl<String>() String get quantity;@RfControl(validators: [CountValidator()]) String get units;
 /// Create a copy of PurchaseForm
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $PurchaseFormCopyWith<PurchaseForm> get copyWith => _$PurchaseFormCopyWithImpl<P
 @override
 bool operator ==(Object other) {
   final _this = this as PurchaseForm;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PurchaseForm&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PurchaseForm&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity)&&(identical(other.units, _this.units) || other.units == _this.units));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PurchaseForm;
-  return Object.hash(runtimeType,_this.quantity);
+  return Object.hash(runtimeType,_this.quantity,_this.units);
 }
 
 @override
 String toString() {
   final _this = this as PurchaseForm;
-  return 'PurchaseForm(quantity: ${_this.quantity})';
+  return 'PurchaseForm(quantity: ${_this.quantity}, units: ${_this.units})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $PurchaseFormCopyWith<$Res>  {
   factory $PurchaseFormCopyWith(PurchaseForm value, $Res Function(PurchaseForm) _then) = _$PurchaseFormCopyWithImpl;
 @useResult
 $Res call({
-@RfControl<String>() String quantity
+@RfControl<String>() String quantity,@RfControl(validators: [CountValidator()]) String units
 });
 
 
@@ -68,9 +68,10 @@ class _$PurchaseFormCopyWithImpl<$Res>
 
 /// Create a copy of PurchaseForm
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? quantity = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? quantity = null,Object? units = null,}) {
   return _then(PurchaseForm(
 quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
+as String,units: null == units ? _self.units : units // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -156,10 +157,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@RfControl<String>()  String quantity)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@RfControl<String>()  String quantity, @RfControl(validators: [CountValidator()])  String units)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PurchaseForm() when $default != null:
-return $default(_that.quantity);case _:
+return $default(_that.quantity,_that.units);case _:
   return orElse();
 
 }
@@ -177,10 +178,10 @@ return $default(_that.quantity);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@RfControl<String>()  String quantity)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@RfControl<String>()  String quantity, @RfControl(validators: [CountValidator()])  String units)  $default,) {final _that = this;
 switch (_that) {
 case _PurchaseForm():
-return $default(_that.quantity);case _:
+return $default(_that.quantity,_that.units);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -197,10 +198,10 @@ return $default(_that.quantity);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@RfControl<String>()  String quantity)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@RfControl<String>()  String quantity, @RfControl(validators: [CountValidator()])  String units)?  $default,) {final _that = this;
 switch (_that) {
 case _PurchaseForm() when $default != null:
-return $default(_that.quantity);case _:
+return $default(_that.quantity,_that.units);case _:
   return null;
 
 }
@@ -212,10 +213,11 @@ return $default(_that.quantity);case _:
 
 
 class _PurchaseForm implements PurchaseForm {
-  const _PurchaseForm({@RfControl<String>() this.quantity = ""});
+  const _PurchaseForm({@RfControl<String>() this.quantity = "", @RfControl(validators: [CountValidator()]) this.units = ""});
   
 
 @override@JsonKey()@RfControl<String>() final  String quantity;
+@override@JsonKey()@RfControl(validators: [CountValidator()]) final  String units;
 
 /// Create a copy of PurchaseForm
 /// with the given fields replaced by the non-null parameter values.
@@ -227,18 +229,18 @@ _$PurchaseFormCopyWith<_PurchaseForm> get copyWith => __$PurchaseFormCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PurchaseForm&&(identical(other.quantity, quantity) || other.quantity == quantity));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PurchaseForm&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.units, units) || other.units == units));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,quantity);
+    return Object.hash(runtimeType,quantity,units);
 }
 
 @override
 String toString() {
-    return 'PurchaseForm(quantity: $quantity)';
+    return 'PurchaseForm(quantity: $quantity, units: $units)';
 }
 
 
@@ -249,7 +251,7 @@ abstract mixin class _$PurchaseFormCopyWith<$Res> implements $PurchaseFormCopyWi
   factory _$PurchaseFormCopyWith(_PurchaseForm value, $Res Function(_PurchaseForm) _then) = __$PurchaseFormCopyWithImpl;
 @override @useResult
 $Res call({
-@RfControl<String>() String quantity
+@RfControl<String>() String quantity,@RfControl(validators: [CountValidator()]) String units
 });
 
 
@@ -266,9 +268,10 @@ class __$PurchaseFormCopyWithImpl<$Res>
 
 /// Create a copy of PurchaseForm
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? quantity = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? quantity = null,Object? units = null,}) {
   return _then(_PurchaseForm(
 quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
+as String,units: null == units ? _self.units : units // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

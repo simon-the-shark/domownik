@@ -823,6 +823,19 @@ class _Translations$medicine$supplies$en extends Translations$medicine$supplies$
 	@override String batch({required Object date}) => 'batch until ${date}';
 	@override String nextPurchase({required Object when}) => 'purchase ${when}';
 	@override late final _Translations$medicine$supplies$presets$en presets = _Translations$medicine$supplies$presets$en._(_root);
+	@override String stock({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} in stock',
+		other: '${n} in stock',
+	);
+	@override String change({required Object when}) => 'change ${when}';
+	@override String get changeOverdue => 'change overdue';
+	@override String short({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Runs out ${n} day before the next purchase',
+		other: 'Runs out ${n} days before the next purchase',
+	);
+	@override String get tooFew => 'too few';
+	@override String get used => 'Opened a new one';
+	@override String usedSaved({required Object name}) => '${name}: new piece recorded';
 }
 
 // Path: medicine.medicines
@@ -873,6 +886,11 @@ class _Translations$medicine$sheet$en extends Translations$medicine$sheet$pl {
 	@override String get prescriptionLabel => 'Prescription or order valid until';
 	@override String get earliestLabel => 'Next purchase allowed from';
 	@override String get noDosage => 'The app never suggests a dosage. Always follow your doctor and the leaflet.';
+	@override String get stockLabel => 'In stock';
+	@override String get stockHint => 'e.g. 4';
+	@override String get wearDaysLabel => 'Days per piece';
+	@override String get wearDaysHint => 'e.g. 14 for a sensor';
+	@override String get countError => 'Enter a number of pieces or days';
 }
 
 // Path: medicine.purchase
@@ -894,6 +912,8 @@ class _Translations$medicine$purchase$en extends Translations$medicine$purchase$
 	@override String get quantityHint => 'e.g. 3 boxes';
 	@override String saved({required Object day}) => 'Purchase recorded, next one ${day}';
 	@override String get noSupplies => 'Add a diabetes supply first.';
+	@override String get unitsLabel => 'Pieces added to stock';
+	@override String get unitsHint => 'e.g. 6 sensors';
 }
 
 // Path: medicine.history
@@ -903,12 +923,13 @@ class _Translations$medicine$history$en extends Translations$medicine$history$pl
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Purchase history';
-	@override String get empty => 'No purchases yet.';
+	@override String get title => 'Purchases and use';
+	@override String get empty => 'No purchases or use yet.';
 	@override String coverage({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: 'for ${n} day',
 		other: 'for ${n} days',
 	);
+	@override String get used => 'opened a new one';
 }
 
 // Path: more.modules
@@ -1619,6 +1640,13 @@ extension on TranslationsEn {
 			'medicine.supplies.presets.needles' => 'Pen needles',
 			'medicine.supplies.presets.infusionSets' => 'Infusion sets',
 			'medicine.supplies.presets.patches' => 'Patches',
+			'medicine.supplies.stock' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} in stock', other: '${n} in stock', ), 
+			'medicine.supplies.change' => ({required Object when}) => 'change ${when}',
+			'medicine.supplies.changeOverdue' => 'change overdue',
+			'medicine.supplies.short' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Runs out ${n} day before the next purchase', other: 'Runs out ${n} days before the next purchase', ), 
+			'medicine.supplies.tooFew' => 'too few',
+			'medicine.supplies.used' => 'Opened a new one',
+			'medicine.supplies.usedSaved' => ({required Object name}) => '${name}: new piece recorded',
 			'medicine.medicines.searchHint' => 'Search by name, substance, note',
 			'medicine.medicines.empty' => 'The cabinet is empty. Add medicines with their expiry dates and the app reminds you before they expire.',
 			'medicine.medicines.noResults' => 'Nothing matches the search.',
@@ -1651,6 +1679,11 @@ extension on TranslationsEn {
 			'medicine.sheet.prescriptionLabel' => 'Prescription or order valid until',
 			'medicine.sheet.earliestLabel' => 'Next purchase allowed from',
 			'medicine.sheet.noDosage' => 'The app never suggests a dosage. Always follow your doctor and the leaflet.',
+			'medicine.sheet.stockLabel' => 'In stock',
+			'medicine.sheet.stockHint' => 'e.g. 4',
+			'medicine.sheet.wearDaysLabel' => 'Days per piece',
+			'medicine.sheet.wearDaysHint' => 'e.g. 14 for a sensor',
+			'medicine.sheet.countError' => 'Enter a number of pieces or days',
 			'medicine.purchase.title' => 'Record purchase',
 			'medicine.purchase.itemLabel' => 'What',
 			'medicine.purchase.dateLabel' => 'When',
@@ -1660,9 +1693,12 @@ extension on TranslationsEn {
 			'medicine.purchase.quantityHint' => 'e.g. 3 boxes',
 			'medicine.purchase.saved' => ({required Object day}) => 'Purchase recorded, next one ${day}',
 			'medicine.purchase.noSupplies' => 'Add a diabetes supply first.',
-			'medicine.history.title' => 'Purchase history',
-			'medicine.history.empty' => 'No purchases yet.',
+			'medicine.purchase.unitsLabel' => 'Pieces added to stock',
+			'medicine.purchase.unitsHint' => 'e.g. 6 sensors',
+			'medicine.history.title' => 'Purchases and use',
+			'medicine.history.empty' => 'No purchases or use yet.',
 			'medicine.history.coverage' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'for ${n} day', other: 'for ${n} days', ), 
+			'medicine.history.used' => 'opened a new one',
 			'more.title' => 'More',
 			'more.appearance' => 'Appearance',
 			'more.themeSystem' => 'System',
@@ -1797,6 +1833,8 @@ extension on TranslationsEn {
 			'settlement.reopen' => 'Reopen',
 			'settlement.reopenedMessage' => ({required Object month}) => 'Reopened: ${month}',
 			'settlement.expensesOf' => ({required Object label, required Object name}) => '${label}: ${name}',
+			_ => null,
+		} ?? switch (path) {
 			'shopping.title' => 'Shopping list',
 			'shopping.summary' => ({required Object toBuy, required Object checked}) => '${toBuy} to buy · ${checked} checked',
 			'shopping.quickAddHint' => 'Add an item, e.g. 2 l milk',
@@ -1812,8 +1850,6 @@ extension on TranslationsEn {
 			'shopping.empty' => 'The list is empty. Add something above or add ingredients from a recipe.',
 			'shopping.recipes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} recipe', other: '${n} recipes', ), 
 			'shopping.itemCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} item', other: '${n} items', ), 
-			_ => null,
-		} ?? switch (path) {
 			'shopping.sources.manual' => 'by hand',
 			'shopping.sources.recipe' => 'recipe',
 			'shopping.sources.cookidoo' => 'Cookidoo',

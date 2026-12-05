@@ -30,6 +30,7 @@ import "../../../widgets/error_view.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/medicine_purchases_provider.dart";
 import "../api/medicine_repository.dart";
+import "../api/medicine_usages_provider.dart";
 import "../utils/medicine_rules.dart";
 import "../widgets/medicine_row.dart";
 import "../widgets/medicine_sheet.dart";
@@ -55,6 +56,7 @@ class MedicineScreen extends HookConsumerWidget {
     final household = ref.watch(householdStateProvider).value;
     final medicines = ref.watch(medicinesProvider);
     final purchases = ref.watch(medicinePurchasesProvider).value ?? const IListConst<MedicinePurchase>([]);
+    final usages = ref.watch(medicineUsagesProvider).value ?? const IListConst<MedicineUsage>([]);
     final repository = ref.read(medicineRepositoryProvider.notifier);
     final all = medicines.value ?? const IListConst<Medicine>([]);
     final supplies = all.where((item) => item.kind == MedicineKind.diabetes).toList();
@@ -89,12 +91,23 @@ class MedicineScreen extends HookConsumerWidget {
         purchasedOn: input.purchasedOn,
         coverageDays: input.coverageDays,
         quantity: input.quantity,
+        units: input.units,
       );
       if (!context.mounted) return;
       showUndoSnackbar(
         context,
         message: t.medicine.purchase.saved(day: formatDay(input.purchasedOn.add(Duration(days: input.coverageDays)))),
         onUndo: () => unawaited(repository.undoPurchase(recorded)),
+      );
+    }
+
+    Future<void> use(Medicine medicine) async {
+      final recorded = await repository.recordUsage(medicine, day: today());
+      if (!context.mounted) return;
+      showUndoSnackbar(
+        context,
+        message: t.medicine.supplies.usedSaved(name: medicine.name),
+        onUndo: () => unawaited(repository.undoUsage(recorded)),
       );
     }
 
@@ -115,7 +128,7 @@ class MedicineScreen extends HookConsumerWidget {
       showAppSheet<void>(
         context,
         title: t.medicine.history.title,
-        builder: (_) => PurchaseHistory(purchases: purchases, medicines: all, household: household),
+        builder: (_) => PurchaseHistory(purchases: purchases, usages: usages, medicines: all, household: household),
       ),
     );
 
@@ -145,6 +158,7 @@ class MedicineScreen extends HookConsumerWidget {
             items: items,
             purchases: purchases,
             onOpen: interactive ? open : (_) {},
+            onUse: interactive ? (medicine) => unawaited(use(medicine)) : (_) {},
             onRecord: interactive && supplies.isNotEmpty ? openPurchase : null,
             onHistory: interactive ? openHistory : () {},
           )
@@ -206,6 +220,7 @@ List<Widget> _diabetes(
   required IList<Medicine> items,
   required IList<MedicinePurchase> purchases,
   required ValueChanged<Medicine?> onOpen,
+  required ValueChanged<Medicine> onUse,
   required VoidCallback? onRecord,
   required VoidCallback onHistory,
 }) {
@@ -241,6 +256,7 @@ List<Widget> _diabetes(
                       medicine: supply,
                       left: supplyLeft(supply, lastPurchase[supply.id]),
                       onTap: () => onOpen(supply),
+                      onUse: () => onUse(supply),
                     ),
                 ],
               ),

@@ -34,11 +34,47 @@ void main() {
     await repository.recordPurchase(row, purchasedOn: DateTime(2026, 12, 5), coverageDays: 30);
     row = (await Medicine.db.find(fake.session)).single;
     final history = await repository.delete(row);
-    expect(history, hasLength(1));
+    expect(history.purchases, hasLength(1));
     expect(await Medicine.db.count(fake.session), 0);
 
     await repository.restore(row, history);
     expect(await Medicine.db.count(fake.session), 1);
     expect(await MedicinePurchase.db.count(fake.session), 1);
+  });
+
+  test("purchased pieces go to the stock, opening one takes it out and starts the wear time", () async {
+    final fake = await FakeHousehold.create();
+    final container = fake.container();
+    final repository = container.read(medicineRepositoryProvider.notifier);
+    container.listen(medicineRepositoryProvider, (_, _) {});
+
+    await repository.save(
+      Medicine(name: "Sensory", kind: MedicineKind.diabetes, stock: 1, wearDays: 14, createdAt: clock.now().toUtc()),
+    );
+    var row = (await Medicine.db.find(fake.session)).single;
+    await repository.recordPurchase(row, purchasedOn: DateTime(2026, 12, 5), coverageDays: 90, units: 6);
+    row = (await Medicine.db.find(fake.session)).single;
+    expect(row.stock, 7);
+    expect((await MedicinePurchase.db.find(fake.session)).single.units, 6);
+
+    final used = await repository.recordUsage(row, day: DateTime(2026, 12, 6));
+    row = (await Medicine.db.find(fake.session)).single;
+    expect(row.stock, 6);
+    expect(row.inUseSince, DateTime.utc(2026, 12, 6));
+    expect(used.usage.usedOn, DateTime.utc(2026, 12, 6));
+
+    await repository.undoUsage(used);
+    row = (await Medicine.db.find(fake.session)).single;
+    expect(row.stock, 7);
+    expect(row.inUseSince, isNull);
+    expect(await MedicineUsage.db.count(fake.session), 0);
+
+    await repository.recordUsage(row, day: DateTime(2026, 12, 6));
+    row = (await Medicine.db.find(fake.session)).single;
+    final history = await repository.delete(row);
+    expect(history.usages, hasLength(1));
+    expect(await MedicineUsage.db.count(fake.session), 0);
+    await repository.restore(row, history);
+    expect(await MedicineUsage.db.count(fake.session), 1);
   });
 }

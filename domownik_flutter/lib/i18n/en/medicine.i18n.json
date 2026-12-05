@@ -35,7 +35,20 @@
       "needles": "Pen needles",
       "infusionSets": "Infusion sets",
       "patches": "Patches"
-    }
+    },
+    "stock(param=n)": {
+      "one": "{n} in stock",
+      "other": "{n} in stock"
+    },
+    "change": "change {when}",
+    "changeOverdue": "change overdue",
+    "short(param=n)": {
+      "one": "Runs out {n} day before the next purchase",
+      "other": "Runs out {n} days before the next purchase"
+    },
+    "tooFew": "too few",
+    "used": "Opened a new one",
+    "usedSaved": "{name}: new piece recorded"
   },
   "medicines": {
     "searchHint": "Search by name, substance, note",
@@ -71,7 +84,12 @@
     "batchLabel": "Batch valid until",
     "prescriptionLabel": "Prescription or order valid until",
     "earliestLabel": "Next purchase allowed from",
-    "noDosage": "The app never suggests a dosage. Always follow your doctor and the leaflet."
+    "noDosage": "The app never suggests a dosage. Always follow your doctor and the leaflet.",
+    "stockLabel": "In stock",
+    "stockHint": "e.g. 4",
+    "wearDaysLabel": "Days per piece",
+    "wearDaysHint": "e.g. 14 for a sensor",
+    "countError": "Enter a number of pieces or days"
   },
   "purchase": {
     "title": "Record purchase",
@@ -85,14 +103,17 @@
     "quantityLabel": "How much",
     "quantityHint": "e.g. 3 boxes",
     "saved": "Purchase recorded, next one {day}",
-    "noSupplies": "Add a diabetes supply first."
+    "noSupplies": "Add a diabetes supply first.",
+    "unitsLabel": "Pieces added to stock",
+    "unitsHint": "e.g. 6 sensors"
   },
   "history": {
-    "title": "Purchase history",
-    "empty": "No purchases yet.",
+    "title": "Purchases and use",
+    "empty": "No purchases or use yet.",
     "coverage(param=n)": {
       "one": "for {n} day",
       "other": "for {n} days"
-    }
+    },
+    "used": "opened a new one"
   }
 }

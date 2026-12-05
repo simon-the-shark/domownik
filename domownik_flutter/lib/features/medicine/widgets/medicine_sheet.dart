@@ -19,6 +19,7 @@ import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../api/medicine_repository.dart";
+import "../models/count_validator.dart";
 import "../models/medicine_form.dart";
 import "optional_date_field.dart";
 
@@ -37,7 +38,7 @@ class MedicineSheet extends HookConsumerWidget {
   /// Section of a new item; an existing one keeps its own.
   final MedicineKind kind;
   final HouseholdState? household;
-  final void Function(Medicine medicine, List<MedicinePurchase> purchases) onDeleted;
+  final void Function(Medicine medicine, MedicineHistory history) onDeleted;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -53,6 +54,8 @@ class MedicineSheet extends HookConsumerWidget {
             quantity: medicine?.quantity ?? "",
             location: medicine?.location ?? "",
             notes: medicine?.notes ?? "",
+            stock: medicine?.stock?.toString() ?? "",
+            wearDays: medicine?.wearDays?.toString() ?? "",
           ),
         ),
       ),
@@ -89,6 +92,9 @@ class MedicineSheet extends HookConsumerWidget {
         expiresOn: store(expires.value),
         prescriptionExpiresOn: diabetes ? store(prescription.value) : null,
         earliestPurchaseOn: diabetes ? store(earliest.value) : null,
+        stock: diabetes ? parseCount(model.stock) : null,
+        wearDays: diabetes ? parseCount(model.wearDays) : null,
+        inUseSince: diabetes ? medicine?.inUseSince : null,
       );
       unawaited(repository.save(row));
       Navigator.of(context).pop();
@@ -164,6 +170,33 @@ class MedicineSheet extends HookConsumerWidget {
               label: t.quantityLabel,
               hint: t.quantityHint,
             ),
+            if (diabetes) ...[
+              const Gap(AppSpacing.md),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: ReactiveAppTextField<String>(
+                      formControl: form.stockControl,
+                      label: t.stockLabel,
+                      hint: t.stockHint,
+                      keyboardType: TextInputType.number,
+                      validationMessages: {CountValidator.key: (_) => t.countError},
+                    ),
+                  ),
+                  const Gap(AppSpacing.sm),
+                  Expanded(
+                    child: ReactiveAppTextField<String>(
+                      formControl: form.wearDaysControl,
+                      label: t.wearDaysLabel,
+                      hint: t.wearDaysHint,
+                      keyboardType: TextInputType.number,
+                      validationMessages: {CountValidator.key: (_) => t.countError},
+                    ),
+                  ),
+                ],
+              ),
+            ],
             const Gap(AppSpacing.md),
             ReactiveAppTextField<String>(
               formControl: form.locationControl,
@@ -233,7 +266,7 @@ class MedicineSheet extends HookConsumerWidget {
                 expand: true,
                 onPressed: () {
                   Navigator.of(context).pop();
-                  unawaited(repository.delete(medicine).then((purchases) => onDeleted(medicine, purchases)));
+                  unawaited(repository.delete(medicine).then((history) => onDeleted(medicine, history)));
                 },
               ),
             ],

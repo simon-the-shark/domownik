@@ -17,10 +17,11 @@ import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_date_picker.dart";
 import "../../../widgets/reactive_app_text_field.dart";
+import "../models/count_validator.dart";
 import "../models/purchase_form.dart";
 
 /// What the purchase sheet hands back to the screen, which writes it and offers undo.
-typedef PurchaseInput = ({Medicine medicine, DateTime purchasedOn, int coverageDays, String? quantity});
+typedef PurchaseInput = ({Medicine medicine, DateTime purchasedOn, int coverageDays, String? quantity, int? units});
 
 /// Record a purchase of a diabetes supply: which one, when, for how long and how much.
 class PurchaseSheet extends HookWidget {
@@ -49,12 +50,17 @@ class PurchaseSheet extends HookWidget {
     }
 
     void save() {
+      if (!form.form.valid) {
+        form.form.markAllAsTouched();
+        return;
+      }
       final quantity = form.model.quantity.trim();
       onSave((
         medicine: selected.value,
         purchasedOn: day.value,
         coverageDays: months.value * MedicineConfig.daysPerMonth,
         quantity: quantity.isEmpty ? null : quantity,
+        units: parseCount(form.model.units),
       ));
       Navigator.of(context).pop();
     }
@@ -116,6 +122,14 @@ class PurchaseSheet extends HookWidget {
               formControl: form.quantityControl,
               label: t.quantityLabel,
               hint: t.quantityHint,
+            ),
+            const Gap(AppSpacing.md),
+            ReactiveAppTextField<String>(
+              formControl: form.unitsControl,
+              label: t.unitsLabel,
+              hint: t.unitsHint,
+              keyboardType: TextInputType.number,
+              validationMessages: {CountValidator.key: (_) => context.t.medicine.sheet.countError},
             ),
             const Gap(AppSpacing.lg),
             AppButton(label: t.title, expand: true, onPressed: save),

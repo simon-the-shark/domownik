@@ -44,3 +44,23 @@ String formatBatch(DateTime expiresOn) {
   final day = readDay(expiresOn);
   return "${day.month.toString().padLeft(2, "0")}.${day.year}";
 }
+
+/// When the unit in use has to be changed and whether the stock lasts until the next purchase.
+typedef SupplyForecast = ({DateTime? changeOn, DateTime? runsOutOn, int shortDays});
+
+/// Forecast from the stock and the wear time of one unit (e.g. 14 days per sensor).
+/// `shortDays` counts the days without supply before the next purchase (0 when it lasts).
+SupplyForecast supplyForecast(Medicine medicine) {
+  final wear = medicine.wearDays;
+  if (wear == null || wear <= 0) return (changeOn: null, runsOutOn: null, shortDays: 0);
+  final since = medicine.inUseSince;
+  final changeOn = since == null ? null : _plusDays(readDay(since), wear);
+  final stock = medicine.stock;
+  if (stock == null) return (changeOn: changeOn, runsOutOn: null, shortDays: 0);
+  final runsOutOn = _plusDays(changeOn ?? today(), stock * wear);
+  final next = medicine.nextPurchaseOn;
+  final short = next == null ? 0 : daysFromToday(readDay(next)) - daysFromToday(runsOutOn);
+  return (changeOn: changeOn, runsOutOn: runsOutOn, shortDays: short > 0 ? short : 0);
+}
+
+DateTime _plusDays(DateTime day, int days) => DateTime(day.year, day.month, day.day + days);

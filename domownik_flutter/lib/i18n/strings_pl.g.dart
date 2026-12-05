@@ -1498,6 +1498,37 @@ class Translations$medicine$supplies$pl {
 	String nextPurchase({required Object when}) => 'wykup ${when}';
 
 	late final Translations$medicine$supplies$presets$pl presets = Translations$medicine$supplies$presets$pl.internal(_root);
+
+	/// pl: '(one) {{n} w zapasie} (few) {{n} w zapasie} (many) {{n} w zapasie} (other) {{n} w zapasie}'
+	String stock({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		one: '${n} w zapasie',
+		few: '${n} w zapasie',
+		many: '${n} w zapasie',
+		other: '${n} w zapasie',
+	);
+
+	/// pl: 'wymiana {when}'
+	String change({required Object when}) => 'wymiana ${when}';
+
+	/// pl: 'wymiana po terminie'
+	String get changeOverdue => 'wymiana po terminie';
+
+	/// pl: '(one) {Skończy się {n} dzień przed wykupem} (few) {Skończy się {n} dni przed wykupem} (many) {Skończy się {n} dni przed wykupem} (other) {Skończy się {n} dnia przed wykupem}'
+	String short({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		one: 'Skończy się ${n} dzień przed wykupem',
+		few: 'Skończy się ${n} dni przed wykupem',
+		many: 'Skończy się ${n} dni przed wykupem',
+		other: 'Skończy się ${n} dnia przed wykupem',
+	);
+
+	/// pl: 'za mało'
+	String get tooFew => 'za mało';
+
+	/// pl: 'Otwarte nowe'
+	String get used => 'Otwarte nowe';
+
+	/// pl: '{name}: zapisano nową sztukę'
+	String usedSaved({required Object name}) => '${name}: zapisano nową sztukę';
 }
 
 // Path: medicine.medicines
@@ -1612,6 +1643,21 @@ class Translations$medicine$sheet$pl {
 
 	/// pl: 'Apka nie podpowiada dawkowania. Zawsze według zaleceń lekarza i ulotki.'
 	String get noDosage => 'Apka nie podpowiada dawkowania. Zawsze według zaleceń lekarza i ulotki.';
+
+	/// pl: 'W zapasie'
+	String get stockLabel => 'W zapasie';
+
+	/// pl: 'np. 4'
+	String get stockHint => 'np. 4';
+
+	/// pl: 'Jedna sztuka na dni'
+	String get wearDaysLabel => 'Jedna sztuka na dni';
+
+	/// pl: 'np. 14 dla sensora'
+	String get wearDaysHint => 'np. 14 dla sensora';
+
+	/// pl: 'Wpisz liczbę sztuk albo dni'
+	String get countError => 'Wpisz liczbę sztuk albo dni';
 }
 
 // Path: medicine.purchase
@@ -1653,6 +1699,12 @@ class Translations$medicine$purchase$pl {
 
 	/// pl: 'Najpierw dodaj sprzęt cukrzycowy.'
 	String get noSupplies => 'Najpierw dodaj sprzęt cukrzycowy.';
+
+	/// pl: 'Ile sztuk do zapasu'
+	String get unitsLabel => 'Ile sztuk do zapasu';
+
+	/// pl: 'np. 6 sensorów'
+	String get unitsHint => 'np. 6 sensorów';
 }
 
 // Path: medicine.history
@@ -1663,11 +1715,11 @@ class Translations$medicine$history$pl {
 
 	// Translations
 
-	/// pl: 'Historia wykupów'
-	String get title => 'Historia wykupów';
+	/// pl: 'Historia wykupów i zużycia'
+	String get title => 'Historia wykupów i zużycia';
 
-	/// pl: 'Jeszcze nie ma wykupów.'
-	String get empty => 'Jeszcze nie ma wykupów.';
+	/// pl: 'Jeszcze nie ma wykupów ani zużycia.'
+	String get empty => 'Jeszcze nie ma wykupów ani zużycia.';
 
 	/// pl: '(one) {na {n} dzień} (few) {na {n} dni} (many) {na {n} dni} (other) {na {n} dnia}'
 	String coverage({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
@@ -1676,6 +1728,9 @@ class Translations$medicine$history$pl {
 		many: 'na ${n} dni',
 		other: 'na ${n} dnia',
 	);
+
+	/// pl: 'otwarte nowe'
+	String get used => 'otwarte nowe';
 }
 
 // Path: more.modules
@@ -2700,6 +2755,13 @@ extension on Translations {
 			'medicine.supplies.presets.needles' => 'Igły do penów',
 			'medicine.supplies.presets.infusionSets' => 'Zestawy infuzyjne',
 			'medicine.supplies.presets.patches' => 'Plastry',
+			'medicine.supplies.stock' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} w zapasie', few: '${n} w zapasie', many: '${n} w zapasie', other: '${n} w zapasie', ), 
+			'medicine.supplies.change' => ({required Object when}) => 'wymiana ${when}',
+			'medicine.supplies.changeOverdue' => 'wymiana po terminie',
+			'medicine.supplies.short' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: 'Skończy się ${n} dzień przed wykupem', few: 'Skończy się ${n} dni przed wykupem', many: 'Skończy się ${n} dni przed wykupem', other: 'Skończy się ${n} dnia przed wykupem', ), 
+			'medicine.supplies.tooFew' => 'za mało',
+			'medicine.supplies.used' => 'Otwarte nowe',
+			'medicine.supplies.usedSaved' => ({required Object name}) => '${name}: zapisano nową sztukę',
 			'medicine.medicines.searchHint' => 'Szukaj po nazwie, substancji, notatce',
 			'medicine.medicines.empty' => 'Apteczka jest pusta. Dodaj leki z datą ważności, a apka przypomni, zanim się przeterminują.',
 			'medicine.medicines.noResults' => 'Nic nie pasuje do wyszukiwania.',
@@ -2732,6 +2794,11 @@ extension on Translations {
 			'medicine.sheet.prescriptionLabel' => 'Recepta albo zlecenie ważne do',
 			'medicine.sheet.earliestLabel' => 'Kolejny wykup najwcześniej od',
 			'medicine.sheet.noDosage' => 'Apka nie podpowiada dawkowania. Zawsze według zaleceń lekarza i ulotki.',
+			'medicine.sheet.stockLabel' => 'W zapasie',
+			'medicine.sheet.stockHint' => 'np. 4',
+			'medicine.sheet.wearDaysLabel' => 'Jedna sztuka na dni',
+			'medicine.sheet.wearDaysHint' => 'np. 14 dla sensora',
+			'medicine.sheet.countError' => 'Wpisz liczbę sztuk albo dni',
 			'medicine.purchase.title' => 'Zapisz wykup',
 			'medicine.purchase.itemLabel' => 'Co',
 			'medicine.purchase.dateLabel' => 'Kiedy',
@@ -2741,9 +2808,12 @@ extension on Translations {
 			'medicine.purchase.quantityHint' => 'np. 3 opakowania',
 			'medicine.purchase.saved' => ({required Object day}) => 'Zapisano wykup, następny ${day}',
 			'medicine.purchase.noSupplies' => 'Najpierw dodaj sprzęt cukrzycowy.',
-			'medicine.history.title' => 'Historia wykupów',
-			'medicine.history.empty' => 'Jeszcze nie ma wykupów.',
+			'medicine.purchase.unitsLabel' => 'Ile sztuk do zapasu',
+			'medicine.purchase.unitsHint' => 'np. 6 sensorów',
+			'medicine.history.title' => 'Historia wykupów i zużycia',
+			'medicine.history.empty' => 'Jeszcze nie ma wykupów ani zużycia.',
 			'medicine.history.coverage' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: 'na ${n} dzień', few: 'na ${n} dni', many: 'na ${n} dni', other: 'na ${n} dnia', ), 
+			'medicine.history.used' => 'otwarte nowe',
 			'more.title' => 'Więcej',
 			'more.appearance' => 'Wygląd',
 			'more.themeSystem' => 'Jak system',
@@ -2878,6 +2948,8 @@ extension on Translations {
 			'settlement.reopen' => 'Otwórz ponownie',
 			'settlement.reopenedMessage' => ({required Object month}) => 'Otwarto ponownie: ${month}',
 			'settlement.expensesOf' => ({required Object label, required Object name}) => '${label}: ${name}',
+			_ => null,
+		} ?? switch (path) {
 			'shopping.title' => 'Lista zakupów',
 			'shopping.summary' => ({required Object toBuy, required Object checked}) => '${toBuy} do kupienia · ${checked} odhaczone',
 			'shopping.quickAddHint' => 'Dodaj produkt, np. 2 l mleka',
@@ -2893,8 +2965,6 @@ extension on Translations {
 			'shopping.empty' => 'Lista jest pusta. Dopisz coś powyżej albo dodaj składniki z przepisu.',
 			'shopping.recipes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} przepis', few: '${n} przepisy', many: '${n} przepisów', other: '${n} przepisu', ), 
 			'shopping.itemCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} pozycja', few: '${n} pozycje', many: '${n} pozycji', other: '${n} pozycji', ), 
-			_ => null,
-		} ?? switch (path) {
 			'shopping.sources.manual' => 'ręcznie',
 			'shopping.sources.recipe' => 'przepis',
 			'shopping.sources.cookidoo' => 'Cookidoo',
