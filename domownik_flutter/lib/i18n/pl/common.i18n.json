@@ -22,5 +22,6 @@
     "required": "Uzupełnij to pole",
     "email": "To nie wygląda na adres e-mail",
     "number": "Wpisz liczbę"
-  }
+  },
+  "loadError": "Nie udało się wczytać danych."
 }

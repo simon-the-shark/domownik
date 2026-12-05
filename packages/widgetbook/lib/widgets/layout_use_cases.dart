@@ -19,6 +19,7 @@ Widget buildEmptyStateUseCase(BuildContext context) => EmptyState(
   message: context.knobs.string(label: "message", initialValue: "Dodaj pierwszy przepis"),
   actionLabel: context.knobs.stringOrNull(label: "actionLabel", initialValue: "Dodaj przepis"),
   onAction: () {},
+  icon: AppIcons.cookingPot,
 );
 
 @widgetbook.UseCase(name: "Default", type: AppSegmentedControl)

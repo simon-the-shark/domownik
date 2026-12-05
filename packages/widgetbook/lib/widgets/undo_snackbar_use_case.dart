@@ -10,7 +10,7 @@ Widget buildUndoSnackbarUseCase(BuildContext context) => Padding(
     alignment: Alignment.bottomCenter,
     child: UndoSnackbar(
       message: context.knobs.string(label: "message", initialValue: "Usunięto „Mleko 2 l”"),
-      onUndo: context.knobs.boolean(label: "undo", initialValue: true) ? () {} : null,
+      onUndo: () {},
     ),
   ),
 );

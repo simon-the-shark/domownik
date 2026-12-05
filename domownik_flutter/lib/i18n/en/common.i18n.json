@@ -22,5 +22,6 @@
     "required": "Fill in this field",
     "email": "This doesn't look like an e-mail address",
     "number": "Enter a number"
-  }
+  },
+  "loadError": "Couldn't load the data."
 }

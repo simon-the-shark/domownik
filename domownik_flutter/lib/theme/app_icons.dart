@@ -41,6 +41,12 @@ abstract class AppIcons {
   static const user = IconData(0xe4c2, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const bell = IconData(0xe0ce, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const pencilSimple = IconData(0xe3b4, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
+  static const dotsSixVertical = IconData(
+    0xeae2,
+    fontFamily: _regular,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
   static const star = IconData(0xe46a, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const timer = IconData(0xe492, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const chefHat = IconData(0xed8e, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);

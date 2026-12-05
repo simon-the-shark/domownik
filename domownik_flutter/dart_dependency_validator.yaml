@@ -37,8 +37,6 @@ ignore:
   - flutter_native_splash
   - solvro_config
   - total_lints
-  # Imported only by slang's generated lib/i18n/*.g.dart; version comes with slang.
-  - intl
   # Dev dependency that only caps the version for reactive_forms_generator (AGENTS.md → Toolchain notes).
   - analyzer
   # Approved stack, installed up front for the features to come. Remove a package from this list once lib/ or

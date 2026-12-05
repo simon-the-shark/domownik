@@ -66,3 +66,12 @@ class HouseholdActions extends _$HouseholdActions {
     return ref.read(serverpodClientProvider).household.createInvite(space);
   }
 }
+
+/// The signed-in person's [Member] id (who added, checked or paid), or null before onboarding.
+/// Reads the database directly for the same reason as [writeInHousehold].
+Future<UuidValue?> myMemberId(Ref ref, OfflineSyncDatabaseSession session, {required Transaction transaction}) async {
+  final userId = ref.read(authProvider)?.authUserId;
+  if (userId == null) return null;
+  final member = await Member.db.findFirstRow(session, where: (t) => t.userId.equals(userId), transaction: transaction);
+  return member?.id;
+}

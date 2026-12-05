@@ -1,5 +1,5 @@
-// Used by the features (HANDOFF steps 5+). Remove this line once something imports it.
-// ignore_for_file: unused-files, unused-code
+// PersonAvatarPair and PersonDot are for expenses/settlement (HANDOFF steps 5+). Remove this line once they're used.
+// ignore_for_file: unused-code
 import "package:flutter/widgets.dart";
 
 import "../config/spacing_config.dart";

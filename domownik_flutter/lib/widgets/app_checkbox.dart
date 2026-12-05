@@ -1,5 +1,3 @@
-// Used by the features (HANDOFF steps 5+). Remove this line once something imports it.
-// ignore_for_file: unused-files, unused-code
 import "package:flutter/widgets.dart";
 import "package:flutter_animate/flutter_animate.dart";
 
@@ -15,7 +13,7 @@ class AppCheckbox extends StatelessWidget {
   const AppCheckbox({required this.value, required this.onChanged, required this.semanticLabel, super.key});
 
   final bool value;
-  final ValueChanged<bool>? onChanged;
+  final ValueChanged<bool> onChanged;
   final String semanticLabel;
 
   static const _boxSize = AppSizes.avatar - AppSpacing.xs;
@@ -31,7 +29,7 @@ class AppCheckbox extends StatelessWidget {
     return Semantics(
       checked: value,
       child: Pressable(
-        onTap: onChanged == null ? null : () => onChanged(!value),
+        onTap: () => onChanged(!value),
         shape: AppShapes.rounded(AppRadius.xs),
         semanticLabel: semanticLabel,
         button: false,

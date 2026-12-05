@@ -155,6 +155,9 @@ class Translations$common$pl {
 	String get back => 'Wstecz';
 
 	late final Translations$common$validation$pl validation = Translations$common$validation$pl.internal(_root);
+
+	/// pl: 'Nie udało się wczytać danych.'
+	String get loadError => 'Nie udało się wczytać danych.';
 }
 
 // Path: expenses
@@ -264,6 +267,68 @@ class Translations$shopping$pl {
 
 	/// pl: 'Lista zakupów'
 	String get title => 'Lista zakupów';
+
+	/// pl: '{toBuy} do kupienia · {checked} odhaczone'
+	String summary({required Object toBuy, required Object checked}) => '${toBuy} do kupienia · ${checked} odhaczone';
+
+	/// pl: 'Dodaj produkt, np. 2 l mleka'
+	String get quickAddHint => 'Dodaj produkt, np. 2 l mleka';
+
+	/// pl: 'Dodaj produkt'
+	String get quickAddLabel => 'Dodaj produkt';
+
+	/// pl: 'Kolejność działów jak na Waszej trasie'
+	String get storeOrderHint => 'Kolejność działów jak na Waszej trasie';
+
+	/// pl: 'Dodaj sklep'
+	String get noStore => 'Dodaj sklep';
+
+	/// pl: 'Ustaw kolejność działów jak na Waszej trasie'
+	String get noStoreHint => 'Ustaw kolejność działów jak na Waszej trasie';
+
+	/// pl: 'Odhaczone'
+	String get checkedSection => 'Odhaczone';
+
+	/// pl: 'odhaczył(a) {name}'
+	String checkedBy({required Object name}) => 'odhaczył(a) ${name}';
+
+	/// pl: 'Dodaj paragon'
+	String get addReceipt => 'Dodaj paragon';
+
+	/// pl: 'Wyczyść odhaczone'
+	String get clearChecked => 'Wyczyść odhaczone';
+
+	/// pl: '(one) {Usunięto {n} produkt} (few) {Usunięto {n} produkty} (many) {Usunięto {n} produktów} (other) {Usunięto {n} produktu}'
+	String cleared({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		one: 'Usunięto ${n} produkt',
+		few: 'Usunięto ${n} produkty',
+		many: 'Usunięto ${n} produktów',
+		other: 'Usunięto ${n} produktu',
+	);
+
+	/// pl: 'Lista jest pusta. Dopisz coś powyżej albo dodaj składniki z przepisu.'
+	String get empty => 'Lista jest pusta. Dopisz coś powyżej albo dodaj składniki z przepisu.';
+
+	/// pl: '(one) {{n} przepis} (few) {{n} przepisy} (many) {{n} przepisów} (other) {{n} przepisu}'
+	String recipes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		one: '${n} przepis',
+		few: '${n} przepisy',
+		many: '${n} przepisów',
+		other: '${n} przepisu',
+	);
+
+	/// pl: '(one) {{n} pozycja} (few) {{n} pozycje} (many) {{n} pozycji} (other) {{n} pozycji}'
+	String itemCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		one: '${n} pozycja',
+		few: '${n} pozycje',
+		many: '${n} pozycji',
+		other: '${n} pozycji',
+	);
+
+	late final Translations$shopping$sources$pl sources = Translations$shopping$sources$pl.internal(_root);
+	late final Translations$shopping$sections$pl sections = Translations$shopping$sections$pl.internal(_root);
+	late final Translations$shopping$stores$pl stores = Translations$shopping$stores$pl.internal(_root);
+	late final Translations$shopping$item$pl item = Translations$shopping$item$pl.internal(_root);
 }
 
 // Path: today
@@ -455,6 +520,129 @@ class Translations$onboarding$ratio$pl {
 	String get hint => 'Wyjątki dla kategorii i pojedynczych wydatków ustawisz przy wydatkach.';
 }
 
+// Path: shopping.sources
+class Translations$shopping$sources$pl {
+	Translations$shopping$sources$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'ręcznie'
+	String get manual => 'ręcznie';
+
+	/// pl: 'przepis'
+	String get recipe => 'przepis';
+
+	/// pl: 'Cookidoo'
+	String get cookidoo => 'Cookidoo';
+
+	/// pl: 'apteczka'
+	String get medicine => 'apteczka';
+}
+
+// Path: shopping.sections
+class Translations$shopping$sections$pl {
+	Translations$shopping$sections$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Warzywa i owoce'
+	String get vegetables => 'Warzywa i owoce';
+
+	/// pl: 'Pieczywo'
+	String get bakery => 'Pieczywo';
+
+	/// pl: 'Nabiał'
+	String get dairy => 'Nabiał';
+
+	/// pl: 'Mięso i ryby'
+	String get meat => 'Mięso i ryby';
+
+	/// pl: 'Produkty suche'
+	String get dry => 'Produkty suche';
+
+	/// pl: 'Mrożonki'
+	String get frozen => 'Mrożonki';
+
+	/// pl: 'Napoje'
+	String get drinks => 'Napoje';
+
+	/// pl: 'Słodycze i przekąski'
+	String get sweets => 'Słodycze i przekąski';
+
+	/// pl: 'Chemia'
+	String get household => 'Chemia';
+
+	/// pl: 'Kosmetyki'
+	String get cosmetics => 'Kosmetyki';
+
+	/// pl: 'Apteka'
+	String get pharmacy => 'Apteka';
+
+	/// pl: 'Inne'
+	String get other => 'Inne';
+}
+
+// Path: shopping.stores
+class Translations$shopping$stores$pl {
+	Translations$shopping$stores$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Sklepy'
+	String get title => 'Sklepy';
+
+	/// pl: 'Nowy sklep'
+	String get newStore => 'Nowy sklep';
+
+	/// pl: 'Nazwa sklepu'
+	String get nameLabel => 'Nazwa sklepu';
+
+	/// pl: 'np. Biedronka, Kromera'
+	String get nameHint => 'np. Biedronka, Kromera';
+
+	/// pl: 'Kolejność działów'
+	String get orderTitle => 'Kolejność działów';
+
+	/// pl: 'Przeciągnij działy w kolejności, w jakiej je mijacie.'
+	String get orderHint => 'Przeciągnij działy w kolejności, w jakiej je mijacie.';
+
+	/// pl: 'Usuń sklep'
+	String get deleteStore => 'Usuń sklep';
+}
+
+// Path: shopping.item
+class Translations$shopping$item$pl {
+	Translations$shopping$item$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Produkt'
+	String get title => 'Produkt';
+
+	/// pl: 'Nazwa'
+	String get nameLabel => 'Nazwa';
+
+	/// pl: 'Ilość'
+	String get quantityLabel => 'Ilość';
+
+	/// pl: 'Jednostka'
+	String get unitLabel => 'Jednostka';
+
+	/// pl: 'Dział'
+	String get sectionLabel => 'Dział';
+
+	/// pl: 'Dodał(a) {name}'
+	String addedBy({required Object name}) => 'Dodał(a) ${name}';
+}
+
 /// The flat map containing all translations for locale <pl>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -496,6 +684,7 @@ extension on Translations {
 			'common.validation.required' => 'Uzupełnij to pole',
 			'common.validation.email' => 'To nie wygląda na adres e-mail',
 			'common.validation.number' => 'Wpisz liczbę',
+			'common.loadError' => 'Nie udało się wczytać danych.',
 			'expenses.title' => 'Wydatki',
 			'more.title' => 'Więcej',
 			'more.appearance' => 'Wygląd',
@@ -545,6 +734,49 @@ extension on Translations {
 			'onboarding.ratio.subtitle' => 'Pierwsza liczba to Twój udział. Zmienisz to później od wybranego miesiąca.',
 			'onboarding.ratio.hint' => 'Wyjątki dla kategorii i pojedynczych wydatków ustawisz przy wydatkach.',
 			'shopping.title' => 'Lista zakupów',
+			'shopping.summary' => ({required Object toBuy, required Object checked}) => '${toBuy} do kupienia · ${checked} odhaczone',
+			'shopping.quickAddHint' => 'Dodaj produkt, np. 2 l mleka',
+			'shopping.quickAddLabel' => 'Dodaj produkt',
+			'shopping.storeOrderHint' => 'Kolejność działów jak na Waszej trasie',
+			'shopping.noStore' => 'Dodaj sklep',
+			'shopping.noStoreHint' => 'Ustaw kolejność działów jak na Waszej trasie',
+			'shopping.checkedSection' => 'Odhaczone',
+			'shopping.checkedBy' => ({required Object name}) => 'odhaczył(a) ${name}',
+			'shopping.addReceipt' => 'Dodaj paragon',
+			'shopping.clearChecked' => 'Wyczyść odhaczone',
+			'shopping.cleared' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: 'Usunięto ${n} produkt', few: 'Usunięto ${n} produkty', many: 'Usunięto ${n} produktów', other: 'Usunięto ${n} produktu', ), 
+			'shopping.empty' => 'Lista jest pusta. Dopisz coś powyżej albo dodaj składniki z przepisu.',
+			'shopping.recipes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} przepis', few: '${n} przepisy', many: '${n} przepisów', other: '${n} przepisu', ), 
+			'shopping.itemCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} pozycja', few: '${n} pozycje', many: '${n} pozycji', other: '${n} pozycji', ), 
+			'shopping.sources.manual' => 'ręcznie',
+			'shopping.sources.recipe' => 'przepis',
+			'shopping.sources.cookidoo' => 'Cookidoo',
+			'shopping.sources.medicine' => 'apteczka',
+			'shopping.sections.vegetables' => 'Warzywa i owoce',
+			'shopping.sections.bakery' => 'Pieczywo',
+			'shopping.sections.dairy' => 'Nabiał',
+			'shopping.sections.meat' => 'Mięso i ryby',
+			'shopping.sections.dry' => 'Produkty suche',
+			'shopping.sections.frozen' => 'Mrożonki',
+			'shopping.sections.drinks' => 'Napoje',
+			'shopping.sections.sweets' => 'Słodycze i przekąski',
+			'shopping.sections.household' => 'Chemia',
+			'shopping.sections.cosmetics' => 'Kosmetyki',
+			'shopping.sections.pharmacy' => 'Apteka',
+			'shopping.sections.other' => 'Inne',
+			'shopping.stores.title' => 'Sklepy',
+			'shopping.stores.newStore' => 'Nowy sklep',
+			'shopping.stores.nameLabel' => 'Nazwa sklepu',
+			'shopping.stores.nameHint' => 'np. Biedronka, Kromera',
+			'shopping.stores.orderTitle' => 'Kolejność działów',
+			'shopping.stores.orderHint' => 'Przeciągnij działy w kolejności, w jakiej je mijacie.',
+			'shopping.stores.deleteStore' => 'Usuń sklep',
+			'shopping.item.title' => 'Produkt',
+			'shopping.item.nameLabel' => 'Nazwa',
+			'shopping.item.quantityLabel' => 'Ilość',
+			'shopping.item.unitLabel' => 'Jednostka',
+			'shopping.item.sectionLabel' => 'Dział',
+			'shopping.item.addedBy' => ({required Object name}) => 'Dodał(a) ${name}',
 			'today.title' => 'Dziś',
 			_ => null,
 		};

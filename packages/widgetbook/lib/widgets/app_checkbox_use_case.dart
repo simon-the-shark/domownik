@@ -8,6 +8,6 @@ Widget buildAppCheckboxUseCase(BuildContext context) => Center(
   child: AppCheckbox(
     value: context.knobs.boolean(label: "value"),
     semanticLabel: context.knobs.string(label: "semanticLabel", initialValue: "Mleko"),
-    onChanged: context.knobs.boolean(label: "enabled", initialValue: true) ? (_) {} : null,
+    onChanged: (_) {},
   ),
 );

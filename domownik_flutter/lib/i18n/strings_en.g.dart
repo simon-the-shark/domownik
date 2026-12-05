@@ -101,6 +101,7 @@ class _Translations$common$en extends Translations$common$pl {
 	@override String get camera => 'Camera';
 	@override String get back => 'Back';
 	@override late final _Translations$common$validation$en validation = _Translations$common$validation$en._(_root);
+	@override String get loadError => 'Couldn\'t load the data.';
 }
 
 // Path: expenses
@@ -165,6 +166,33 @@ class _Translations$shopping$en extends Translations$shopping$pl {
 
 	// Translations
 	@override String get title => 'Shopping list';
+	@override String summary({required Object toBuy, required Object checked}) => '${toBuy} to buy · ${checked} checked';
+	@override String get quickAddHint => 'Add an item, e.g. 2 l milk';
+	@override String get quickAddLabel => 'Add an item';
+	@override String get storeOrderHint => 'Sections in the order of your route';
+	@override String get noStore => 'Add a store';
+	@override String get noStoreHint => 'Set the sections in the order of your route';
+	@override String get checkedSection => 'Checked';
+	@override String checkedBy({required Object name}) => 'checked by ${name}';
+	@override String get addReceipt => 'Add receipt';
+	@override String get clearChecked => 'Clear checked';
+	@override String cleared({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Removed ${n} item',
+		other: 'Removed ${n} items',
+	);
+	@override String get empty => 'The list is empty. Add something above or add ingredients from a recipe.';
+	@override String recipes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} recipe',
+		other: '${n} recipes',
+	);
+	@override String itemCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} item',
+		other: '${n} items',
+	);
+	@override late final _Translations$shopping$sources$en sources = _Translations$shopping$sources$en._(_root);
+	@override late final _Translations$shopping$sections$en sections = _Translations$shopping$sections$en._(_root);
+	@override late final _Translations$shopping$stores$en stores = _Translations$shopping$stores$en._(_root);
+	@override late final _Translations$shopping$item$en item = _Translations$shopping$item$en._(_root);
 }
 
 // Path: today
@@ -284,6 +312,71 @@ class _Translations$onboarding$ratio$en extends Translations$onboarding$ratio$pl
 	@override String get hint => 'Category and single-expense exceptions are set with the expenses.';
 }
 
+// Path: shopping.sources
+class _Translations$shopping$sources$en extends Translations$shopping$sources$pl {
+	_Translations$shopping$sources$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get manual => 'by hand';
+	@override String get recipe => 'recipe';
+	@override String get cookidoo => 'Cookidoo';
+	@override String get medicine => 'medicine';
+}
+
+// Path: shopping.sections
+class _Translations$shopping$sections$en extends Translations$shopping$sections$pl {
+	_Translations$shopping$sections$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get vegetables => 'Fruit & vegetables';
+	@override String get bakery => 'Bakery';
+	@override String get dairy => 'Dairy';
+	@override String get meat => 'Meat & fish';
+	@override String get dry => 'Dry goods';
+	@override String get frozen => 'Frozen';
+	@override String get drinks => 'Drinks';
+	@override String get sweets => 'Sweets & snacks';
+	@override String get household => 'Household';
+	@override String get cosmetics => 'Toiletries';
+	@override String get pharmacy => 'Pharmacy';
+	@override String get other => 'Other';
+}
+
+// Path: shopping.stores
+class _Translations$shopping$stores$en extends Translations$shopping$stores$pl {
+	_Translations$shopping$stores$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Stores';
+	@override String get newStore => 'New store';
+	@override String get nameLabel => 'Store name';
+	@override String get nameHint => 'e.g. Tesco, High Street';
+	@override String get orderTitle => 'Section order';
+	@override String get orderHint => 'Drag the sections into the order you pass them.';
+	@override String get deleteStore => 'Delete store';
+}
+
+// Path: shopping.item
+class _Translations$shopping$item$en extends Translations$shopping$item$pl {
+	_Translations$shopping$item$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Item';
+	@override String get nameLabel => 'Name';
+	@override String get quantityLabel => 'Quantity';
+	@override String get unitLabel => 'Unit';
+	@override String get sectionLabel => 'Section';
+	@override String addedBy({required Object name}) => 'Added by ${name}';
+}
+
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -325,6 +418,7 @@ extension on TranslationsEn {
 			'common.validation.required' => 'Fill in this field',
 			'common.validation.email' => 'This doesn\'t look like an e-mail address',
 			'common.validation.number' => 'Enter a number',
+			'common.loadError' => 'Couldn\'t load the data.',
 			'expenses.title' => 'Expenses',
 			'more.title' => 'More',
 			'more.appearance' => 'Appearance',
@@ -374,6 +468,49 @@ extension on TranslationsEn {
 			'onboarding.ratio.subtitle' => 'The first number is your share. You can change it later from a chosen month.',
 			'onboarding.ratio.hint' => 'Category and single-expense exceptions are set with the expenses.',
 			'shopping.title' => 'Shopping list',
+			'shopping.summary' => ({required Object toBuy, required Object checked}) => '${toBuy} to buy · ${checked} checked',
+			'shopping.quickAddHint' => 'Add an item, e.g. 2 l milk',
+			'shopping.quickAddLabel' => 'Add an item',
+			'shopping.storeOrderHint' => 'Sections in the order of your route',
+			'shopping.noStore' => 'Add a store',
+			'shopping.noStoreHint' => 'Set the sections in the order of your route',
+			'shopping.checkedSection' => 'Checked',
+			'shopping.checkedBy' => ({required Object name}) => 'checked by ${name}',
+			'shopping.addReceipt' => 'Add receipt',
+			'shopping.clearChecked' => 'Clear checked',
+			'shopping.cleared' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Removed ${n} item', other: 'Removed ${n} items', ), 
+			'shopping.empty' => 'The list is empty. Add something above or add ingredients from a recipe.',
+			'shopping.recipes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} recipe', other: '${n} recipes', ), 
+			'shopping.itemCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} item', other: '${n} items', ), 
+			'shopping.sources.manual' => 'by hand',
+			'shopping.sources.recipe' => 'recipe',
+			'shopping.sources.cookidoo' => 'Cookidoo',
+			'shopping.sources.medicine' => 'medicine',
+			'shopping.sections.vegetables' => 'Fruit & vegetables',
+			'shopping.sections.bakery' => 'Bakery',
+			'shopping.sections.dairy' => 'Dairy',
+			'shopping.sections.meat' => 'Meat & fish',
+			'shopping.sections.dry' => 'Dry goods',
+			'shopping.sections.frozen' => 'Frozen',
+			'shopping.sections.drinks' => 'Drinks',
+			'shopping.sections.sweets' => 'Sweets & snacks',
+			'shopping.sections.household' => 'Household',
+			'shopping.sections.cosmetics' => 'Toiletries',
+			'shopping.sections.pharmacy' => 'Pharmacy',
+			'shopping.sections.other' => 'Other',
+			'shopping.stores.title' => 'Stores',
+			'shopping.stores.newStore' => 'New store',
+			'shopping.stores.nameLabel' => 'Store name',
+			'shopping.stores.nameHint' => 'e.g. Tesco, High Street',
+			'shopping.stores.orderTitle' => 'Section order',
+			'shopping.stores.orderHint' => 'Drag the sections into the order you pass them.',
+			'shopping.stores.deleteStore' => 'Delete store',
+			'shopping.item.title' => 'Item',
+			'shopping.item.nameLabel' => 'Name',
+			'shopping.item.quantityLabel' => 'Quantity',
+			'shopping.item.unitLabel' => 'Unit',
+			'shopping.item.sectionLabel' => 'Section',
+			'shopping.item.addedBy' => ({required Object name}) => 'Added by ${name}',
 			'today.title' => 'Today',
 			_ => null,
 		};

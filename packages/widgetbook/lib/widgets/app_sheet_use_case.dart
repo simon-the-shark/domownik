@@ -7,7 +7,7 @@ import "package:widgetbook_annotation/widgetbook_annotation.dart" as widgetbook;
 Widget buildAppSheetUseCase(BuildContext context) => Align(
   alignment: Alignment.bottomCenter,
   child: AppSheet(
-    title: context.knobs.stringOrNull(label: "title", initialValue: "Nowa pozycja"),
+    title: context.knobs.string(label: "title", initialValue: "Nowa pozycja"),
     child: Text(context.knobs.string(label: "body", initialValue: "Treść arkusza")),
   ),
 );

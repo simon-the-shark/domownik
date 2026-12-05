@@ -39,6 +39,8 @@ dependencies:
   # i18n
   slang: ^4.19.3
   slang_flutter: ^4.19.0
+  # Number and date formatting (amounts as „1 234,56 zł”).
+  intl: ^0.20.2
 
   # Models
   freezed_annotation: ^3.1.0
