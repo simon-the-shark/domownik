@@ -17,6 +17,7 @@ One name per domain entity across models, providers, folders, routes and commit 
 | `inbox` | Do przejrzenia | E-mail Domownika | `/inbox` |
 | `settlement` | Rozliczenie | Rozliczenie miesiąca | `/settlement/:month` |
 | `reports` | Raport miesiąca, Statystyki | Raporty | `/reports/…` |
+| `auth` | Logowanie | Zasady ogólne: logowanie | `/sign-in` |
 | `onboarding` | Onboarding | Onboarding w 5 krokach | `/onboarding` |
 | `settings` | Ustawienia | Ustawienia | `/settings` |
 | `more` | Więcej | Menu zakładki „Więcej”: przepisy, apteczka, sejf, rozliczenie, ustawienia | `/more` |
@@ -26,7 +27,8 @@ One name per domain entity across models, providers, folders, routes and commit 
 | Entity (model) | pl | Notes |
 | --- | --- | --- |
 | `Household` | Gospodarstwo | Two members; every synced record belongs to one. Shared offline-sync space. |
-| `Member` | Domownik / osoba | Person A (founder, `person-a`) and person B (`person-b`). |
+| `Member` | Domownik / osoba | Person A (founder, `person-a`) and person B (`person-b`); `MemberSlot` a/b. |
+| `HouseholdInvite` | Zaproszenie | Server only: 6-character code → household space, valid 7 days. |
 | `Recipe`, `Ingredient`, `RecipeStep` | Przepis, składnik, krok | `CookLog` = "kiedy robione", `RecipeRating` per member. |
 | `ShoppingItem` | Pozycja na liście | `source`: manual / recipe / cookidoo / medicine. |
 | `Store`, `StoreSection` | Sklep, dział | Store profile = ordered sections. |

@@ -287,6 +287,28 @@ class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
       }, authenticated: false);
 }
 
+/// Household membership: the shared offline-sync space and invitations for the second person.
+/// The data itself (Household, Member, everything else) is written by the clients into that space and synced.
+/// {@category Endpoint}
+class EndpointHousehold extends _isc.EndpointRef {
+  EndpointHousehold(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'household';
+
+  /// Creates the shared space of a new household for the signed-in user and returns its id.
+  _ida.Future<_isc.UuidValue> createSpace() =>
+      caller.callServerEndpoint<_isc.UuidValue>('household', 'createSpace', {});
+
+  /// Creates an invitation code for [spaceUuid]. Only a member of the space can invite.
+  _ida.Future<String> createInvite(_isc.UuidValue spaceUuid) =>
+      caller.callServerEndpoint<String>('household', 'createInvite', {'spaceUuid': spaceUuid});
+
+  /// Joins the household of [code] with read-write access and returns its space id.
+  _ida.Future<_isc.UuidValue> joinWithCode(String code) =>
+      caller.callServerEndpoint<_isc.UuidValue>('household', 'joinWithCode', {'code': code});
+}
+
 class Modules {
   Modules(Client client) {
     serverpod_auth_idp = _iaic.Caller(client);
@@ -324,6 +346,7 @@ class Client extends _isc.ServerpodClientShared {
        ) {
     emailIdp = EndpointEmailIdp(this);
     jwtRefresh = EndpointJwtRefresh(this);
+    household = EndpointHousehold(this);
     modules = Modules(this);
   }
 
@@ -331,10 +354,16 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointJwtRefresh jwtRefresh;
 
+  late final EndpointHousehold household;
+
   late final Modules modules;
 
   @override
-  Map<String, _isc.EndpointRef> get endpointRefLookup => {'emailIdp': emailIdp, 'jwtRefresh': jwtRefresh};
+  Map<String, _isc.EndpointRef> get endpointRefLookup => {
+    'emailIdp': emailIdp,
+    'jwtRefresh': jwtRefresh,
+    'household': household,
+  };
 
   @override
   Map<String, _isc.ModuleEndpointCaller> get moduleLookup => {

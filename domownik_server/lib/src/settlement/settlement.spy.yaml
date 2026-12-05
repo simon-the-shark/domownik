@@ -1,0 +1,10 @@
+### A closed month. balanceA > 0: B transfers balanceA to A; < 0: A transfers to B.
+class: Settlement
+table: settlement
+database: sync
+fields:
+  month: String
+  balanceA: int
+  ratioA: int
+  closedAt: DateTime
+  transferredAt: DateTime?

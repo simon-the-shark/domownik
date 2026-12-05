@@ -1,0 +1,10 @@
+class: RecipeStep
+table: recipe_step
+database: sync
+fields:
+  recipeId: UuidValue
+  text: String
+  position: int
+indexes:
+  recipe_step_recipe_idx:
+    fields: recipeId

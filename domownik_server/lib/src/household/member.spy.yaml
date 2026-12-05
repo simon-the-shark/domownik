@@ -1,0 +1,12 @@
+### A person in the household. A founded it (cobalt), B joined from an invitation (mustard).
+class: Member
+table: member
+database: sync
+fields:
+  userId: UuidValue
+  name: String
+  slot: MemberSlot
+  joinedAt: DateTime
+indexes:
+  member_user_idx:
+    fields: userId

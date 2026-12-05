@@ -1,0 +1,14 @@
+### A change requested on the other person's list; the owner accepts or rejects it.
+class: TaskSuggestion
+table: task_suggestion
+database: sync
+fields:
+  taskId: UuidValue
+  kind: TaskSuggestionKind
+  requestedBy: UuidValue
+  createdAt: DateTime
+  resolvedAt: DateTime?
+  accepted: bool?
+indexes:
+  task_suggestion_task_idx:
+    fields: taskId

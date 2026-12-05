@@ -1,0 +1,14 @@
+class: Ingredient
+table: ingredient
+database: sync
+fields:
+  recipeId: UuidValue
+  name: String
+  quantity: double?
+  unit: String?
+  ### Optional group inside the recipe ("sos", "ciasto").
+  section: String?
+  position: int
+indexes:
+  ingredient_recipe_idx:
+    fields: recipeId

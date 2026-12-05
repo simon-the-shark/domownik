@@ -1,0 +1,19 @@
+### Rent, utilities, subscriptions: an expense created every month on dayOfMonth.
+class: RecurringCharge
+table: recurring_charge
+database: sync
+fields:
+  title: String
+  amount: int
+  dayOfMonth: int
+  category: ExpenseCategory
+  payerId: UuidValue?
+  split: SplitKind
+  ### Person A's share in basis points for SplitKind.custom.
+  customRatioA: int?
+  ### The amount changes every month (electricity): ask for the real one.
+  variable: bool
+  active: bool
+  ### Last month (YYYY-MM) for which an expense was created.
+  lastCreatedMonth: String?
+  createdAt: DateTime

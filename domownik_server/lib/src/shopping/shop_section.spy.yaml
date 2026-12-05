@@ -1,0 +1,15 @@
+enum: ShopSection
+serialized: byName
+values:
+  - vegetables
+  - bakery
+  - dairy
+  - meat
+  - dry
+  - frozen
+  - drinks
+  - sweets
+  - household
+  - cosmetics
+  - pharmacy
+  - other

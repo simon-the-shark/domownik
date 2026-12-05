@@ -1,0 +1,13 @@
+### A purchase of a diabetes supply and how long it lasts.
+class: MedicinePurchase
+table: medicine_purchase
+database: sync
+fields:
+  medicineId: UuidValue
+  purchasedOn: DateTime
+  quantity: String?
+  coverageDays: int
+  purchasedBy: UuidValue?
+indexes:
+  medicine_purchase_medicine_idx:
+    fields: medicineId

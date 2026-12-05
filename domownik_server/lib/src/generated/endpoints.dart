@@ -17,6 +17,7 @@ import 'package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart
 
 import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
+import '../household/household_endpoint.dart' as _ibrq9pgn;
 
 class Endpoints extends _is.EndpointDispatch {
   @override
@@ -32,6 +33,7 @@ class Endpoints extends _is.EndpointDispatch {
     var endpoints = <String, _is.Endpoint>{
       'emailIdp': _iuc1hd5t.EmailIdpEndpoint()..initialize(server, 'emailIdp', null),
       'jwtRefresh': _inwq3ztq.JwtRefreshEndpoint()..initialize(server, 'jwtRefresh', null),
+      'household': _ibrq9pgn.HouseholdEndpoint()..initialize(server, 'household', null),
     };
     connectors['emailIdp'] = _is.EndpointConnector(
       name: 'emailIdp',
@@ -223,6 +225,36 @@ class Endpoints extends _is.EndpointDispatch {
                 session,
                 refreshToken: params['refreshToken'],
               ),
+        ),
+      },
+    );
+    connectors['household'] = _is.EndpointConnector(
+      name: 'household',
+      endpoint: endpoints['household']!,
+      methodConnectors: {
+        'createSpace': _is.MethodConnector(
+          name: 'createSpace',
+          params: {},
+          call: (_is.Session session, Map<String, dynamic> params) async =>
+              (endpoints['household'] as _ibrq9pgn.HouseholdEndpoint).createSpace(session),
+        ),
+        'createInvite': _is.MethodConnector(
+          name: 'createInvite',
+          params: {
+            'spaceUuid': _is.ParameterDescription(
+              name: 'spaceUuid',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call: (_is.Session session, Map<String, dynamic> params) async =>
+              (endpoints['household'] as _ibrq9pgn.HouseholdEndpoint).createInvite(session, params['spaceUuid']),
+        ),
+        'joinWithCode': _is.MethodConnector(
+          name: 'joinWithCode',
+          params: {'code': _is.ParameterDescription(name: 'code', type: _is.getType<String>(), nullable: false)},
+          call: (_is.Session session, Map<String, dynamic> params) async =>
+              (endpoints['household'] as _ibrq9pgn.HouseholdEndpoint).joinWithCode(session, params['code']),
         ),
       },
     );

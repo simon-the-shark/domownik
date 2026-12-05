@@ -1,0 +1,14 @@
+### A task on one of the three lists: a member's own (ownerId) or the shared one (ownerId null).
+class: Task
+table: task
+database: sync
+fields:
+  title: String
+  notes: String?
+  ownerId: UuidValue?
+  dueOn: DateTime?
+  repeat: TaskRepeat
+  createdBy: UuidValue?
+  doneAt: DateTime?
+  doneBy: UuidValue?
+  createdAt: DateTime

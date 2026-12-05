@@ -1,0 +1,10 @@
+enum: SplitKind
+serialized: byName
+values:
+  ### Shared by the household ratio.
+  - household
+  ### Personal expense of person A / B.
+  - onlyA
+  - onlyB
+  ### Custom split; shareA/shareB hold it.
+  - custom

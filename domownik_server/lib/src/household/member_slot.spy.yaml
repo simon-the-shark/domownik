@@ -1,0 +1,5 @@
+enum: MemberSlot
+serialized: byName
+values:
+  - a
+  - b

@@ -1,0 +1,14 @@
+### Invitation code for the second person. Server only: the code grants access to the household space.
+class: HouseholdInvite
+table: household_invite
+database: server
+fields:
+  code: String
+  spaceUuid: UuidValue
+  createdBy: UuidValue
+  expiresAt: DateTime
+  usedBy: UuidValue?
+indexes:
+  household_invite_code_idx:
+    fields: code
+    unique: true

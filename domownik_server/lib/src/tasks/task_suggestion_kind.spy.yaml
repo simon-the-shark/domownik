@@ -1,0 +1,6 @@
+enum: TaskSuggestionKind
+serialized: byName
+values:
+  - complete
+  - delete
+  - moveToShared

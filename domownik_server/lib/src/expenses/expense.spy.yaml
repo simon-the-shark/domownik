@@ -1,0 +1,25 @@
+### An expense: who paid and how it is split. Amounts in grosze (PLN); shares always add up to amount.
+class: Expense
+table: expense
+database: sync
+fields:
+  title: String
+  store: String?
+  amount: int
+  ### Original amount and currency when not PLN (amount is then converted).
+  originalAmount: int?
+  currency: String
+  category: ExpenseCategory
+  spentOn: DateTime
+  ### Member who paid; null means the joint account (outside the balance).
+  payerId: UuidValue?
+  split: SplitKind
+  shareA: int
+  shareB: int
+  notes: String?
+  recurringChargeId: UuidValue?
+  createdBy: UuidValue?
+  createdAt: DateTime
+indexes:
+  expense_spent_on_idx:
+    fields: spentOn
