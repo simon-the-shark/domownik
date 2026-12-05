@@ -143,6 +143,7 @@ class Translations$calendar$pl {
 
 	late final Translations$calendar$event$pl event = Translations$calendar$event$pl.internal(_root);
 	late final Translations$calendar$tasks$pl tasks = Translations$calendar$tasks$pl.internal(_root);
+	late final Translations$calendar$today$pl today = Translations$calendar$today$pl.internal(_root);
 }
 
 // Path: common
@@ -683,6 +684,12 @@ class Translations$today$pl {
 	String get title => 'Dziś';
 
 	late final Translations$today$modules$pl modules = Translations$today$modules$pl.internal(_root);
+
+	/// pl: '{weekday}, {day}'
+	String date({required Object weekday, required Object day}) => '${weekday}, ${day}';
+
+	late final Translations$today$balance$pl balance = Translations$today$balance$pl.internal(_root);
+	late final Translations$today$sync$pl sync = Translations$today$sync$pl.internal(_root);
 }
 
 // Path: calendar.event
@@ -804,6 +811,27 @@ class Translations$calendar$tasks$pl {
 		'soboty',
 		'niedzieli',
 	];
+}
+
+// Path: calendar.today
+class Translations$calendar$today$pl {
+	Translations$calendar$today$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'W kalendarzu'
+	String get title => 'W kalendarzu';
+
+	/// pl: 'Tydzień'
+	String get week => 'Tydzień';
+
+	/// pl: 'Zadania na dziś'
+	String get tasksTitle => 'Zadania na dziś';
+
+	/// pl: '{done} z {all}'
+	String tasksCount({required Object done, required Object all}) => '${done} z ${all}';
 }
 
 // Path: common.tabs
@@ -2068,9 +2096,6 @@ class Translations$today$modules$pl {
 	/// pl: 'Leki i sprzęt cukrzycowy'
 	String get medicineEmpty => 'Leki i sprzęt cukrzycowy';
 
-	/// pl: '{name}: wykup {when}'
-	String medicineNext({required Object name, required Object when}) => '${name}: wykup ${when}';
-
 	/// pl: '(one) {{n} przeterminowany} (few) {{n} przeterminowane} (many) {{n} przeterminowanych} (other) {{n} przeterminowanego}'
 	String medicineExpired({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
 		one: '${n} przeterminowany',
@@ -2078,6 +2103,70 @@ class Translations$today$modules$pl {
 		many: '${n} przeterminowanych',
 		other: '${n} przeterminowanego',
 	);
+
+	/// pl: 'wykup {when}'
+	String medicinePurchase({required Object when}) => 'wykup ${when}';
+
+	/// pl: 'Lista zakupów'
+	String get shopping => 'Lista zakupów';
+
+	/// pl: 'Lista jest pusta'
+	String get shoppingEmpty => 'Lista jest pusta';
+
+	/// pl: '(one) {{n} pozycja} (few) {{n} pozycje} (many) {{n} pozycji} (other) {{n} pozycji}'
+	String shoppingCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		one: '${n} pozycja',
+		few: '${n} pozycje',
+		many: '${n} pozycji',
+		other: '${n} pozycji',
+	);
+}
+
+// Path: today.balance
+class Translations$today$balance$pl {
+	Translations$today$balance$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Jesteście rozliczeni'
+	String get settled => 'Jesteście rozliczeni';
+
+	/// pl: '{name} oddaje Ci'
+	String owesYou({required Object name}) => '${name} oddaje Ci';
+
+	/// pl: 'Oddajesz: {name}'
+	String youOwe({required Object name}) => 'Oddajesz: ${name}';
+
+	/// pl: '(one) {{month} do dziś · {n} wydatek} (few) {{month} do dziś · {n} wydatki} (many) {{month} do dziś · {n} wydatków} (other) {{month} do dziś · {n} wydatku}'
+	String monthSoFar({required num n, required Object month}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		one: '${month} do dziś · ${n} wydatek',
+		few: '${month} do dziś · ${n} wydatki',
+		many: '${month} do dziś · ${n} wydatków',
+		other: '${month} do dziś · ${n} wydatku',
+	);
+
+	/// pl: 'Rozpiska'
+	String get open => 'Rozpiska';
+}
+
+// Path: today.sync
+class Translations$today$sync$pl {
+	Translations$today$sync$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'zsynchronizowano'
+	String get synced => 'zsynchronizowano';
+
+	/// pl: 'synchronizuję'
+	String get pending => 'synchronizuję';
+
+	/// pl: 'offline'
+	String get offline => 'offline';
 }
 
 // Path: calendar.tasks.repeat
@@ -2325,6 +2414,10 @@ extension on Translations {
 			'calendar.tasks.weekdaysUntil.4' => 'piątku',
 			'calendar.tasks.weekdaysUntil.5' => 'soboty',
 			'calendar.tasks.weekdaysUntil.6' => 'niedzieli',
+			'calendar.today.title' => 'W kalendarzu',
+			'calendar.today.week' => 'Tydzień',
+			'calendar.today.tasksTitle' => 'Zadania na dziś',
+			'calendar.today.tasksCount' => ({required Object done, required Object all}) => '${done} z ${all}',
 			'common.appName' => 'Domownik',
 			'common.notFound' => 'Nie ma takiej strony',
 			'common.undo' => 'Cofnij',
@@ -2755,12 +2848,12 @@ extension on Translations {
 			'shopping.sections.bakery' => 'Pieczywo',
 			'shopping.sections.dairy' => 'Nabiał',
 			'shopping.sections.meat' => 'Mięso i ryby',
+			_ => null,
+		} ?? switch (path) {
 			'shopping.sections.dry' => 'Produkty suche',
 			'shopping.sections.frozen' => 'Mrożonki',
 			'shopping.sections.drinks' => 'Napoje',
 			'shopping.sections.sweets' => 'Słodycze i przekąski',
-			_ => null,
-		} ?? switch (path) {
 			'shopping.sections.household' => 'Chemia',
 			'shopping.sections.cosmetics' => 'Kosmetyki',
 			'shopping.sections.pharmacy' => 'Apteka',
@@ -2785,8 +2878,20 @@ extension on Translations {
 			'today.modules.deadlinesEmpty' => 'Nic w sejfie',
 			'today.modules.medicine' => 'Apteczka',
 			'today.modules.medicineEmpty' => 'Leki i sprzęt cukrzycowy',
-			'today.modules.medicineNext' => ({required Object name, required Object when}) => '${name}: wykup ${when}',
 			'today.modules.medicineExpired' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} przeterminowany', few: '${n} przeterminowane', many: '${n} przeterminowanych', other: '${n} przeterminowanego', ), 
+			'today.modules.medicinePurchase' => ({required Object when}) => 'wykup ${when}',
+			'today.modules.shopping' => 'Lista zakupów',
+			'today.modules.shoppingEmpty' => 'Lista jest pusta',
+			'today.modules.shoppingCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} pozycja', few: '${n} pozycje', many: '${n} pozycji', other: '${n} pozycji', ), 
+			'today.date' => ({required Object weekday, required Object day}) => '${weekday}, ${day}',
+			'today.balance.settled' => 'Jesteście rozliczeni',
+			'today.balance.owesYou' => ({required Object name}) => '${name} oddaje Ci',
+			'today.balance.youOwe' => ({required Object name}) => 'Oddajesz: ${name}',
+			'today.balance.monthSoFar' => ({required num n, required Object month}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${month} do dziś · ${n} wydatek', few: '${month} do dziś · ${n} wydatki', many: '${month} do dziś · ${n} wydatków', other: '${month} do dziś · ${n} wydatku', ), 
+			'today.balance.open' => 'Rozpiska',
+			'today.sync.synced' => 'zsynchronizowano',
+			'today.sync.pending' => 'synchronizuję',
+			'today.sync.offline' => 'offline',
 			_ => null,
 		};
 	}

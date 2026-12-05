@@ -43,4 +43,4 @@ final class StoreHistoryProvider
   }
 }
 
-String _$storeHistoryHash() => r'639d4646435c071adfa496a3bbde659e280fb68f';
+String _$storeHistoryHash() => r'38f3127a54538e3ff5013fa1526b32bfd6fe13cf';

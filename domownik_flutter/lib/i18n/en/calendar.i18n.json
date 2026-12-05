@@ -78,5 +78,11 @@
       "Saturday",
       "Sunday"
     ]
+  },
+  "today": {
+    "title": "On the calendar",
+    "week": "Week",
+    "tasksTitle": "Today's tasks",
+    "tasksCount": "{done} of {all}"
   }
 }

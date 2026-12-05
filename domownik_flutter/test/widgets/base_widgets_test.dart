@@ -105,14 +105,14 @@ void main() {
       testWidgets("avatars, card, sheet and oczko render", (tester) async {
         await pumpApp(
           tester,
-          const Column(
+          Column(
             children: [
-              PersonAvatar(slot: PersonSlot.b, initial: "O"),
-              PersonAvatarPair(initialA: "S", initialB: "O"),
-              PersonDot(slot: PersonSlot.a),
-              AppCard(child: Text("Karta")),
-              Oczko(size: 40),
-              AppSheet(title: "Tytuł", child: Text("Treść")),
+              const PersonAvatar(slot: PersonSlot.b, initial: "O"),
+              PersonAvatarPair(initialA: "S", initialB: "O", ringColor: AppColors.light.surface),
+              const PersonDot(slot: PersonSlot.a),
+              const AppCard(child: Text("Karta")),
+              const Oczko(size: 40),
+              const AppSheet(title: "Tytuł", child: Text("Treść")),
             ],
           ),
           brightness: brightness,

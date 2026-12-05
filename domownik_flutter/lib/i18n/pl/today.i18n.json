@@ -7,12 +7,38 @@
     "deadlinesEmpty": "Nic w sejfie",
     "medicine": "Apteczka",
     "medicineEmpty": "Leki i sprzęt cukrzycowy",
-    "medicineNext": "{name}: wykup {when}",
     "medicineExpired(param=n)": {
       "one": "{n} przeterminowany",
       "few": "{n} przeterminowane",
       "many": "{n} przeterminowanych",
       "other": "{n} przeterminowanego"
+    },
+    "medicinePurchase": "wykup {when}",
+    "shopping": "Lista zakupów",
+    "shoppingEmpty": "Lista jest pusta",
+    "shoppingCount(param=n)": {
+      "one": "{n} pozycja",
+      "few": "{n} pozycje",
+      "many": "{n} pozycji",
+      "other": "{n} pozycji"
     }
+  },
+  "date": "{weekday}, {day}",
+  "balance": {
+    "settled": "Jesteście rozliczeni",
+    "owesYou": "{name} oddaje Ci",
+    "youOwe": "Oddajesz: {name}",
+    "monthSoFar(param=n)": {
+      "one": "{month} do dziś · {n} wydatek",
+      "few": "{month} do dziś · {n} wydatki",
+      "many": "{month} do dziś · {n} wydatków",
+      "other": "{month} do dziś · {n} wydatku"
+    },
+    "open": "Rozpiska"
+  },
+  "sync": {
+    "synced": "zsynchronizowano",
+    "pending": "synchronizuję",
+    "offline": "offline"
   }
 }

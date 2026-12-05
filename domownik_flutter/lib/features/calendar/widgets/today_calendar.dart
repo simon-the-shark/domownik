@@ -1,0 +1,128 @@
+import "dart:async";
+
+import "package:domownik_client/domownik_client.dart";
+import "package:fast_immutable_collections/fast_immutable_collections.dart";
+import "package:flutter/widgets.dart";
+import "package:gap/gap.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
+
+import "../../../config/spacing_config.dart";
+import "../../../i18n/strings.g.dart";
+import "../../../providers/active_deadlines_provider.dart";
+import "../../../providers/household_provider.dart";
+import "../../../theme/theme_context.dart";
+import "../../../utils/dates.dart";
+import "../../../widgets/app_button.dart";
+import "../../../widgets/app_card.dart";
+import "../../../widgets/undo_snackbar.dart";
+import "../api/events_repository.dart";
+import "../api/tasks_repository.dart";
+import "../models/tasks_data.dart";
+import "../utils/agenda.dart";
+import "agenda_row.dart";
+import "task_row.dart";
+
+/// For Dziś: today's events and deadlines, and the tasks due today (or late, or done today).
+class TodayCalendar extends ConsumerWidget {
+  const TodayCalendar({required this.onOpenCalendar, super.key});
+
+  final VoidCallback onOpenCalendar;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.calendar;
+    final household = ref.watch(householdStateProvider).value;
+    final events = ref.watch(eventsRepositoryProvider).value ?? const IListConst<CalendarEvent>([]);
+    final data = ref.watch(tasksRepositoryProvider).value ?? const TasksData();
+    final deadlines = ref.watch(activeDeadlinesProvider).value ?? const IListConst<Deadline>([]);
+    final repository = ref.read(tasksRepositoryProvider.notifier);
+    final day = today();
+    final agenda = agendaFor(day, events, const [], deadlines: deadlines);
+    final tasks = todayTasks(data.tasks, day);
+    final done = tasks.where((task) => task.doneAt != null).length;
+
+    void requestSent() {
+      final partner = household?.partner;
+      if (partner == null || !context.mounted) return;
+      showUndoSnackbar(context, message: t.tasks.requestSent(name: partner.name));
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: Text(t.today.title, style: context.typo.section)),
+                  AppButton(
+                    label: t.today.week,
+                    variant: AppButtonVariant.text,
+                    size: AppButtonSize.small,
+                    onPressed: onOpenCalendar,
+                  ),
+                ],
+              ),
+              const Gap(AppSpacing.xs),
+              if (agenda.isEmpty)
+                Text(t.nothingThisDay, style: context.typo.secondary)
+              else
+                for (final entry in agenda)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                    child: AgendaRow(entry: entry, household: household, onTap: onOpenCalendar),
+                  ),
+            ],
+          ),
+        ),
+        if (tasks.isNotEmpty) ...[
+          const Gap(AppSpacing.md),
+          AppCard(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.xs),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: Text(t.today.tasksTitle, style: context.typo.section)),
+                    Text(
+                      t.today.tasksCount(done: done, all: tasks.length),
+                      style: context.typo.secondary,
+                    ),
+                  ],
+                ),
+                for (final task in tasks)
+                  TaskRow(
+                    key: ValueKey(task.id),
+                    task: task,
+                    household: household,
+                    pending: switch (data.suggestionFor(task)) {
+                      final suggestion? when suggestion.requestedBy == household?.me?.id => suggestion,
+                      _ => null,
+                    },
+                    onChecked: (checked) => unawaited(
+                      checked
+                          ? repository.complete(task).then((requested) => requested ? requestSent() : null)
+                          : repository.reopen(task),
+                    ),
+                    onTap: onOpenCalendar,
+                    onTake: null,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Open tasks due today or earlier, and the ones done today, open first.
+List<Task> todayTasks(Iterable<Task> tasks, DateTime day) => [
+  for (final task in tasks)
+    if (task.doneAt == null && task.dueOn != null && !readDay(task.dueOn!).isAfter(day)) task,
+  for (final task in tasks)
+    if (task.doneAt case final doneAt? when isSameDay(dateOnly(doneAt.toLocal()), day)) task,
+];

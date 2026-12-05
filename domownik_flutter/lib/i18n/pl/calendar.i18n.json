@@ -78,5 +78,11 @@
       "soboty",
       "niedzieli"
     ]
+  },
+  "today": {
+    "title": "W kalendarzu",
+    "week": "Tydzień",
+    "tasksTitle": "Zadania na dziś",
+    "tasksCount": "{done} z {all}"
   }
 }

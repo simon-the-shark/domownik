@@ -1,5 +1,3 @@
-// PersonAvatarPair and PersonDot are for expenses/settlement (HANDOFF steps 5+). Remove this line once they're used.
-// ignore_for_file: unused-code
 import "package:flutter/widgets.dart";
 
 import "../config/spacing_config.dart";
@@ -44,8 +42,8 @@ class PersonAvatarPair extends StatelessWidget {
   const PersonAvatarPair({
     required this.initialA,
     required this.initialB,
+    required this.ringColor,
     this.size = AppSizes.avatar,
-    this.ringColor,
     super.key,
   });
 
@@ -53,12 +51,12 @@ class PersonAvatarPair extends StatelessWidget {
   final String initialB;
   final double size;
 
-  /// Defaults to `surface`; pass `bg` when the pair stands on the screen background.
-  final Color? ringColor;
+  /// The colour behind the pair (`surface` on a card, `bg` on the screen background).
+  final Color ringColor;
 
   @override
   Widget build(BuildContext context) {
-    final ring = ringColor ?? context.appColors.surface;
+    final ring = ringColor;
     Widget ringed(Widget child) => DecoratedBox(
       decoration: BoxDecoration(shape: BoxShape.circle, color: ring),
       child: Padding(padding: const EdgeInsets.all(AppSizes.hairline * 2), child: child),

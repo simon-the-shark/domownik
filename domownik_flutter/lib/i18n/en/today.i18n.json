@@ -7,10 +7,32 @@
     "deadlinesEmpty": "Nothing in the safe",
     "medicine": "Medicine cabinet",
     "medicineEmpty": "Medicines and diabetes supplies",
-    "medicineNext": "{name}: purchase {when}",
     "medicineExpired(param=n)": {
       "one": "{n} expired",
       "other": "{n} expired"
+    },
+    "medicinePurchase": "purchase {when}",
+    "shopping": "Shopping list",
+    "shoppingEmpty": "The list is empty",
+    "shoppingCount(param=n)": {
+      "one": "{n} item",
+      "other": "{n} items"
     }
+  },
+  "date": "{weekday}, {day}",
+  "balance": {
+    "settled": "You are settled",
+    "owesYou": "{name} owes you",
+    "youOwe": "You owe {name}",
+    "monthSoFar(param=n)": {
+      "one": "{month} so far · {n} expense",
+      "other": "{month} so far · {n} expenses"
+    },
+    "open": "Breakdown"
+  },
+  "sync": {
+    "synced": "synced",
+    "pending": "syncing",
+    "offline": "offline"
   }
 }

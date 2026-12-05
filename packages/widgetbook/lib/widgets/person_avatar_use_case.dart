@@ -1,4 +1,5 @@
 import "package:domownik/models/person_slot.dart";
+import "package:domownik/theme/theme_context.dart";
 import "package:domownik/widgets/person_avatar.dart";
 import "package:flutter/widgets.dart";
 import "package:widgetbook/widgetbook.dart";
@@ -19,6 +20,7 @@ Widget buildPersonAvatarPairUseCase(BuildContext context) => Center(
     initialA: context.knobs.string(label: "initialA", initialValue: "S"),
     initialB: context.knobs.string(label: "initialB", initialValue: "O"),
     size: context.knobs.double.slider(label: "size", initialValue: 28, min: 20, max: 64),
+    ringColor: context.appColors.surface,
   ),
 );
 

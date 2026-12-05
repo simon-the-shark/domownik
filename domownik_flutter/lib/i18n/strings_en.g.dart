@@ -94,6 +94,7 @@ class _Translations$calendar$en extends Translations$calendar$pl {
 	@override String get taskBadge => 'task';
 	@override late final _Translations$calendar$event$en event = _Translations$calendar$event$en._(_root);
 	@override late final _Translations$calendar$tasks$en tasks = _Translations$calendar$tasks$en._(_root);
+	@override late final _Translations$calendar$today$en today = _Translations$calendar$today$en._(_root);
 }
 
 // Path: common
@@ -372,6 +373,9 @@ class _Translations$today$en extends Translations$today$pl {
 	// Translations
 	@override String get title => 'Today';
 	@override late final _Translations$today$modules$en modules = _Translations$today$modules$en._(_root);
+	@override String date({required Object weekday, required Object day}) => '${weekday}, ${day}';
+	@override late final _Translations$today$balance$en balance = _Translations$today$balance$en._(_root);
+	@override late final _Translations$today$sync$en sync = _Translations$today$sync$en._(_root);
 }
 
 // Path: calendar.event
@@ -432,6 +436,19 @@ class _Translations$calendar$tasks$en extends Translations$calendar$tasks$pl {
 		'Saturday',
 		'Sunday',
 	];
+}
+
+// Path: calendar.today
+class _Translations$calendar$today$en extends Translations$calendar$today$pl {
+	_Translations$calendar$today$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'On the calendar';
+	@override String get week => 'Week';
+	@override String get tasksTitle => 'Today\'s tasks';
+	@override String tasksCount({required Object done, required Object all}) => '${done} of ${all}';
 }
 
 // Path: common.tabs
@@ -1116,11 +1133,46 @@ class _Translations$today$modules$en extends Translations$today$modules$pl {
 	@override String get deadlinesEmpty => 'Nothing in the safe';
 	@override String get medicine => 'Medicine cabinet';
 	@override String get medicineEmpty => 'Medicines and diabetes supplies';
-	@override String medicineNext({required Object name, required Object when}) => '${name}: purchase ${when}';
 	@override String medicineExpired({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} expired',
 		other: '${n} expired',
 	);
+	@override String medicinePurchase({required Object when}) => 'purchase ${when}';
+	@override String get shopping => 'Shopping list';
+	@override String get shoppingEmpty => 'The list is empty';
+	@override String shoppingCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} item',
+		other: '${n} items',
+	);
+}
+
+// Path: today.balance
+class _Translations$today$balance$en extends Translations$today$balance$pl {
+	_Translations$today$balance$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get settled => 'You are settled';
+	@override String owesYou({required Object name}) => '${name} owes you';
+	@override String youOwe({required Object name}) => 'You owe ${name}';
+	@override String monthSoFar({required num n, required Object month}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${month} so far · ${n} expense',
+		other: '${month} so far · ${n} expenses',
+	);
+	@override String get open => 'Breakdown';
+}
+
+// Path: today.sync
+class _Translations$today$sync$en extends Translations$today$sync$pl {
+	_Translations$today$sync$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get synced => 'synced';
+	@override String get pending => 'syncing';
+	@override String get offline => 'offline';
 }
 
 // Path: calendar.tasks.repeat
@@ -1298,6 +1350,10 @@ extension on TranslationsEn {
 			'calendar.tasks.weekdaysUntil.4' => 'Friday',
 			'calendar.tasks.weekdaysUntil.5' => 'Saturday',
 			'calendar.tasks.weekdaysUntil.6' => 'Sunday',
+			'calendar.today.title' => 'On the calendar',
+			'calendar.today.week' => 'Week',
+			'calendar.today.tasksTitle' => 'Today\'s tasks',
+			'calendar.today.tasksCount' => ({required Object done, required Object all}) => '${done} of ${all}',
 			'common.appName' => 'Domownik',
 			'common.notFound' => 'This page doesn\'t exist',
 			'common.undo' => 'Undo',
@@ -1728,12 +1784,12 @@ extension on TranslationsEn {
 			'shopping.sections.bakery' => 'Bakery',
 			'shopping.sections.dairy' => 'Dairy',
 			'shopping.sections.meat' => 'Meat & fish',
+			_ => null,
+		} ?? switch (path) {
 			'shopping.sections.dry' => 'Dry goods',
 			'shopping.sections.frozen' => 'Frozen',
 			'shopping.sections.drinks' => 'Drinks',
 			'shopping.sections.sweets' => 'Sweets & snacks',
-			_ => null,
-		} ?? switch (path) {
 			'shopping.sections.household' => 'Household',
 			'shopping.sections.cosmetics' => 'Toiletries',
 			'shopping.sections.pharmacy' => 'Pharmacy',
@@ -1758,8 +1814,20 @@ extension on TranslationsEn {
 			'today.modules.deadlinesEmpty' => 'Nothing in the safe',
 			'today.modules.medicine' => 'Medicine cabinet',
 			'today.modules.medicineEmpty' => 'Medicines and diabetes supplies',
-			'today.modules.medicineNext' => ({required Object name, required Object when}) => '${name}: purchase ${when}',
 			'today.modules.medicineExpired' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} expired', other: '${n} expired', ), 
+			'today.modules.medicinePurchase' => ({required Object when}) => 'purchase ${when}',
+			'today.modules.shopping' => 'Shopping list',
+			'today.modules.shoppingEmpty' => 'The list is empty',
+			'today.modules.shoppingCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} item', other: '${n} items', ), 
+			'today.date' => ({required Object weekday, required Object day}) => '${weekday}, ${day}',
+			'today.balance.settled' => 'You are settled',
+			'today.balance.owesYou' => ({required Object name}) => '${name} owes you',
+			'today.balance.youOwe' => ({required Object name}) => 'You owe ${name}',
+			'today.balance.monthSoFar' => ({required num n, required Object month}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${month} so far · ${n} expense', other: '${month} so far · ${n} expenses', ), 
+			'today.balance.open' => 'Breakdown',
+			'today.sync.synced' => 'synced',
+			'today.sync.pending' => 'syncing',
+			'today.sync.offline' => 'offline',
 			_ => null,
 		};
 	}

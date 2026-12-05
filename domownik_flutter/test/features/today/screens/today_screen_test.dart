@@ -5,6 +5,7 @@ import "package:domownik/providers/active_deadlines_provider.dart";
 import "package:domownik/providers/medicines_provider.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
+import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:spot/spot.dart";
 
@@ -24,6 +25,9 @@ void main() {
           onOpenRecipes: () => recipes++,
           onOpenDeadlines: () => deadlines++,
           onOpenMedicine: () => medicine++,
+          onOpenShopping: () {},
+          onOpenSettlement: () {},
+          calendarSlot: const Text("calendar slot"),
         ),
         overrides: [
           ...widgetTestOverrides(),
@@ -63,13 +67,14 @@ void main() {
       await tester.pump();
 
       spot<TodayScreen>().spotText(t.today.title).existsOnce();
-      spotText("Przegląd auta · 8 grudnia").existsOnce();
+      spotText("8 grudnia").existsOnce();
       spotText(t.common.inDays(n: 3)).existsOnce();
+      spotText("calendar slot").existsOnce();
       await act.tap(spotText(t.today.modules.recipes));
-      await act.tap(spotText(t.today.modules.deadlines));
-      spotText(t.today.modules.medicineNext(name: "Sensory", when: t.common.inDays(n: 9))).existsOnce();
+      await act.tap(spotText("Przegląd auta"));
+      spotText(t.today.modules.medicinePurchase(when: t.common.inDays(n: 9))).existsOnce();
       spotText(t.today.modules.medicineExpired(n: 1)).existsOnce();
-      await act.tap(spotText(t.today.modules.medicine));
+      await act.tap(spotText("Sensory"));
       expect((recipes, deadlines, medicine), (1, 1, 1));
     });
   });

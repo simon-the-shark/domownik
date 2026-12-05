@@ -4,6 +4,7 @@ import "package:domownik/features/calendar/utils/agenda.dart";
 import "package:domownik/features/calendar/utils/next_due.dart";
 import "package:domownik/features/calendar/utils/task_labels.dart";
 import "package:domownik/features/calendar/utils/task_lists.dart";
+import "package:domownik/features/calendar/widgets/today_calendar.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter_test/flutter_test.dart";
 
@@ -74,5 +75,17 @@ void main() {
       expect(dueLabel(_task("x", due: DateTime.utc(2026, 12))), "po terminie: 1 grudnia");
       expect(repeatLabel(TaskRepeat.weekly, DateTime.utc(2026, 12, 3)), "co tydzień, w czwartek");
     });
+  });
+
+  test("today's tasks: open and due by today, then done today", () {
+    final day = DateTime(2026, 12, 5);
+    final tasks = todayTasks([
+      _task("Jutro", due: DateTime.utc(2026, 12, 6)),
+      _task("Zaległe", due: DateTime.utc(2026, 12, 3)),
+      _task("Bez daty"),
+      _task("Zrobione dziś", due: DateTime.utc(2026, 12, 5), doneAt: DateTime(2026, 12, 5, 8).toUtc()),
+      _task("Zrobione wczoraj", doneAt: DateTime(2026, 12, 4, 8).toUtc()),
+    ], day);
+    expect(tasks.map((task) => task.title), ["Zaległe", "Zrobione dziś"]);
   });
 }
