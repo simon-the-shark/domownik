@@ -1,0 +1,15 @@
+abstract class HouseholdConfig {
+  /// Basis points: 10000 = 100 %.
+  static const ratioScale = 10000;
+
+  /// 50/50 until set in onboarding.
+  static const defaultRatioA = 5000;
+
+  /// Ratio presets offered in onboarding and settings (person A's share).
+  static const ratioPresets = [5000, 6000, 6500, 7000];
+
+  /// Step of the custom ratio slider (5 %).
+  static const ratioStep = 500;
+
+  static const onboardingSteps = 5;
+}

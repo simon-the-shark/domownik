@@ -1,6 +1,8 @@
 import "package:flutter/widgets.dart";
 import "package:go_router/go_router.dart";
 
+import "../features/auth/auth.dart";
+import "../features/onboarding/onboarding.dart";
 import "../i18n/strings.g.dart";
 import "../theme/app_icons.dart";
 import "../widgets/tab_shell.dart";
@@ -46,6 +48,23 @@ class AppShellRoute extends StatefulShellRouteData {
       child: navigationShell,
     );
   }
+}
+
+@TypedGoRoute<SignInRoute>(path: "/sign-in")
+class SignInRoute extends GoRouteData with $SignInRoute {
+  const SignInRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const SignInScreen();
+}
+
+@TypedGoRoute<OnboardingRoute>(path: "/onboarding")
+class OnboardingRoute extends GoRouteData with $OnboardingRoute {
+  const OnboardingRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      OnboardingScreen(onDone: () => const TodayRoute().go(context));
 }
 
 class TodayBranch extends StatefulShellBranchData {

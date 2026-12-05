@@ -9,3 +9,4 @@ translate_var: t
 key_case: camel
 flutter_integration: true
 timestamp: false
+string_interpolation: braces

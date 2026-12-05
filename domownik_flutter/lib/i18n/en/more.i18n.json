@@ -3,5 +3,13 @@
   "appearance": "Appearance",
   "themeSystem": "System",
   "themeLight": "Light",
-  "themeDark": "Dark"
+  "themeDark": "Dark",
+  "household": "Household",
+  "inviteCode": "Invitation code",
+  "newInvite": "New invitation code",
+  "inviteError": "Getting a code needs the internet.",
+  "waitingForPartner": "The other person hasn't joined yet.",
+  "signOut": "Sign out",
+  "ratio": "Split of shared expenses",
+  "copy": "Copy"
 }

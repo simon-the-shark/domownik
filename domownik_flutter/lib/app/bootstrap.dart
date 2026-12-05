@@ -47,7 +47,7 @@ Future<void> bootstrap() async {
       }
     }
 
-    final router = createRouter();
+    final router = createRouter(appContainer);
 
     runApp(
       UncontrolledProviderScope(

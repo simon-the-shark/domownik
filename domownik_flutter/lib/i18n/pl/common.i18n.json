@@ -17,5 +17,10 @@
     "more": "Więcej"
   },
   "camera": "Aparat",
-  "back": "Wstecz"
+  "back": "Wstecz",
+  "validation": {
+    "required": "Uzupełnij to pole",
+    "email": "To nie wygląda na adres e-mail",
+    "number": "Wpisz liczbę"
+  }
 }

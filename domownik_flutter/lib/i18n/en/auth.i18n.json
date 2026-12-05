@@ -1,0 +1,14 @@
+{
+  "title": "Domownik",
+  "subtitle": "Sign in to start",
+  "emailLabel": "Your e-mail",
+  "emailHint": "ola@example.com",
+  "sendCode": "Send code",
+  "codeLabel": "Code from the e-mail",
+  "codeSent": "We sent a code to {email}",
+  "signIn": "Sign in",
+  "newAccount": "You don't have an account yet. We'll create one for this address.",
+  "createAccount": "Create account",
+  "changeEmail": "Change address",
+  "error": "That didn't work. Check your connection and try again."
+}

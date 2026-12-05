@@ -23,6 +23,8 @@ dependencies:
   serverpod_flutter: 4.1.2
   serverpod_auth_idp_flutter: 4.1.2
   serverpod_offline_sync_client: 0.0.13
+  # Transaction and query types used by the repositories (same pin as domownik_client).
+  serverpod_database: 4.1.2
   path: ^1.9.1
   path_provider: ^2.1.5
 

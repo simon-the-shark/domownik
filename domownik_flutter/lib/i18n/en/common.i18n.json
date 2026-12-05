@@ -17,5 +17,10 @@
     "more": "More"
   },
   "camera": "Camera",
-  "back": "Back"
+  "back": "Back",
+  "validation": {
+    "required": "Fill in this field",
+    "email": "This doesn't look like an e-mail address",
+    "number": "Enter a number"
+  }
 }

@@ -12,6 +12,7 @@ Future<void> pumpApp(
   Brightness brightness = Brightness.light,
   List<Override> overrides = const [],
 }) async {
+  usePhoneSize(tester);
   await tester.pumpWidget(
     ProviderScope(
       overrides: overrides,
@@ -24,4 +25,12 @@ Future<void> pumpApp(
     ),
   );
   await tester.pump();
+}
+
+/// 390 × 844 logical pixels, like the mockups.
+void usePhoneSize(WidgetTester tester) {
+  tester.view
+    ..physicalSize = const Size(1170, 2532)
+    ..devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
 }

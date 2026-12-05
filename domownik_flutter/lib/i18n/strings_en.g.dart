@@ -39,12 +39,35 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	TranslationsEn $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsEn(meta: meta ?? this.$meta);
 
 	// Translations
+	@override late final _Translations$auth$en auth = _Translations$auth$en._(_root);
 	@override late final _Translations$calendar$en calendar = _Translations$calendar$en._(_root);
 	@override late final _Translations$common$en common = _Translations$common$en._(_root);
 	@override late final _Translations$expenses$en expenses = _Translations$expenses$en._(_root);
 	@override late final _Translations$more$en more = _Translations$more$en._(_root);
+	@override late final _Translations$onboarding$en onboarding = _Translations$onboarding$en._(_root);
 	@override late final _Translations$shopping$en shopping = _Translations$shopping$en._(_root);
 	@override late final _Translations$today$en today = _Translations$today$en._(_root);
+}
+
+// Path: auth
+class _Translations$auth$en extends Translations$auth$pl {
+	_Translations$auth$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Domownik';
+	@override String get subtitle => 'Sign in to start';
+	@override String get emailLabel => 'Your e-mail';
+	@override String get emailHint => 'ola@example.com';
+	@override String get sendCode => 'Send code';
+	@override String get codeLabel => 'Code from the e-mail';
+	@override String codeSent({required Object email}) => 'We sent a code to ${email}';
+	@override String get signIn => 'Sign in';
+	@override String get newAccount => 'You don\'t have an account yet. We\'ll create one for this address.';
+	@override String get createAccount => 'Create account';
+	@override String get changeEmail => 'Change address';
+	@override String get error => 'That didn\'t work. Check your connection and try again.';
 }
 
 // Path: calendar
@@ -73,10 +96,11 @@ class _Translations$common$en extends Translations$common$pl {
 	@override String get add => 'Add';
 	@override String get delete => 'Delete';
 	@override String get edit => 'Edit';
-	@override String get deleted => 'Deleted “{name}”';
+	@override String deleted({required Object name}) => 'Deleted “${name}”';
 	@override late final _Translations$common$tabs$en tabs = _Translations$common$tabs$en._(_root);
 	@override String get camera => 'Camera';
 	@override String get back => 'Back';
+	@override late final _Translations$common$validation$en validation = _Translations$common$validation$en._(_root);
 }
 
 // Path: expenses
@@ -101,6 +125,36 @@ class _Translations$more$en extends Translations$more$pl {
 	@override String get themeSystem => 'System';
 	@override String get themeLight => 'Light';
 	@override String get themeDark => 'Dark';
+	@override String get household => 'Household';
+	@override String get inviteCode => 'Invitation code';
+	@override String get newInvite => 'New invitation code';
+	@override String get inviteError => 'Getting a code needs the internet.';
+	@override String get waitingForPartner => 'The other person hasn\'t joined yet.';
+	@override String get signOut => 'Sign out';
+	@override String get ratio => 'Split of shared expenses';
+	@override String get copy => 'Copy';
+}
+
+// Path: onboarding
+class _Translations$onboarding$en extends Translations$onboarding$pl {
+	_Translations$onboarding$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Onboarding';
+	@override String step({required Object current, required Object count}) => 'Step ${current} of ${count}';
+	@override String get next => 'Next';
+	@override String get done => 'Done';
+	@override String get myNameLabel => 'What\'s your name?';
+	@override String get myNameHint => 'Sam';
+	@override String get error => 'That didn\'t work. This step needs the internet, try again.';
+	@override late final _Translations$onboarding$household$en household = _Translations$onboarding$household$en._(_root);
+	@override late final _Translations$onboarding$join$en join = _Translations$onboarding$join$en._(_root);
+	@override late final _Translations$onboarding$invite$en invite = _Translations$onboarding$invite$en._(_root);
+	@override late final _Translations$onboarding$calendars$en calendars = _Translations$onboarding$calendars$en._(_root);
+	@override late final _Translations$onboarding$cookidoo$en cookidoo = _Translations$onboarding$cookidoo$en._(_root);
+	@override late final _Translations$onboarding$ratio$en ratio = _Translations$onboarding$ratio$en._(_root);
 }
 
 // Path: shopping
@@ -137,6 +191,99 @@ class _Translations$common$tabs$en extends Translations$common$tabs$pl {
 	@override String get more => 'More';
 }
 
+// Path: common.validation
+class _Translations$common$validation$en extends Translations$common$validation$pl {
+	_Translations$common$validation$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get required => 'Fill in this field';
+	@override String get email => 'This doesn\'t look like an e-mail address';
+	@override String get number => 'Enter a number';
+}
+
+// Path: onboarding.household
+class _Translations$onboarding$household$en extends Translations$onboarding$household$pl {
+	_Translations$onboarding$household$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Your shared home in one app';
+	@override String get subtitle => 'Recipes, shopping, medicine, deadlines and settlements. Works offline too.';
+	@override String get nameLabel => 'What do you call your household?';
+	@override String get nameHint => 'Home';
+	@override String get create => 'Create household';
+	@override String get haveCode => 'I have an invitation code';
+}
+
+// Path: onboarding.join
+class _Translations$onboarding$join$en extends Translations$onboarding$join$pl {
+	_Translations$onboarding$join$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Join a household';
+	@override String get subtitle => 'Enter the code you got from the other person.';
+	@override String get codeLabel => 'Invitation code';
+	@override String get codeHint => 'K7Q2PX';
+	@override String get join => 'Join';
+	@override String get back => 'Create a new household';
+}
+
+// Path: onboarding.invite
+class _Translations$onboarding$invite$en extends Translations$onboarding$invite$pl {
+	_Translations$onboarding$invite$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Invite the other person';
+	@override String get subtitle => 'Send them this code. After signing in they choose “I have an invitation code”.';
+	@override String get codeLabel => 'Invitation code';
+	@override String get copy => 'Copy code';
+	@override String get retry => 'Try again';
+	@override String get validity => 'The code works for 7 days. You can make a new one in settings.';
+}
+
+// Path: onboarding.calendars
+class _Translations$onboarding$calendars$en extends Translations$onboarding$calendars$pl {
+	_Translations$onboarding$calendars$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Calendars';
+	@override String get subtitle => 'Your Google calendars and the shared “Home” calendar.';
+	@override String get later => 'You\'ll connect Google in settings. Until then events and deadlines are saved in Domownik.';
+}
+
+// Path: onboarding.cookidoo
+class _Translations$onboarding$cookidoo$en extends Translations$onboarding$cookidoo$pl {
+	_Translations$onboarding$cookidoo$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Cookidoo';
+	@override String get subtitle => 'Ingredients from Cookidoo land on the shopping list.';
+	@override String get later => 'You\'ll add the Cookidoo account in settings, one per household. The shopping list works without it.';
+}
+
+// Path: onboarding.ratio
+class _Translations$onboarding$ratio$en extends Translations$onboarding$ratio$pl {
+	_Translations$onboarding$ratio$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'How do you split shared expenses?';
+	@override String get subtitle => 'The first number is your share. You can change it later from a chosen month.';
+	@override String get hint => 'Category and single-expense exceptions are set with the expenses.';
+}
+
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -145,6 +292,18 @@ class _Translations$common$tabs$en extends Translations$common$tabs$pl {
 extension on TranslationsEn {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
+			'auth.title' => 'Domownik',
+			'auth.subtitle' => 'Sign in to start',
+			'auth.emailLabel' => 'Your e-mail',
+			'auth.emailHint' => 'ola@example.com',
+			'auth.sendCode' => 'Send code',
+			'auth.codeLabel' => 'Code from the e-mail',
+			'auth.codeSent' => ({required Object email}) => 'We sent a code to ${email}',
+			'auth.signIn' => 'Sign in',
+			'auth.newAccount' => 'You don\'t have an account yet. We\'ll create one for this address.',
+			'auth.createAccount' => 'Create account',
+			'auth.changeEmail' => 'Change address',
+			'auth.error' => 'That didn\'t work. Check your connection and try again.',
 			'calendar.title' => 'Calendar',
 			'common.appName' => 'Domownik',
 			'common.notFound' => 'This page doesn\'t exist',
@@ -155,7 +314,7 @@ extension on TranslationsEn {
 			'common.add' => 'Add',
 			'common.delete' => 'Delete',
 			'common.edit' => 'Edit',
-			'common.deleted' => 'Deleted “{name}”',
+			'common.deleted' => ({required Object name}) => 'Deleted “${name}”',
 			'common.tabs.today' => 'Today',
 			'common.tabs.shopping' => 'Shopping',
 			'common.tabs.calendar' => 'Calendar',
@@ -163,12 +322,57 @@ extension on TranslationsEn {
 			'common.tabs.more' => 'More',
 			'common.camera' => 'Camera',
 			'common.back' => 'Back',
+			'common.validation.required' => 'Fill in this field',
+			'common.validation.email' => 'This doesn\'t look like an e-mail address',
+			'common.validation.number' => 'Enter a number',
 			'expenses.title' => 'Expenses',
 			'more.title' => 'More',
 			'more.appearance' => 'Appearance',
 			'more.themeSystem' => 'System',
 			'more.themeLight' => 'Light',
 			'more.themeDark' => 'Dark',
+			'more.household' => 'Household',
+			'more.inviteCode' => 'Invitation code',
+			'more.newInvite' => 'New invitation code',
+			'more.inviteError' => 'Getting a code needs the internet.',
+			'more.waitingForPartner' => 'The other person hasn\'t joined yet.',
+			'more.signOut' => 'Sign out',
+			'more.ratio' => 'Split of shared expenses',
+			'more.copy' => 'Copy',
+			'onboarding.title' => 'Onboarding',
+			'onboarding.step' => ({required Object current, required Object count}) => 'Step ${current} of ${count}',
+			'onboarding.next' => 'Next',
+			'onboarding.done' => 'Done',
+			'onboarding.myNameLabel' => 'What\'s your name?',
+			'onboarding.myNameHint' => 'Sam',
+			'onboarding.error' => 'That didn\'t work. This step needs the internet, try again.',
+			'onboarding.household.title' => 'Your shared home in one app',
+			'onboarding.household.subtitle' => 'Recipes, shopping, medicine, deadlines and settlements. Works offline too.',
+			'onboarding.household.nameLabel' => 'What do you call your household?',
+			'onboarding.household.nameHint' => 'Home',
+			'onboarding.household.create' => 'Create household',
+			'onboarding.household.haveCode' => 'I have an invitation code',
+			'onboarding.join.title' => 'Join a household',
+			'onboarding.join.subtitle' => 'Enter the code you got from the other person.',
+			'onboarding.join.codeLabel' => 'Invitation code',
+			'onboarding.join.codeHint' => 'K7Q2PX',
+			'onboarding.join.join' => 'Join',
+			'onboarding.join.back' => 'Create a new household',
+			'onboarding.invite.title' => 'Invite the other person',
+			'onboarding.invite.subtitle' => 'Send them this code. After signing in they choose “I have an invitation code”.',
+			'onboarding.invite.codeLabel' => 'Invitation code',
+			'onboarding.invite.copy' => 'Copy code',
+			'onboarding.invite.retry' => 'Try again',
+			'onboarding.invite.validity' => 'The code works for 7 days. You can make a new one in settings.',
+			'onboarding.calendars.title' => 'Calendars',
+			'onboarding.calendars.subtitle' => 'Your Google calendars and the shared “Home” calendar.',
+			'onboarding.calendars.later' => 'You\'ll connect Google in settings. Until then events and deadlines are saved in Domownik.',
+			'onboarding.cookidoo.title' => 'Cookidoo',
+			'onboarding.cookidoo.subtitle' => 'Ingredients from Cookidoo land on the shopping list.',
+			'onboarding.cookidoo.later' => 'You\'ll add the Cookidoo account in settings, one per household. The shopping list works without it.',
+			'onboarding.ratio.title' => 'How do you split shared expenses?',
+			'onboarding.ratio.subtitle' => 'The first number is your share. You can change it later from a chosen month.',
+			'onboarding.ratio.hint' => 'Category and single-expense exceptions are set with the expenses.',
 			'shopping.title' => 'Shopping list',
 			'today.title' => 'Today',
 			_ => null,
