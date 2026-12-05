@@ -1,4 +1,6 @@
 import "package:clock/clock.dart";
+import "package:domownik/config/motion_config.dart";
+import "package:domownik/core/text_scanner.dart";
 import "package:domownik/features/expenses/api/expenses_writer.dart";
 import "package:domownik/features/expenses/api/split_schemes_provider.dart";
 import "package:domownik/features/expenses/api/store_history_provider.dart";
@@ -30,6 +32,14 @@ class _FakeWriter extends ExpensesWriter {
   }
 }
 
+class _FakeScanner extends TextScanner {
+  @override
+  bool get isSupported => true;
+
+  @override
+  Future<String?> scan(ScanSource source) async => "Lidl sp. z o.o.\n2026-12-04\nSUMA PLN 23,10";
+}
+
 void main() {
   testWidgets("a new expense gets the store's usual category and an exact split", (tester) async {
     usePhoneSize(tester);
@@ -38,7 +48,7 @@ void main() {
     await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
       await pumpApp(
         tester,
-        ExpenseEditScreen(id: null, store: "Rossmann", onDone: () => done++),
+        ExpenseEditScreen(id: null, store: "Rossmann", scanOnOpen: false, onDone: () => done++),
         overrides: [
           ...widgetTestOverrides(),
           expensesWriterProvider.overrideWith(() => _FakeWriter(saved)),
@@ -91,7 +101,7 @@ void main() {
     await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
       await pumpApp(
         tester,
-        ExpenseEditScreen(id: null, store: "Rossmann", onDone: () {}),
+        ExpenseEditScreen(id: null, store: "Rossmann", scanOnOpen: false, onDone: () {}),
         overrides: [
           ...widgetTestOverrides(),
           expensesWriterProvider.overrideWith(() => _FakeWriter(saved)),
@@ -138,7 +148,7 @@ void main() {
     await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
       await pumpApp(
         tester,
-        ExpenseEditScreen(id: null, store: null, onDone: () {}),
+        ExpenseEditScreen(id: null, store: null, scanOnOpen: false, onDone: () {}),
         overrides: [
           ...widgetTestOverrides(),
           expensesWriterProvider.overrideWith(() => _FakeWriter(saved, items)),
@@ -188,6 +198,36 @@ void main() {
       expect((line.name, line.amount, line.discount), ("Krem", 3000, 500));
       expect(line.split, SplitKind.onlyB);
       expect((expense.shareA, expense.shareB), (5400, 6600));
+    });
+  });
+
+  testWidgets("opened from the camera button, the receipt photo fills amount, store and date", (tester) async {
+    usePhoneSize(tester);
+    final saved = <Expense>[];
+    await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
+      await pumpApp(
+        tester,
+        ExpenseEditScreen(id: null, store: null, scanOnOpen: true, onDone: () {}),
+        overrides: [
+          ...widgetTestOverrides(),
+          textScannerProvider.overrideWithValue(_FakeScanner()),
+          expensesWriterProvider.overrideWith(() => _FakeWriter(saved)),
+          monthExpensesProvider("2026-12").overrideWith((ref) => Stream.value(const IListConst([]))),
+          storeHistoryProvider.overrideWith((ref) => Future.syncValue(const IListConst([]))),
+          categoryRatiosProvider.overrideWith((ref) => Stream.value(const IMapConst({}))),
+          splitSchemesProvider.overrideWith((ref) => Stream.value(const IListConst([]))),
+        ],
+      );
+      await tester.pumpAndSettle();
+      spotText(t.expenses.scan.check).existsOnce();
+
+      await tester.ensureVisible(find.text(t.expenses.edit.save));
+      await tester.pumpAndSettle();
+      await act.tap(spotText(t.expenses.edit.save));
+      await tester.pump();
+      final expense = saved.single;
+      expect((expense.amount, expense.store, expense.spentOn), (2310, "Lidl", DateTime.utc(2026, 12, 4)));
+      await tester.pump(MotionConfig.undoVisible * 2);
     });
   });
 }

@@ -297,6 +297,7 @@ class Translations$expenses$pl {
 	late final Translations$expenses$charges$pl charges = Translations$expenses$charges$pl.internal(_root);
 	late final Translations$expenses$ratios$pl ratios = Translations$expenses$ratios$pl.internal(_root);
 	late final Translations$expenses$lines$pl lines = Translations$expenses$lines$pl.internal(_root);
+	late final Translations$expenses$scan$pl scan = Translations$expenses$scan$pl.internal(_root);
 }
 
 // Path: medicine
@@ -1576,6 +1577,24 @@ class Translations$expenses$lines$pl {
 	String get add => 'Dodaj pozycję';
 }
 
+// Path: expenses.scan
+class Translations$expenses$scan$pl {
+	Translations$expenses$scan$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Zeskanuj paragon'
+	String get button => 'Zeskanuj paragon';
+
+	/// pl: 'Odczytano paragon. Sprawdź kwotę, sklep i datę przed zapisaniem.'
+	String get check => 'Odczytano paragon. Sprawdź kwotę, sklep i datę przed zapisaniem.';
+
+	/// pl: 'Nie udało się odczytać paragonu. Wpisz dane ręcznie.'
+	String get nothing => 'Nie udało się odczytać paragonu. Wpisz dane ręcznie.';
+}
+
 // Path: medicine.tabs
 class Translations$medicine$tabs$pl {
 	Translations$medicine$tabs$pl.internal(this._root);
@@ -1823,6 +1842,15 @@ class Translations$medicine$sheet$pl {
 
 	/// pl: 'Wpisz liczbę sztuk albo dni'
 	String get countError => 'Wpisz liczbę sztuk albo dni';
+
+	/// pl: 'Zeskanuj opakowanie'
+	String get scan => 'Zeskanuj opakowanie';
+
+	/// pl: 'Odczytano opakowanie. Sprawdź nazwę i datę ważności.'
+	String get scanCheck => 'Odczytano opakowanie. Sprawdź nazwę i datę ważności.';
+
+	/// pl: 'Nie udało się odczytać opakowania. Wpisz dane ręcznie.'
+	String get scanNothing => 'Nie udało się odczytać opakowania. Wpisz dane ręcznie.';
 }
 
 // Path: medicine.purchase
@@ -3008,6 +3036,9 @@ extension on Translations {
 			'expenses.lines.rest' => ({required Object amount, required Object ratio}) => 'Reszta paragonu ${amount}, wspólnie ${ratio}',
 			'expenses.lines.tooMuch' => ({required Object amount}) => 'Pozycje są o ${amount} wyższe niż kwota paragonu',
 			'expenses.lines.add' => 'Dodaj pozycję',
+			'expenses.scan.button' => 'Zeskanuj paragon',
+			'expenses.scan.check' => 'Odczytano paragon. Sprawdź kwotę, sklep i datę przed zapisaniem.',
+			'expenses.scan.nothing' => 'Nie udało się odczytać paragonu. Wpisz dane ręcznie.',
 			'medicine.title' => 'Apteczka',
 			'medicine.subtitleDiabetes' => ({required Object name}) => '${name} · leczenie cukrzycy',
 			'medicine.subtitleShared' => 'Cukrzyca i pozostałe leki',
@@ -3080,6 +3111,9 @@ extension on Translations {
 			'medicine.sheet.wearDaysLabel' => 'Jedna sztuka na dni',
 			'medicine.sheet.wearDaysHint' => 'np. 14 dla sensora',
 			'medicine.sheet.countError' => 'Wpisz liczbę sztuk albo dni',
+			'medicine.sheet.scan' => 'Zeskanuj opakowanie',
+			'medicine.sheet.scanCheck' => 'Odczytano opakowanie. Sprawdź nazwę i datę ważności.',
+			'medicine.sheet.scanNothing' => 'Nie udało się odczytać opakowania. Wpisz dane ręcznie.',
 			'medicine.purchase.title' => 'Zapisz wykup',
 			'medicine.purchase.itemLabel' => 'Co',
 			'medicine.purchase.dateLabel' => 'Kiedy',
@@ -3191,14 +3225,14 @@ extension on Translations {
 			'recipes.edit.notesLabel' => 'Notatka',
 			'recipes.edit.notesHint' => 'np. dać mniej soli',
 			'recipes.edit.deleteRecipe' => 'Usuń przepis',
+			_ => null,
+		} ?? switch (path) {
 			'recipes.cooking.stepOf' => ({required Object current, required Object total}) => 'Krok ${current} z ${total}',
 			'recipes.cooking.next' => 'Dalej',
 			'recipes.cooking.previous' => 'Wstecz',
 			'recipes.cooking.startTimer' => 'Start minutnika',
 			'recipes.cooking.stopTimer' => 'Zatrzymaj',
 			'recipes.cooking.timerDone' => 'Czas minął',
-			_ => null,
-		} ?? switch (path) {
 			'recipes.cooking.finish' => 'Gotowe, oceń danie',
 			'recipes.cooking.rateTitle' => 'Jak wyszło?',
 			'recipes.cooking.rateStar' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} gwiazdka', few: '${n} gwiazdki', many: '${n} gwiazdek', other: '${n} gwiazdki', ), 

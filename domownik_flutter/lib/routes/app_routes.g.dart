@@ -310,13 +310,21 @@ mixin $ExpensesRoute on GoRouteData {
 }
 
 mixin $ExpenseNewRoute on GoRouteData {
-  static ExpenseNewRoute _fromState(GoRouterState state) => ExpenseNewRoute(store: state.uri.queryParameters['store']);
+  static ExpenseNewRoute _fromState(GoRouterState state) => ExpenseNewRoute(
+    store: state.uri.queryParameters['store'],
+    scan: _$convertMapValue('scan', state.uri.queryParameters, _$boolConverter) ?? false,
+  );
 
   ExpenseNewRoute get _self => this as ExpenseNewRoute;
 
   @override
-  String get location =>
-      GoRouteData.$location('/expenses/new', queryParams: {if (_self.store != null) 'store': _self.store});
+  String get location => GoRouteData.$location(
+    '/expenses/new',
+    queryParams: {
+      if (_self.store != null) 'store': _self.store,
+      if (_self.scan != false) 'scan': _self.scan.toString(),
+    },
+  );
 
   @override
   void go(BuildContext context) => context.go(location);
@@ -434,6 +442,17 @@ mixin $MoreRoute on GoRouteData {
 T? _$convertMapValue<T>(String key, Map<String, String> map, T? Function(String) converter) {
   final value = map[key];
   return value == null ? null : converter(value);
+}
+
+bool _$boolConverter(String value) {
+  switch (value) {
+    case 'true':
+      return true;
+    case 'false':
+      return false;
+    default:
+      throw UnsupportedError('Cannot convert "$value" into a bool.');
+  }
 }
 
 RouteBase get $signInRoute =>

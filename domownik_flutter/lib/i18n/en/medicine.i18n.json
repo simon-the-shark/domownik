@@ -89,7 +89,10 @@
     "stockHint": "e.g. 4",
     "wearDaysLabel": "Days per piece",
     "wearDaysHint": "e.g. 14 for a sensor",
-    "countError": "Enter a number of pieces or days"
+    "countError": "Enter a number of pieces or days",
+    "scan": "Scan the box",
+    "scanCheck": "Box read. Check the name and expiry date.",
+    "scanNothing": "Couldn't read the box. Enter it by hand."
   },
   "purchase": {
     "title": "Record purchase",

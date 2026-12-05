@@ -17,6 +17,7 @@ class ExpenseRoute extends GoRouteData with $ExpenseRoute {
   Widget build(BuildContext context, GoRouterState state) => ExpenseEditScreen(
     id: parseId(id),
     store: null,
+    scanOnOpen: false,
     onDone: () => context.canPop() ? context.pop() : const ExpensesRoute().go(context),
   );
 }

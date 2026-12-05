@@ -12,6 +12,7 @@ import "package:reactive_forms/reactive_forms.dart";
 
 import "../../../config/household_config.dart";
 import "../../../config/spacing_config.dart";
+import "../../../core/text_scanner.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
@@ -46,6 +47,7 @@ import "../api/split_schemes_provider.dart";
 import "../api/store_history_provider.dart";
 import "../models/expense_form.dart";
 import "../models/receipt_line.dart";
+import "../utils/receipt_text.dart";
 import "../utils/scheme_summary.dart";
 import "../utils/store_hints.dart";
 import "../widgets/line_sheet.dart";
@@ -55,10 +57,19 @@ import "../widgets/scheme_name_sheet.dart";
 
 /// New expense (no [id]; [store] pre-filled from the shopping list) or editing an existing one.
 class ExpenseEditScreen extends ConsumerWidget {
-  const ExpenseEditScreen({required this.id, required this.store, required this.onDone, super.key});
+  const ExpenseEditScreen({
+    required this.id,
+    required this.store,
+    required this.scanOnOpen,
+    required this.onDone,
+    super.key,
+  });
 
   final UuidValue? id;
   final String? store;
+
+  /// A new expense opened from the camera button starts by photographing the receipt.
+  final bool scanOnOpen;
 
   /// Called after saving, deleting or cancelling.
   final VoidCallback onDone;
@@ -66,7 +77,9 @@ class ExpenseEditScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = this.id;
-    if (id == null) return _ExpenseEditForm(expense: null, items: const [], store: store, onDone: onDone);
+    if (id == null) {
+      return _ExpenseEditForm(expense: null, items: const [], store: store, scanOnOpen: scanOnOpen, onDone: onDone);
+    }
     final t = context.t;
     final close = AppIconButton(icon: AppIcons.x, tooltip: t.common.cancel, onPressed: onDone);
     final items = ref.watch(expenseItemsProvider(id));
@@ -76,6 +89,7 @@ class ExpenseEditScreen extends ConsumerWidget {
         expense: expense,
         items: items.requireValue,
         store: null,
+        scanOnOpen: false,
         onDone: onDone,
       ),
       AsyncData() => AppScreen(
@@ -102,6 +116,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
     required this.expense,
     required this.items,
     required this.store,
+    required this.scanOnOpen,
     required this.onDone,
     super.key,
   });
@@ -111,6 +126,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
   /// The receipt lines saved with [expense].
   final List<ExpenseItem> items;
   final String? store;
+  final bool scanOnOpen;
   final VoidCallback onDone;
 
   @override
@@ -276,6 +292,25 @@ class _ExpenseEditForm extends HookConsumerWidget {
       showUndoSnackbar(context, message: t.expenses.ratios.schemeSaved(name: name));
     }
 
+    final scanner = ref.read(textScannerProvider);
+    Future<void> scanReceipt() async {
+      final text = await scanner.scan(ScanSource.camera);
+      if (text == null || !context.mounted) return;
+      final found = parseReceipt(text);
+      if (found.total case final total?) form.amountControl.value = formatMoneyInput(total);
+      if (found.store case final name?) form.storeControl.value = name;
+      if (found.day case final scanned?) day.value = scanned;
+      final nothing = found.total == null && found.store == null && found.day == null;
+      showUndoSnackbar(context, message: nothing ? t.expenses.scan.nothing : t.expenses.scan.check);
+    }
+
+    useEffect(() {
+      if (scanOnOpen && scanner.isSupported) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(scanReceipt()));
+      }
+      return null;
+    }, const []);
+
     void delete(Expense expense) {
       final deleted = writer.delete(expense);
       showUndoSnackbar(
@@ -322,6 +357,14 @@ class _ExpenseEditForm extends HookConsumerWidget {
     return AppScreen(
       title: expense == null ? t.expenses.edit.newTitle : t.expenses.edit.editTitle,
       leading: AppIconButton(icon: AppIcons.x, tooltip: t.common.cancel, onPressed: onDone),
+      trailing: [
+        if (expense == null && scanner.isSupported)
+          AppIconButton(
+            icon: AppIcons.camera,
+            tooltip: t.expenses.scan.button,
+            onPressed: () => unawaited(scanReceipt()),
+          ),
+      ],
       bottomPadding: AppSpacing.xl,
       slivers: [
         SliverToBoxAdapter(

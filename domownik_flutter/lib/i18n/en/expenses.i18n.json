@@ -112,5 +112,10 @@
     "rest": "Rest of the receipt {amount}, shared {ratio}",
     "tooMuch": "The lines are {amount} over the receipt total",
     "add": "Add a line"
+  },
+  "scan": {
+    "button": "Scan a receipt",
+    "check": "Receipt read. Check the amount, store and date before saving.",
+    "nothing": "Couldn't read the receipt. Enter it by hand."
   }
 }

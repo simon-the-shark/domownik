@@ -93,7 +93,10 @@
     "stockHint": "np. 4",
     "wearDaysLabel": "Jedna sztuka na dni",
     "wearDaysHint": "np. 14 dla sensora",
-    "countError": "Wpisz liczbę sztuk albo dni"
+    "countError": "Wpisz liczbę sztuk albo dni",
+    "scan": "Zeskanuj opakowanie",
+    "scanCheck": "Odczytano opakowanie. Sprawdź nazwę i datę ważności.",
+    "scanNothing": "Nie udało się odczytać opakowania. Wpisz dane ręcznie."
   },
   "purchase": {
     "title": "Zapisz wykup",

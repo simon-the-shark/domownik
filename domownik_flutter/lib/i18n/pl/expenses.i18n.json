@@ -112,5 +112,10 @@
     "rest": "Reszta paragonu {amount}, wspólnie {ratio}",
     "tooMuch": "Pozycje są o {amount} wyższe niż kwota paragonu",
     "add": "Dodaj pozycję"
+  },
+  "scan": {
+    "button": "Zeskanuj paragon",
+    "check": "Odczytano paragon. Sprawdź kwotę, sklep i datę przed zapisaniem.",
+    "nothing": "Nie udało się odczytać paragonu. Wpisz dane ręcznie."
   }
 }

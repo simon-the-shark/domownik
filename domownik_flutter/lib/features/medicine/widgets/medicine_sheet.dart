@@ -9,6 +9,7 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:reactive_forms/reactive_forms.dart";
 
 import "../../../config/spacing_config.dart";
+import "../../../core/text_scanner.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
@@ -21,6 +22,7 @@ import "../../../widgets/reactive_app_text_field.dart";
 import "../api/medicine_repository.dart";
 import "../models/count_validator.dart";
 import "../models/medicine_form.dart";
+import "../utils/box_text.dart";
 import "optional_date_field.dart";
 
 /// Add or edit a medicine or a diabetes supply. Dosage is never asked for nor suggested.
@@ -69,10 +71,21 @@ class MedicineSheet extends HookConsumerWidget {
     final prescription = useState(read(medicine?.prescriptionExpiresOn));
     final earliest = useState(read(medicine?.earliestPurchaseOn));
     final repository = ref.read(medicineRepositoryProvider.notifier);
+    final scanner = ref.read(textScannerProvider);
+    final scanNote = useState<String?>(null);
     final diabetes = kind.value == MedicineKind.diabetes;
 
     String? text(String value) => value.trim().isEmpty ? null : value.trim();
     DateTime? store(DateTime? day) => day == null ? null : storeDay(day);
+
+    Future<void> scanBox() async {
+      final text = await scanner.scan(ScanSource.camera);
+      if (text == null || !context.mounted) return;
+      final found = parseMedicineBox(text);
+      if (found.name case final name?) form.nameControl.value = name;
+      if (found.expires case final day?) expires.value = day;
+      scanNote.value = found.name == null && found.expires == null ? t.scanNothing : t.scanCheck;
+    }
 
     void save() {
       if (!form.form.valid) {
@@ -110,6 +123,20 @@ class MedicineSheet extends HookConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (medicine == null && scanner.isSupported) ...[
+              AppButton(
+                label: t.scan,
+                icon: AppIcons.camera,
+                variant: AppButtonVariant.soft,
+                expand: true,
+                onPressed: () => unawaited(scanBox()),
+              ),
+              if (scanNote.value case final note?) ...[
+                const Gap(AppSpacing.xs),
+                Text(note, style: context.typo.secondary),
+              ],
+              const Gap(AppSpacing.md),
+            ],
             Text(t.kindLabel, style: context.typo.secondary),
             const Gap(AppSpacing.xs),
             Wrap(

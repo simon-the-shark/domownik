@@ -179,6 +179,7 @@ class _Translations$expenses$en extends Translations$expenses$pl {
 	@override late final _Translations$expenses$charges$en charges = _Translations$expenses$charges$en._(_root);
 	@override late final _Translations$expenses$ratios$en ratios = _Translations$expenses$ratios$en._(_root);
 	@override late final _Translations$expenses$lines$en lines = _Translations$expenses$lines$en._(_root);
+	@override late final _Translations$expenses$scan$en scan = _Translations$expenses$scan$en._(_root);
 }
 
 // Path: medicine
@@ -847,6 +848,18 @@ class _Translations$expenses$lines$en extends Translations$expenses$lines$pl {
 	@override String get add => 'Add a line';
 }
 
+// Path: expenses.scan
+class _Translations$expenses$scan$en extends Translations$expenses$scan$pl {
+	_Translations$expenses$scan$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get button => 'Scan a receipt';
+	@override String get check => 'Receipt read. Check the amount, store and date before saving.';
+	@override String get nothing => 'Couldn\'t read the receipt. Enter it by hand.';
+}
+
 // Path: medicine.tabs
 class _Translations$medicine$tabs$en extends Translations$medicine$tabs$pl {
 	_Translations$medicine$tabs$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -967,6 +980,9 @@ class _Translations$medicine$sheet$en extends Translations$medicine$sheet$pl {
 	@override String get wearDaysLabel => 'Days per piece';
 	@override String get wearDaysHint => 'e.g. 14 for a sensor';
 	@override String get countError => 'Enter a number of pieces or days';
+	@override String get scan => 'Scan the box';
+	@override String get scanCheck => 'Box read. Check the name and expiry date.';
+	@override String get scanNothing => 'Couldn\'t read the box. Enter it by hand.';
 }
 
 // Path: medicine.purchase
@@ -1760,6 +1776,9 @@ extension on TranslationsEn {
 			'expenses.lines.rest' => ({required Object amount, required Object ratio}) => 'Rest of the receipt ${amount}, shared ${ratio}',
 			'expenses.lines.tooMuch' => ({required Object amount}) => 'The lines are ${amount} over the receipt total',
 			'expenses.lines.add' => 'Add a line',
+			'expenses.scan.button' => 'Scan a receipt',
+			'expenses.scan.check' => 'Receipt read. Check the amount, store and date before saving.',
+			'expenses.scan.nothing' => 'Couldn\'t read the receipt. Enter it by hand.',
 			'medicine.title' => 'Medicine cabinet',
 			'medicine.subtitleDiabetes' => ({required Object name}) => '${name} · diabetes care',
 			'medicine.subtitleShared' => 'Diabetes and other medicines',
@@ -1832,6 +1851,9 @@ extension on TranslationsEn {
 			'medicine.sheet.wearDaysLabel' => 'Days per piece',
 			'medicine.sheet.wearDaysHint' => 'e.g. 14 for a sensor',
 			'medicine.sheet.countError' => 'Enter a number of pieces or days',
+			'medicine.sheet.scan' => 'Scan the box',
+			'medicine.sheet.scanCheck' => 'Box read. Check the name and expiry date.',
+			'medicine.sheet.scanNothing' => 'Couldn\'t read the box. Enter it by hand.',
 			'medicine.purchase.title' => 'Record purchase',
 			'medicine.purchase.itemLabel' => 'What',
 			'medicine.purchase.dateLabel' => 'When',
@@ -1943,14 +1965,14 @@ extension on TranslationsEn {
 			'recipes.edit.notesLabel' => 'Note',
 			'recipes.edit.notesHint' => 'e.g. use less salt',
 			'recipes.edit.deleteRecipe' => 'Delete recipe',
+			_ => null,
+		} ?? switch (path) {
 			'recipes.cooking.stepOf' => ({required Object current, required Object total}) => 'Step ${current} of ${total}',
 			'recipes.cooking.next' => 'Next',
 			'recipes.cooking.previous' => 'Back',
 			'recipes.cooking.startTimer' => 'Start timer',
 			'recipes.cooking.stopTimer' => 'Stop',
 			'recipes.cooking.timerDone' => 'Time\'s up',
-			_ => null,
-		} ?? switch (path) {
 			'recipes.cooking.finish' => 'Done, rate the dish',
 			'recipes.cooking.rateTitle' => 'How was it?',
 			'recipes.cooking.rateStar' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} star', other: '${n} stars', ), 

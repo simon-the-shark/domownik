@@ -95,7 +95,7 @@ class AppShellRoute extends StatefulShellRouteData {
       currentIndex: navigationShell.currentIndex,
       onSelect: (index) => navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex),
       cameraLabel: context.t.common.camera,
-      onCamera: () => const ExpenseNewRoute().push<void>(context),
+      onCamera: () => const ExpenseNewRoute(scan: true).push<void>(context),
       child: navigationShell,
     );
   }
