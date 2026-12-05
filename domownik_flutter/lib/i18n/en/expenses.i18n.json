@@ -54,7 +54,8 @@
     "jointNote": "From the joint account: counts in reports, not in the balance",
     "duplicate": "This receipt is already there ({store}, {day}, {amount}). Check you didn't both add it.",
     "save": "Save expense",
-    "notFound": "This expense is gone."
+    "notFound": "This expense is gone.",
+    "splitItems": "Per line"
   },
   "charges": {
     "title": "Recurring charges",
@@ -98,5 +99,18 @@
     "schemeSaved": "Saved scheme {name}",
     "schemeApplied": "scheme: {name}",
     "byHousehold": "shared by the ratio"
+  },
+  "lines": {
+    "newTitle": "New line",
+    "hint": "Add only what you split differently. The rest of the receipt is shared.",
+    "nameLabel": "Line",
+    "nameHint": "e.g. face cream",
+    "priceLabel": "Price",
+    "discountLabel": "Discount",
+    "discount": "−{amount}",
+    "shared": "Shared",
+    "rest": "Rest of the receipt {amount}, shared {ratio}",
+    "tooMuch": "The lines are {amount} over the receipt total",
+    "add": "Add a line"
   }
 }

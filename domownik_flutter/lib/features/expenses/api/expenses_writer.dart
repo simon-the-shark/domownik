@@ -15,21 +15,48 @@ class ExpensesWriter extends _$ExpensesWriter {
   void build() {}
 
   /// Inserts a new expense (no id; the current user is its author) or updates an existing one.
-  Future<Expense> save(Expense expense) => writeInHousehold(ref, (session, transaction) async {
-    if (expense.id != null) return Expense.db.updateRow(session, expense, transaction: transaction);
-    final me = await myMemberId(ref, session, transaction: transaction);
-    return Expense.db.insertRow(
+  /// [items] replace the expense's receipt lines (empty when it is not split per line).
+  Future<Expense> save(Expense expense, {required List<ExpenseItem> items}) =>
+      writeInHousehold(ref, (session, transaction) async {
+        final saved = expense.id != null
+            ? await Expense.db.updateRow(session, expense, transaction: transaction)
+            : await Expense.db.insertRow(
+                session,
+                expense.copyWith(
+                  createdBy: await myMemberId(ref, session, transaction: transaction),
+                  createdAt: clock.now().toUtc(),
+                ),
+                transaction: transaction,
+              );
+        final old = await ExpenseItem.db.find(
+          session,
+          where: (t) => t.expenseId.equals(saved.id),
+          transaction: transaction,
+        );
+        await ExpenseItem.db.delete(session, old, transaction: transaction);
+        await ExpenseItem.db.insert(session, [
+          for (final (index, item) in items.indexed) item.copyWith(id: null, expenseId: saved.id, position: index),
+        ], transaction: transaction);
+        return saved;
+      });
+
+  /// Deletes the expense with its receipt lines; returns the lines for [restore].
+  Future<List<ExpenseItem>> delete(Expense expense) => writeInHousehold(ref, (session, transaction) async {
+    final items = await ExpenseItem.db.find(
       session,
-      expense.copyWith(createdBy: me, createdAt: clock.now().toUtc()),
+      where: (t) => t.expenseId.equals(expense.id),
       transaction: transaction,
     );
+    await ExpenseItem.db.delete(session, items, transaction: transaction);
+    await Expense.db.deleteRow(session, expense, transaction: transaction);
+    return items;
   });
 
-  Future<void> delete(Expense expense) =>
-      writeInHousehold(ref, (session, transaction) => Expense.db.deleteRow(session, expense, transaction: transaction));
-
-  Future<void> restore(Expense expense) =>
-      writeInHousehold(ref, (session, transaction) => Expense.db.insertRow(session, expense, transaction: transaction));
+  Future<void> restore(Expense expense, [List<ExpenseItem> items = const []]) =>
+      writeInHousehold(ref, (session, transaction) async {
+        await Expense.db.insertRow(session, expense, transaction: transaction);
+        await ExpenseItem.db.insert(session, items, transaction: transaction);
+      });
 
   Future<void> saveCharge(RecurringCharge charge) => writeInHousehold(
     ref,

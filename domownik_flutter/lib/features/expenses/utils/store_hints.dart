@@ -43,3 +43,24 @@ SplitScheme? schemeFor(String store, IList<SplitScheme> schemes) {
     ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   return matching.firstOrNull;
 }
+
+/// The split a scheme's line rules give a receipt line: the first keyword found in [name] (ignoring case).
+SplitKind? ruleSplit(String name, String? rules) {
+  final text = name.toLowerCase();
+  for (final rule in (rules ?? "").split("\n")) {
+    final [keyword, split] = rule.split("\t").followedBy(["", ""]).take(2).toList();
+    if (keyword.trim().isEmpty || !text.contains(keyword.trim())) continue;
+    return SplitKind.values.where((kind) => kind.name == split.trim()).firstOrNull;
+  }
+  return null;
+}
+
+/// Line rules to save in a scheme: every line not split by the household ratio, as `name<TAB>split`.
+String? encodeRules(Iterable<({String name, SplitKind split})> lines) {
+  final rules = [
+    for (final line in lines)
+      if (line.split != SplitKind.household && line.name.trim().isNotEmpty)
+        "${line.name.trim().toLowerCase()}\t${line.split.name}",
+  ];
+  return rules.isEmpty ? null : rules.join("\n");
+}

@@ -70,4 +70,53 @@ void main() {
     await writer.restoreScheme(scheme);
     expect(await SplitScheme.db.count(fake.session), 1);
   });
+
+  test("receipt lines are saved with the expense, replaced on edit and deleted with it", () async {
+    final fake = await FakeHousehold.create();
+    final container = fake.container();
+    final writer = container.read(expensesWriterProvider.notifier);
+    ExpenseItem line(String name, int amount, SplitKind split) => ExpenseItem(
+      expenseId: UuidValue.fromString("00000000-0000-0000-0000-000000000000"),
+      name: name,
+      amount: amount,
+      discount: 0,
+      split: split,
+      shareA: split == SplitKind.onlyA ? amount : 0,
+      shareB: split == SplitKind.onlyB ? amount : 0,
+      position: 0,
+    );
+
+    final expense = await writer.save(
+      Expense(
+        title: "Rossmann",
+        amount: 12000,
+        currency: "PLN",
+        category: ExpenseCategory.cosmetics,
+        spentOn: DateTime.utc(2026, 12, 5),
+        split: SplitKind.items,
+        shareA: 5400,
+        shareB: 6600,
+        createdAt: DateTime.utc(2026),
+      ),
+      items: [line("Krem", 3000, SplitKind.onlyB), line("Golarki", 1500, SplitKind.onlyA)],
+    );
+    final items = await ExpenseItem.db.find(fake.session, orderBy: (t) => t.position);
+    expect(items.map((item) => (item.name, item.position, item.expenseId)), [
+      ("Krem", 0, expense.id),
+      ("Golarki", 1, expense.id),
+    ]);
+
+    await writer.save(expense, items: [line("Krem", 3000, SplitKind.onlyB)]);
+    expect(await ExpenseItem.db.count(fake.session), 1);
+    await writer.save(expense, items: const []);
+    expect(await ExpenseItem.db.count(fake.session), 0);
+    await writer.save(expense, items: [line("Krem", 3000, SplitKind.onlyB)]);
+
+    final deleted = await writer.delete(expense);
+    expect(deleted, hasLength(1));
+    expect(await ExpenseItem.db.count(fake.session), 0);
+    await writer.restore(expense, deleted);
+    expect(await ExpenseItem.db.count(fake.session), 1);
+    expect(await Expense.db.count(fake.session), 1);
+  });
 }

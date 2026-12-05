@@ -31,4 +31,17 @@ void main() {
     expect(parseMonthKey("2026-13"), isNull);
     expect(parseMonthKey("2026-11"), "2026-11");
   });
+
+  test("a receipt split per line: listed lines on their own, the rest by the ratio", () {
+    // 120 zł at 60/40, a 30 zł cream only for B and a 10 zł line shared: 80 + 10 shared, 30 for B.
+    final shares = splitLines(
+      amount: 12000,
+      lines: [(amount: 3000, split: SplitKind.onlyB), (amount: 1000, split: SplitKind.household)],
+      ratioA: 6000,
+      payer: PersonSlot.a,
+    );
+    expect(shares, (a: 5400, b: 6600));
+    final odd = splitLines(amount: 1001, lines: [(amount: 1, split: SplitKind.onlyA)], ratioA: 6000);
+    expect(odd.a + odd.b, 1001);
+  });
 }

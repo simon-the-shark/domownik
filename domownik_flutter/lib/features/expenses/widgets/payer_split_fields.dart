@@ -22,6 +22,7 @@ class PayerSplitFields extends StatelessWidget {
     required this.onPayer,
     required this.onSplit,
     required this.onCustomRatioA,
+    this.allowItems = false,
     super.key,
   });
 
@@ -37,6 +38,9 @@ class PayerSplitFields extends StatelessWidget {
   final ValueChanged<UuidValue?> onPayer;
   final ValueChanged<SplitKind> onSplit;
   final ValueChanged<int> onCustomRatioA;
+
+  /// Offers "Po pozycjach" (a receipt in the editor; recurring charges have no lines).
+  final bool allowItems;
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +75,7 @@ class PayerSplitFields extends StatelessWidget {
               (SplitKind.onlyA, t.splitOnly(name: nameA)),
               if (b != null) (SplitKind.onlyB, t.splitOnly(name: nameB)),
               (SplitKind.custom, t.splitCustom),
+              if (allowItems) (SplitKind.items, t.splitItems),
             ])
               AppChip(label: label, selected: split == kind, onTap: () => onSplit(kind)),
           ],

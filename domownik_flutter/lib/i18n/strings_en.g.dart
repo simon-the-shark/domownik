@@ -177,6 +177,7 @@ class _Translations$expenses$en extends Translations$expenses$pl {
 	@override late final _Translations$expenses$edit$en edit = _Translations$expenses$edit$en._(_root);
 	@override late final _Translations$expenses$charges$en charges = _Translations$expenses$charges$en._(_root);
 	@override late final _Translations$expenses$ratios$en ratios = _Translations$expenses$ratios$en._(_root);
+	@override late final _Translations$expenses$lines$en lines = _Translations$expenses$lines$en._(_root);
 }
 
 // Path: medicine
@@ -752,6 +753,7 @@ class _Translations$expenses$edit$en extends Translations$expenses$edit$pl {
 	@override String duplicate({required Object store, required Object day, required Object amount}) => 'This receipt is already there (${store}, ${day}, ${amount}). Check you didn\'t both add it.';
 	@override String get save => 'Save expense';
 	@override String get notFound => 'This expense is gone.';
+	@override String get splitItems => 'Per line';
 }
 
 // Path: expenses.charges
@@ -799,6 +801,26 @@ class _Translations$expenses$ratios$en extends Translations$expenses$ratios$pl {
 	@override String schemeSaved({required Object name}) => 'Saved scheme ${name}';
 	@override String schemeApplied({required Object name}) => 'scheme: ${name}';
 	@override String get byHousehold => 'shared by the ratio';
+}
+
+// Path: expenses.lines
+class _Translations$expenses$lines$en extends Translations$expenses$lines$pl {
+	_Translations$expenses$lines$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get newTitle => 'New line';
+	@override String get hint => 'Add only what you split differently. The rest of the receipt is shared.';
+	@override String get nameLabel => 'Line';
+	@override String get nameHint => 'e.g. face cream';
+	@override String get priceLabel => 'Price';
+	@override String get discountLabel => 'Discount';
+	@override String discount({required Object amount}) => '−${amount}';
+	@override String get shared => 'Shared';
+	@override String rest({required Object amount, required Object ratio}) => 'Rest of the receipt ${amount}, shared ${ratio}';
+	@override String tooMuch({required Object amount}) => 'The lines are ${amount} over the receipt total';
+	@override String get add => 'Add a line';
 }
 
 // Path: medicine.tabs
@@ -1625,6 +1647,7 @@ extension on TranslationsEn {
 			'expenses.edit.duplicate' => ({required Object store, required Object day, required Object amount}) => 'This receipt is already there (${store}, ${day}, ${amount}). Check you didn\'t both add it.',
 			'expenses.edit.save' => 'Save expense',
 			'expenses.edit.notFound' => 'This expense is gone.',
+			'expenses.edit.splitItems' => 'Per line',
 			'expenses.charges.title' => 'Recurring charges',
 			'expenses.charges.subtitle' => 'Rent, utilities, subscriptions: added with one tap every month',
 			'expenses.charges.open' => 'Recurring charges',
@@ -1662,6 +1685,17 @@ extension on TranslationsEn {
 			'expenses.ratios.schemeSaved' => ({required Object name}) => 'Saved scheme ${name}',
 			'expenses.ratios.schemeApplied' => ({required Object name}) => 'scheme: ${name}',
 			'expenses.ratios.byHousehold' => 'shared by the ratio',
+			'expenses.lines.newTitle' => 'New line',
+			'expenses.lines.hint' => 'Add only what you split differently. The rest of the receipt is shared.',
+			'expenses.lines.nameLabel' => 'Line',
+			'expenses.lines.nameHint' => 'e.g. face cream',
+			'expenses.lines.priceLabel' => 'Price',
+			'expenses.lines.discountLabel' => 'Discount',
+			'expenses.lines.discount' => ({required Object amount}) => '−${amount}',
+			'expenses.lines.shared' => 'Shared',
+			'expenses.lines.rest' => ({required Object amount, required Object ratio}) => 'Rest of the receipt ${amount}, shared ${ratio}',
+			'expenses.lines.tooMuch' => ({required Object amount}) => 'The lines are ${amount} over the receipt total',
+			'expenses.lines.add' => 'Add a line',
 			'medicine.title' => 'Medicine cabinet',
 			'medicine.subtitleDiabetes' => ({required Object name}) => '${name} · diabetes care',
 			'medicine.subtitleShared' => 'Diabetes and other medicines',
@@ -1851,6 +1885,8 @@ extension on TranslationsEn {
 			'recipes.cooking.startTimer' => 'Start timer',
 			'recipes.cooking.stopTimer' => 'Stop',
 			'recipes.cooking.timerDone' => 'Time\'s up',
+			_ => null,
+		} ?? switch (path) {
 			'recipes.cooking.finish' => 'Done, rate the dish',
 			'recipes.cooking.rateTitle' => 'How was it?',
 			'recipes.cooking.rateStar' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} star', other: '${n} stars', ), 
@@ -1863,8 +1899,6 @@ extension on TranslationsEn {
 			'settlement.transferred' => ({required Object day}) => 'Transferred ${day}',
 			'settlement.notTransferred' => 'Not transferred yet',
 			'settlement.changedAfterClosing' => ({required Object amount}) => 'Expenses changed after closing. Today the balance would be ${amount}: even it out next month.',
-			_ => null,
-		} ?? switch (path) {
 			'settlement.review' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'To review: ${n} possible duplicate', other: 'To review: ${n} possible duplicates', ), 
 			'settlement.steps.title' => 'Step by step',
 			'settlement.steps.paid' => 'Paid, shared',

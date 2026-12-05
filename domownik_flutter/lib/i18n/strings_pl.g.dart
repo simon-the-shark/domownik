@@ -295,6 +295,7 @@ class Translations$expenses$pl {
 	late final Translations$expenses$edit$pl edit = Translations$expenses$edit$pl.internal(_root);
 	late final Translations$expenses$charges$pl charges = Translations$expenses$charges$pl.internal(_root);
 	late final Translations$expenses$ratios$pl ratios = Translations$expenses$ratios$pl.internal(_root);
+	late final Translations$expenses$lines$pl lines = Translations$expenses$lines$pl.internal(_root);
 }
 
 // Path: medicine
@@ -1375,6 +1376,9 @@ class Translations$expenses$edit$pl {
 
 	/// pl: 'Tego wydatku już nie ma.'
 	String get notFound => 'Tego wydatku już nie ma.';
+
+	/// pl: 'Po pozycjach'
+	String get splitItems => 'Po pozycjach';
 }
 
 // Path: expenses.charges
@@ -1479,6 +1483,48 @@ class Translations$expenses$ratios$pl {
 
 	/// pl: 'wspólne według proporcji'
 	String get byHousehold => 'wspólne według proporcji';
+}
+
+// Path: expenses.lines
+class Translations$expenses$lines$pl {
+	Translations$expenses$lines$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Nowa pozycja'
+	String get newTitle => 'Nowa pozycja';
+
+	/// pl: 'Dopisz tylko to, co dzielicie inaczej. Reszta paragonu idzie wspólnie.'
+	String get hint => 'Dopisz tylko to, co dzielicie inaczej. Reszta paragonu idzie wspólnie.';
+
+	/// pl: 'Pozycja'
+	String get nameLabel => 'Pozycja';
+
+	/// pl: 'np. krem do twarzy'
+	String get nameHint => 'np. krem do twarzy';
+
+	/// pl: 'Cena'
+	String get priceLabel => 'Cena';
+
+	/// pl: 'Rabat'
+	String get discountLabel => 'Rabat';
+
+	/// pl: '−{amount}'
+	String discount({required Object amount}) => '−${amount}';
+
+	/// pl: 'Wspólne'
+	String get shared => 'Wspólne';
+
+	/// pl: 'Reszta paragonu {amount}, wspólnie {ratio}'
+	String rest({required Object amount, required Object ratio}) => 'Reszta paragonu ${amount}, wspólnie ${ratio}';
+
+	/// pl: 'Pozycje są o {amount} wyższe niż kwota paragonu'
+	String tooMuch({required Object amount}) => 'Pozycje są o ${amount} wyższe niż kwota paragonu';
+
+	/// pl: 'Dodaj pozycję'
+	String get add => 'Dodaj pozycję';
 }
 
 // Path: medicine.tabs
@@ -2780,6 +2826,7 @@ extension on Translations {
 			'expenses.edit.duplicate' => ({required Object store, required Object day, required Object amount}) => 'Taki paragon już jest (${store}, ${day}, ${amount}). Sprawdźcie, czy nie dodaliście go oboje.',
 			'expenses.edit.save' => 'Zapisz wydatek',
 			'expenses.edit.notFound' => 'Tego wydatku już nie ma.',
+			'expenses.edit.splitItems' => 'Po pozycjach',
 			'expenses.charges.title' => 'Stałe opłaty',
 			'expenses.charges.subtitle' => 'Czynsz, media, abonamenty: co miesiąc do dodania jednym tapnięciem',
 			'expenses.charges.open' => 'Stałe opłaty',
@@ -2817,6 +2864,17 @@ extension on Translations {
 			'expenses.ratios.schemeSaved' => ({required Object name}) => 'Zapisano schemat ${name}',
 			'expenses.ratios.schemeApplied' => ({required Object name}) => 'schemat: ${name}',
 			'expenses.ratios.byHousehold' => 'wspólne według proporcji',
+			'expenses.lines.newTitle' => 'Nowa pozycja',
+			'expenses.lines.hint' => 'Dopisz tylko to, co dzielicie inaczej. Reszta paragonu idzie wspólnie.',
+			'expenses.lines.nameLabel' => 'Pozycja',
+			'expenses.lines.nameHint' => 'np. krem do twarzy',
+			'expenses.lines.priceLabel' => 'Cena',
+			'expenses.lines.discountLabel' => 'Rabat',
+			'expenses.lines.discount' => ({required Object amount}) => '−${amount}',
+			'expenses.lines.shared' => 'Wspólne',
+			'expenses.lines.rest' => ({required Object amount, required Object ratio}) => 'Reszta paragonu ${amount}, wspólnie ${ratio}',
+			'expenses.lines.tooMuch' => ({required Object amount}) => 'Pozycje są o ${amount} wyższe niż kwota paragonu',
+			'expenses.lines.add' => 'Dodaj pozycję',
 			'medicine.title' => 'Apteczka',
 			'medicine.subtitleDiabetes' => ({required Object name}) => '${name} · leczenie cukrzycy',
 			'medicine.subtitleShared' => 'Cukrzyca i pozostałe leki',
@@ -3006,6 +3064,8 @@ extension on Translations {
 			'recipes.cooking.startTimer' => 'Start minutnika',
 			'recipes.cooking.stopTimer' => 'Zatrzymaj',
 			'recipes.cooking.timerDone' => 'Czas minął',
+			_ => null,
+		} ?? switch (path) {
 			'recipes.cooking.finish' => 'Gotowe, oceń danie',
 			'recipes.cooking.rateTitle' => 'Jak wyszło?',
 			'recipes.cooking.rateStar' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} gwiazdka', few: '${n} gwiazdki', many: '${n} gwiazdek', other: '${n} gwiazdki', ), 
@@ -3018,8 +3078,6 @@ extension on Translations {
 			'settlement.transferred' => ({required Object day}) => 'Przelew zrobiony ${day}',
 			'settlement.notTransferred' => 'Przelew jeszcze nie',
 			'settlement.changedAfterClosing' => ({required Object amount}) => 'Po zamknięciu wydatki się zmieniły. Dziś saldo wynosiłoby ${amount}: wyrównajcie to w następnym miesiącu.',
-			_ => null,
-		} ?? switch (path) {
 			'settlement.review' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: 'Do przejrzenia: ${n} możliwy duplikat', few: 'Do przejrzenia: ${n} możliwe duplikaty', many: 'Do przejrzenia: ${n} możliwych duplikatów', other: 'Do przejrzenia: ${n} możliwego duplikatu', ), 
 			'settlement.steps.title' => 'Krok po kroku',
 			'settlement.steps.paid' => 'Zapłacone wspólne',

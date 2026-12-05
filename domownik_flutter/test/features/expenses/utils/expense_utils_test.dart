@@ -77,4 +77,18 @@ void main() {
     expect(schemeFor("Biedronka", schemes), isNull);
     expect(schemeFor("", schemes), isNull);
   });
+
+  test("scheme line rules", () {
+    final rules = encodeRules([
+      (name: "Krem do twarzy ", split: SplitKind.onlyB),
+      (name: "Papier", split: SplitKind.household),
+      (name: "Golarki", split: SplitKind.onlyA),
+    ]);
+    expect(rules, "krem do twarzy\tonlyB\ngolarki\tonlyA");
+    expect(ruleSplit("KREM DO TWARZY nivea", rules), SplitKind.onlyB);
+    expect(ruleSplit("Golarki Gillette", rules), SplitKind.onlyA);
+    expect(ruleSplit("Chleb", rules), isNull);
+    expect(ruleSplit("Chleb", null), isNull);
+    expect(encodeRules([(name: "Papier", split: SplitKind.household)]), isNull);
+  });
 }

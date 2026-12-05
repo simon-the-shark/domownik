@@ -54,7 +54,8 @@
     "jointNote": "Ze wspólnego konta: liczy się w raportach, nie w saldzie",
     "duplicate": "Taki paragon już jest ({store}, {day}, {amount}). Sprawdźcie, czy nie dodaliście go oboje.",
     "save": "Zapisz wydatek",
-    "notFound": "Tego wydatku już nie ma."
+    "notFound": "Tego wydatku już nie ma.",
+    "splitItems": "Po pozycjach"
   },
   "charges": {
     "title": "Stałe opłaty",
@@ -98,5 +99,18 @@
     "schemeSaved": "Zapisano schemat {name}",
     "schemeApplied": "schemat: {name}",
     "byHousehold": "wspólne według proporcji"
+  },
+  "lines": {
+    "newTitle": "Nowa pozycja",
+    "hint": "Dopisz tylko to, co dzielicie inaczej. Reszta paragonu idzie wspólnie.",
+    "nameLabel": "Pozycja",
+    "nameHint": "np. krem do twarzy",
+    "priceLabel": "Cena",
+    "discountLabel": "Rabat",
+    "discount": "−{amount}",
+    "shared": "Wspólne",
+    "rest": "Reszta paragonu {amount}, wspólnie {ratio}",
+    "tooMuch": "Pozycje są o {amount} wyższe niż kwota paragonu",
+    "add": "Dodaj pozycję"
   }
 }

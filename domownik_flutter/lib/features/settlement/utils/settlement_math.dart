@@ -31,7 +31,8 @@ class MonthBreakdown {
     final shared = <Expense>[];
     for (final expense in expenses) {
       final payer = slotOf(expense.payerId);
-      final isShared = expense.split == SplitKind.household || expense.split == SplitKind.custom;
+      final isShared =
+          expense.split == SplitKind.household || expense.split == SplitKind.custom || expense.split == SplitKind.items;
       switch ((payer, expense.split)) {
         case (null, _):
           joint.add(expense);

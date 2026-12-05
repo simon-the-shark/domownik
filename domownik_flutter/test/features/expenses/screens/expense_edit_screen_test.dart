@@ -3,6 +3,7 @@ import "package:domownik/features/expenses/api/expenses_writer.dart";
 import "package:domownik/features/expenses/api/split_schemes_provider.dart";
 import "package:domownik/features/expenses/api/store_history_provider.dart";
 import "package:domownik/features/expenses/expenses.dart";
+import "package:domownik/features/expenses/widgets/line_sheet.dart";
 import "package:domownik/i18n/strings.g.dart";
 import "package:domownik/providers/category_ratios_provider.dart";
 import "package:domownik/providers/month_expenses_provider.dart";
@@ -16,13 +17,15 @@ import "../../../testing/fake_household.dart";
 import "../../../testing/pump_app.dart";
 
 class _FakeWriter extends ExpensesWriter {
-  _FakeWriter(this.saved);
+  _FakeWriter(this.saved, [List<List<ExpenseItem>>? savedItems]) : savedItems = savedItems ?? [];
 
   final List<Expense> saved;
+  final List<List<ExpenseItem>> savedItems;
 
   @override
-  Future<Expense> save(Expense expense) async {
+  Future<Expense> save(Expense expense, {required List<ExpenseItem> items}) async {
     saved.add(expense);
+    savedItems.add(items);
     return expense;
   }
 }
@@ -125,6 +128,66 @@ void main() {
       expect(expense.split, SplitKind.onlyB);
       expect(expense.category, ExpenseCategory.cosmetics);
       expect((expense.shareA, expense.shareB), (0, 2000));
+    });
+  });
+
+  testWidgets("split per line: a cream only for one person, the rest of the receipt shared", (tester) async {
+    usePhoneSize(tester);
+    final saved = <Expense>[];
+    final items = <List<ExpenseItem>>[];
+    await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
+      await pumpApp(
+        tester,
+        ExpenseEditScreen(id: null, store: null, onDone: () {}),
+        overrides: [
+          ...widgetTestOverrides(),
+          expensesWriterProvider.overrideWith(() => _FakeWriter(saved, items)),
+          monthExpensesProvider("2026-12").overrideWith((ref) => Stream.value(const IListConst([]))),
+          storeHistoryProvider.overrideWith((ref) => Future.syncValue(const IListConst([]))),
+          categoryRatiosProvider.overrideWith((ref) => Stream.value(const IMapConst({}))),
+          splitSchemesProvider.overrideWith((ref) => Stream.value(const IListConst([]))),
+        ],
+      );
+      await tester.pump();
+
+      await tester.enterText(find.byType(EditableText).first, "120");
+      await tester.ensureVisible(find.text(t.expenses.edit.splitItems));
+      await tester.pumpAndSettle();
+      await act.tap(spotText(t.expenses.edit.splitItems));
+      await tester.pump();
+      await tester.ensureVisible(find.text(t.expenses.lines.add));
+      await tester.pumpAndSettle();
+      await act.tap(spotText(t.expenses.lines.add));
+      await tester.pumpAndSettle();
+
+      final fields = find.descendant(of: find.byType(LineSheet), matching: find.byType(EditableText));
+      await tester.enterText(fields.at(0), "Krem");
+      await tester.enterText(fields.at(1), "35");
+      await tester.enterText(fields.at(2), "5");
+      await tester.pump();
+      await tester.tap(find.text(t.common.save).last);
+      await tester.pumpAndSettle();
+
+      spotText("Krem").existsOnce();
+      spotText(t.expenses.lines.discount(amount: "5,00 zł")).existsOnce();
+      // The line's own chips come last: payer, split, then "Wspólne / Szymon / Ola" of the line.
+      await tester.ensureVisible(find.text("Ola").last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text("Ola").last);
+      await tester.pump();
+
+      await tester.ensureVisible(find.text(t.expenses.edit.save));
+      await tester.pumpAndSettle();
+      await act.tap(spotText(t.expenses.edit.save));
+      await tester.pump();
+
+      final expense = saved.single;
+      expect(expense.split, SplitKind.items);
+      expect(expense.amount, 12000);
+      final line = items.single.single;
+      expect((line.name, line.amount, line.discount), ("Krem", 3000, 500));
+      expect(line.split, SplitKind.onlyB);
+      expect((expense.shareA, expense.shareB), (5400, 6600));
     });
   });
 }

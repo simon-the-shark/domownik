@@ -39,3 +39,25 @@ int balanceA(Iterable<Expense> expenses, PersonSlot? Function(UuidValue? memberI
   }
   return balance;
 }
+
+/// Shares of a receipt split per line: each line by its own [SplitKind] (shared lines by [ratioA]),
+/// whatever the lines don't cover by [ratioA] too. Lines over [amount] are not checked here.
+Shares splitLines({
+  required int amount,
+  required Iterable<({int amount, SplitKind split})> lines,
+  required int ratioA,
+  PersonSlot? payer,
+}) {
+  var a = 0;
+  var b = 0;
+  var listed = 0;
+  for (final line in lines) {
+    final split = line.split == SplitKind.items ? SplitKind.household : line.split;
+    final shares = splitAmount(amount: line.amount, split: split, ratioA: ratioA, payer: payer);
+    a += shares.a;
+    b += shares.b;
+    listed += line.amount;
+  }
+  final rest = splitAmount(amount: amount - listed, split: SplitKind.household, ratioA: ratioA, payer: payer);
+  return (a: a + rest.a, b: b + rest.b);
+}

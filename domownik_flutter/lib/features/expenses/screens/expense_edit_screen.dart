@@ -40,13 +40,17 @@ import "../../../widgets/error_view.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/expense_by_id_provider.dart";
+import "../api/expense_items_provider.dart";
 import "../api/expenses_writer.dart";
 import "../api/split_schemes_provider.dart";
 import "../api/store_history_provider.dart";
 import "../models/expense_form.dart";
+import "../models/receipt_line.dart";
 import "../utils/scheme_summary.dart";
 import "../utils/store_hints.dart";
+import "../widgets/line_sheet.dart";
 import "../widgets/payer_split_fields.dart";
+import "../widgets/receipt_lines.dart";
 import "../widgets/scheme_name_sheet.dart";
 
 /// New expense (no [id]; [store] pre-filled from the shopping list) or editing an existing one.
@@ -62,13 +66,15 @@ class ExpenseEditScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = this.id;
-    if (id == null) return _ExpenseEditForm(expense: null, store: store, onDone: onDone);
+    if (id == null) return _ExpenseEditForm(expense: null, items: const [], store: store, onDone: onDone);
     final t = context.t;
     final close = AppIconButton(icon: AppIcons.x, tooltip: t.common.cancel, onPressed: onDone);
+    final items = ref.watch(expenseItemsProvider(id));
     return switch (ref.watch(expenseByIdProvider(id))) {
-      AsyncData(value: final expense?) => _ExpenseEditForm(
+      AsyncData(value: final expense?) when items.hasValue => _ExpenseEditForm(
         key: ValueKey(id),
         expense: expense,
+        items: items.requireValue,
         store: null,
         onDone: onDone,
       ),
@@ -92,9 +98,18 @@ class ExpenseEditScreen extends ConsumerWidget {
 }
 
 class _ExpenseEditForm extends HookConsumerWidget {
-  const _ExpenseEditForm({required this.expense, required this.store, required this.onDone, super.key});
+  const _ExpenseEditForm({
+    required this.expense,
+    required this.items,
+    required this.store,
+    required this.onDone,
+    super.key,
+  });
 
   final Expense? expense;
+
+  /// The receipt lines saved with [expense].
+  final List<ExpenseItem> items;
   final String? store;
   final VoidCallback onDone;
 
@@ -131,6 +146,8 @@ class _ExpenseEditForm extends HookConsumerWidget {
     final category = useState(expense?.category ?? ExpenseCategory.groceries);
     final suggested = useState(false);
     final appliedScheme = useState<String?>(null);
+    final lines = useState<List<ReceiptLine>>([for (final item in items) receiptLineOf(item)]);
+    final lineRules = useRef<String?>(null);
     final categoryTouched = useRef(expense != null);
     final amountText = useStream(form.amountControl.valueChanges, initialData: form.amountControl.value).data ?? "";
     final storeText = useStream(form.storeControl.valueChanges, initialData: form.storeControl.value).data ?? "";
@@ -143,6 +160,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
         split.value = scheme.split;
         if (scheme.customRatioA case final ratio?) customRatioA.value = ratio;
         if (scheme.category case final saved?) category.value = saved;
+        lineRules.value = scheme.itemRules;
         appliedScheme.value = scheme.name;
         suggested.value = true;
         return;
@@ -164,7 +182,16 @@ class _ExpenseEditForm extends HookConsumerWidget {
     final householdRatioA = ratioFor(category.value, exceptions, household?.ratioA ?? HouseholdConfig.defaultRatioA);
     final ratio = split.value == SplitKind.custom ? customRatioA.value : householdRatioA;
     final payerSlot = household?.slotOf(payer.value);
-    final shares = splitAmount(amount: amount, split: split.value, ratioA: ratio, payer: payerSlot);
+    final byLines = split.value == SplitKind.items;
+    final listed = lines.value.fold(0, (total, line) => total + line.amount);
+    final shares = byLines
+        ? splitLines(
+            amount: amount,
+            lines: lines.value.map((line) => (amount: line.amount, split: line.split)),
+            ratioA: householdRatioA,
+            payer: payerSlot,
+          )
+        : splitAmount(amount: amount, split: split.value, ratioA: ratio, payer: payerSlot);
     final storeName = storeText.trim().isEmpty ? null : storeText.trim();
     final duplicate = isDuplicate(
       store: storeName,
@@ -179,6 +206,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
         form.form.markAllAsTouched();
         return;
       }
+      if (byLines && listed > amount) return;
       final model = form.model;
       final title = model.title.trim();
       final notes = model.notes.trim();
@@ -207,7 +235,15 @@ class _ExpenseEditForm extends HookConsumerWidget {
                 shareB: shares.b,
                 notes: notes.isEmpty ? null : notes,
               );
-      unawaited(writer.save(row));
+      unawaited(
+        writer.save(
+          row,
+          items: [
+            if (byLines)
+              for (final line in lines.value) _itemOf(line, ratioA: householdRatioA, payer: payerSlot),
+          ],
+        ),
+      );
       onDone();
     }
 
@@ -232,6 +268,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
         split: split.value,
         customRatioA: custom,
         category: category.value,
+        itemRules: byLines ? encodeRules(lines.value.map((line) => (name: line.name, split: line.split))) : null,
         createdAt: clock.now().toUtc(),
       );
       await writer.saveScheme(scheme);
@@ -240,13 +277,42 @@ class _ExpenseEditForm extends HookConsumerWidget {
     }
 
     void delete(Expense expense) {
-      unawaited(writer.delete(expense));
+      final deleted = writer.delete(expense);
       showUndoSnackbar(
         context,
         message: t.common.deleted(name: expense.title),
-        onUndo: () => unawaited(writer.restore(expense)),
+        onUndo: () => unawaited(deleted.then((items) => writer.restore(expense, items))),
       );
       onDone();
+    }
+
+    Future<void> openLine(int? index) async {
+      final current = index == null ? null : lines.value[index];
+      final result = await showAppSheet<LineSheetResult>(
+        context,
+        title: current == null ? t.expenses.lines.newTitle : current.name,
+        builder: (_) => LineSheet(
+          initial: current == null ? null : (name: current.name, amount: current.amount, discount: current.discount),
+        ),
+      );
+      if (result == null) return;
+      final next = [...lines.value];
+      if (index != null && result.removed) {
+        next.removeAt(index);
+      } else if (!result.removed) {
+        final line = (
+          name: result.name,
+          amount: result.price - result.discount,
+          discount: result.discount,
+          split: current?.split ?? ruleSplit(result.name, lineRules.value) ?? SplitKind.household,
+        );
+        if (index == null) {
+          next.add(line);
+        } else {
+          next[index] = line;
+        }
+      }
+      lines.value = next;
     }
 
     final stores = knownStores(history)
@@ -341,10 +407,30 @@ class _ExpenseEditForm extends HookConsumerWidget {
                         split: split.value,
                         customRatioA: customRatioA.value,
                         householdRatioA: householdRatioA,
+                        allowItems: true,
                         onPayer: (value) => payer.value = value,
                         onSplit: (value) => split.value = value,
                         onCustomRatioA: (value) => customRatioA.value = value,
                       ),
+                      if (byLines) ...[
+                        const Gap(AppSpacing.md),
+                        ReceiptLines(
+                          lines: lines.value,
+                          amount: amount,
+                          ratioA: householdRatioA,
+                          nameA: household?.memberBySlot(MemberSlot.a)?.name ?? "A",
+                          nameB: household?.memberBySlot(MemberSlot.b)?.name,
+                          onAdd: () => unawaited(openLine(null)),
+                          onEdit: (index) => unawaited(openLine(index)),
+                          onSplit: (index, kind) => lines.value = [
+                            for (final (i, line) in lines.value.indexed)
+                              if (i == index)
+                                (name: line.name, amount: line.amount, discount: line.discount, split: kind)
+                              else
+                                line,
+                          ],
+                        ),
+                      ],
                       const Gap(AppSpacing.md),
                       Row(
                         children: [
@@ -463,6 +549,23 @@ class _Summary extends StatelessWidget {
 
 int _roundToStep(int ratio) =>
     ((ratio / HouseholdConfig.ratioStep).round() * HouseholdConfig.ratioStep).clamp(0, HouseholdConfig.ratioScale);
+
+/// A receipt line to save; the writer sets its expense and position.
+ExpenseItem _itemOf(ReceiptLine line, {required int ratioA, required PersonSlot? payer}) {
+  final shares = splitAmount(amount: line.amount, split: line.split, ratioA: ratioA, payer: payer);
+  return ExpenseItem(
+    expenseId: _unsaved,
+    name: line.name,
+    amount: line.amount,
+    discount: line.discount,
+    split: line.split,
+    shareA: shares.a,
+    shareB: shares.b,
+    position: 0,
+  );
+}
+
+final _unsaved = UuidValue.fromString("00000000-0000-0000-0000-000000000000");
 
 const _pln = "PLN";
 const _storeSuggestions = 6;
