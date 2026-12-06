@@ -8,14 +8,14 @@ part of 'settlement_writer.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Closes and reopens months. Kept alive so an undo still works after leaving the screen.
+/// Approves, closes and reopens months. Kept alive so an undo still works after leaving the screen.
 
 @ProviderFor(SettlementWriter)
 final settlementWriterProvider = SettlementWriterProvider._();
 
-/// Closes and reopens months. Kept alive so an undo still works after leaving the screen.
+/// Approves, closes and reopens months. Kept alive so an undo still works after leaving the screen.
 final class SettlementWriterProvider extends $NotifierProvider<SettlementWriter, void> {
-  /// Closes and reopens months. Kept alive so an undo still works after leaving the screen.
+  /// Approves, closes and reopens months. Kept alive so an undo still works after leaving the screen.
   SettlementWriterProvider._()
     : super(
         from: null,
@@ -40,9 +40,9 @@ final class SettlementWriterProvider extends $NotifierProvider<SettlementWriter,
   }
 }
 
-String _$settlementWriterHash() => r'cbf9fac3ad45167d88ea6c8105b50c7c02d6f537';
+String _$settlementWriterHash() => r'd40d09f2cff3b60132bbb0cc4c798268f9b53952';
 
-/// Closes and reopens months. Kept alive so an undo still works after leaving the screen.
+/// Approves, closes and reopens months. Kept alive so an undo still works after leaving the screen.
 
 abstract class _$SettlementWriter extends $Notifier<void> {
   void build();

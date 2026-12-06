@@ -40,5 +40,9 @@
     "synced": "zsynchronizowano",
     "pending": "synchronizuję",
     "offline": "offline"
+  },
+  "report": {
+    "title": "Raport za {month}",
+    "hint": "Wydatki, kategorie i rozliczenie"
   }
 }

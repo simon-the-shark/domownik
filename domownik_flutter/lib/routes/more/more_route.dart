@@ -7,6 +7,7 @@ import "../deadlines/deadlines_route.dart";
 import "../expenses/recurring_charges_route.dart";
 import "../medicine/medicine_route.dart";
 import "../recipes/recipes_route.dart";
+import "../reports/report_route.dart";
 
 class MoreRoute extends GoRouteData with $MoreRoute {
   const MoreRoute();
@@ -17,5 +18,6 @@ class MoreRoute extends GoRouteData with $MoreRoute {
     onOpenMedicine: () => const MedicineRoute().go(context),
     onOpenDeadlines: () => const DeadlinesRoute().go(context),
     onOpenCharges: () => const RecurringChargesRoute().go(context),
+    onOpenReport: () => const ReportRoute().go(context),
   );
 }

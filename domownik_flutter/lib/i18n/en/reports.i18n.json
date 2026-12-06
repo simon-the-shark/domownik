@@ -1,0 +1,53 @@
+{
+  "title": "Monthly report",
+  "subtitle": "{month}",
+  "total": "Spent in total",
+  "vsPrevious": "{change} compared with the month before",
+  "sameAsPrevious": "The same as the month before",
+  "noPrevious": "No data from the month before",
+  "split": {
+    "title": "Shared and personal",
+    "shared": "Shared",
+    "joint": "From the joint account",
+    "personal": "Personal: {name}"
+  },
+  "categories": "Categories",
+  "stores": "Stores",
+  "storeCount(param=n)": {
+    "one": "{n} expense",
+    "other": "{n} expenses"
+  },
+  "changes": {
+    "title": "What changed",
+    "up": "More: {category} (+{amount})",
+    "down": "Less: {category} (−{amount})",
+    "none": "No big changes."
+  },
+  "settlement": {
+    "title": "Settlement",
+    "settled": "You are settled",
+    "transfer": "{from} → {to}: {amount}",
+    "open": "The month is still open",
+    "closed": "Closed",
+    "transferred": "Transfer done",
+    "notTransferred": "No transfer yet",
+    "openButton": "Open the settlement"
+  },
+  "home": {
+    "title": "Around the home",
+    "deadlines(param=n)": {
+      "zero": "No deadline was dealt with",
+      "one": "{n} deadline dealt with",
+      "other": "{n} deadlines dealt with"
+    },
+    "medicines(param=n)": {
+      "zero": "No medicine is about to expire",
+      "one": "{n} medicine is about to expire",
+      "other": "{n} medicines are about to expire"
+    },
+    "recipe(param=n)": {
+      "one": "Cooked most: {name} ({n} time)",
+      "other": "Cooked most: {name} ({n} times)"
+    }
+  }
+}

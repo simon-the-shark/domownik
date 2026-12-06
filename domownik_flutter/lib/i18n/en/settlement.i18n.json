@@ -6,7 +6,7 @@
   "closed": "Closed {day}",
   "transferred": "Transferred {day}",
   "notTransferred": "Not transferred yet",
-  "changedAfterClosing": "Expenses changed after closing. Today the balance would be {amount}: even it out next month.",
+  "changedAfterClosing": "After closing, the expenses changed the balance by {amount}. The difference goes to the {month} settlement as a correction.",
   "review(param=n)": {
     "one": "To review: {n} possible duplicate",
     "other": "To review: {n} possible duplicates"
@@ -19,7 +19,8 @@
     "difference": "Difference",
     "forOther": "For the other person",
     "balance": "Balance",
-    "hint": "Shared total {amount}. Tap a number to see the expenses behind it."
+    "hint": "Shared total {amount}. Tap a number to see the expenses behind it.",
+    "correction": "Corrections from earlier months"
   },
   "categories": {
     "title": "Shared by category",
@@ -54,10 +55,31 @@
     "forOther": "For the other one (Z)",
     "balance": "Balance",
     "button": "Export to a spreadsheet",
-    "fileName": "domownik-settlement-{month}.csv"
+    "fileName": "domownik-settlement-{month}.csv",
+    "range": "Export several months",
+    "rangeTitle": "Export to a spreadsheet",
+    "from": "From",
+    "to": "To",
+    "month": "Month",
+    "monthsTitle": "Months {from} – {to}",
+    "correction": "Corrections",
+    "status": "Status",
+    "statusClosed": "closed",
+    "statusOpen": "open",
+    "rangeFileName": "domownik-settlement-{from}-{to}.csv",
+    "create": "Export"
   },
   "request": {
     "button": "Send a transfer request",
     "message": "{month}: transfer {from} → {to}, {amount}. The settlement is in Domownik."
-  }
+  },
+  "approve": "Approve the balance",
+  "withdraw": "Withdraw approval",
+  "approval": {
+    "waiting": "Waiting for approval: {name}",
+    "approved": "{name}: approved",
+    "stale": "{name} approved {amount}, but the balance has changed",
+    "both": "You have both approved the balance. Close the month."
+  },
+  "openReport": "Monthly report"
 }

@@ -49,6 +49,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$onboarding$en onboarding = _Translations$onboarding$en._(_root);
 	@override late final _Translations$recipes$en recipes = _Translations$recipes$en._(_root);
 	@override late final _Translations$reminders$en reminders = _Translations$reminders$en._(_root);
+	@override late final _Translations$reports$en reports = _Translations$reports$en._(_root);
 	@override late final _Translations$settlement$en settlement = _Translations$settlement$en._(_root);
 	@override late final _Translations$shopping$en shopping = _Translations$shopping$en._(_root);
 	@override late final _Translations$today$en today = _Translations$today$en._(_root);
@@ -323,6 +324,31 @@ class _Translations$reminders$en extends Translations$reminders$pl {
 	@override String get settlement => 'The balance and the transfer are waiting in expenses.';
 }
 
+// Path: reports
+class _Translations$reports$en extends Translations$reports$pl {
+	_Translations$reports$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Monthly report';
+	@override String subtitle({required Object month}) => '${month}';
+	@override String get total => 'Spent in total';
+	@override String vsPrevious({required Object change}) => '${change} compared with the month before';
+	@override String get sameAsPrevious => 'The same as the month before';
+	@override String get noPrevious => 'No data from the month before';
+	@override late final _Translations$reports$split$en split = _Translations$reports$split$en._(_root);
+	@override String get categories => 'Categories';
+	@override String get stores => 'Stores';
+	@override String storeCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} expense',
+		other: '${n} expenses',
+	);
+	@override late final _Translations$reports$changes$en changes = _Translations$reports$changes$en._(_root);
+	@override late final _Translations$reports$settlement$en settlement = _Translations$reports$settlement$en._(_root);
+	@override late final _Translations$reports$home$en home = _Translations$reports$home$en._(_root);
+}
+
 // Path: settlement
 class _Translations$settlement$en extends Translations$settlement$pl {
 	_Translations$settlement$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -337,7 +363,7 @@ class _Translations$settlement$en extends Translations$settlement$pl {
 	@override String closed({required Object day}) => 'Closed ${day}';
 	@override String transferred({required Object day}) => 'Transferred ${day}';
 	@override String get notTransferred => 'Not transferred yet';
-	@override String changedAfterClosing({required Object amount}) => 'Expenses changed after closing. Today the balance would be ${amount}: even it out next month.';
+	@override String changedAfterClosing({required Object amount, required Object month}) => 'After closing, the expenses changed the balance by ${amount}. The difference goes to the ${month} settlement as a correction.';
 	@override String review({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: 'To review: ${n} possible duplicate',
 		other: 'To review: ${n} possible duplicates',
@@ -354,6 +380,10 @@ class _Translations$settlement$en extends Translations$settlement$pl {
 	@override String expensesOf({required Object label, required Object name}) => '${label}: ${name}';
 	@override late final _Translations$settlement$export$en export = _Translations$settlement$export$en._(_root);
 	@override late final _Translations$settlement$request$en request = _Translations$settlement$request$en._(_root);
+	@override String get approve => 'Approve the balance';
+	@override String get withdraw => 'Withdraw approval';
+	@override late final _Translations$settlement$approval$en approval = _Translations$settlement$approval$en._(_root);
+	@override String get openReport => 'Monthly report';
 }
 
 // Path: shopping
@@ -405,6 +435,7 @@ class _Translations$today$en extends Translations$today$pl {
 	@override String date({required Object weekday, required Object day}) => '${weekday}, ${day}';
 	@override late final _Translations$today$balance$en balance = _Translations$today$balance$en._(_root);
 	@override late final _Translations$today$sync$en sync = _Translations$today$sync$en._(_root);
+	@override late final _Translations$today$report$en report = _Translations$today$report$en._(_root);
 }
 
 // Path: calendar.event
@@ -1035,6 +1066,7 @@ class _Translations$more$modules$en extends Translations$more$modules$pl {
 	@override String get medicine => 'Medicine cabinet';
 	@override String get deadlines => 'Deadline safe';
 	@override String get charges => 'Recurring charges';
+	@override String get report => 'Monthly report';
 }
 
 // Path: onboarding.household
@@ -1167,6 +1199,73 @@ class _Translations$recipes$cooking$en extends Translations$recipes$cooking$pl {
 	@override String get saveCooked => 'Save that we cooked it';
 }
 
+// Path: reports.split
+class _Translations$reports$split$en extends Translations$reports$split$pl {
+	_Translations$reports$split$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Shared and personal';
+	@override String get shared => 'Shared';
+	@override String get joint => 'From the joint account';
+	@override String personal({required Object name}) => 'Personal: ${name}';
+}
+
+// Path: reports.changes
+class _Translations$reports$changes$en extends Translations$reports$changes$pl {
+	_Translations$reports$changes$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'What changed';
+	@override String up({required Object category, required Object amount}) => 'More: ${category} (+${amount})';
+	@override String down({required Object category, required Object amount}) => 'Less: ${category} (−${amount})';
+	@override String get none => 'No big changes.';
+}
+
+// Path: reports.settlement
+class _Translations$reports$settlement$en extends Translations$reports$settlement$pl {
+	_Translations$reports$settlement$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Settlement';
+	@override String get settled => 'You are settled';
+	@override String transfer({required Object from, required Object to, required Object amount}) => '${from} → ${to}: ${amount}';
+	@override String get open => 'The month is still open';
+	@override String get closed => 'Closed';
+	@override String get transferred => 'Transfer done';
+	@override String get notTransferred => 'No transfer yet';
+	@override String get openButton => 'Open the settlement';
+}
+
+// Path: reports.home
+class _Translations$reports$home$en extends Translations$reports$home$pl {
+	_Translations$reports$home$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Around the home';
+	@override String deadlines({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		zero: 'No deadline was dealt with',
+		one: '${n} deadline dealt with',
+		other: '${n} deadlines dealt with',
+	);
+	@override String medicines({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		zero: 'No medicine is about to expire',
+		one: '${n} medicine is about to expire',
+		other: '${n} medicines are about to expire',
+	);
+	@override String recipe({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Cooked most: ${name} (${n} time)',
+		other: 'Cooked most: ${name} (${n} times)',
+	);
+}
+
 // Path: settlement.steps
 class _Translations$settlement$steps$en extends Translations$settlement$steps$pl {
 	_Translations$settlement$steps$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -1182,6 +1281,7 @@ class _Translations$settlement$steps$en extends Translations$settlement$steps$pl
 	@override String get forOther => 'For the other person';
 	@override String get balance => 'Balance';
 	@override String hint({required Object amount}) => 'Shared total ${amount}. Tap a number to see the expenses behind it.';
+	@override String get correction => 'Corrections from earlier months';
 }
 
 // Path: settlement.categories
@@ -1223,6 +1323,18 @@ class _Translations$settlement$export$en extends Translations$settlement$export$
 	@override String get balance => 'Balance';
 	@override String get button => 'Export to a spreadsheet';
 	@override String fileName({required Object month}) => 'domownik-settlement-${month}.csv';
+	@override String get range => 'Export several months';
+	@override String get rangeTitle => 'Export to a spreadsheet';
+	@override String get from => 'From';
+	@override String get to => 'To';
+	@override String get month => 'Month';
+	@override String monthsTitle({required Object from, required Object to}) => 'Months ${from} – ${to}';
+	@override String get correction => 'Corrections';
+	@override String get status => 'Status';
+	@override String get statusClosed => 'closed';
+	@override String get statusOpen => 'open';
+	@override String rangeFileName({required Object from, required Object to}) => 'domownik-settlement-${from}-${to}.csv';
+	@override String get create => 'Export';
 }
 
 // Path: settlement.request
@@ -1234,6 +1346,19 @@ class _Translations$settlement$request$en extends Translations$settlement$reques
 	// Translations
 	@override String get button => 'Send a transfer request';
 	@override String message({required Object month, required Object from, required Object to, required Object amount}) => '${month}: transfer ${from} → ${to}, ${amount}. The settlement is in Domownik.';
+}
+
+// Path: settlement.approval
+class _Translations$settlement$approval$en extends Translations$settlement$approval$pl {
+	_Translations$settlement$approval$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String waiting({required Object name}) => 'Waiting for approval: ${name}';
+	@override String approved({required Object name}) => '${name}: approved';
+	@override String stale({required Object name, required Object amount}) => '${name} approved ${amount}, but the balance has changed';
+	@override String get both => 'You have both approved the balance. Close the month.';
 }
 
 // Path: shopping.sources
@@ -1354,6 +1479,17 @@ class _Translations$today$sync$en extends Translations$today$sync$pl {
 	@override String get synced => 'synced';
 	@override String get pending => 'syncing';
 	@override String get offline => 'offline';
+}
+
+// Path: today.report
+class _Translations$today$report$en extends Translations$today$report$pl {
+	_Translations$today$report$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String title({required Object month}) => 'Report for ${month}';
+	@override String get hint => 'Expenses, categories and the settlement';
 }
 
 // Path: calendar.tasks.repeat
@@ -1886,6 +2022,7 @@ extension on TranslationsEn {
 			'more.modules.medicine' => 'Medicine cabinet',
 			'more.modules.deadlines' => 'Deadline safe',
 			'more.modules.charges' => 'Recurring charges',
+			'more.modules.report' => 'Monthly report',
 			'onboarding.title' => 'Onboarding',
 			'onboarding.step' => ({required Object current, required Object count}) => 'Step ${current} of ${count}',
 			'onboarding.next' => 'Next',
@@ -1964,9 +2101,9 @@ extension on TranslationsEn {
 			'recipes.edit.stepsHint' => 'Fry the onion in butter.\nAdd water and simmer for 20 minutes.',
 			'recipes.edit.notesLabel' => 'Note',
 			'recipes.edit.notesHint' => 'e.g. use less salt',
-			'recipes.edit.deleteRecipe' => 'Delete recipe',
 			_ => null,
 		} ?? switch (path) {
+			'recipes.edit.deleteRecipe' => 'Delete recipe',
 			'recipes.cooking.stepOf' => ({required Object current, required Object total}) => 'Step ${current} of ${total}',
 			'recipes.cooking.next' => 'Next',
 			'recipes.cooking.previous' => 'Back',
@@ -1989,6 +2126,35 @@ extension on TranslationsEn {
 			'reminders.change' => 'After putting on a new one, tap “Opened a new one”.',
 			'reminders.settlementTitle' => ({required Object month}) => 'Time to settle: ${month}',
 			'reminders.settlement' => 'The balance and the transfer are waiting in expenses.',
+			'reports.title' => 'Monthly report',
+			'reports.subtitle' => ({required Object month}) => '${month}',
+			'reports.total' => 'Spent in total',
+			'reports.vsPrevious' => ({required Object change}) => '${change} compared with the month before',
+			'reports.sameAsPrevious' => 'The same as the month before',
+			'reports.noPrevious' => 'No data from the month before',
+			'reports.split.title' => 'Shared and personal',
+			'reports.split.shared' => 'Shared',
+			'reports.split.joint' => 'From the joint account',
+			'reports.split.personal' => ({required Object name}) => 'Personal: ${name}',
+			'reports.categories' => 'Categories',
+			'reports.stores' => 'Stores',
+			'reports.storeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} expense', other: '${n} expenses', ), 
+			'reports.changes.title' => 'What changed',
+			'reports.changes.up' => ({required Object category, required Object amount}) => 'More: ${category} (+${amount})',
+			'reports.changes.down' => ({required Object category, required Object amount}) => 'Less: ${category} (−${amount})',
+			'reports.changes.none' => 'No big changes.',
+			'reports.settlement.title' => 'Settlement',
+			'reports.settlement.settled' => 'You are settled',
+			'reports.settlement.transfer' => ({required Object from, required Object to, required Object amount}) => '${from} → ${to}: ${amount}',
+			'reports.settlement.open' => 'The month is still open',
+			'reports.settlement.closed' => 'Closed',
+			'reports.settlement.transferred' => 'Transfer done',
+			'reports.settlement.notTransferred' => 'No transfer yet',
+			'reports.settlement.openButton' => 'Open the settlement',
+			'reports.home.title' => 'Around the home',
+			'reports.home.deadlines' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No deadline was dealt with', one: '${n} deadline dealt with', other: '${n} deadlines dealt with', ), 
+			'reports.home.medicines' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No medicine is about to expire', one: '${n} medicine is about to expire', other: '${n} medicines are about to expire', ), 
+			'reports.home.recipe' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Cooked most: ${name} (${n} time)', other: 'Cooked most: ${name} (${n} times)', ), 
 			'settlement.title' => 'Settlement',
 			'settlement.subtitle' => ({required Object month, required Object ratio}) => '${month} · ratio ${ratio}',
 			'settlement.transfer' => ({required Object from, required Object to}) => 'Transfer: ${from} → ${to}',
@@ -1996,7 +2162,7 @@ extension on TranslationsEn {
 			'settlement.closed' => ({required Object day}) => 'Closed ${day}',
 			'settlement.transferred' => ({required Object day}) => 'Transferred ${day}',
 			'settlement.notTransferred' => 'Not transferred yet',
-			'settlement.changedAfterClosing' => ({required Object amount}) => 'Expenses changed after closing. Today the balance would be ${amount}: even it out next month.',
+			'settlement.changedAfterClosing' => ({required Object amount, required Object month}) => 'After closing, the expenses changed the balance by ${amount}. The difference goes to the ${month} settlement as a correction.',
 			'settlement.review' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'To review: ${n} possible duplicate', other: 'To review: ${n} possible duplicates', ), 
 			'settlement.steps.title' => 'Step by step',
 			'settlement.steps.paid' => 'Paid, shared',
@@ -2006,6 +2172,7 @@ extension on TranslationsEn {
 			'settlement.steps.forOther' => 'For the other person',
 			'settlement.steps.balance' => 'Balance',
 			'settlement.steps.hint' => ({required Object amount}) => 'Shared total ${amount}. Tap a number to see the expenses behind it.',
+			'settlement.steps.correction' => 'Corrections from earlier months',
 			'settlement.categories.title' => 'Shared by category',
 			'settlement.categories.mixed' => 'mixed',
 			'settlement.categories.joint' => 'Joint account, outside the balance',
@@ -2037,8 +2204,27 @@ extension on TranslationsEn {
 			'settlement.export.balance' => 'Balance',
 			'settlement.export.button' => 'Export to a spreadsheet',
 			'settlement.export.fileName' => ({required Object month}) => 'domownik-settlement-${month}.csv',
+			'settlement.export.range' => 'Export several months',
+			'settlement.export.rangeTitle' => 'Export to a spreadsheet',
+			'settlement.export.from' => 'From',
+			'settlement.export.to' => 'To',
+			'settlement.export.month' => 'Month',
+			'settlement.export.monthsTitle' => ({required Object from, required Object to}) => 'Months ${from} – ${to}',
+			'settlement.export.correction' => 'Corrections',
+			'settlement.export.status' => 'Status',
+			'settlement.export.statusClosed' => 'closed',
+			'settlement.export.statusOpen' => 'open',
+			'settlement.export.rangeFileName' => ({required Object from, required Object to}) => 'domownik-settlement-${from}-${to}.csv',
+			'settlement.export.create' => 'Export',
 			'settlement.request.button' => 'Send a transfer request',
 			'settlement.request.message' => ({required Object month, required Object from, required Object to, required Object amount}) => '${month}: transfer ${from} → ${to}, ${amount}. The settlement is in Domownik.',
+			'settlement.approve' => 'Approve the balance',
+			'settlement.withdraw' => 'Withdraw approval',
+			'settlement.approval.waiting' => ({required Object name}) => 'Waiting for approval: ${name}',
+			'settlement.approval.approved' => ({required Object name}) => '${name}: approved',
+			'settlement.approval.stale' => ({required Object name, required Object amount}) => '${name} approved ${amount}, but the balance has changed',
+			'settlement.approval.both' => 'You have both approved the balance. Close the month.',
+			'settlement.openReport' => 'Monthly report',
 			'shopping.title' => 'Shopping list',
 			'shopping.summary' => ({required Object toBuy, required Object checked}) => '${toBuy} to buy · ${checked} checked',
 			'shopping.quickAddHint' => 'Add an item, e.g. 2 l milk',
@@ -2104,6 +2290,8 @@ extension on TranslationsEn {
 			'today.sync.synced' => 'synced',
 			'today.sync.pending' => 'syncing',
 			'today.sync.offline' => 'offline',
+			'today.report.title' => ({required Object month}) => 'Report for ${month}',
+			'today.report.hint' => 'Expenses, categories and the settlement',
 			_ => null,
 		};
 	}

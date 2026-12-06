@@ -1,0 +1,61 @@
+{
+  "title": "Raport miesiąca",
+  "subtitle": "{month}",
+  "total": "Wydane razem",
+  "vsPrevious": "{change} względem poprzedniego miesiąca",
+  "sameAsPrevious": "Tyle samo co w poprzednim miesiącu",
+  "noPrevious": "Brak danych z poprzedniego miesiąca",
+  "split": {
+    "title": "Wspólne i osobiste",
+    "shared": "Wspólne",
+    "joint": "Ze wspólnego konta",
+    "personal": "Osobiste: {name}"
+  },
+  "categories": "Kategorie",
+  "stores": "Sklepy",
+  "storeCount(param=n)": {
+    "one": "{n} wydatek",
+    "few": "{n} wydatki",
+    "many": "{n} wydatków",
+    "other": "{n} wydatku"
+  },
+  "changes": {
+    "title": "Co się zmieniło",
+    "up": "Więcej: {category} (+{amount})",
+    "down": "Mniej: {category} (−{amount})",
+    "none": "Bez większych zmian."
+  },
+  "settlement": {
+    "title": "Rozliczenie",
+    "settled": "Jesteście rozliczeni",
+    "transfer": "{from} → {to}: {amount}",
+    "open": "Miesiąc jeszcze otwarty",
+    "closed": "Zamknięte",
+    "transferred": "Przelew zrobiony",
+    "notTransferred": "Przelew jeszcze nie",
+    "openButton": "Otwórz rozliczenie"
+  },
+  "home": {
+    "title": "Z domu",
+    "deadlines(param=n)": {
+      "zero": "Żaden termin nie został załatwiony",
+      "one": "Załatwiony {n} termin",
+      "few": "Załatwione {n} terminy",
+      "many": "Załatwionych {n} terminów",
+      "other": "Załatwione {n} terminu"
+    },
+    "medicines(param=n)": {
+      "zero": "Żadnemu lekowi nie kończy się ważność",
+      "one": "{n} lekowi kończy się ważność",
+      "few": "{n} lekom kończy się ważność",
+      "many": "{n} lekom kończy się ważność",
+      "other": "{n} leku kończy się ważność"
+    },
+    "recipe(param=n)": {
+      "one": "Najczęściej gotowane: {name} ({n} raz)",
+      "few": "Najczęściej gotowane: {name} ({n} razy)",
+      "many": "Najczęściej gotowane: {name} ({n} razy)",
+      "other": "Najczęściej gotowane: {name} ({n} razy)"
+    }
+  }
+}

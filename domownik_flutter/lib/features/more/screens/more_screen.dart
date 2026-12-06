@@ -24,6 +24,7 @@ class MoreScreen extends ConsumerWidget {
     required this.onOpenMedicine,
     required this.onOpenDeadlines,
     required this.onOpenCharges,
+    required this.onOpenReport,
     super.key,
   });
 
@@ -31,6 +32,7 @@ class MoreScreen extends ConsumerWidget {
   final VoidCallback onOpenMedicine;
   final VoidCallback onOpenDeadlines;
   final VoidCallback onOpenCharges;
+  final VoidCallback onOpenReport;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,6 +50,7 @@ class MoreScreen extends ConsumerWidget {
                 _ModuleLink(icon: AppIcons.firstAidKit, label: t.modules.medicine, onTap: onOpenMedicine),
                 _ModuleLink(icon: AppIcons.shieldCheck, label: t.modules.deadlines, onTap: onOpenDeadlines),
                 _ModuleLink(icon: AppIcons.repeat, label: t.modules.charges, onTap: onOpenCharges),
+                _ModuleLink(icon: AppIcons.chartBar, label: t.modules.report, onTap: onOpenReport),
               ],
             ),
           ),

@@ -1,0 +1,42 @@
+import "package:domownik_client/domownik_client.dart";
+
+import "../../../models/person_slot.dart";
+import "../../../utils/dates.dart";
+import "../../../utils/expense_split.dart";
+import "../../../utils/month_key.dart";
+
+/// What changed in closed months after closing and has not been carried into a later closed month yet, for the
+/// open [month] right after a closed one (0 for any other month: the change waits for the first open month).
+///
+/// A closed month froze its own balance (balanceA minus the correction it carried). Its expenses may still change
+/// (a receipt added late with that month's date); the difference to the frozen balance is a late change. Each
+/// closed month carried the pending changes of the earlier ones, so what is left is all late changes minus all
+/// carried corrections.
+int pendingCorrection({
+  required String month,
+  required Iterable<Settlement> settlements,
+  required Iterable<Expense> earlierExpenses,
+  required PersonSlot? Function(UuidValue? memberId) slotOf,
+}) {
+  final closed = {
+    for (final settlement in settlements)
+      if (settlement.month.compareTo(month) < 0) settlement.month: settlement,
+  };
+  if (!closed.containsKey(shiftMonth(month, -1))) return 0;
+  final byMonth = <String, List<Expense>>{};
+  for (final expense in earlierExpenses) {
+    final key = monthKey(readDay(expense.spentOn));
+    if (closed.containsKey(key)) byMonth.putIfAbsent(key, () => []).add(expense);
+  }
+  var pending = 0;
+  for (final settlement in closed.values) {
+    final carried = settlement.correctionA ?? 0;
+    final frozenOwn = settlement.balanceA - carried;
+    pending += balanceA(byMonth[settlement.month] ?? const [], slotOf) - frozenOwn - carried;
+  }
+  return pending;
+}
+
+/// The change in a closed month's own expenses since it was closed (it goes to the next open month).
+int lateChange(Settlement settlement, Iterable<Expense> expenses, PersonSlot? Function(UuidValue? memberId) slotOf) =>
+    balanceA(expenses, slotOf) - (settlement.balanceA - (settlement.correctionA ?? 0));

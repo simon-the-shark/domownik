@@ -31,6 +31,7 @@ void main() {
         monthName: "grudzień 2026",
         expenses: expenses,
         breakdown: breakdown,
+        correctionA: 0,
         balanceA: breakdown.balanceA,
         household: household,
       );

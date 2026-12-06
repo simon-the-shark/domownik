@@ -4,6 +4,9 @@ import "package:flutter/widgets.dart";
 /// `IconData`, which is final since Flutter 3.50, so we declare the code points here instead of importing them.
 /// Regular weight everywhere, fill only for the active tab (docs/design/design-system.md → Ikony).
 abstract class AppIcons {
+  static const chartBar = IconData(0xe150, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
+  static const bellRinging = IconData(0xe5e8, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
+  static const paperclip = IconData(0xe39a, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const house = IconData(0xe2c2, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const basket = IconData(0xe964, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const calendarBlank = IconData(0xe10a, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);

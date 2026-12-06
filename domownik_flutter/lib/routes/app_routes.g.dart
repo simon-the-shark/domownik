@@ -20,6 +20,7 @@ RouteBase get $appShellRoute => StatefulShellRouteData.$route(
           routes: [
             GoRouteData.$route(path: 'deadlines', hasOverriddenOnExit: false, factory: $DeadlinesRoute._fromState),
             GoRouteData.$route(path: 'medicine', hasOverriddenOnExit: false, factory: $MedicineRoute._fromState),
+            GoRouteData.$route(path: 'report', hasOverriddenOnExit: false, factory: $ReportRoute._fromState),
             GoRouteData.$route(
               path: 'recipes',
               hasOverriddenOnExit: false,
@@ -131,6 +132,27 @@ mixin $MedicineRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/medicine');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $ReportRoute on GoRouteData {
+  static ReportRoute _fromState(GoRouterState state) => ReportRoute(month: state.uri.queryParameters['month']);
+
+  ReportRoute get _self => this as ReportRoute;
+
+  @override
+  String get location => GoRouteData.$location('/report', queryParams: {if (_self.month != null) 'month': _self.month});
 
   @override
   void go(BuildContext context) => context.go(location);

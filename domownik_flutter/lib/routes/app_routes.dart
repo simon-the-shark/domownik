@@ -21,6 +21,7 @@ import "recipes/recipe_edit_route.dart";
 import "recipes/recipe_new_route.dart";
 import "recipes/recipe_route.dart";
 import "recipes/recipes_route.dart";
+import "reports/report_route.dart";
 import "shopping/shopping_route.dart";
 import "today/today_route.dart";
 
@@ -42,6 +43,7 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
           routes: [
             TypedGoRoute<DeadlinesRoute>(path: "deadlines"),
             TypedGoRoute<MedicineRoute>(path: "medicine"),
+            TypedGoRoute<ReportRoute>(path: "report"),
             TypedGoRoute<RecipesRoute>(
               path: "recipes",
               routes: [

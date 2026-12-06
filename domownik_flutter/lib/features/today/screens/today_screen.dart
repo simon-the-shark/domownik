@@ -4,6 +4,7 @@ import "package:flutter/widgets.dart";
 import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 
+import "../../../config/report_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
@@ -37,6 +38,7 @@ class TodayScreen extends ConsumerWidget {
     required this.onOpenMedicine,
     required this.onOpenShopping,
     required this.onOpenSettlement,
+    required this.onOpenReport,
     required this.calendarSlot,
     super.key,
   });
@@ -46,6 +48,9 @@ class TodayScreen extends ConsumerWidget {
   final VoidCallback onOpenMedicine;
   final VoidCallback onOpenShopping;
   final VoidCallback onOpenSettlement;
+
+  /// Last month's report; its card shows during the first days of a month.
+  final VoidCallback onOpenReport;
 
   /// Today's events and tasks, from the calendar feature (composed in the route).
   final Widget calendarSlot;
@@ -131,6 +136,34 @@ class TodayScreen extends ConsumerWidget {
             ),
           ),
           const SliverGap(AppSpacing.md),
+        ],
+        if (day.day <= ReportConfig.todayCardDays) ...[
+          SliverToBoxAdapter(
+            child: AppCard(
+              onTap: onOpenReport,
+              semanticLabel: t.today.report.title(month: formatMonthYear(DateTime(day.year, day.month - 1))),
+              child: Row(
+                children: [
+                  Icon(AppIcons.chartBar, size: AppSizes.icon, color: context.appColors.inkMuted),
+                  const Gap(AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          t.today.report.title(month: formatMonthYear(DateTime(day.year, day.month - 1))),
+                          style: context.typo.bodyStrong,
+                        ),
+                        Text(t.today.report.hint, style: context.typo.secondary),
+                      ],
+                    ),
+                  ),
+                  Icon(AppIcons.caretRight, size: AppSizes.iconSmall, color: context.appColors.inkMuted),
+                ],
+              ),
+            ),
+          ),
+          const SliverGap(AppSpacing.sm),
         ],
         for (var index = 0; index < tiles.length; index += _columns) ...[
           SliverToBoxAdapter(

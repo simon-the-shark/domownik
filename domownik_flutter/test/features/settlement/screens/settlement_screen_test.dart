@@ -17,7 +17,7 @@ void main() {
     await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
       await pumpApp(
         tester,
-        SettlementScreen(month: "2026-11", onBack: () {}, onMonth: months.add),
+        SettlementScreen(month: "2026-11", onBack: () {}, onMonth: months.add, onOpenReport: () {}),
         overrides: [
           ...widgetTestOverrides(),
           monthExpensesProvider("2026-11").overrideWith((ref) => Stream.value(const IListConst([]))),
@@ -28,7 +28,8 @@ void main() {
       spotText(t.settlement.settled).existsOnce();
       spotText(formatMoney(0)).existsAtLeastOnce();
       spotText(t.settlement.steps.title).existsOnce();
-      spotText(t.settlement.close).existsOnce();
+      spotText(t.settlement.approve).existsOnce();
+      spotText(t.settlement.approval.waiting(name: "Ola")).existsOnce();
       await tester.tap(find.bySemanticsLabel(t.common.dates.nextMonth).first);
       expect(months, ["2026-12"]);
     });
