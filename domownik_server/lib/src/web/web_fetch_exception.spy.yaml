@@ -1,0 +1,5 @@
+### A server-side fetch (recipe page, NBP rate) failed: invalidUrl (not a public http(s) address), unreachable
+### (the site did not answer), notFound (no recipe on the page, no rate for that day).
+exception: WebFetchException
+fields:
+  reason: WebFetchError

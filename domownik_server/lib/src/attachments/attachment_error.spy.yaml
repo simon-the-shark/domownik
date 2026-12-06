@@ -1,0 +1,5 @@
+enum: AttachmentError
+serialized: byName
+values:
+  - notFound
+  - notMember

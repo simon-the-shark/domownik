@@ -1,0 +1,8 @@
+### The NBP mid rate of a currency in zloty, from table A of the given day (or the last one before it).
+class: ExchangeRate
+fields:
+  currency: String
+  ### Zloty per unit, e.g. 4.2856 for EUR.
+  rate: double
+  ### The day of the NBP table the rate comes from.
+  effectiveOn: DateTime

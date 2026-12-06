@@ -1,0 +1,10 @@
+### A recipe read from a web page, to be checked and saved by the user.
+class: WebRecipe
+fields:
+  name: String
+  sourceUrl: String
+  imageUrl: String?
+  servings: int?
+  minutes: int?
+  ingredients: List<String>
+  steps: List<String>

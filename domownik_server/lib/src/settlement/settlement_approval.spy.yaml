@@ -1,0 +1,14 @@
+### One person's approval of a month's balance. The month closes when both approve the same balance.
+class: SettlementApproval
+table: settlement_approval
+database: sync
+fields:
+  ### "2026-11".
+  month: String
+  memberId: UuidValue
+  ### The balance (grosze, positive: B transfers to A) the person saw when approving.
+  balanceA: int
+  approvedAt: DateTime
+indexes:
+  settlement_approval_month_idx:
+    fields: month

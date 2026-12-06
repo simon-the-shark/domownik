@@ -17,11 +17,17 @@ import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:serverpod_database/serverpod_database.dart' as _isd;
 import 'package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart' as _ipulbpi2;
 
+import 'attachments/attachment.dart' as _i6chhhjj;
+import 'attachments/attachment_error.dart' as _izre5apx;
+import 'attachments/attachment_exception.dart' as _idrottvc;
+import 'attachments/attachment_owner.dart' as _inz2n1cr;
 import 'calendar/calendar_event.dart' as _i2b1t099;
 import 'deadlines/deadline.dart' as _ii30g6w8;
+import 'deadlines/deadline_reminder.dart' as _ilh1w1zz;
 import 'deadlines/deadline_repeat.dart' as _ir4jx1b9;
 import 'deadlines/deadline_type.dart' as _isinkn0g;
 import 'expenses/category_ratio.dart' as _icm7vm9l;
+import 'expenses/exchange_rate.dart' as _iz7omm1t;
 import 'expenses/expense.dart' as _irrz92md;
 import 'expenses/expense_category.dart' as _i8meinv7;
 import 'expenses/expense_item.dart' as _in1mu8ek;
@@ -42,7 +48,9 @@ import 'recipes/cook_log.dart' as _itfe53dt;
 import 'recipes/ingredient.dart' as _ij1ssjuv;
 import 'recipes/recipe.dart' as _ihz7f6c5;
 import 'recipes/recipe_step.dart' as _i24txk3r;
+import 'recipes/web_recipe.dart' as _iwfz9c6x;
 import 'settlement/settlement.dart' as _ivsxxgzd;
+import 'settlement/settlement_approval.dart' as _i0cd9edg;
 import 'shopping/shop_section.dart' as _izlynfb9;
 import 'shopping/shopping_item.dart' as _iiy01kib;
 import 'shopping/shopping_source.dart' as _irxw9st4;
@@ -51,11 +59,19 @@ import 'tasks/task.dart' as _i253is06;
 import 'tasks/task_repeat.dart' as _ilhtm3dj;
 import 'tasks/task_suggestion.dart' as _iijxx8im;
 import 'tasks/task_suggestion_kind.dart' as _ikjws6zu;
+import 'web/web_fetch_error.dart' as _ivx22aim;
+import 'web/web_fetch_exception.dart' as _ilx714bb;
+export 'attachments/attachment.dart';
+export 'attachments/attachment_error.dart';
+export 'attachments/attachment_exception.dart';
+export 'attachments/attachment_owner.dart';
 export 'calendar/calendar_event.dart';
 export 'deadlines/deadline.dart';
+export 'deadlines/deadline_reminder.dart';
 export 'deadlines/deadline_repeat.dart';
 export 'deadlines/deadline_type.dart';
 export 'expenses/category_ratio.dart';
+export 'expenses/exchange_rate.dart';
 export 'expenses/expense.dart';
 export 'expenses/expense_category.dart';
 export 'expenses/expense_item.dart';
@@ -76,7 +92,9 @@ export 'recipes/cook_log.dart';
 export 'recipes/ingredient.dart';
 export 'recipes/recipe.dart';
 export 'recipes/recipe_step.dart';
+export 'recipes/web_recipe.dart';
 export 'settlement/settlement.dart';
+export 'settlement/settlement_approval.dart';
 export 'shopping/shop_section.dart';
 export 'shopping/shopping_item.dart';
 export 'shopping/shopping_source.dart';
@@ -85,6 +103,8 @@ export 'tasks/task.dart';
 export 'tasks/task_repeat.dart';
 export 'tasks/task_suggestion.dart';
 export 'tasks/task_suggestion_kind.dart';
+export 'web/web_fetch_error.dart';
+export 'web/web_fetch_exception.dart';
 export 'client.dart';
 export 'sync_tables.dart';
 
@@ -99,11 +119,17 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
   _isc.ProtocolDeserialization get deserializationMetadata => _isc.ProtocolDeserialization.cached(
     this,
     types: const [
+      _isc.getType<_i6chhhjj.Attachment>,
+      _isc.getType<_izre5apx.AttachmentError>,
+      _isc.getType<_idrottvc.AttachmentException>,
+      _isc.getType<_inz2n1cr.AttachmentOwner>,
       _isc.getType<_i2b1t099.CalendarEvent>,
       _isc.getType<_ii30g6w8.Deadline>,
+      _isc.getType<_ilh1w1zz.DeadlineReminder>,
       _isc.getType<_ir4jx1b9.DeadlineRepeat>,
       _isc.getType<_isinkn0g.DeadlineType>,
       _isc.getType<_icm7vm9l.CategoryRatio>,
+      _isc.getType<_iz7omm1t.ExchangeRate>,
       _isc.getType<_irrz92md.Expense>,
       _isc.getType<_i8meinv7.ExpenseCategory>,
       _isc.getType<_in1mu8ek.ExpenseItem>,
@@ -124,7 +150,9 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       _isc.getType<_ij1ssjuv.Ingredient>,
       _isc.getType<_ihz7f6c5.Recipe>,
       _isc.getType<_i24txk3r.RecipeStep>,
+      _isc.getType<_iwfz9c6x.WebRecipe>,
       _isc.getType<_ivsxxgzd.Settlement>,
+      _isc.getType<_i0cd9edg.SettlementApproval>,
       _isc.getType<_izlynfb9.ShopSection>,
       _isc.getType<_iiy01kib.ShoppingItem>,
       _isc.getType<_irxw9st4.ShoppingSource>,
@@ -133,11 +161,19 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       _isc.getType<_ilhtm3dj.TaskRepeat>,
       _isc.getType<_iijxx8im.TaskSuggestion>,
       _isc.getType<_ikjws6zu.TaskSuggestionKind>,
+      _isc.getType<_ivx22aim.WebFetchError>,
+      _isc.getType<_ilx714bb.WebFetchException>,
+      _isc.getType<_i6chhhjj.Attachment?>,
+      _isc.getType<_izre5apx.AttachmentError?>,
+      _isc.getType<_idrottvc.AttachmentException?>,
+      _isc.getType<_inz2n1cr.AttachmentOwner?>,
       _isc.getType<_i2b1t099.CalendarEvent?>,
       _isc.getType<_ii30g6w8.Deadline?>,
+      _isc.getType<_ilh1w1zz.DeadlineReminder?>,
       _isc.getType<_ir4jx1b9.DeadlineRepeat?>,
       _isc.getType<_isinkn0g.DeadlineType?>,
       _isc.getType<_icm7vm9l.CategoryRatio?>,
+      _isc.getType<_iz7omm1t.ExchangeRate?>,
       _isc.getType<_irrz92md.Expense?>,
       _isc.getType<_i8meinv7.ExpenseCategory?>,
       _isc.getType<_in1mu8ek.ExpenseItem?>,
@@ -158,7 +194,9 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       _isc.getType<_ij1ssjuv.Ingredient?>,
       _isc.getType<_ihz7f6c5.Recipe?>,
       _isc.getType<_i24txk3r.RecipeStep?>,
+      _isc.getType<_iwfz9c6x.WebRecipe?>,
       _isc.getType<_ivsxxgzd.Settlement?>,
+      _isc.getType<_i0cd9edg.SettlementApproval?>,
       _isc.getType<_izlynfb9.ShopSection?>,
       _isc.getType<_iiy01kib.ShoppingItem?>,
       _isc.getType<_irxw9st4.ShoppingSource?>,
@@ -167,14 +205,23 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       _isc.getType<_ilhtm3dj.TaskRepeat?>,
       _isc.getType<_iijxx8im.TaskSuggestion?>,
       _isc.getType<_ikjws6zu.TaskSuggestionKind?>,
+      _isc.getType<_ivx22aim.WebFetchError?>,
+      _isc.getType<_ilx714bb.WebFetchException?>,
+      _isc.getType<List<String>>,
     ],
     modules: const [_iaic.Protocol.new, _ipulbpi2.Protocol.new, _iacc.Protocol.new],
     classNames: const [
+      'Attachment',
+      'AttachmentError',
+      'AttachmentException',
+      'AttachmentOwner',
       'CalendarEvent',
       'Deadline',
+      'DeadlineReminder',
       'DeadlineRepeat',
       'DeadlineType',
       'CategoryRatio',
+      'ExchangeRate',
       'Expense',
       'ExpenseCategory',
       'ExpenseItem',
@@ -195,7 +242,9 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       'Ingredient',
       'Recipe',
       'RecipeStep',
+      'WebRecipe',
       'Settlement',
+      'SettlementApproval',
       'ShopSection',
       'ShoppingItem',
       'ShoppingSource',
@@ -204,6 +253,8 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       'TaskRepeat',
       'TaskSuggestion',
       'TaskSuggestionKind',
+      'WebFetchError',
+      'WebFetchException',
     ],
   );
 
@@ -221,6 +272,93 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
   ];
 
   static List<_isd.TableDefinition> get _ownTableDefinitions => [
+    _isd.TableDefinition(
+      name: 'attachment',
+      dartName: 'Attachment',
+      schema: 'public',
+      module: 'domownik',
+      columns: [
+        _isd.ColumnDefinition(
+          name: 'id',
+          columnType: _isd.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isd.ColumnDefinition(name: 'spaceId', columnType: _isd.ColumnType.bigint, isNullable: true, dartType: 'int?'),
+        _isd.ColumnDefinition(
+          name: 'ownerKind',
+          columnType: _isd.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:AttachmentOwner',
+        ),
+        _isd.ColumnDefinition(
+          name: 'ownerId',
+          columnType: _isd.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isd.ColumnDefinition(
+          name: 'storagePath',
+          columnType: _isd.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isd.ColumnDefinition(
+          name: 'fileName',
+          columnType: _isd.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isd.ColumnDefinition(
+          name: 'mimeType',
+          columnType: _isd.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isd.ColumnDefinition(
+          name: 'sizeBytes',
+          columnType: _isd.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isd.ColumnDefinition(
+          name: 'uploadedAt',
+          columnType: _isd.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isd.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isd.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+      ],
+      foreignKeys: [
+        _isd.ForeignKeyDefinition(
+          constraintName: 'attachment_fk_0',
+          columns: ['spaceId'],
+          referenceTable: 'offline_sync_spaces',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isd.ForeignKeyAction.noAction,
+          onDelete: _isd.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isd.IndexDefinition(
+          indexName: 'attachment_owner_idx',
+          tableSpace: null,
+          elements: [_isd.IndexElementDefinition(type: _isd.IndexElementDefinitionType.column, definition: 'ownerId')],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
     _isd.TableDefinition(
       name: 'calendar_event',
       dartName: 'CalendarEvent',
@@ -442,6 +580,48 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       foreignKeys: [
         _isd.ForeignKeyDefinition(
           constraintName: 'deadline_fk_0',
+          columns: ['spaceId'],
+          referenceTable: 'offline_sync_spaces',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isd.ForeignKeyAction.noAction,
+          onDelete: _isd.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [],
+      managed: true,
+    ),
+    _isd.TableDefinition(
+      name: 'deadline_reminder',
+      dartName: 'DeadlineReminder',
+      schema: 'public',
+      module: 'domownik',
+      columns: [
+        _isd.ColumnDefinition(
+          name: 'id',
+          columnType: _isd.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isd.ColumnDefinition(name: 'spaceId', columnType: _isd.ColumnType.bigint, isNullable: true, dartType: 'int?'),
+        _isd.ColumnDefinition(
+          name: 'type',
+          columnType: _isd.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:DeadlineType',
+        ),
+        _isd.ColumnDefinition(
+          name: 'daysBefore',
+          columnType: _isd.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+      ],
+      foreignKeys: [
+        _isd.ForeignKeyDefinition(
+          constraintName: 'deadline_reminder_fk_0',
           columns: ['spaceId'],
           referenceTable: 'offline_sync_spaces',
           referenceTableSchema: 'public',
@@ -1234,6 +1414,12 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
           isNullable: true,
           dartType: 'DateTime?',
         ),
+        _isd.ColumnDefinition(
+          name: 'correctionA',
+          columnType: _isd.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
       ],
       foreignKeys: [
         _isd.ForeignKeyDefinition(
@@ -1248,6 +1434,59 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
         ),
       ],
       indexes: [],
+      managed: true,
+    ),
+    _isd.TableDefinition(
+      name: 'settlement_approval',
+      dartName: 'SettlementApproval',
+      schema: 'public',
+      module: 'domownik',
+      columns: [
+        _isd.ColumnDefinition(
+          name: 'id',
+          columnType: _isd.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isd.ColumnDefinition(name: 'spaceId', columnType: _isd.ColumnType.bigint, isNullable: true, dartType: 'int?'),
+        _isd.ColumnDefinition(name: 'month', columnType: _isd.ColumnType.text, isNullable: false, dartType: 'String'),
+        _isd.ColumnDefinition(
+          name: 'memberId',
+          columnType: _isd.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isd.ColumnDefinition(name: 'balanceA', columnType: _isd.ColumnType.bigint, isNullable: false, dartType: 'int'),
+        _isd.ColumnDefinition(
+          name: 'approvedAt',
+          columnType: _isd.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+      ],
+      foreignKeys: [
+        _isd.ForeignKeyDefinition(
+          constraintName: 'settlement_approval_fk_0',
+          columns: ['spaceId'],
+          referenceTable: 'offline_sync_spaces',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isd.ForeignKeyAction.noAction,
+          onDelete: _isd.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isd.IndexDefinition(
+          indexName: 'settlement_approval_month_idx',
+          tableSpace: null,
+          elements: [_isd.IndexElementDefinition(type: _isd.IndexElementDefinitionType.column, definition: 'month')],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
       managed: true,
     ),
     _isd.TableDefinition(
@@ -1603,11 +1842,26 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       }
     }
 
+    if (t == _i6chhhjj.Attachment) {
+      return _i6chhhjj.Attachment.fromJson(data) as T;
+    }
+    if (t == _izre5apx.AttachmentError) {
+      return _izre5apx.AttachmentError.fromJson(data) as T;
+    }
+    if (t == _idrottvc.AttachmentException) {
+      return _idrottvc.AttachmentException.fromJson(data) as T;
+    }
+    if (t == _inz2n1cr.AttachmentOwner) {
+      return _inz2n1cr.AttachmentOwner.fromJson(data) as T;
+    }
     if (t == _i2b1t099.CalendarEvent) {
       return _i2b1t099.CalendarEvent.fromJson(data) as T;
     }
     if (t == _ii30g6w8.Deadline) {
       return _ii30g6w8.Deadline.fromJson(data) as T;
+    }
+    if (t == _ilh1w1zz.DeadlineReminder) {
+      return _ilh1w1zz.DeadlineReminder.fromJson(data) as T;
     }
     if (t == _ir4jx1b9.DeadlineRepeat) {
       return _ir4jx1b9.DeadlineRepeat.fromJson(data) as T;
@@ -1617,6 +1871,9 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     }
     if (t == _icm7vm9l.CategoryRatio) {
       return _icm7vm9l.CategoryRatio.fromJson(data) as T;
+    }
+    if (t == _iz7omm1t.ExchangeRate) {
+      return _iz7omm1t.ExchangeRate.fromJson(data) as T;
     }
     if (t == _irrz92md.Expense) {
       return _irrz92md.Expense.fromJson(data) as T;
@@ -1678,8 +1935,14 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     if (t == _i24txk3r.RecipeStep) {
       return _i24txk3r.RecipeStep.fromJson(data) as T;
     }
+    if (t == _iwfz9c6x.WebRecipe) {
+      return _iwfz9c6x.WebRecipe.fromJson(data) as T;
+    }
     if (t == _ivsxxgzd.Settlement) {
       return _ivsxxgzd.Settlement.fromJson(data) as T;
+    }
+    if (t == _i0cd9edg.SettlementApproval) {
+      return _i0cd9edg.SettlementApproval.fromJson(data) as T;
     }
     if (t == _izlynfb9.ShopSection) {
       return _izlynfb9.ShopSection.fromJson(data) as T;
@@ -1705,11 +1968,32 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     if (t == _ikjws6zu.TaskSuggestionKind) {
       return _ikjws6zu.TaskSuggestionKind.fromJson(data) as T;
     }
+    if (t == _ivx22aim.WebFetchError) {
+      return _ivx22aim.WebFetchError.fromJson(data) as T;
+    }
+    if (t == _ilx714bb.WebFetchException) {
+      return _ilx714bb.WebFetchException.fromJson(data) as T;
+    }
+    if (t == _isc.getType<_i6chhhjj.Attachment?>()) {
+      return (data != null ? _i6chhhjj.Attachment.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_izre5apx.AttachmentError?>()) {
+      return (data != null ? _izre5apx.AttachmentError.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_idrottvc.AttachmentException?>()) {
+      return (data != null ? _idrottvc.AttachmentException.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_inz2n1cr.AttachmentOwner?>()) {
+      return (data != null ? _inz2n1cr.AttachmentOwner.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_i2b1t099.CalendarEvent?>()) {
       return (data != null ? _i2b1t099.CalendarEvent.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_ii30g6w8.Deadline?>()) {
       return (data != null ? _ii30g6w8.Deadline.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ilh1w1zz.DeadlineReminder?>()) {
+      return (data != null ? _ilh1w1zz.DeadlineReminder.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_ir4jx1b9.DeadlineRepeat?>()) {
       return (data != null ? _ir4jx1b9.DeadlineRepeat.fromJson(data) : null) as T;
@@ -1719,6 +2003,9 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     }
     if (t == _isc.getType<_icm7vm9l.CategoryRatio?>()) {
       return (data != null ? _icm7vm9l.CategoryRatio.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iz7omm1t.ExchangeRate?>()) {
+      return (data != null ? _iz7omm1t.ExchangeRate.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_irrz92md.Expense?>()) {
       return (data != null ? _irrz92md.Expense.fromJson(data) : null) as T;
@@ -1780,8 +2067,14 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     if (t == _isc.getType<_i24txk3r.RecipeStep?>()) {
       return (data != null ? _i24txk3r.RecipeStep.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_iwfz9c6x.WebRecipe?>()) {
+      return (data != null ? _iwfz9c6x.WebRecipe.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_ivsxxgzd.Settlement?>()) {
       return (data != null ? _ivsxxgzd.Settlement.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i0cd9edg.SettlementApproval?>()) {
+      return (data != null ? _i0cd9edg.SettlementApproval.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_izlynfb9.ShopSection?>()) {
       return (data != null ? _izlynfb9.ShopSection.fromJson(data) : null) as T;
@@ -1807,6 +2100,15 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     if (t == _isc.getType<_ikjws6zu.TaskSuggestionKind?>()) {
       return (data != null ? _ikjws6zu.TaskSuggestionKind.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_ivx22aim.WebFetchError?>()) {
+      return (data != null ? _ivx22aim.WebFetchError.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ilx714bb.WebFetchException?>()) {
+      return (data != null ? _ilx714bb.WebFetchException.fromJson(data) : null) as T;
+    }
+    if (t == List<String>) {
+      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
+    }
     final modules = deserializationMetadata.modulesForDeserialization(t, className: rawDataClassName);
     for (final module in modules) {
       try {
@@ -1819,11 +2121,17 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _i6chhhjj.Attachment => 'Attachment',
+      _izre5apx.AttachmentError => 'AttachmentError',
+      _idrottvc.AttachmentException => 'AttachmentException',
+      _inz2n1cr.AttachmentOwner => 'AttachmentOwner',
       _i2b1t099.CalendarEvent => 'CalendarEvent',
       _ii30g6w8.Deadline => 'Deadline',
+      _ilh1w1zz.DeadlineReminder => 'DeadlineReminder',
       _ir4jx1b9.DeadlineRepeat => 'DeadlineRepeat',
       _isinkn0g.DeadlineType => 'DeadlineType',
       _icm7vm9l.CategoryRatio => 'CategoryRatio',
+      _iz7omm1t.ExchangeRate => 'ExchangeRate',
       _irrz92md.Expense => 'Expense',
       _i8meinv7.ExpenseCategory => 'ExpenseCategory',
       _in1mu8ek.ExpenseItem => 'ExpenseItem',
@@ -1844,7 +2152,9 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       _ij1ssjuv.Ingredient => 'Ingredient',
       _ihz7f6c5.Recipe => 'Recipe',
       _i24txk3r.RecipeStep => 'RecipeStep',
+      _iwfz9c6x.WebRecipe => 'WebRecipe',
       _ivsxxgzd.Settlement => 'Settlement',
+      _i0cd9edg.SettlementApproval => 'SettlementApproval',
       _izlynfb9.ShopSection => 'ShopSection',
       _iiy01kib.ShoppingItem => 'ShoppingItem',
       _irxw9st4.ShoppingSource => 'ShoppingSource',
@@ -1853,6 +2163,8 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       _ilhtm3dj.TaskRepeat => 'TaskRepeat',
       _iijxx8im.TaskSuggestion => 'TaskSuggestion',
       _ikjws6zu.TaskSuggestionKind => 'TaskSuggestionKind',
+      _ivx22aim.WebFetchError => 'WebFetchError',
+      _ilx714bb.WebFetchException => 'WebFetchException',
       _ => null,
     };
   }
@@ -1867,16 +2179,28 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     }
 
     switch (data) {
+      case _i6chhhjj.Attachment():
+        return 'Attachment';
+      case _izre5apx.AttachmentError():
+        return 'AttachmentError';
+      case _idrottvc.AttachmentException():
+        return 'AttachmentException';
+      case _inz2n1cr.AttachmentOwner():
+        return 'AttachmentOwner';
       case _i2b1t099.CalendarEvent():
         return 'CalendarEvent';
       case _ii30g6w8.Deadline():
         return 'Deadline';
+      case _ilh1w1zz.DeadlineReminder():
+        return 'DeadlineReminder';
       case _ir4jx1b9.DeadlineRepeat():
         return 'DeadlineRepeat';
       case _isinkn0g.DeadlineType():
         return 'DeadlineType';
       case _icm7vm9l.CategoryRatio():
         return 'CategoryRatio';
+      case _iz7omm1t.ExchangeRate():
+        return 'ExchangeRate';
       case _irrz92md.Expense():
         return 'Expense';
       case _i8meinv7.ExpenseCategory():
@@ -1917,8 +2241,12 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
         return 'Recipe';
       case _i24txk3r.RecipeStep():
         return 'RecipeStep';
+      case _iwfz9c6x.WebRecipe():
+        return 'WebRecipe';
       case _ivsxxgzd.Settlement():
         return 'Settlement';
+      case _i0cd9edg.SettlementApproval():
+        return 'SettlementApproval';
       case _izlynfb9.ShopSection():
         return 'ShopSection';
       case _iiy01kib.ShoppingItem():
@@ -1935,6 +2263,10 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
         return 'TaskSuggestion';
       case _ikjws6zu.TaskSuggestionKind():
         return 'TaskSuggestionKind';
+      case _ivx22aim.WebFetchError():
+        return 'WebFetchError';
+      case _ilx714bb.WebFetchException():
+        return 'WebFetchException';
     }
     className = _iaic.Protocol().getClassNameForObject(data);
     if (className != null) {
@@ -1957,11 +2289,26 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
     }
+    if (dataClassName == 'Attachment') {
+      return deserialize<_i6chhhjj.Attachment>(data['data']);
+    }
+    if (dataClassName == 'AttachmentError') {
+      return deserialize<_izre5apx.AttachmentError>(data['data']);
+    }
+    if (dataClassName == 'AttachmentException') {
+      return deserialize<_idrottvc.AttachmentException>(data['data']);
+    }
+    if (dataClassName == 'AttachmentOwner') {
+      return deserialize<_inz2n1cr.AttachmentOwner>(data['data']);
+    }
     if (dataClassName == 'CalendarEvent') {
       return deserialize<_i2b1t099.CalendarEvent>(data['data']);
     }
     if (dataClassName == 'Deadline') {
       return deserialize<_ii30g6w8.Deadline>(data['data']);
+    }
+    if (dataClassName == 'DeadlineReminder') {
+      return deserialize<_ilh1w1zz.DeadlineReminder>(data['data']);
     }
     if (dataClassName == 'DeadlineRepeat') {
       return deserialize<_ir4jx1b9.DeadlineRepeat>(data['data']);
@@ -1971,6 +2318,9 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     }
     if (dataClassName == 'CategoryRatio') {
       return deserialize<_icm7vm9l.CategoryRatio>(data['data']);
+    }
+    if (dataClassName == 'ExchangeRate') {
+      return deserialize<_iz7omm1t.ExchangeRate>(data['data']);
     }
     if (dataClassName == 'Expense') {
       return deserialize<_irrz92md.Expense>(data['data']);
@@ -2032,8 +2382,14 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     if (dataClassName == 'RecipeStep') {
       return deserialize<_i24txk3r.RecipeStep>(data['data']);
     }
+    if (dataClassName == 'WebRecipe') {
+      return deserialize<_iwfz9c6x.WebRecipe>(data['data']);
+    }
     if (dataClassName == 'Settlement') {
       return deserialize<_ivsxxgzd.Settlement>(data['data']);
+    }
+    if (dataClassName == 'SettlementApproval') {
+      return deserialize<_i0cd9edg.SettlementApproval>(data['data']);
     }
     if (dataClassName == 'ShopSection') {
       return deserialize<_izlynfb9.ShopSection>(data['data']);
@@ -2058,6 +2414,12 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     }
     if (dataClassName == 'TaskSuggestionKind') {
       return deserialize<_ikjws6zu.TaskSuggestionKind>(data['data']);
+    }
+    if (dataClassName == 'WebFetchError') {
+      return deserialize<_ivx22aim.WebFetchError>(data['data']);
+    }
+    if (dataClassName == 'WebFetchException') {
+      return deserialize<_ilx714bb.WebFetchException>(data['data']);
     }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       return _iaic.Protocol().deserializeByClassName({...data, 'className': dataClassName.substring(19)});
@@ -2107,10 +2469,14 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       }
     }
     switch (t) {
+      case _i6chhhjj.Attachment:
+        return _i6chhhjj.Attachment.t;
       case _i2b1t099.CalendarEvent:
         return _i2b1t099.CalendarEvent.t;
       case _ii30g6w8.Deadline:
         return _ii30g6w8.Deadline.t;
+      case _ilh1w1zz.DeadlineReminder:
+        return _ilh1w1zz.DeadlineReminder.t;
       case _icm7vm9l.CategoryRatio:
         return _icm7vm9l.CategoryRatio.t;
       case _irrz92md.Expense:
@@ -2141,6 +2507,8 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
         return _i24txk3r.RecipeStep.t;
       case _ivsxxgzd.Settlement:
         return _ivsxxgzd.Settlement.t;
+      case _i0cd9edg.SettlementApproval:
+        return _i0cd9edg.SettlementApproval.t;
       case _iiy01kib.ShoppingItem:
         return _iiy01kib.ShoppingItem.t;
       case _icm155bx.Store:

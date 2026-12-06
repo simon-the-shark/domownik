@@ -8,3 +8,5 @@ fields:
   ratioA: int
   closedAt: DateTime
   transferredAt: DateTime?
+  ### Late changes of earlier closed months carried into this one (grosze), already part of balanceA.
+  correctionA: int?

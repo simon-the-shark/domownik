@@ -2,8 +2,8 @@ import "dart:io";
 
 import "package:serverpod_auth_idp_server/core.dart";
 import "package:serverpod_auth_idp_server/providers/email.dart";
-import "package:serverpod_cloud_storage/serverpod_cloud_storage.dart";
 
+import "src/attachments/attachment_storage.dart";
 import "src/cache_busting.dart";
 import "src/generated/serverpod.dart";
 
@@ -60,12 +60,8 @@ Future<void> run(List<String> args) async {
     pod.webServer.addRoute(defaultRoute, "/**");
   }
 
-  // Configure cloud storage.
-  // This setup works with Serverpod Cloud without extra configuration.
-  // If you want to use a custom provider for cloud storage, replace these
-  // with your preferred provider.
-  pod.addCloudStorage(await ServerpodCloudProvider.private(fallback: () => DatabaseCloudStorage("private")));
-  pod.addCloudStorage(await ServerpodCloudProvider.public(fallback: () => DatabaseCloudStorage("public")));
+  // Cloud storage: attachments go to S3 when a bucket is configured (see addAttachmentStorage).
+  await addAttachmentStorage(pod);
 
   // Start the server.
   await pod.start();

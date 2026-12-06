@@ -1909,6 +1909,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.1.2"
+  serverpod_cloud_storage_s3:
+    dependency: transitive
+    description:
+      name: serverpod_cloud_storage_s3
+      sha256: "39c5b18584acc74011f53cf46ce6bd402c62721c71cd7150c6fc323a3847bc06"
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.1.2"
   serverpod_cloud_storage_s3_compat:
     dependency: transitive
     description:

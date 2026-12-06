@@ -1,0 +1,6 @@
+enum: WebFetchError
+serialized: byName
+values:
+  - invalidUrl
+  - unreachable
+  - notFound
