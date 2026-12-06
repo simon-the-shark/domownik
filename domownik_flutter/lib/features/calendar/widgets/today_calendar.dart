@@ -6,6 +6,7 @@ import "package:flutter/widgets.dart";
 import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 
+import "../../../config/calendar_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../providers/active_deadlines_provider.dart";
@@ -13,6 +14,7 @@ import "../../../providers/household_provider.dart";
 import "../../../providers/medicines_provider.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/recurrence.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/undo_snackbar.dart";
@@ -39,7 +41,8 @@ class TodayCalendar extends ConsumerWidget {
     final medicines = ref.watch(medicinesProvider).value ?? const IListConst<Medicine>([]);
     final repository = ref.read(tasksRepositoryProvider.notifier);
     final day = today();
-    final agenda = agendaFor(day, events, const [], deadlines: deadlines, medicines: medicines);
+    final expanded = expandEvents(events, addDays(day, -CalendarConfig.expandBefore), addDays(day, 1));
+    final agenda = agendaFor(day, expanded, const [], deadlines: deadlines, medicines: medicines);
     final tasks = todayTasks(data.tasks, day);
     final done = tasks.where((task) => task.doneAt != null).length;
 

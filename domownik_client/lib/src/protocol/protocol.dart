@@ -1451,6 +1451,12 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
           isNullable: false,
           dartType: 'DateTime',
         ),
+        _isd.ColumnDefinition(
+          name: 'googleEmail',
+          columnType: _isd.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
       ],
       foreignKeys: [
         _isd.ForeignKeyDefinition(

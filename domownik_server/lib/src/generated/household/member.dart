@@ -25,6 +25,7 @@ abstract class Member implements _is.TableRow<_is.UuidValue?>, _is.ProtocolSeria
     required this.name,
     required this.slot,
     required this.joinedAt,
+    this.googleEmail,
   });
 
   factory Member({
@@ -34,6 +35,7 @@ abstract class Member implements _is.TableRow<_is.UuidValue?>, _is.ProtocolSeria
     required String name,
     required _imr5bpxu.MemberSlot slot,
     required DateTime joinedAt,
+    String? googleEmail,
   }) = _MemberImpl;
 
   factory Member.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -44,6 +46,7 @@ abstract class Member implements _is.TableRow<_is.UuidValue?>, _is.ProtocolSeria
       name: jsonSerialization['name'] as String,
       slot: _imr5bpxu.MemberSlot.fromJson((jsonSerialization['slot'] as String)),
       joinedAt: _is.DateTimeJsonExtension.fromJson(jsonSerialization['joinedAt']),
+      googleEmail: jsonSerialization['googleEmail'] as String?,
     );
   }
 
@@ -65,6 +68,9 @@ abstract class Member implements _is.TableRow<_is.UuidValue?>, _is.ProtocolSeria
 
   DateTime joinedAt;
 
+  /// The Google account this person connected for the calendar; the founder's phone shares "Dom" with it.
+  String? googleEmail;
+
   @override
   _is.Table<_is.UuidValue?> get table => t;
 
@@ -78,6 +84,7 @@ abstract class Member implements _is.TableRow<_is.UuidValue?>, _is.ProtocolSeria
     String? name,
     _imr5bpxu.MemberSlot? slot,
     DateTime? joinedAt,
+    String? googleEmail,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -89,6 +96,7 @@ abstract class Member implements _is.TableRow<_is.UuidValue?>, _is.ProtocolSeria
       'name': name,
       'slot': slot.toJson(),
       'joinedAt': joinedAt.toJson(),
+      if (googleEmail != null) 'googleEmail': googleEmail,
     };
   }
 
@@ -102,6 +110,7 @@ abstract class Member implements _is.TableRow<_is.UuidValue?>, _is.ProtocolSeria
       'name': name,
       'slot': slot.toJson(),
       'joinedAt': joinedAt.toJson(),
+      if (googleEmail != null) 'googleEmail': googleEmail,
     };
   }
 
@@ -143,7 +152,16 @@ class _MemberImpl extends Member {
     required String name,
     required _imr5bpxu.MemberSlot slot,
     required DateTime joinedAt,
-  }) : super._(id: id, spaceId: spaceId, userId: userId, name: name, slot: slot, joinedAt: joinedAt);
+    String? googleEmail,
+  }) : super._(
+         id: id,
+         spaceId: spaceId,
+         userId: userId,
+         name: name,
+         slot: slot,
+         joinedAt: joinedAt,
+         googleEmail: googleEmail,
+       );
 
   /// Returns a shallow copy of this [Member]
   /// with some or all fields replaced by the given arguments.
@@ -156,6 +174,7 @@ class _MemberImpl extends Member {
     String? name,
     _imr5bpxu.MemberSlot? slot,
     DateTime? joinedAt,
+    Object? googleEmail = _Undefined,
   }) {
     return Member(
       id: id is _is.UndefinedSentinel ? this.id : id,
@@ -164,6 +183,7 @@ class _MemberImpl extends Member {
       name: name ?? this.name,
       slot: slot ?? this.slot,
       joinedAt: joinedAt ?? this.joinedAt,
+      googleEmail: googleEmail is String? ? googleEmail : this.googleEmail,
     );
   }
 }
@@ -181,6 +201,8 @@ class MemberUpdateTable extends _is.UpdateTable<MemberTable> {
       _is.ColumnValue(table.slot, value);
 
   _is.ColumnValue<DateTime, DateTime> joinedAt(DateTime value) => _is.ColumnValue(table.joinedAt, value);
+
+  _is.ColumnValue<String, String> googleEmail(String? value) => _is.ColumnValue(table.googleEmail, value);
 }
 
 class MemberTable extends _is.Table<_is.UuidValue?> {
@@ -191,6 +213,7 @@ class MemberTable extends _is.Table<_is.UuidValue?> {
     name = _is.ColumnString('name', this);
     slot = _is.ColumnEnum('slot', this, _is.EnumSerialization.byName);
     joinedAt = _is.ColumnDateTime('joinedAt', this);
+    googleEmail = _is.ColumnString('googleEmail', this);
   }
 
   late final MemberUpdateTable updateTable;
@@ -206,8 +229,11 @@ class MemberTable extends _is.Table<_is.UuidValue?> {
 
   late final _is.ColumnDateTime joinedAt;
 
+  /// The Google account this person connected for the calendar; the founder's phone shares "Dom" with it.
+  late final _is.ColumnString googleEmail;
+
   @override
-  List<_is.Column> get columns => [id, spaceId, userId, name, slot, joinedAt];
+  List<_is.Column> get columns => [id, spaceId, userId, name, slot, joinedAt, googleEmail];
 }
 
 class MemberInclude extends _is.IncludeObject {

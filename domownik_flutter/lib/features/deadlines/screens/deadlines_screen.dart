@@ -16,6 +16,7 @@ import "../../../providers/inbox_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
+import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_icon_button.dart";
@@ -156,6 +157,16 @@ class DeadlinesScreen extends HookConsumerWidget {
         AppIconButton(icon: AppIcons.plus, tooltip: t.deadlines.add, onPressed: () => open(null)),
       ],
       slivers: [
+        for (final deadline in active ?? const <Deadline>[])
+          if (deadline.deletedInGoogleAt != null) ...[
+            SliverToBoxAdapter(
+              child: _DeletedInGoogle(
+                deadline: deadline,
+                onAnswer: (keep) => unawaited(repository.resolveDeletedInGoogle(deadline, keep: keep)),
+              ),
+            ),
+            const SliverGap(AppSpacing.sm),
+          ],
         ...switch (deadlines) {
           AsyncError(:final error, :final stackTrace) => [
             SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace)),
@@ -228,6 +239,50 @@ class _Templates extends StatelessWidget {
                   selected: false,
                   onTap: () => onAdd(template),
                 ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A deadline whose event was deleted in Google: kept until someone confirms, so a slip in Google can't empty the
+/// safe.
+class _DeletedInGoogle extends StatelessWidget {
+  const _DeletedInGoogle({required this.deadline, required this.onAnswer});
+
+  final Deadline deadline;
+  final ValueChanged<bool> onAnswer;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.deadlines.deletedInGoogle;
+    return AppCard(
+      color: context.appColors.mustardSoft,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            t.message(title: deadline.title),
+            style: context.typo.body.copyWith(color: context.appColors.onMustardSoft),
+          ),
+          const Gap(AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.sm,
+            children: [
+              AppButton(
+                label: t.keep,
+                size: AppButtonSize.small,
+                variant: AppButtonVariant.soft,
+                onPressed: () => onAnswer(true),
+              ),
+              AppButton(
+                label: t.delete,
+                size: AppButtonSize.small,
+                variant: AppButtonVariant.text,
+                onPressed: () => onAnswer(false),
+              ),
             ],
           ),
         ],

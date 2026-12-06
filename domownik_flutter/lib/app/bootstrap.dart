@@ -13,6 +13,7 @@ import "../core/sentry.dart";
 import "../core/serverpod_client.dart";
 import "../i18n/strings.g.dart";
 import "../providers/auth_provider.dart";
+import "../providers/google_calendar_provider.dart";
 import "../providers/settings_provider.dart";
 import "../providers/sync_session_provider.dart";
 import "../routes/router.dart";
@@ -50,6 +51,8 @@ Future<void> bootstrap() async {
     if (appContainer.read(authProvider) != null) {
       try {
         await appContainer.read(syncSessionProvider.future);
+        // Google Calendar syncs in the background when this phone connected it (never blocks the start).
+        unawaited(appContainer.read(googleCalendarProvider.notifier).sync());
       } on Exception catch (error, stackTrace) {
         reportError(error, stackTrace, message: "Could not open the local database");
       }

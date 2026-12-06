@@ -3,8 +3,10 @@ import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 
+import "../../../providers/google_calendar_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/sync_session_provider.dart";
+import "../../../utils/google_event_mapping.dart";
 
 part "events_repository.g.dart";
 
@@ -17,21 +19,71 @@ class EventsRepository extends _$EventsRepository {
     yield* CalendarEvent.db.watch(session, orderBy: (t) => t.startsAt).map((rows) => rows.toIList());
   }
 
-  /// Inserts a new event (no id) or updates an existing one.
-  Future<void> save(CalendarEvent event) => writeInHousehold(
-    ref,
-    (session, transaction) => event.id == null
-        ? CalendarEvent.db.insertRow(session, event.copyWith(createdAt: clock.now().toUtc()), transaction: transaction)
-        : CalendarEvent.db.updateRow(session, event, transaction: transaction),
+  /// Inserts a new event (no id) or updates an existing one. Google gets it a few seconds later.
+  Future<void> save(CalendarEvent event) async {
+    final now = clock.now().toUtc();
+    await writeInHousehold(
+      ref,
+      (session, transaction) => event.id == null
+          ? CalendarEvent.db.insertRow(
+              session,
+              event.copyWith(createdAt: now, updatedAt: now),
+              transaction: transaction,
+            )
+          : CalendarEvent.db.updateRow(session, event.copyWith(updatedAt: now), transaction: transaction),
+    );
+    _schedule();
+  }
+
+  /// Deletes an event; a series takes its changed and cancelled days with it.
+  Future<void> delete(CalendarEvent event) async {
+    await writeInHousehold(ref, (session, transaction) async {
+      if (event.recurrence != null) {
+        final seriesId = event.googleEventId ?? googleIdOf(event.id!);
+        await CalendarEvent.db.deleteWhere(
+          session,
+          where: (t) => t.recurringEventId.equals(seriesId),
+          transaction: transaction,
+        );
+      }
+      await CalendarEvent.db.deleteRow(session, event, transaction: transaction);
+    });
+    _schedule();
+  }
+
+  /// Leaves out one day of a series ([occurrence] as unfolded by `expandEvents`).
+  Future<void> skipOccurrence(CalendarEvent occurrence) => save(
+    CalendarEvent(
+      title: occurrence.title,
+      startsAt: occurrence.startsAt,
+      allDay: occurrence.allDay,
+      memberId: occurrence.memberId,
+      googleCalendarId: occurrence.googleCalendarId,
+      recurringEventId: occurrence.googleEventId ?? googleIdOf(occurrence.id!),
+      originalStartsAt: occurrence.originalStartsAt,
+      cancelled: true,
+      createdAt: clock.now().toUtc(),
+    ),
   );
 
-  Future<void> delete(CalendarEvent event) => writeInHousehold(
+  Future<void> restore(CalendarEvent event) async {
+    await writeInHousehold(
+      ref,
+      (session, transaction) => CalendarEvent.db.insertRow(
+        session,
+        event.copyWith(id: null, googleSyncedAt: null, updatedAt: clock.now().toUtc())..googleEventId = null,
+        transaction: transaction,
+      ),
+    );
+    _schedule();
+  }
+
+  /// Hides the note about a change Google overwrote.
+  Future<void> dismissConflict(CalendarEvent event) => writeInHousehold(
     ref,
-    (session, transaction) => CalendarEvent.db.deleteRow(session, event, transaction: transaction),
+    (session, transaction) =>
+        CalendarEvent.db.updateRow(session, event.copyWith()..conflictNote = null, transaction: transaction),
   );
 
-  Future<void> restore(CalendarEvent event) => writeInHousehold(
-    ref,
-    (session, transaction) => CalendarEvent.db.insertRow(session, event.copyWith(id: null), transaction: transaction),
-  );
+  void _schedule() => ref.read(googleCalendarProvider.notifier).schedule();
 }

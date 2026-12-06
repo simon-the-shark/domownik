@@ -43,7 +43,7 @@ final class DeadlinesRepositoryProvider extends $NotifierProvider<DeadlinesRepos
   }
 }
 
-String _$deadlinesRepositoryHash() => r'85d48104a8996de86307479266f3977734e5b1fb';
+String _$deadlinesRepositoryHash() => r'd4d4fbda1640ce5ae1622f3e7dc69100d86690e3';
 
 /// Writes to the deadline safe. Reading goes through the shared `activeDeadlinesProvider`. Kept alive: it is also
 /// called from notification buttons, with no screen listening.

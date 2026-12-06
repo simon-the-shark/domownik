@@ -51,5 +51,10 @@
       "one": "{n} day before",
       "other": "{n} days before"
     }
+  },
+  "deletedInGoogle": {
+    "message": "\"{title}\" was deleted in Google Calendar. Delete it from the safe too?",
+    "keep": "Keep and restore in Google",
+    "delete": "Delete from the safe"
   }
 }

@@ -154,6 +154,7 @@ class Translations$calendar$pl {
 	late final Translations$calendar$tasks$pl tasks = Translations$calendar$tasks$pl.internal(_root);
 	late final Translations$calendar$today$pl today = Translations$calendar$today$pl.internal(_root);
 	late final Translations$calendar$medicine$pl medicine = Translations$calendar$medicine$pl.internal(_root);
+	late final Translations$calendar$google$pl google = Translations$calendar$google$pl.internal(_root);
 }
 
 // Path: camera
@@ -305,6 +306,7 @@ class Translations$deadlines$pl {
 	late final Translations$deadlines$templates$pl templates = Translations$deadlines$templates$pl.internal(_root);
 	late final Translations$deadlines$sheet$pl sheet = Translations$deadlines$sheet$pl.internal(_root);
 	late final Translations$deadlines$reminders$pl reminders = Translations$deadlines$reminders$pl.internal(_root);
+	late final Translations$deadlines$deletedInGoogle$pl deletedInGoogle = Translations$deadlines$deletedInGoogle$pl.internal(_root);
 }
 
 // Path: expenses
@@ -1010,6 +1012,26 @@ class Translations$calendar$event$pl {
 
 	/// pl: 'Koniec musi być po początku'
 	String get endBeforeStart => 'Koniec musi być po początku';
+
+	/// pl: 'Zajęte'
+	String get busy => 'Zajęte';
+
+	/// pl: 'Tylko ten dzień'
+	String get scopeOne => 'Tylko ten dzień';
+
+	/// pl: 'Cała seria'
+	String get scopeSeries => 'Cała seria';
+
+	/// pl: 'Powtarza się'
+	String get repeatLabel => 'Powtarza się';
+
+	late final Translations$calendar$event$repeat$pl repeat = Translations$calendar$event$repeat$pl.internal(_root);
+
+	/// pl: 'Rozumiem'
+	String get conflictOk => 'Rozumiem';
+
+	/// pl: 'Usuń tylko ten dzień'
+	String get skipOccurrence => 'Usuń tylko ten dzień';
 }
 
 // Path: calendar.tasks
@@ -1125,6 +1147,55 @@ class Translations$calendar$medicine$pl {
 
 	/// pl: 'Apteczka · Dom'
 	String get detail => 'Apteczka · Dom';
+}
+
+// Path: calendar.google
+class Translations$calendar$google$pl {
+	Translations$calendar$google$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Google nadpisało Twoją zmianę: {parts}'
+	String overwritten({required Object parts}) => 'Google nadpisało Twoją zmianę: ${parts}';
+
+	late final Translations$calendar$google$parts$pl parts = Translations$calendar$google$parts$pl.internal(_root);
+
+	/// pl: 'Kalendarz Google'
+	String get title => 'Kalendarz Google';
+
+	/// pl: 'Twoje wydarzenia i wspólny kalendarz „Dom” w obie strony. „Dom” powstaje na koncie osoby, która założyła gospodarstwo, i jest udostępniany drugiej osobie, gdy połączy swoje konto. Terminy z sejfu trafiają do „Domu” jako całodniowe. Każde z Was łączy swoje konto na swoim telefonie.'
+	String get hint => 'Twoje wydarzenia i wspólny kalendarz „Dom” w obie strony. „Dom” powstaje na koncie osoby, która założyła gospodarstwo, i jest udostępniany drugiej osobie, gdy połączy swoje konto. Terminy z sejfu trafiają do „Domu” jako całodniowe. Każde z Was łączy swoje konto na swoim telefonie.';
+
+	/// pl: 'Logowanie Google nie jest skonfigurowane w tej wersji apki.'
+	String get unavailable => 'Logowanie Google nie jest skonfigurowane w tej wersji apki.';
+
+	/// pl: 'Połącz z Google'
+	String get connect => 'Połącz z Google';
+
+	/// pl: 'Połączono: {email}'
+	String connected({required Object email}) => 'Połączono: ${email}';
+
+	/// pl: 'Połączono z Google'
+	String get connectedNoEmail => 'Połączono z Google';
+
+	/// pl: 'Synchronizuję…'
+	String get syncing => 'Synchronizuję…';
+
+	/// pl: 'Ostatnio o {time}'
+	String lastSync({required Object time}) => 'Ostatnio o ${time}';
+
+	/// pl: 'Synchronizuj teraz'
+	String get syncNow => 'Synchronizuj teraz';
+
+	/// pl: 'Zaloguj ponownie'
+	String get reconnect => 'Zaloguj ponownie';
+
+	/// pl: 'Odłącz'
+	String get disconnect => 'Odłącz';
+
+	late final Translations$calendar$google$errors$pl errors = Translations$calendar$google$errors$pl.internal(_root);
 }
 
 // Path: camera.kinds
@@ -1549,6 +1620,24 @@ class Translations$deadlines$reminders$pl {
 		many: '${n} dni przed',
 		other: '${n} dnia przed',
 	);
+}
+
+// Path: deadlines.deletedInGoogle
+class Translations$deadlines$deletedInGoogle$pl {
+	Translations$deadlines$deletedInGoogle$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: '„{title}” usunięto w kalendarzu Google. Usunąć też z sejfu?'
+	String message({required Object title}) => '„${title}” usunięto w kalendarzu Google. Usunąć też z sejfu?';
+
+	/// pl: 'Zostaw i przywróć w Google'
+	String get keep => 'Zostaw i przywróć w Google';
+
+	/// pl: 'Usuń z sejfu'
+	String get delete => 'Usuń z sejfu';
 }
 
 // Path: expenses.personal
@@ -3443,6 +3532,30 @@ class Translations$today$board$pl {
 	String get exit => 'Zamknij tryb tablicy';
 }
 
+// Path: calendar.event.repeat
+class Translations$calendar$event$repeat$pl {
+	Translations$calendar$event$repeat$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Nie'
+	String get none => 'Nie';
+
+	/// pl: 'Codziennie'
+	String get daily => 'Codziennie';
+
+	/// pl: 'Co tydzień'
+	String get weekly => 'Co tydzień';
+
+	/// pl: 'Co miesiąc'
+	String get monthly => 'Co miesiąc';
+
+	/// pl: 'Co rok'
+	String get yearly => 'Co rok';
+}
+
 // Path: calendar.tasks.repeat
 class Translations$calendar$tasks$repeat$pl {
 	Translations$calendar$tasks$repeat$pl.internal(this._root);
@@ -3534,6 +3647,48 @@ class Translations$calendar$tasks$sheet$pl {
 
 	/// pl: 'Przywróć'
 	String get reopen => 'Przywróć';
+}
+
+// Path: calendar.google.parts
+class Translations$calendar$google$parts$pl {
+	Translations$calendar$google$parts$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'tytuł'
+	String get title => 'tytuł';
+
+	/// pl: 'czas'
+	String get time => 'czas';
+
+	/// pl: 'miejsce'
+	String get place => 'miejsce';
+
+	/// pl: 'notatka'
+	String get notes => 'notatka';
+}
+
+// Path: calendar.google.errors
+class Translations$calendar$google$errors$pl {
+	Translations$calendar$google$errors$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Google prosi o ponowne zalogowanie.'
+	String get authorization => 'Google prosi o ponowne zalogowanie.';
+
+	/// pl: 'Brak połączenia z Google. Zmiany poczekają.'
+	String get offline => 'Brak połączenia z Google. Zmiany poczekają.';
+
+	/// pl: 'Synchronizacja się nie udała. Spróbujemy ponownie.'
+	String get failed => 'Synchronizacja się nie udała. Spróbujemy ponownie.';
+
+	/// pl: 'Nie udało się połączyć z Google.'
+	String get connect => 'Nie udało się połączyć z Google.';
 }
 
 // Path: expenses.charges.sheet
@@ -3697,6 +3852,17 @@ extension on Translations {
 			'calendar.event.notesLabel' => 'Notatka',
 			'calendar.event.whoLabel' => 'Czyje',
 			'calendar.event.endBeforeStart' => 'Koniec musi być po początku',
+			'calendar.event.busy' => 'Zajęte',
+			'calendar.event.scopeOne' => 'Tylko ten dzień',
+			'calendar.event.scopeSeries' => 'Cała seria',
+			'calendar.event.repeatLabel' => 'Powtarza się',
+			'calendar.event.repeat.none' => 'Nie',
+			'calendar.event.repeat.daily' => 'Codziennie',
+			'calendar.event.repeat.weekly' => 'Co tydzień',
+			'calendar.event.repeat.monthly' => 'Co miesiąc',
+			'calendar.event.repeat.yearly' => 'Co rok',
+			'calendar.event.conflictOk' => 'Rozumiem',
+			'calendar.event.skipOccurrence' => 'Usuń tylko ten dzień',
 			'calendar.tasks.title' => 'Zadania',
 			'calendar.tasks.mine' => 'Moje',
 			'calendar.tasks.partner' => ({required Object name}) => '${name}',
@@ -3747,6 +3913,26 @@ extension on Translations {
 			'calendar.medicine.purchase' => ({required Object name}) => '${name}: wykup',
 			'calendar.medicine.prescriptionEnds' => ({required Object name}) => '${name}: koniec zlecenia',
 			'calendar.medicine.detail' => 'Apteczka · Dom',
+			'calendar.google.overwritten' => ({required Object parts}) => 'Google nadpisało Twoją zmianę: ${parts}',
+			'calendar.google.parts.title' => 'tytuł',
+			'calendar.google.parts.time' => 'czas',
+			'calendar.google.parts.place' => 'miejsce',
+			'calendar.google.parts.notes' => 'notatka',
+			'calendar.google.title' => 'Kalendarz Google',
+			'calendar.google.hint' => 'Twoje wydarzenia i wspólny kalendarz „Dom” w obie strony. „Dom” powstaje na koncie osoby, która założyła gospodarstwo, i jest udostępniany drugiej osobie, gdy połączy swoje konto. Terminy z sejfu trafiają do „Domu” jako całodniowe. Każde z Was łączy swoje konto na swoim telefonie.',
+			'calendar.google.unavailable' => 'Logowanie Google nie jest skonfigurowane w tej wersji apki.',
+			'calendar.google.connect' => 'Połącz z Google',
+			'calendar.google.connected' => ({required Object email}) => 'Połączono: ${email}',
+			'calendar.google.connectedNoEmail' => 'Połączono z Google',
+			'calendar.google.syncing' => 'Synchronizuję…',
+			'calendar.google.lastSync' => ({required Object time}) => 'Ostatnio o ${time}',
+			'calendar.google.syncNow' => 'Synchronizuj teraz',
+			'calendar.google.reconnect' => 'Zaloguj ponownie',
+			'calendar.google.disconnect' => 'Odłącz',
+			'calendar.google.errors.authorization' => 'Google prosi o ponowne zalogowanie.',
+			'calendar.google.errors.offline' => 'Brak połączenia z Google. Zmiany poczekają.',
+			'calendar.google.errors.failed' => 'Synchronizacja się nie udała. Spróbujemy ponownie.',
+			'calendar.google.errors.connect' => 'Nie udało się połączyć z Google.',
 			'camera.title' => 'Zdjęcie',
 			'camera.reading' => 'Czytam zdjęcie…',
 			'camera.question' => 'Co jest na zdjęciu?',
@@ -3906,6 +4092,9 @@ extension on Translations {
 			'deadlines.reminders.hint' => 'Kiedy przypominać o terminach każdego typu. Ustawienie jest wspólne dla Was obojga.',
 			'deadlines.reminders.onTheDay' => 'w dniu',
 			'deadlines.reminders.daysBefore' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} dzień przed', few: '${n} dni przed', many: '${n} dni przed', other: '${n} dnia przed', ), 
+			'deadlines.deletedInGoogle.message' => ({required Object title}) => '„${title}” usunięto w kalendarzu Google. Usunąć też z sejfu?',
+			'deadlines.deletedInGoogle.keep' => 'Zostaw i przywróć w Google',
+			'deadlines.deletedInGoogle.delete' => 'Usuń z sejfu',
 			'expenses.title' => 'Wydatki',
 			'expenses.monthTotal' => ({required Object month, required Object amount}) => '${month} · razem ${amount}',
 			'expenses.add' => 'Dodaj wydatek',
@@ -4139,6 +4328,8 @@ extension on Translations {
 			'more.title' => 'Więcej',
 			'more.modules.recipes' => 'Przepisy',
 			'more.modules.medicine' => 'Apteczka',
+			_ => null,
+		} ?? switch (path) {
 			'more.modules.deadlines' => 'Sejf terminów',
 			'more.modules.charges' => 'Stałe opłaty',
 			'more.modules.report' => 'Raport miesiąca',
@@ -4173,8 +4364,6 @@ extension on Translations {
 			'onboarding.calendars.title' => 'Kalendarze',
 			'onboarding.calendars.subtitle' => 'Wasze kalendarze Google i wspólny kalendarz „Dom”.',
 			'onboarding.calendars.later' => 'Połączenie z Google podłączysz w ustawieniach. Do tego czasu wydarzenia i terminy zapisują się w Domowniku.',
-			_ => null,
-		} ?? switch (path) {
 			'onboarding.cookidoo.title' => 'Cookidoo',
 			'onboarding.cookidoo.subtitle' => 'Składniki z Cookidoo same trafią na listę zakupów.',
 			'onboarding.cookidoo.later' => 'Konto Cookidoo podasz w ustawieniach, jedno na gospodarstwo. Lista zakupów działa bez niego.',

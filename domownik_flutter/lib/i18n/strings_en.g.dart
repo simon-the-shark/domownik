@@ -103,6 +103,7 @@ class _Translations$calendar$en extends Translations$calendar$pl {
 	@override late final _Translations$calendar$tasks$en tasks = _Translations$calendar$tasks$en._(_root);
 	@override late final _Translations$calendar$today$en today = _Translations$calendar$today$en._(_root);
 	@override late final _Translations$calendar$medicine$en medicine = _Translations$calendar$medicine$en._(_root);
+	@override late final _Translations$calendar$google$en google = _Translations$calendar$google$en._(_root);
 }
 
 // Path: camera
@@ -182,6 +183,7 @@ class _Translations$deadlines$en extends Translations$deadlines$pl {
 	@override late final _Translations$deadlines$templates$en templates = _Translations$deadlines$templates$en._(_root);
 	@override late final _Translations$deadlines$sheet$en sheet = _Translations$deadlines$sheet$en._(_root);
 	@override late final _Translations$deadlines$reminders$en reminders = _Translations$deadlines$reminders$en._(_root);
+	@override late final _Translations$deadlines$deletedInGoogle$en deletedInGoogle = _Translations$deadlines$deletedInGoogle$en._(_root);
 }
 
 // Path: expenses
@@ -552,6 +554,13 @@ class _Translations$calendar$event$en extends Translations$calendar$event$pl {
 	@override String get notesLabel => 'Note';
 	@override String get whoLabel => 'Whose';
 	@override String get endBeforeStart => 'The end must be after the start';
+	@override String get busy => 'Busy';
+	@override String get scopeOne => 'Only this day';
+	@override String get scopeSeries => 'Whole series';
+	@override String get repeatLabel => 'Repeats';
+	@override late final _Translations$calendar$event$repeat$en repeat = _Translations$calendar$event$repeat$en._(_root);
+	@override String get conflictOk => 'Got it';
+	@override String get skipOccurrence => 'Delete only this day';
 }
 
 // Path: calendar.tasks
@@ -616,6 +625,29 @@ class _Translations$calendar$medicine$en extends Translations$calendar$medicine$
 	@override String purchase({required Object name}) => '${name}: purchase';
 	@override String prescriptionEnds({required Object name}) => '${name}: prescription ends';
 	@override String get detail => 'Medicine cabinet · Home';
+}
+
+// Path: calendar.google
+class _Translations$calendar$google$en extends Translations$calendar$google$pl {
+	_Translations$calendar$google$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String overwritten({required Object parts}) => 'Google overwrote your change: ${parts}';
+	@override late final _Translations$calendar$google$parts$en parts = _Translations$calendar$google$parts$en._(_root);
+	@override String get title => 'Google Calendar';
+	@override String get hint => 'Your events and the shared "Dom" calendar in both directions. "Dom" is created on the account of the person who set up the household and shared with the other person once they connect theirs. Deadlines from the safe go to "Dom" as all-day events. Each of you connects your own account on your own phone.';
+	@override String get unavailable => 'Google sign-in isn\'t configured in this build of the app.';
+	@override String get connect => 'Connect Google';
+	@override String connected({required Object email}) => 'Connected: ${email}';
+	@override String get connectedNoEmail => 'Connected to Google';
+	@override String get syncing => 'Syncing…';
+	@override String lastSync({required Object time}) => 'Last at ${time}';
+	@override String get syncNow => 'Sync now';
+	@override String get reconnect => 'Sign in again';
+	@override String get disconnect => 'Disconnect';
+	@override late final _Translations$calendar$google$errors$en errors = _Translations$calendar$google$errors$en._(_root);
 }
 
 // Path: camera.kinds
@@ -867,6 +899,18 @@ class _Translations$deadlines$reminders$en extends Translations$deadlines$remind
 		one: '${n} day before',
 		other: '${n} days before',
 	);
+}
+
+// Path: deadlines.deletedInGoogle
+class _Translations$deadlines$deletedInGoogle$en extends Translations$deadlines$deletedInGoogle$pl {
+	_Translations$deadlines$deletedInGoogle$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String message({required Object title}) => '"${title}" was deleted in Google Calendar. Delete it from the safe too?';
+	@override String get keep => 'Keep and restore in Google';
+	@override String get delete => 'Delete from the safe';
 }
 
 // Path: expenses.personal
@@ -1871,6 +1915,20 @@ class _Translations$today$board$en extends Translations$today$board$pl {
 	@override String get exit => 'Leave board mode';
 }
 
+// Path: calendar.event.repeat
+class _Translations$calendar$event$repeat$en extends Translations$calendar$event$repeat$pl {
+	_Translations$calendar$event$repeat$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get none => 'No';
+	@override String get daily => 'Daily';
+	@override String get weekly => 'Weekly';
+	@override String get monthly => 'Monthly';
+	@override String get yearly => 'Yearly';
+}
+
 // Path: calendar.tasks.repeat
 class _Translations$calendar$tasks$repeat$en extends Translations$calendar$tasks$repeat$pl {
 	_Translations$calendar$tasks$repeat$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -1924,6 +1982,32 @@ class _Translations$calendar$tasks$sheet$en extends Translations$calendar$tasks$
 	@override String get listLabel => 'List';
 	@override String get moveToShared => 'Move to shared';
 	@override String get reopen => 'Reopen';
+}
+
+// Path: calendar.google.parts
+class _Translations$calendar$google$parts$en extends Translations$calendar$google$parts$pl {
+	_Translations$calendar$google$parts$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'title';
+	@override String get time => 'time';
+	@override String get place => 'place';
+	@override String get notes => 'note';
+}
+
+// Path: calendar.google.errors
+class _Translations$calendar$google$errors$en extends Translations$calendar$google$errors$pl {
+	_Translations$calendar$google$errors$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get authorization => 'Google asks you to sign in again.';
+	@override String get offline => 'No connection to Google. Changes will wait.';
+	@override String get failed => 'Sync failed. We\'ll try again.';
+	@override String get connect => 'Could not connect to Google.';
 }
 
 // Path: expenses.charges.sheet
@@ -2033,6 +2117,17 @@ extension on TranslationsEn {
 			'calendar.event.notesLabel' => 'Note',
 			'calendar.event.whoLabel' => 'Whose',
 			'calendar.event.endBeforeStart' => 'The end must be after the start',
+			'calendar.event.busy' => 'Busy',
+			'calendar.event.scopeOne' => 'Only this day',
+			'calendar.event.scopeSeries' => 'Whole series',
+			'calendar.event.repeatLabel' => 'Repeats',
+			'calendar.event.repeat.none' => 'No',
+			'calendar.event.repeat.daily' => 'Daily',
+			'calendar.event.repeat.weekly' => 'Weekly',
+			'calendar.event.repeat.monthly' => 'Monthly',
+			'calendar.event.repeat.yearly' => 'Yearly',
+			'calendar.event.conflictOk' => 'Got it',
+			'calendar.event.skipOccurrence' => 'Delete only this day',
 			'calendar.tasks.title' => 'Tasks',
 			'calendar.tasks.mine' => 'Mine',
 			'calendar.tasks.partner' => ({required Object name}) => '${name}',
@@ -2083,6 +2178,26 @@ extension on TranslationsEn {
 			'calendar.medicine.purchase' => ({required Object name}) => '${name}: purchase',
 			'calendar.medicine.prescriptionEnds' => ({required Object name}) => '${name}: prescription ends',
 			'calendar.medicine.detail' => 'Medicine cabinet · Home',
+			'calendar.google.overwritten' => ({required Object parts}) => 'Google overwrote your change: ${parts}',
+			'calendar.google.parts.title' => 'title',
+			'calendar.google.parts.time' => 'time',
+			'calendar.google.parts.place' => 'place',
+			'calendar.google.parts.notes' => 'note',
+			'calendar.google.title' => 'Google Calendar',
+			'calendar.google.hint' => 'Your events and the shared "Dom" calendar in both directions. "Dom" is created on the account of the person who set up the household and shared with the other person once they connect theirs. Deadlines from the safe go to "Dom" as all-day events. Each of you connects your own account on your own phone.',
+			'calendar.google.unavailable' => 'Google sign-in isn\'t configured in this build of the app.',
+			'calendar.google.connect' => 'Connect Google',
+			'calendar.google.connected' => ({required Object email}) => 'Connected: ${email}',
+			'calendar.google.connectedNoEmail' => 'Connected to Google',
+			'calendar.google.syncing' => 'Syncing…',
+			'calendar.google.lastSync' => ({required Object time}) => 'Last at ${time}',
+			'calendar.google.syncNow' => 'Sync now',
+			'calendar.google.reconnect' => 'Sign in again',
+			'calendar.google.disconnect' => 'Disconnect',
+			'calendar.google.errors.authorization' => 'Google asks you to sign in again.',
+			'calendar.google.errors.offline' => 'No connection to Google. Changes will wait.',
+			'calendar.google.errors.failed' => 'Sync failed. We\'ll try again.',
+			'calendar.google.errors.connect' => 'Could not connect to Google.',
 			'camera.title' => 'Photo',
 			'camera.reading' => 'Reading the photo…',
 			'camera.question' => 'What\'s in the photo?',
@@ -2242,6 +2357,9 @@ extension on TranslationsEn {
 			'deadlines.reminders.hint' => 'When to remind about deadlines of each type. The setting is shared by both of you.',
 			'deadlines.reminders.onTheDay' => 'on the day',
 			'deadlines.reminders.daysBefore' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} day before', other: '${n} days before', ), 
+			'deadlines.deletedInGoogle.message' => ({required Object title}) => '"${title}" was deleted in Google Calendar. Delete it from the safe too?',
+			'deadlines.deletedInGoogle.keep' => 'Keep and restore in Google',
+			'deadlines.deletedInGoogle.delete' => 'Delete from the safe',
 			'expenses.title' => 'Expenses',
 			'expenses.monthTotal' => ({required Object month, required Object amount}) => '${month} · total ${amount}',
 			'expenses.add' => 'Add expense',
@@ -2475,6 +2593,8 @@ extension on TranslationsEn {
 			'more.title' => 'More',
 			'more.modules.recipes' => 'Recipes',
 			'more.modules.medicine' => 'Medicine cabinet',
+			_ => null,
+		} ?? switch (path) {
 			'more.modules.deadlines' => 'Deadline safe',
 			'more.modules.charges' => 'Recurring charges',
 			'more.modules.report' => 'Monthly report',
@@ -2509,8 +2629,6 @@ extension on TranslationsEn {
 			'onboarding.calendars.title' => 'Calendars',
 			'onboarding.calendars.subtitle' => 'Your Google calendars and the shared “Home” calendar.',
 			'onboarding.calendars.later' => 'You\'ll connect Google in settings. Until then events and deadlines are saved in Domownik.',
-			_ => null,
-		} ?? switch (path) {
 			'onboarding.cookidoo.title' => 'Cookidoo',
 			'onboarding.cookidoo.subtitle' => 'Ingredients from Cookidoo land on the shopping list.',
 			'onboarding.cookidoo.later' => 'You\'ll add the Cookidoo account in settings, one per household. The shopping list works without it.',

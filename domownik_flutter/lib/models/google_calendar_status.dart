@@ -1,0 +1,29 @@
+import "package:freezed_annotation/freezed_annotation.dart";
+
+part "google_calendar_status.freezed.dart";
+
+/// Why the last Google Calendar sync did not finish.
+enum GoogleSyncError {
+  /// Google wants the person to allow access again.
+  authorization,
+
+  /// No internet or Google did not answer; the next sync tries again.
+  offline,
+
+  /// Anything else; details are in the log.
+  failed,
+}
+
+/// This phone's Google Calendar connection.
+@freezed
+abstract class GoogleCalendarStatus with _$GoogleCalendarStatus {
+  const factory GoogleCalendarStatus({
+    /// Google client ids are configured in `.env`.
+    @Default(false) bool available,
+    @Default(false) bool enabled,
+    String? email,
+    @Default(false) bool syncing,
+    DateTime? lastSyncAt,
+    GoogleSyncError? error,
+  }) = _GoogleCalendarStatus;
+}
