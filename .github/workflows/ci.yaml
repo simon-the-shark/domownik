@@ -29,6 +29,12 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      # Melos scripts with `exec:` re-invoke `melos` by name, so it has to be on PATH, not only `dart run melos`.
+      - name: Install Melos
+        run: |
+          dart pub global activate melos "$(awk '/^  melos:/{f=1} f && /version:/{gsub(/"/,"",$2); print $2; exit}' pubspec.lock)"
+          echo "${PUB_CACHE:-$HOME/.pub-cache}/bin" >> "$GITHUB_PATH"
+
       - name: Verify formatting
         run: dart format --output=none --set-exit-if-changed domownik_flutter domownik_server domownik_client packages
 
