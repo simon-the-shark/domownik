@@ -28,6 +28,7 @@ void main() {
           onOpenShopping: () {},
           onOpenSettlement: () {},
           onOpenReport: () {},
+          onOpenSearch: () {},
           calendarSlot: const Text("calendar slot"),
         ),
         overrides: [

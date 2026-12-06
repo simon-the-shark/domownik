@@ -60,7 +60,16 @@
     "stepsHint": "Fry the onion in butter.\nAdd water and simmer for 20 minutes.",
     "notesLabel": "Note",
     "notesHint": "e.g. use less salt",
-    "deleteRecipe": "Delete recipe"
+    "deleteRecipe": "Delete recipe",
+    "import": {
+      "title": "Recipe from the web",
+      "hint": "Paste a link to a recipe",
+      "button": "Fill in from the link",
+      "invalidUrl": "That doesn't look like a link to a page.",
+      "notFound": "There's no recipe on this page that I can read.",
+      "unreachable": "Couldn't open this page.",
+      "offline": "Getting a recipe needs the internet."
+    }
   },
   "cooking": {
     "stepOf": "Step {current} of {total}",

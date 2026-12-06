@@ -9,6 +9,7 @@ import "../../../models/household_state.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/expense_labels.dart";
 import "../../../utils/format_ratio.dart";
+import "../../../utils/money.dart";
 import "../../../widgets/app_shapes.dart";
 import "../../../widgets/pressable.dart";
 
@@ -84,5 +85,6 @@ String expenseDetail(Expense expense, HouseholdState? household) {
       SplitKind.custom => labels.custom(ratio: ratio),
       SplitKind.items => labels.items,
     },
+    if (expense.originalAmount case final original?) "${formatMoneyInput(original)} ${expense.currency}",
   ].join(" · ");
 }

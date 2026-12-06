@@ -26,6 +26,7 @@ import "../utils/deadline_rules.dart";
 import "../utils/seasonal_templates.dart";
 import "../widgets/deadline_row.dart";
 import "../widgets/deadline_sheet.dart";
+import "../widgets/reminder_settings_sheet.dart";
 import "deadlines_screen_fixtures.dart";
 
 /// The deadline safe: a timeline of what's coming, the next 7 days first.
@@ -110,7 +111,20 @@ class DeadlinesScreen extends ConsumerWidget {
       title: t.deadlines.title,
       subtitle: active == null ? null : t.deadlines.subtitle(n: active.length),
       leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: t.common.back, onPressed: onBack),
-      trailing: [AppIconButton(icon: AppIcons.plus, tooltip: t.deadlines.add, onPressed: () => open(null))],
+      trailing: [
+        AppIconButton(
+          icon: AppIcons.bell,
+          tooltip: t.deadlines.reminders.button,
+          onPressed: () => unawaited(
+            showAppSheet<void>(
+              context,
+              title: t.deadlines.reminders.title,
+              builder: (_) => const ReminderSettingsSheet(),
+            ),
+          ),
+        ),
+        AppIconButton(icon: AppIcons.plus, tooltip: t.deadlines.add, onPressed: () => open(null)),
+      ],
       slivers: [
         ...switch (deadlines) {
           AsyncError(:final error, :final stackTrace) => [

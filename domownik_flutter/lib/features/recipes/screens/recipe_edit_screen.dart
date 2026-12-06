@@ -1,7 +1,9 @@
 import "dart:async";
 
 import "package:domownik_client/domownik_client.dart";
+import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
+import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:reactive_forms/reactive_forms.dart";
@@ -11,20 +13,25 @@ import "../../../hooks/use_async_action.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
+import "../../../theme/theme_context.dart";
 import "../../../utils/format_quantity.dart";
 import "../../../widgets/app_button.dart";
+import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
+import "../../../widgets/app_text_field.dart";
 import "../../../widgets/empty_state.dart";
 import "../../../widgets/error_view.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/recipe_detail_provider.dart";
+import "../api/recipe_importer.dart";
 import "../api/recipes_repository.dart";
 import "../models/recipe_detail.dart";
 import "../models/recipe_form.dart";
 import "../utils/parse_recipe_text.dart";
 import "../utils/split_tags.dart";
+import "../utils/web_recipe_form.dart";
 
 /// Manual recipe form; [id] null adds a new recipe. Ingredients and steps are typed one per line.
 class RecipeEditScreen extends ConsumerWidget {
@@ -33,10 +40,14 @@ class RecipeEditScreen extends ConsumerWidget {
     required this.onSaved,
     required this.onCancel,
     required this.onDeleted,
+    this.importUrl,
     super.key,
   });
 
   final UuidValue? id;
+
+  /// A new recipe read from this web page right away (a link shared to the app).
+  final String? importUrl;
   final ValueChanged<UuidValue> onSaved;
   final VoidCallback onCancel;
   final VoidCallback onDeleted;
@@ -44,13 +55,22 @@ class RecipeEditScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = this.id;
-    if (id == null) return _RecipeEditForm(detail: null, onSaved: onSaved, onCancel: onCancel, onDeleted: onDeleted);
+    if (id == null) {
+      return _RecipeEditForm(
+        detail: null,
+        importUrl: importUrl,
+        onSaved: onSaved,
+        onCancel: onCancel,
+        onDeleted: onDeleted,
+      );
+    }
     final t = context.t;
     final back = AppIconButton(icon: AppIcons.x, tooltip: t.common.cancel, onPressed: onCancel);
     return switch (ref.watch(recipeDetailProvider(id))) {
       AsyncData(value: final detail?) => _RecipeEditForm(
         key: ValueKey(id),
         detail: detail,
+        importUrl: null,
         onSaved: onSaved,
         onCancel: onCancel,
         onDeleted: onDeleted,
@@ -77,6 +97,7 @@ class RecipeEditScreen extends ConsumerWidget {
 class _RecipeEditForm extends HookConsumerWidget {
   const _RecipeEditForm({
     required this.detail,
+    required this.importUrl,
     required this.onSaved,
     required this.onCancel,
     required this.onDeleted,
@@ -84,6 +105,7 @@ class _RecipeEditForm extends HookConsumerWidget {
   });
 
   final RecipeDetail? detail;
+  final String? importUrl;
   final ValueChanged<UuidValue> onSaved;
   final VoidCallback onCancel;
   final VoidCallback onDeleted;
@@ -95,6 +117,19 @@ class _RecipeEditForm extends HookConsumerWidget {
     final form = RecipeFormForm(useFormGroup(() => RecipeFormForm.formElements(_initial(detail))), null, null);
     final action = useAsyncAction();
     final repository = ref.read(recipesRepositoryProvider.notifier);
+    final link = useTextEditingController(text: importUrl);
+    final importing = useAsyncAction();
+
+    Future<void> import() => importing.run(() async {
+      final recipe = await ref.read(recipeImporterProvider.notifier).fromUrl(link.text);
+      form.updateValue(webRecipeForm(recipe, form.model));
+    });
+
+    useEffect(() {
+      // After the first frame: starting the action marks the screen busy.
+      if (importUrl != null) unawaited(Future.microtask(import));
+      return null;
+    }, const <Object?>[]);
 
     Future<void> save() async {
       if (!form.form.valid) {
@@ -155,6 +190,13 @@ class _RecipeEditForm extends HookConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (detail == null)
+                  _ImportCard(
+                    link: link,
+                    busy: importing.busy,
+                    error: importing.error,
+                    onImport: () => unawaited(import()),
+                  ),
                 field(form.titleControl, t.titleLabel, hint: t.titleHint),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -210,6 +252,58 @@ class _RecipeEditForm extends HookConsumerWidget {
           (name: item.name, quantity: item.quantity, unit: item.unit, section: item.section),
       ], formatQuantity),
       steps: detail.steps.map((step) => step.text).join("\n"),
+    );
+  }
+}
+
+/// A link to a recipe on the web and a button that fills the form from it.
+class _ImportCard extends StatelessWidget {
+  const _ImportCard({required this.link, required this.busy, required this.error, required this.onImport});
+
+  final TextEditingController link;
+  final bool busy;
+  final Object? error;
+  final VoidCallback onImport;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.recipes.edit.import;
+    final error = this.error;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      child: AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(t.title, style: context.typo.section),
+            const Gap(AppSpacing.sm),
+            AppTextField(
+              controller: link,
+              hint: t.hint,
+              keyboardType: TextInputType.url,
+              textCapitalization: TextCapitalization.none,
+              textInputAction: TextInputAction.go,
+              onSubmitted: (_) => onImport(),
+            ),
+            if (error != null) ...[
+              const Gap(AppSpacing.sm),
+              Text(switch (error) {
+                WebFetchException(reason: WebFetchError.invalidUrl) => t.invalidUrl,
+                WebFetchException(reason: WebFetchError.notFound) => t.notFound,
+                WebFetchException(reason: WebFetchError.unreachable) => t.unreachable,
+                _ => t.offline,
+              }, style: context.typo.secondary.copyWith(color: context.appColors.danger)),
+            ],
+            const Gap(AppSpacing.sm),
+            AppButton(
+              label: t.button,
+              icon: AppIcons.link,
+              variant: AppButtonVariant.soft,
+              onPressed: busy ? null : onImport,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

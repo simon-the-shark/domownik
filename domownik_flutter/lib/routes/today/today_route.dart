@@ -10,6 +10,7 @@ import "../expenses/settlement_route.dart";
 import "../medicine/medicine_route.dart";
 import "../recipes/recipes_route.dart";
 import "../reports/report_route.dart";
+import "../search/search_route.dart";
 import "../shopping/shopping_route.dart";
 
 class TodayRoute extends GoRouteData with $TodayRoute {
@@ -23,6 +24,7 @@ class TodayRoute extends GoRouteData with $TodayRoute {
     onOpenShopping: () => const ShoppingRoute().go(context),
     onOpenSettlement: () => const SettlementRoute().go(context),
     onOpenReport: () => const ReportRoute().go(context),
+    onOpenSearch: () => const SearchRoute().go(context),
     calendarSlot: TodayCalendar(onOpenCalendar: () => const CalendarRoute().go(context)),
   );
 }

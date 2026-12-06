@@ -21,6 +21,7 @@ RouteBase get $appShellRoute => StatefulShellRouteData.$route(
             GoRouteData.$route(path: 'deadlines', hasOverriddenOnExit: false, factory: $DeadlinesRoute._fromState),
             GoRouteData.$route(path: 'medicine', hasOverriddenOnExit: false, factory: $MedicineRoute._fromState),
             GoRouteData.$route(path: 'report', hasOverriddenOnExit: false, factory: $ReportRoute._fromState),
+            GoRouteData.$route(path: 'search', hasOverriddenOnExit: false, factory: $SearchRoute._fromState),
             GoRouteData.$route(
               path: 'recipes',
               hasOverriddenOnExit: false,
@@ -167,6 +168,25 @@ mixin $ReportRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
+mixin $SearchRoute on GoRouteData {
+  static SearchRoute _fromState(GoRouterState state) => const SearchRoute();
+
+  @override
+  String get location => GoRouteData.$location('/search');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
 mixin $RecipesRoute on GoRouteData {
   static RecipesRoute _fromState(GoRouterState state) => const RecipesRoute();
 
@@ -187,10 +207,12 @@ mixin $RecipesRoute on GoRouteData {
 }
 
 mixin $RecipeNewRoute on GoRouteData {
-  static RecipeNewRoute _fromState(GoRouterState state) => const RecipeNewRoute();
+  static RecipeNewRoute _fromState(GoRouterState state) => RecipeNewRoute(url: state.uri.queryParameters['url']);
+
+  RecipeNewRoute get _self => this as RecipeNewRoute;
 
   @override
-  String get location => GoRouteData.$location('/recipes/new');
+  String get location => GoRouteData.$location('/recipes/new', queryParams: {if (_self.url != null) 'url': _self.url});
 
   @override
   void go(BuildContext context) => context.go(location);

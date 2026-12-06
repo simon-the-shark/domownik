@@ -52,6 +52,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$recipes$pl recipes = Translations$recipes$pl.internal(_root);
 	late final Translations$reminders$pl reminders = Translations$reminders$pl.internal(_root);
 	late final Translations$reports$pl reports = Translations$reports$pl.internal(_root);
+	late final Translations$search$pl search = Translations$search$pl.internal(_root);
 	late final Translations$settlement$pl settlement = Translations$settlement$pl.internal(_root);
 	late final Translations$shopping$pl shopping = Translations$shopping$pl.internal(_root);
 	late final Translations$today$pl today = Translations$today$pl.internal(_root);
@@ -269,6 +270,7 @@ class Translations$deadlines$pl {
 	late final Translations$deadlines$repeat$pl repeat = Translations$deadlines$repeat$pl.internal(_root);
 	late final Translations$deadlines$templates$pl templates = Translations$deadlines$templates$pl.internal(_root);
 	late final Translations$deadlines$sheet$pl sheet = Translations$deadlines$sheet$pl.internal(_root);
+	late final Translations$deadlines$reminders$pl reminders = Translations$deadlines$reminders$pl.internal(_root);
 }
 
 // Path: expenses
@@ -299,6 +301,7 @@ class Translations$expenses$pl {
 	late final Translations$expenses$ratios$pl ratios = Translations$expenses$ratios$pl.internal(_root);
 	late final Translations$expenses$lines$pl lines = Translations$expenses$lines$pl.internal(_root);
 	late final Translations$expenses$scan$pl scan = Translations$expenses$scan$pl.internal(_root);
+	late final Translations$expenses$currency$pl currency = Translations$expenses$currency$pl.internal(_root);
 }
 
 // Path: medicine
@@ -330,6 +333,7 @@ class Translations$medicine$pl {
 	late final Translations$medicine$sheet$pl sheet = Translations$medicine$sheet$pl.internal(_root);
 	late final Translations$medicine$purchase$pl purchase = Translations$medicine$purchase$pl.internal(_root);
 	late final Translations$medicine$history$pl history = Translations$medicine$history$pl.internal(_root);
+	late final Translations$medicine$review$pl review = Translations$medicine$review$pl.internal(_root);
 }
 
 // Path: more
@@ -581,6 +585,36 @@ class Translations$reminders$pl {
 
 	/// pl: 'Saldo i przelew czekają w wydatkach.'
 	String get settlement => 'Saldo i przelew czekają w wydatkach.';
+
+	/// pl: 'Przegląd apteczki'
+	String get reviewTitle => 'Przegląd apteczki';
+
+	/// pl: 'Sprawdź daty ważności. Przeterminowane leki oddaje się do pojemnika w aptece.'
+	String get review => 'Sprawdź daty ważności. Przeterminowane leki oddaje się do pojemnika w aptece.';
+
+	/// pl: 'W niedzielę sklepy są zamknięte'
+	String get sundayTitle => 'W niedzielę sklepy są zamknięte';
+
+	/// pl: '(one) {Na liście zakupów jest {n} pozycja.} (few) {Na liście zakupów są {n} pozycje.} (many) {Na liście zakupów jest {n} pozycji.} (other) {Na liście zakupów jest {n} pozycji.}'
+	String sunday({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		one: 'Na liście zakupów jest ${n} pozycja.',
+		few: 'Na liście zakupów są ${n} pozycje.',
+		many: 'Na liście zakupów jest ${n} pozycji.',
+		other: 'Na liście zakupów jest ${n} pozycji.',
+	);
+
+	late final Translations$reminders$actions$pl actions = Translations$reminders$actions$pl.internal(_root);
+
+	/// pl: 'Zadania'
+	String get tasksChannel => 'Zadania';
+
+	/// pl: 'Zadania i prośby od drugiej osoby'
+	String get tasksChannelDescription => 'Zadania i prośby od drugiej osoby';
+
+	/// pl: '{name}: nowe zadanie dla Ciebie'
+	String taskForYou({required Object name}) => '${name}: nowe zadanie dla Ciebie';
+
+	late final Translations$reminders$suggestion$pl suggestion = Translations$reminders$suggestion$pl.internal(_root);
 }
 
 // Path: reports
@@ -628,6 +662,38 @@ class Translations$reports$pl {
 	late final Translations$reports$changes$pl changes = Translations$reports$changes$pl.internal(_root);
 	late final Translations$reports$settlement$pl settlement = Translations$reports$settlement$pl.internal(_root);
 	late final Translations$reports$home$pl home = Translations$reports$home$pl.internal(_root);
+}
+
+// Path: search
+class Translations$search$pl {
+	Translations$search$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Szukaj'
+	String get title => 'Szukaj';
+
+	/// pl: 'Szukaj w Domowniku'
+	String get button => 'Szukaj w Domowniku';
+
+	/// pl: 'Przepis, lek, termin, zadanie, wydatek…'
+	String get hint => 'Przepis, lek, termin, zadanie, wydatek…';
+
+	/// pl: 'Wpisz co najmniej dwie litery'
+	String get start => 'Wpisz co najmniej dwie litery';
+
+	/// pl: 'Nic nie znaleziono'
+	String get empty => 'Nic nie znaleziono';
+
+	/// pl: 'składnik: {name}'
+	String ingredient({required Object name}) => 'składnik: ${name}';
+
+	/// pl: 'zrobione'
+	String get done => 'zrobione';
+
+	late final Translations$search$kinds$pl kinds = Translations$search$kinds$pl.internal(_root);
 }
 
 // Path: settlement
@@ -1317,6 +1383,35 @@ class Translations$deadlines$sheet$pl {
 	String get notesHint => 'np. Skoda, polisa w szufladzie';
 }
 
+// Path: deadlines.reminders
+class Translations$deadlines$reminders$pl {
+	Translations$deadlines$reminders$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Przypomnienia'
+	String get title => 'Przypomnienia';
+
+	/// pl: 'Przypomnienia o terminach'
+	String get button => 'Przypomnienia o terminach';
+
+	/// pl: 'Kiedy przypominać o terminach każdego typu. Ustawienie jest wspólne dla Was obojga.'
+	String get hint => 'Kiedy przypominać o terminach każdego typu. Ustawienie jest wspólne dla Was obojga.';
+
+	/// pl: 'w dniu'
+	String get onTheDay => 'w dniu';
+
+	/// pl: '(one) {{n} dzień przed} (few) {{n} dni przed} (many) {{n} dni przed} (other) {{n} dnia przed}'
+	String daysBefore({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		one: '${n} dzień przed',
+		few: '${n} dni przed',
+		many: '${n} dni przed',
+		other: '${n} dnia przed',
+	);
+}
+
 // Path: expenses.balance
 class Translations$expenses$balance$pl {
 	Translations$expenses$balance$pl.internal(this._root);
@@ -1655,6 +1750,27 @@ class Translations$expenses$scan$pl {
 	String get nothing => 'Nie udało się odczytać paragonu. Wpisz dane ręcznie.';
 }
 
+// Path: expenses.currency
+class Translations$expenses$currency$pl {
+	Translations$expenses$currency$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Waluta'
+	String get title => 'Waluta';
+
+	/// pl: '= {amount} po kursie NBP {rate} z {day}'
+	String converted({required Object amount, required Object rate, required Object day}) => '= ${amount} po kursie NBP ${rate} z ${day}';
+
+	/// pl: 'Pobieram kurs NBP…'
+	String get loading => 'Pobieram kurs NBP…';
+
+	/// pl: 'Brak kursu NBP. Połącz się z internetem, żeby zapisać.'
+	String get offline => 'Brak kursu NBP. Połącz się z internetem, żeby zapisać.';
+}
+
 // Path: medicine.tabs
 class Translations$medicine$tabs$pl {
 	Translations$medicine$tabs$pl.internal(this._root);
@@ -1986,6 +2102,33 @@ class Translations$medicine$history$pl {
 	String get used => 'otwarte nowe';
 }
 
+// Path: medicine.review
+class Translations$medicine$review$pl {
+	Translations$medicine$review$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Przegląd apteczki'
+	String get button => 'Przegląd apteczki';
+
+	/// pl: 'Przegląd apteczki'
+	String get title => 'Przegląd apteczki';
+
+	/// pl: 'Przejrzyj każdy lek. Przeterminowane oddaje się do pojemnika w aptece.'
+	String get hint => 'Przejrzyj każdy lek. Przeterminowane oddaje się do pojemnika w aptece.';
+
+	/// pl: 'Przejrzane: {done} z {all}'
+	String progress({required Object done, required Object all}) => 'Przejrzane: ${done} z ${all}';
+
+	/// pl: 'Zostaje'
+	String get keep => 'Zostaje';
+
+	/// pl: 'Wyrzucony'
+	String get discard => 'Wyrzucony';
+}
+
 // Path: more.modules
 class Translations$more$modules$pl {
 	Translations$more$modules$pl.internal(this._root);
@@ -2206,6 +2349,8 @@ class Translations$recipes$edit$pl {
 
 	/// pl: 'Usuń przepis'
 	String get deleteRecipe => 'Usuń przepis';
+
+	late final Translations$recipes$edit$import$pl import = Translations$recipes$edit$import$pl.internal(_root);
 }
 
 // Path: recipes.cooking
@@ -2250,6 +2395,39 @@ class Translations$recipes$cooking$pl {
 
 	/// pl: 'Zapisz, że gotowaliśmy'
 	String get saveCooked => 'Zapisz, że gotowaliśmy';
+}
+
+// Path: reminders.actions
+class Translations$reminders$actions$pl {
+	Translations$reminders$actions$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Załatwione'
+	String get done => 'Załatwione';
+
+	/// pl: 'Przypomnij jutro'
+	String get snooze => 'Przypomnij jutro';
+}
+
+// Path: reminders.suggestion
+class Translations$reminders$suggestion$pl {
+	Translations$reminders$suggestion$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: '{name} prosi o odhaczenie zadania'
+	String complete({required Object name}) => '${name} prosi o odhaczenie zadania';
+
+	/// pl: '{name} prosi o usunięcie zadania'
+	String delete({required Object name}) => '${name} prosi o usunięcie zadania';
+
+	/// pl: '{name} prosi o przeniesienie zadania na wspólną listę'
+	String moveToShared({required Object name}) => '${name} prosi o przeniesienie zadania na wspólną listę';
 }
 
 // Path: reports.split
@@ -2363,6 +2541,30 @@ class Translations$reports$home$pl {
 		many: 'Najczęściej gotowane: ${name} (${n} razy)',
 		other: 'Najczęściej gotowane: ${name} (${n} razy)',
 	);
+}
+
+// Path: search.kinds
+class Translations$search$kinds$pl {
+	Translations$search$kinds$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Przepisy'
+	String get recipes => 'Przepisy';
+
+	/// pl: 'Apteczka'
+	String get medicines => 'Apteczka';
+
+	/// pl: 'Terminy'
+	String get deadlines => 'Terminy';
+
+	/// pl: 'Zadania'
+	String get tasks => 'Zadania';
+
+	/// pl: 'Wydatki'
+	String get expenses => 'Wydatki';
 }
 
 // Path: settlement.steps
@@ -2956,6 +3158,36 @@ class Translations$medicine$supplies$presets$pl {
 	String get patches => 'Plastry';
 }
 
+// Path: recipes.edit.import
+class Translations$recipes$edit$import$pl {
+	Translations$recipes$edit$import$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Przepis z internetu'
+	String get title => 'Przepis z internetu';
+
+	/// pl: 'Wklej link do przepisu'
+	String get hint => 'Wklej link do przepisu';
+
+	/// pl: 'Uzupełnij z linku'
+	String get button => 'Uzupełnij z linku';
+
+	/// pl: 'To nie wygląda na link do strony.'
+	String get invalidUrl => 'To nie wygląda na link do strony.';
+
+	/// pl: 'Na tej stronie nie ma przepisu, który umiem odczytać.'
+	String get notFound => 'Na tej stronie nie ma przepisu, który umiem odczytać.';
+
+	/// pl: 'Nie udało się otworzyć tej strony.'
+	String get unreachable => 'Nie udało się otworzyć tej strony.';
+
+	/// pl: 'Do pobrania przepisu potrzebny jest internet.'
+	String get offline => 'Do pobrania przepisu potrzebny jest internet.';
+}
+
 /// The flat map containing all translations for locale <pl>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -3189,6 +3421,11 @@ extension on Translations {
 			'deadlines.sheet.repeatLabel' => 'Powtarzanie',
 			'deadlines.sheet.notesLabel' => 'Notatka',
 			'deadlines.sheet.notesHint' => 'np. Skoda, polisa w szufladzie',
+			'deadlines.reminders.title' => 'Przypomnienia',
+			'deadlines.reminders.button' => 'Przypomnienia o terminach',
+			'deadlines.reminders.hint' => 'Kiedy przypominać o terminach każdego typu. Ustawienie jest wspólne dla Was obojga.',
+			'deadlines.reminders.onTheDay' => 'w dniu',
+			'deadlines.reminders.daysBefore' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} dzień przed', few: '${n} dni przed', many: '${n} dni przed', other: '${n} dnia przed', ), 
 			'expenses.title' => 'Wydatki',
 			'expenses.monthTotal' => ({required Object month, required Object amount}) => '${month} · razem ${amount}',
 			'expenses.add' => 'Dodaj wydatek',
@@ -3290,6 +3527,10 @@ extension on Translations {
 			'expenses.scan.button' => 'Zeskanuj paragon',
 			'expenses.scan.check' => 'Odczytano paragon. Sprawdź kwotę, sklep i datę przed zapisaniem.',
 			'expenses.scan.nothing' => 'Nie udało się odczytać paragonu. Wpisz dane ręcznie.',
+			'expenses.currency.title' => 'Waluta',
+			'expenses.currency.converted' => ({required Object amount, required Object rate, required Object day}) => '= ${amount} po kursie NBP ${rate} z ${day}',
+			'expenses.currency.loading' => 'Pobieram kurs NBP…',
+			'expenses.currency.offline' => 'Brak kursu NBP. Połącz się z internetem, żeby zapisać.',
 			'medicine.title' => 'Apteczka',
 			'medicine.subtitleDiabetes' => ({required Object name}) => '${name} · leczenie cukrzycy',
 			'medicine.subtitleShared' => 'Cukrzyca i pozostałe leki',
@@ -3380,6 +3621,12 @@ extension on Translations {
 			'medicine.history.empty' => 'Jeszcze nie ma wykupów ani zużycia.',
 			'medicine.history.coverage' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: 'na ${n} dzień', few: 'na ${n} dni', many: 'na ${n} dni', other: 'na ${n} dnia', ), 
 			'medicine.history.used' => 'otwarte nowe',
+			'medicine.review.button' => 'Przegląd apteczki',
+			'medicine.review.title' => 'Przegląd apteczki',
+			'medicine.review.hint' => 'Przejrzyj każdy lek. Przeterminowane oddaje się do pojemnika w aptece.',
+			'medicine.review.progress' => ({required Object done, required Object all}) => 'Przejrzane: ${done} z ${all}',
+			'medicine.review.keep' => 'Zostaje',
+			'medicine.review.discard' => 'Wyrzucony',
 			'more.title' => 'Więcej',
 			'more.appearance' => 'Wygląd',
 			'more.themeSystem' => 'Jak system',
@@ -3461,6 +3708,8 @@ extension on Translations {
 			'recipes.notFound' => 'Tego przepisu już nie ma.',
 			'recipes.edit.newTitle' => 'Nowy przepis',
 			'recipes.edit.editTitle' => 'Edytuj przepis',
+			_ => null,
+		} ?? switch (path) {
 			'recipes.edit.titleLabel' => 'Nazwa',
 			'recipes.edit.titleHint' => 'np. Żurek z jajkiem',
 			'recipes.edit.servingsLabel' => 'Porcje',
@@ -3476,9 +3725,14 @@ extension on Translations {
 			'recipes.edit.stepsHint' => 'Cebulę podsmaż na maśle.\nZalej wodą i gotuj 20 minut.',
 			'recipes.edit.notesLabel' => 'Notatka',
 			'recipes.edit.notesHint' => 'np. dać mniej soli',
-			_ => null,
-		} ?? switch (path) {
 			'recipes.edit.deleteRecipe' => 'Usuń przepis',
+			'recipes.edit.import.title' => 'Przepis z internetu',
+			'recipes.edit.import.hint' => 'Wklej link do przepisu',
+			'recipes.edit.import.button' => 'Uzupełnij z linku',
+			'recipes.edit.import.invalidUrl' => 'To nie wygląda na link do strony.',
+			'recipes.edit.import.notFound' => 'Na tej stronie nie ma przepisu, który umiem odczytać.',
+			'recipes.edit.import.unreachable' => 'Nie udało się otworzyć tej strony.',
+			'recipes.edit.import.offline' => 'Do pobrania przepisu potrzebny jest internet.',
 			'recipes.cooking.stepOf' => ({required Object current, required Object total}) => 'Krok ${current} z ${total}',
 			'recipes.cooking.next' => 'Dalej',
 			'recipes.cooking.previous' => 'Wstecz',
@@ -3501,6 +3755,18 @@ extension on Translations {
 			'reminders.change' => 'Po założeniu nowej stuknij „Otwarte nowe”.',
 			'reminders.settlementTitle' => ({required Object month}) => 'Czas rozliczyć: ${month}',
 			'reminders.settlement' => 'Saldo i przelew czekają w wydatkach.',
+			'reminders.reviewTitle' => 'Przegląd apteczki',
+			'reminders.review' => 'Sprawdź daty ważności. Przeterminowane leki oddaje się do pojemnika w aptece.',
+			'reminders.sundayTitle' => 'W niedzielę sklepy są zamknięte',
+			'reminders.sunday' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: 'Na liście zakupów jest ${n} pozycja.', few: 'Na liście zakupów są ${n} pozycje.', many: 'Na liście zakupów jest ${n} pozycji.', other: 'Na liście zakupów jest ${n} pozycji.', ), 
+			'reminders.actions.done' => 'Załatwione',
+			'reminders.actions.snooze' => 'Przypomnij jutro',
+			'reminders.tasksChannel' => 'Zadania',
+			'reminders.tasksChannelDescription' => 'Zadania i prośby od drugiej osoby',
+			'reminders.taskForYou' => ({required Object name}) => '${name}: nowe zadanie dla Ciebie',
+			'reminders.suggestion.complete' => ({required Object name}) => '${name} prosi o odhaczenie zadania',
+			'reminders.suggestion.delete' => ({required Object name}) => '${name} prosi o usunięcie zadania',
+			'reminders.suggestion.moveToShared' => ({required Object name}) => '${name} prosi o przeniesienie zadania na wspólną listę',
 			'reports.title' => 'Raport miesiąca',
 			'reports.subtitle' => ({required Object month}) => '${month}',
 			'reports.total' => 'Wydane razem',
@@ -3530,6 +3796,18 @@ extension on Translations {
 			'reports.home.deadlines' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, zero: 'Żaden termin nie został załatwiony', one: 'Załatwiony ${n} termin', few: 'Załatwione ${n} terminy', many: 'Załatwionych ${n} terminów', other: 'Załatwione ${n} terminu', ), 
 			'reports.home.medicines' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, zero: 'Żadnemu lekowi nie kończy się ważność', one: '${n} lekowi kończy się ważność', few: '${n} lekom kończy się ważność', many: '${n} lekom kończy się ważność', other: '${n} leku kończy się ważność', ), 
 			'reports.home.recipe' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: 'Najczęściej gotowane: ${name} (${n} raz)', few: 'Najczęściej gotowane: ${name} (${n} razy)', many: 'Najczęściej gotowane: ${name} (${n} razy)', other: 'Najczęściej gotowane: ${name} (${n} razy)', ), 
+			'search.title' => 'Szukaj',
+			'search.button' => 'Szukaj w Domowniku',
+			'search.hint' => 'Przepis, lek, termin, zadanie, wydatek…',
+			'search.start' => 'Wpisz co najmniej dwie litery',
+			'search.empty' => 'Nic nie znaleziono',
+			'search.ingredient' => ({required Object name}) => 'składnik: ${name}',
+			'search.done' => 'zrobione',
+			'search.kinds.recipes' => 'Przepisy',
+			'search.kinds.medicines' => 'Apteczka',
+			'search.kinds.deadlines' => 'Terminy',
+			'search.kinds.tasks' => 'Zadania',
+			'search.kinds.expenses' => 'Wydatki',
 			'settlement.title' => 'Rozliczenie',
 			'settlement.subtitle' => ({required Object month, required Object ratio}) => '${month} · proporcja ${ratio}',
 			'settlement.transfer' => ({required Object from, required Object to}) => 'Przelew: ${from} → ${to}',

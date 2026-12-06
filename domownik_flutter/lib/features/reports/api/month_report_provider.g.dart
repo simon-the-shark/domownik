@@ -58,7 +58,7 @@ final class MonthReportProvider extends $FunctionalProvider<AsyncValue<MonthRepo
   }
 }
 
-String _$monthReportHash() => r'30d9b38d5c57f04e27406928c45530de6519cd1b';
+String _$monthReportHash() => r'a55b1fe5f45bb19f24766cf56a57b3438dcbff27';
 
 /// The report of [month] ("2026-11"); updates with its expenses, the medicine cabinet and the household.
 

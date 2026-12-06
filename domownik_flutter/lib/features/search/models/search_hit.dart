@@ -1,0 +1,6 @@
+/// What a search result is; the order is the order of the sections.
+enum SearchKind { recipe, medicine, deadline, task, expense }
+
+/// One search result. `day`, `amount` and `extra` (the matched ingredient, substance or store) are shown under the
+/// title when present; `done` marks a finished task.
+typedef SearchHit = ({SearchKind kind, String id, String title, String? extra, DateTime? day, int? amount, bool done});

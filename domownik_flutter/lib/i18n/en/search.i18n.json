@@ -1,0 +1,16 @@
+{
+  "title": "Search",
+  "button": "Search Domownik",
+  "hint": "Recipe, medicine, deadline, task, expense…",
+  "start": "Type at least two letters",
+  "empty": "Nothing found",
+  "ingredient": "ingredient: {name}",
+  "done": "done",
+  "kinds": {
+    "recipes": "Recipes",
+    "medicines": "Medicine cabinet",
+    "deadlines": "Deadlines",
+    "tasks": "Tasks",
+    "expenses": "Expenses"
+  }
+}

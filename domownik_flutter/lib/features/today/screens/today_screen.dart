@@ -24,6 +24,7 @@ import "../../../utils/money.dart";
 import "../../../utils/month_key.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
+import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/module_tile.dart";
 import "../../../widgets/module_tone.dart";
@@ -39,6 +40,7 @@ class TodayScreen extends ConsumerWidget {
     required this.onOpenShopping,
     required this.onOpenSettlement,
     required this.onOpenReport,
+    required this.onOpenSearch,
     required this.calendarSlot,
     super.key,
   });
@@ -51,6 +53,7 @@ class TodayScreen extends ConsumerWidget {
 
   /// Last month's report; its card shows during the first days of a month.
   final VoidCallback onOpenReport;
+  final VoidCallback onOpenSearch;
 
   /// Today's events and tasks, from the calendar feature (composed in the route).
   final Widget calendarSlot;
@@ -122,6 +125,7 @@ class TodayScreen extends ConsumerWidget {
       titleColor: context.appColors.cobalt,
       trailing: [
         const _SyncPill(),
+        AppIconButton(icon: AppIcons.magnifyingGlass, tooltip: t.search.button, onPressed: onOpenSearch),
         if (a != null && b != null)
           PersonAvatarPair(initialA: a.initial, initialB: b.initial, ringColor: context.appColors.bg),
       ],

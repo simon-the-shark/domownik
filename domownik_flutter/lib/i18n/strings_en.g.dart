@@ -50,6 +50,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$recipes$en recipes = _Translations$recipes$en._(_root);
 	@override late final _Translations$reminders$en reminders = _Translations$reminders$en._(_root);
 	@override late final _Translations$reports$en reports = _Translations$reports$en._(_root);
+	@override late final _Translations$search$en search = _Translations$search$en._(_root);
 	@override late final _Translations$settlement$en settlement = _Translations$settlement$en._(_root);
 	@override late final _Translations$shopping$en shopping = _Translations$shopping$en._(_root);
 	@override late final _Translations$today$en today = _Translations$today$en._(_root);
@@ -160,6 +161,7 @@ class _Translations$deadlines$en extends Translations$deadlines$pl {
 	@override late final _Translations$deadlines$repeat$en repeat = _Translations$deadlines$repeat$en._(_root);
 	@override late final _Translations$deadlines$templates$en templates = _Translations$deadlines$templates$en._(_root);
 	@override late final _Translations$deadlines$sheet$en sheet = _Translations$deadlines$sheet$en._(_root);
+	@override late final _Translations$deadlines$reminders$en reminders = _Translations$deadlines$reminders$en._(_root);
 }
 
 // Path: expenses
@@ -181,6 +183,7 @@ class _Translations$expenses$en extends Translations$expenses$pl {
 	@override late final _Translations$expenses$ratios$en ratios = _Translations$expenses$ratios$en._(_root);
 	@override late final _Translations$expenses$lines$en lines = _Translations$expenses$lines$en._(_root);
 	@override late final _Translations$expenses$scan$en scan = _Translations$expenses$scan$en._(_root);
+	@override late final _Translations$expenses$currency$en currency = _Translations$expenses$currency$en._(_root);
 }
 
 // Path: medicine
@@ -202,6 +205,7 @@ class _Translations$medicine$en extends Translations$medicine$pl {
 	@override late final _Translations$medicine$sheet$en sheet = _Translations$medicine$sheet$en._(_root);
 	@override late final _Translations$medicine$purchase$en purchase = _Translations$medicine$purchase$en._(_root);
 	@override late final _Translations$medicine$history$en history = _Translations$medicine$history$en._(_root);
+	@override late final _Translations$medicine$review$en review = _Translations$medicine$review$en._(_root);
 }
 
 // Path: more
@@ -322,6 +326,18 @@ class _Translations$reminders$en extends Translations$reminders$pl {
 	@override String get change => 'After putting on a new one, tap “Opened a new one”.';
 	@override String settlementTitle({required Object month}) => 'Time to settle: ${month}';
 	@override String get settlement => 'The balance and the transfer are waiting in expenses.';
+	@override String get reviewTitle => 'Medicine cabinet review';
+	@override String get review => 'Check the expiry dates. Expired medicines go to the collection box at a pharmacy.';
+	@override String get sundayTitle => 'Shops are closed on Sunday';
+	@override String sunday({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'There is ${n} item on the shopping list.',
+		other: 'There are ${n} items on the shopping list.',
+	);
+	@override late final _Translations$reminders$actions$en actions = _Translations$reminders$actions$en._(_root);
+	@override String get tasksChannel => 'Tasks';
+	@override String get tasksChannelDescription => 'Tasks and requests from the other person';
+	@override String taskForYou({required Object name}) => '${name}: a new task for you';
+	@override late final _Translations$reminders$suggestion$en suggestion = _Translations$reminders$suggestion$en._(_root);
 }
 
 // Path: reports
@@ -347,6 +363,23 @@ class _Translations$reports$en extends Translations$reports$pl {
 	@override late final _Translations$reports$changes$en changes = _Translations$reports$changes$en._(_root);
 	@override late final _Translations$reports$settlement$en settlement = _Translations$reports$settlement$en._(_root);
 	@override late final _Translations$reports$home$en home = _Translations$reports$home$en._(_root);
+}
+
+// Path: search
+class _Translations$search$en extends Translations$search$pl {
+	_Translations$search$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Search';
+	@override String get button => 'Search Domownik';
+	@override String get hint => 'Recipe, medicine, deadline, task, expense…';
+	@override String get start => 'Type at least two letters';
+	@override String get empty => 'Nothing found';
+	@override String ingredient({required Object name}) => 'ingredient: ${name}';
+	@override String get done => 'done';
+	@override late final _Translations$search$kinds$en kinds = _Translations$search$kinds$en._(_root);
 }
 
 // Path: settlement
@@ -730,6 +763,23 @@ class _Translations$deadlines$sheet$en extends Translations$deadlines$sheet$pl {
 	@override String get notesHint => 'e.g. the blue car, policy in the drawer';
 }
 
+// Path: deadlines.reminders
+class _Translations$deadlines$reminders$en extends Translations$deadlines$reminders$pl {
+	_Translations$deadlines$reminders$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Reminders';
+	@override String get button => 'Deadline reminders';
+	@override String get hint => 'When to remind about deadlines of each type. The setting is shared by both of you.';
+	@override String get onTheDay => 'on the day';
+	@override String daysBefore({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} day before',
+		other: '${n} days before',
+	);
+}
+
 // Path: expenses.balance
 class _Translations$expenses$balance$en extends Translations$expenses$balance$pl {
 	_Translations$expenses$balance$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -889,6 +939,19 @@ class _Translations$expenses$scan$en extends Translations$expenses$scan$pl {
 	@override String get button => 'Scan a receipt';
 	@override String get check => 'Receipt read. Check the amount, store and date before saving.';
 	@override String get nothing => 'Couldn\'t read the receipt. Enter it by hand.';
+}
+
+// Path: expenses.currency
+class _Translations$expenses$currency$en extends Translations$expenses$currency$pl {
+	_Translations$expenses$currency$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Currency';
+	@override String converted({required Object amount, required Object rate, required Object day}) => '= ${amount} at the NBP rate ${rate} of ${day}';
+	@override String get loading => 'Getting the NBP rate…';
+	@override String get offline => 'No NBP rate. Go online to save.';
 }
 
 // Path: medicine.tabs
@@ -1055,6 +1118,21 @@ class _Translations$medicine$history$en extends Translations$medicine$history$pl
 	@override String get used => 'opened a new one';
 }
 
+// Path: medicine.review
+class _Translations$medicine$review$en extends Translations$medicine$review$pl {
+	_Translations$medicine$review$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get button => 'Review the cabinet';
+	@override String get title => 'Medicine cabinet review';
+	@override String get hint => 'Go through every medicine. Expired ones go to the collection box at a pharmacy.';
+	@override String progress({required Object done, required Object all}) => 'Reviewed: ${done} of ${all}';
+	@override String get keep => 'Keep';
+	@override String get discard => 'Thrown away';
+}
+
 // Path: more.modules
 class _Translations$more$modules$en extends Translations$more$modules$pl {
 	_Translations$more$modules$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -1175,6 +1253,7 @@ class _Translations$recipes$edit$en extends Translations$recipes$edit$pl {
 	@override String get notesLabel => 'Note';
 	@override String get notesHint => 'e.g. use less salt';
 	@override String get deleteRecipe => 'Delete recipe';
+	@override late final _Translations$recipes$edit$import$en import = _Translations$recipes$edit$import$en._(_root);
 }
 
 // Path: recipes.cooking
@@ -1197,6 +1276,29 @@ class _Translations$recipes$cooking$en extends Translations$recipes$cooking$pl {
 		other: '${n} stars',
 	);
 	@override String get saveCooked => 'Save that we cooked it';
+}
+
+// Path: reminders.actions
+class _Translations$reminders$actions$en extends Translations$reminders$actions$pl {
+	_Translations$reminders$actions$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get done => 'Done';
+	@override String get snooze => 'Remind me tomorrow';
+}
+
+// Path: reminders.suggestion
+class _Translations$reminders$suggestion$en extends Translations$reminders$suggestion$pl {
+	_Translations$reminders$suggestion$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String complete({required Object name}) => '${name} asks to tick off a task';
+	@override String delete({required Object name}) => '${name} asks to delete a task';
+	@override String moveToShared({required Object name}) => '${name} asks to move a task to the shared list';
 }
 
 // Path: reports.split
@@ -1264,6 +1366,20 @@ class _Translations$reports$home$en extends Translations$reports$home$pl {
 		one: 'Cooked most: ${name} (${n} time)',
 		other: 'Cooked most: ${name} (${n} times)',
 	);
+}
+
+// Path: search.kinds
+class _Translations$search$kinds$en extends Translations$search$kinds$pl {
+	_Translations$search$kinds$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get recipes => 'Recipes';
+	@override String get medicines => 'Medicine cabinet';
+	@override String get deadlines => 'Deadlines';
+	@override String get tasks => 'Tasks';
+	@override String get expenses => 'Expenses';
 }
 
 // Path: settlement.steps
@@ -1581,6 +1697,22 @@ class _Translations$medicine$supplies$presets$en extends Translations$medicine$s
 	@override String get patches => 'Patches';
 }
 
+// Path: recipes.edit.import
+class _Translations$recipes$edit$import$en extends Translations$recipes$edit$import$pl {
+	_Translations$recipes$edit$import$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Recipe from the web';
+	@override String get hint => 'Paste a link to a recipe';
+	@override String get button => 'Fill in from the link';
+	@override String get invalidUrl => 'That doesn\'t look like a link to a page.';
+	@override String get notFound => 'There\'s no recipe on this page that I can read.';
+	@override String get unreachable => 'Couldn\'t open this page.';
+	@override String get offline => 'Getting a recipe needs the internet.';
+}
+
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -1814,6 +1946,11 @@ extension on TranslationsEn {
 			'deadlines.sheet.repeatLabel' => 'Repeat',
 			'deadlines.sheet.notesLabel' => 'Note',
 			'deadlines.sheet.notesHint' => 'e.g. the blue car, policy in the drawer',
+			'deadlines.reminders.title' => 'Reminders',
+			'deadlines.reminders.button' => 'Deadline reminders',
+			'deadlines.reminders.hint' => 'When to remind about deadlines of each type. The setting is shared by both of you.',
+			'deadlines.reminders.onTheDay' => 'on the day',
+			'deadlines.reminders.daysBefore' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} day before', other: '${n} days before', ), 
 			'expenses.title' => 'Expenses',
 			'expenses.monthTotal' => ({required Object month, required Object amount}) => '${month} · total ${amount}',
 			'expenses.add' => 'Add expense',
@@ -1915,6 +2052,10 @@ extension on TranslationsEn {
 			'expenses.scan.button' => 'Scan a receipt',
 			'expenses.scan.check' => 'Receipt read. Check the amount, store and date before saving.',
 			'expenses.scan.nothing' => 'Couldn\'t read the receipt. Enter it by hand.',
+			'expenses.currency.title' => 'Currency',
+			'expenses.currency.converted' => ({required Object amount, required Object rate, required Object day}) => '= ${amount} at the NBP rate ${rate} of ${day}',
+			'expenses.currency.loading' => 'Getting the NBP rate…',
+			'expenses.currency.offline' => 'No NBP rate. Go online to save.',
 			'medicine.title' => 'Medicine cabinet',
 			'medicine.subtitleDiabetes' => ({required Object name}) => '${name} · diabetes care',
 			'medicine.subtitleShared' => 'Diabetes and other medicines',
@@ -2005,6 +2146,12 @@ extension on TranslationsEn {
 			'medicine.history.empty' => 'No purchases or use yet.',
 			'medicine.history.coverage' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'for ${n} day', other: 'for ${n} days', ), 
 			'medicine.history.used' => 'opened a new one',
+			'medicine.review.button' => 'Review the cabinet',
+			'medicine.review.title' => 'Medicine cabinet review',
+			'medicine.review.hint' => 'Go through every medicine. Expired ones go to the collection box at a pharmacy.',
+			'medicine.review.progress' => ({required Object done, required Object all}) => 'Reviewed: ${done} of ${all}',
+			'medicine.review.keep' => 'Keep',
+			'medicine.review.discard' => 'Thrown away',
 			'more.title' => 'More',
 			'more.appearance' => 'Appearance',
 			'more.themeSystem' => 'System',
@@ -2086,6 +2233,8 @@ extension on TranslationsEn {
 			'recipes.notFound' => 'This recipe no longer exists.',
 			'recipes.edit.newTitle' => 'New recipe',
 			'recipes.edit.editTitle' => 'Edit recipe',
+			_ => null,
+		} ?? switch (path) {
 			'recipes.edit.titleLabel' => 'Name',
 			'recipes.edit.titleHint' => 'e.g. Sour rye soup',
 			'recipes.edit.servingsLabel' => 'Servings',
@@ -2101,9 +2250,14 @@ extension on TranslationsEn {
 			'recipes.edit.stepsHint' => 'Fry the onion in butter.\nAdd water and simmer for 20 minutes.',
 			'recipes.edit.notesLabel' => 'Note',
 			'recipes.edit.notesHint' => 'e.g. use less salt',
-			_ => null,
-		} ?? switch (path) {
 			'recipes.edit.deleteRecipe' => 'Delete recipe',
+			'recipes.edit.import.title' => 'Recipe from the web',
+			'recipes.edit.import.hint' => 'Paste a link to a recipe',
+			'recipes.edit.import.button' => 'Fill in from the link',
+			'recipes.edit.import.invalidUrl' => 'That doesn\'t look like a link to a page.',
+			'recipes.edit.import.notFound' => 'There\'s no recipe on this page that I can read.',
+			'recipes.edit.import.unreachable' => 'Couldn\'t open this page.',
+			'recipes.edit.import.offline' => 'Getting a recipe needs the internet.',
 			'recipes.cooking.stepOf' => ({required Object current, required Object total}) => 'Step ${current} of ${total}',
 			'recipes.cooking.next' => 'Next',
 			'recipes.cooking.previous' => 'Back',
@@ -2126,6 +2280,18 @@ extension on TranslationsEn {
 			'reminders.change' => 'After putting on a new one, tap “Opened a new one”.',
 			'reminders.settlementTitle' => ({required Object month}) => 'Time to settle: ${month}',
 			'reminders.settlement' => 'The balance and the transfer are waiting in expenses.',
+			'reminders.reviewTitle' => 'Medicine cabinet review',
+			'reminders.review' => 'Check the expiry dates. Expired medicines go to the collection box at a pharmacy.',
+			'reminders.sundayTitle' => 'Shops are closed on Sunday',
+			'reminders.sunday' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'There is ${n} item on the shopping list.', other: 'There are ${n} items on the shopping list.', ), 
+			'reminders.actions.done' => 'Done',
+			'reminders.actions.snooze' => 'Remind me tomorrow',
+			'reminders.tasksChannel' => 'Tasks',
+			'reminders.tasksChannelDescription' => 'Tasks and requests from the other person',
+			'reminders.taskForYou' => ({required Object name}) => '${name}: a new task for you',
+			'reminders.suggestion.complete' => ({required Object name}) => '${name} asks to tick off a task',
+			'reminders.suggestion.delete' => ({required Object name}) => '${name} asks to delete a task',
+			'reminders.suggestion.moveToShared' => ({required Object name}) => '${name} asks to move a task to the shared list',
 			'reports.title' => 'Monthly report',
 			'reports.subtitle' => ({required Object month}) => '${month}',
 			'reports.total' => 'Spent in total',
@@ -2155,6 +2321,18 @@ extension on TranslationsEn {
 			'reports.home.deadlines' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No deadline was dealt with', one: '${n} deadline dealt with', other: '${n} deadlines dealt with', ), 
 			'reports.home.medicines' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No medicine is about to expire', one: '${n} medicine is about to expire', other: '${n} medicines are about to expire', ), 
 			'reports.home.recipe' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Cooked most: ${name} (${n} time)', other: 'Cooked most: ${name} (${n} times)', ), 
+			'search.title' => 'Search',
+			'search.button' => 'Search Domownik',
+			'search.hint' => 'Recipe, medicine, deadline, task, expense…',
+			'search.start' => 'Type at least two letters',
+			'search.empty' => 'Nothing found',
+			'search.ingredient' => ({required Object name}) => 'ingredient: ${name}',
+			'search.done' => 'done',
+			'search.kinds.recipes' => 'Recipes',
+			'search.kinds.medicines' => 'Medicine cabinet',
+			'search.kinds.deadlines' => 'Deadlines',
+			'search.kinds.tasks' => 'Tasks',
+			'search.kinds.expenses' => 'Expenses',
 			'settlement.title' => 'Settlement',
 			'settlement.subtitle' => ({required Object month, required Object ratio}) => '${month} · ratio ${ratio}',
 			'settlement.transfer' => ({required Object from, required Object to}) => 'Transfer: ${from} → ${to}',

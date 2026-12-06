@@ -1,0 +1,58 @@
+import "package:domownik/features/recipes/api/recipe_importer.dart";
+import "package:domownik/features/recipes/recipes.dart";
+import "package:domownik/i18n/strings.g.dart";
+import "package:domownik_client/domownik_client.dart";
+import "package:flutter/widgets.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:spot/spot.dart";
+
+import "../../../testing/fake_household.dart";
+import "../../../testing/pump_app.dart";
+
+class _FakeImporter extends RecipeImporter {
+  @override
+  Future<WebRecipe> fromUrl(String url) async => switch (url) {
+    "https://www.kwestiasmaku.com/zurek" => WebRecipe(
+      name: "Żurek",
+      sourceUrl: url,
+      servings: 6,
+      ingredients: ["1 l zakwasu", "2 jajka"],
+      steps: ["Zagotuj.", "Podaj."],
+    ),
+    _ => throw WebFetchException(reason: WebFetchError.notFound),
+  };
+}
+
+void main() {
+  testWidgets("a shared link fills the new recipe; a page without one says so", (tester) async {
+    usePhoneSize(tester);
+    await pumpApp(
+      tester,
+      RecipeEditScreen(
+        id: null,
+        importUrl: "https://www.kwestiasmaku.com/zurek",
+        onSaved: (_) {},
+        onCancel: () {},
+        onDeleted: () {},
+      ),
+      overrides: [...widgetTestOverrides(), recipeImporterProvider.overrideWith(_FakeImporter.new)],
+    );
+    await tester.pump();
+    await tester.pump();
+
+    String field(int index) =>
+        tester.widgetList<EditableText>(find.byType(EditableText)).elementAt(index).controller.text;
+    expect(field(1), "Żurek");
+    expect(field(2), "6");
+    expect(field(4), "1 l zakwasu\n2 jajka");
+    expect(
+      tester.widgetList<EditableText>(find.byType(EditableText)).map((e) => e.controller.text),
+      contains("kwestiasmaku.com"),
+    );
+
+    await tester.enterText(find.byType(EditableText).first, "https://example.com/blog");
+    await act.tap(spotText(t.recipes.edit.import.button));
+    await tester.pump();
+    spotText(t.recipes.edit.import.notFound).existsOnce();
+  });
+}

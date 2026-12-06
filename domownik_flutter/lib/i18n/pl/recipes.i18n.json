@@ -70,7 +70,16 @@
     "stepsHint": "Cebulę podsmaż na maśle.\nZalej wodą i gotuj 20 minut.",
     "notesLabel": "Notatka",
     "notesHint": "np. dać mniej soli",
-    "deleteRecipe": "Usuń przepis"
+    "deleteRecipe": "Usuń przepis",
+    "import": {
+      "title": "Przepis z internetu",
+      "hint": "Wklej link do przepisu",
+      "button": "Uzupełnij z linku",
+      "invalidUrl": "To nie wygląda na link do strony.",
+      "notFound": "Na tej stronie nie ma przepisu, który umiem odczytać.",
+      "unreachable": "Nie udało się otworzyć tej strony.",
+      "offline": "Do pobrania przepisu potrzebny jest internet."
+    }
   },
   "cooking": {
     "stepOf": "Krok {current} z {total}",

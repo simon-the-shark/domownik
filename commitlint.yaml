@@ -16,6 +16,7 @@ rules:
       - inbox
       - settlement
       - reports
+      - search
       - onboarding
       - settings
       - more

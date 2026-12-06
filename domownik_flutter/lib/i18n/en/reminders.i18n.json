@@ -10,5 +10,24 @@
   "changeTitle": "{name}: change today",
   "change": "After putting on a new one, tap “Opened a new one”.",
   "settlementTitle": "Time to settle: {month}",
-  "settlement": "The balance and the transfer are waiting in expenses."
+  "settlement": "The balance and the transfer are waiting in expenses.",
+  "reviewTitle": "Medicine cabinet review",
+  "review": "Check the expiry dates. Expired medicines go to the collection box at a pharmacy.",
+  "sundayTitle": "Shops are closed on Sunday",
+  "sunday(param=n)": {
+    "one": "There is {n} item on the shopping list.",
+    "other": "There are {n} items on the shopping list."
+  },
+  "actions": {
+    "done": "Done",
+    "snooze": "Remind me tomorrow"
+  },
+  "tasksChannel": "Tasks",
+  "tasksChannelDescription": "Tasks and requests from the other person",
+  "taskForYou": "{name}: a new task for you",
+  "suggestion": {
+    "complete": "{name} asks to tick off a task",
+    "delete": "{name} asks to delete a task",
+    "moveToShared": "{name} asks to move a task to the shared list"
+  }
 }

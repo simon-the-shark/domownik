@@ -5,9 +5,11 @@ import "package:riverpod_annotation/riverpod_annotation.dart";
 import "../core/notifications.dart";
 import "../utils/reminders.dart";
 import "active_deadlines_provider.dart";
+import "deadline_reminders_provider.dart";
 import "household_provider.dart";
 import "medicines_provider.dart";
 import "settings_provider.dart";
+import "shopping_list_keys_provider.dart";
 
 part "reminders_provider.g.dart";
 
@@ -19,7 +21,16 @@ Future<int> reminders(Ref ref) async {
   final deadlines = await ref.watch(activeDeadlinesProvider.future);
   final medicines = await ref.watch(medicinesProvider.future);
   final household = await ref.watch(householdStateProvider.future);
-  final planned = plannedReminders(deadlines: deadlines, medicines: medicines, me: household.me?.id, now: clock.now());
+  final deadlineDays = await ref.watch(deadlineReminderDaysProvider.future);
+  final shoppingItems = (await ref.watch(shoppingListKeysProvider.future)).length;
+  final planned = plannedReminders(
+    deadlines: deadlines,
+    medicines: medicines,
+    me: household.me?.id,
+    now: clock.now(),
+    deadlineDays: deadlineDays.unlock,
+    shoppingItems: shoppingItems,
+  );
   await ref.read(appNotificationsProvider).replaceAll(planned);
   return planned.length;
 }

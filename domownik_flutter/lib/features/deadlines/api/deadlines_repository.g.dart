@@ -8,21 +8,24 @@ part of 'deadlines_repository.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Writes to the deadline safe. Reading goes through the shared `activeDeadlinesProvider`.
+/// Writes to the deadline safe. Reading goes through the shared `activeDeadlinesProvider`. Kept alive: it is also
+/// called from notification buttons, with no screen listening.
 
 @ProviderFor(DeadlinesRepository)
 final deadlinesRepositoryProvider = DeadlinesRepositoryProvider._();
 
-/// Writes to the deadline safe. Reading goes through the shared `activeDeadlinesProvider`.
+/// Writes to the deadline safe. Reading goes through the shared `activeDeadlinesProvider`. Kept alive: it is also
+/// called from notification buttons, with no screen listening.
 final class DeadlinesRepositoryProvider extends $NotifierProvider<DeadlinesRepository, void> {
-  /// Writes to the deadline safe. Reading goes through the shared `activeDeadlinesProvider`.
+  /// Writes to the deadline safe. Reading goes through the shared `activeDeadlinesProvider`. Kept alive: it is also
+  /// called from notification buttons, with no screen listening.
   DeadlinesRepositoryProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'deadlinesRepositoryProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -40,9 +43,10 @@ final class DeadlinesRepositoryProvider extends $NotifierProvider<DeadlinesRepos
   }
 }
 
-String _$deadlinesRepositoryHash() => r'53e544ff219d2621d0f10d084777fd72dcf02e3d';
+String _$deadlinesRepositoryHash() => r'a04268f34a0aecbf8910e1a012f3bee6ec763ae5';
 
-/// Writes to the deadline safe. Reading goes through the shared `activeDeadlinesProvider`.
+/// Writes to the deadline safe. Reading goes through the shared `activeDeadlinesProvider`. Kept alive: it is also
+/// called from notification buttons, with no screen listening.
 
 abstract class _$DeadlinesRepository extends $Notifier<void> {
   void build();

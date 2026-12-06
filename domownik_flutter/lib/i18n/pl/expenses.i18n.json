@@ -117,5 +117,11 @@
     "button": "Zeskanuj paragon",
     "check": "Odczytano paragon. Sprawdź kwotę, sklep i datę przed zapisaniem.",
     "nothing": "Nie udało się odczytać paragonu. Wpisz dane ręcznie."
+  },
+  "currency": {
+    "title": "Waluta",
+    "converted": "= {amount} po kursie NBP {rate} z {day}",
+    "loading": "Pobieram kurs NBP…",
+    "offline": "Brak kursu NBP. Połącz się z internetem, żeby zapisać."
   }
 }

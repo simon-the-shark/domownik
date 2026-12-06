@@ -45,4 +45,4 @@ final class RemindersProvider extends $FunctionalProvider<AsyncValue<int>, int, 
   }
 }
 
-String _$remindersHash() => r'b2cbd0d088dad85d9bc7616371a0e296a41bf77d';
+String _$remindersHash() => r'f7512f58d8fe33cbe72880ac802b476ca7cd6a55';

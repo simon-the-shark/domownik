@@ -118,5 +118,13 @@
       "other": "for {n} days"
     },
     "used": "opened a new one"
+  },
+  "review": {
+    "button": "Review the cabinet",
+    "title": "Medicine cabinet review",
+    "hint": "Go through every medicine. Expired ones go to the collection box at a pharmacy.",
+    "progress": "Reviewed: {done} of {all}",
+    "keep": "Keep",
+    "discard": "Thrown away"
   }
 }
