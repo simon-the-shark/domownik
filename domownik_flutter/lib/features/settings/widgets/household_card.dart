@@ -18,13 +18,16 @@ import "../../../widgets/person_avatar.dart";
 
 /// Household name, both people, the ratio and a new invitation code while the second person is missing.
 class HouseholdCard extends HookConsumerWidget {
-  const HouseholdCard({required this.state, super.key});
+  const HouseholdCard({required this.state, required this.onOpenRatios, super.key});
 
   final HouseholdState state;
 
+  /// The ratio and its exceptions per category.
+  final VoidCallback onOpenRatios;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.t.more;
+    final t = context.t.settings.household;
     final code = useState<String?>(null);
     final action = useAsyncAction();
     final household = state.household;
@@ -32,7 +35,7 @@ class HouseholdCard extends HookConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(household?.name ?? t.household, style: context.typo.section),
+          Text(household?.name ?? t.title, style: context.typo.section),
           const Gap(AppSpacing.md),
           for (final member in state.members) ...[
             Row(
@@ -44,7 +47,17 @@ class HouseholdCard extends HookConsumerWidget {
             ),
             const Gap(AppSpacing.sm),
           ],
-          Text("${t.ratio}: ${formatRatio(state.ratioA)}", style: context.typo.secondary),
+          Row(
+            children: [
+              Expanded(child: Text("${t.ratio}: ${formatRatio(state.ratioA)}", style: context.typo.secondary)),
+              AppButton(
+                label: t.changeRatio,
+                size: AppButtonSize.small,
+                variant: AppButtonVariant.text,
+                onPressed: onOpenRatios,
+              ),
+            ],
+          ),
           if (state.partner == null) ...[
             const Gap(AppSpacing.md),
             Text(t.waitingForPartner, style: context.typo.secondary),
@@ -56,7 +69,7 @@ class HouseholdCard extends HookConsumerWidget {
                     child: Text(value, style: context.typo.title.copyWith(color: context.appColors.cobalt)),
                   ),
                   AppButton(
-                    label: t.copy,
+                    label: context.t.common.copy,
                     icon: AppIcons.copy,
                     size: AppButtonSize.small,
                     variant: AppButtonVariant.soft,

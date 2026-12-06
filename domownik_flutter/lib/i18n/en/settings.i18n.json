@@ -1,0 +1,39 @@
+{
+  "title": "Settings",
+  "appearance": {
+    "title": "Appearance",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark"
+  },
+  "language": {
+    "title": "Language",
+    "device": "Like the phone",
+    "pl": "Polski",
+    "en": "English"
+  },
+  "household": {
+    "title": "Household",
+    "newInvite": "New invitation code",
+    "inviteError": "Getting a code needs the internet.",
+    "waitingForPartner": "The other person hasn't joined yet.",
+    "ratio": "Split of shared expenses",
+    "changeRatio": "Change"
+  },
+  "connections": "Connections",
+  "board": {
+    "title": "Board mode",
+    "hint": "The Today screen full screen, e.g. on a tablet in the hallway. The screen stays on.",
+    "open": "Start board mode"
+  },
+  "export": {
+    "title": "Data export",
+    "hint": "Everything in one ZIP file: data as JSON plus photos and PDFs. The other person's personal expenses stay out of it.",
+    "button": "Export everything",
+    "working": "Packing files: {done} of {total}",
+    "failed": "Could not prepare the export.",
+    "fileName": "domownik-{date}.zip",
+    "readme": "Domownik export.\n\ndata/*.json - every table as a list of JSON records (amounts in grosze, dates in UTC).\nfiles/ - photos and PDFs, at the paths in the storagePath field of data/attachments.json.\nmanifest.json - export time, record and file counts, files that could not be downloaded.\n"
+  },
+  "signOut": "Sign out"
+}

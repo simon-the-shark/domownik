@@ -128,5 +128,8 @@
     "converted": "= {amount} po kursie NBP {rate} z {day}",
     "loading": "Pobieram kurs NBP…",
     "offline": "Brak kursu NBP. Połącz się z internetem, żeby zapisać."
+  },
+  "inbox": {
+    "paymentTitle": "Zapłata: {name}"
   }
 }

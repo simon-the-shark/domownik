@@ -2,7 +2,9 @@ import "package:flutter/widgets.dart";
 import "package:go_router/go_router.dart";
 
 import "../features/auth/auth.dart";
+import "../features/calendar/calendar.dart";
 import "../features/onboarding/onboarding.dart";
+import "../features/today/today.dart";
 import "../i18n/strings.g.dart";
 import "../theme/app_icons.dart";
 import "../widgets/tab_shell.dart";
@@ -15,6 +17,7 @@ import "expenses/expenses_route.dart";
 import "expenses/recurring_charges_route.dart";
 import "expenses/settlement_route.dart";
 import "expenses/split_rules_route.dart";
+import "inbox/inbox_route.dart";
 import "medicine/medicine_route.dart";
 import "more/more_route.dart";
 import "recipes/cooking_route.dart";
@@ -24,6 +27,7 @@ import "recipes/recipe_route.dart";
 import "recipes/recipes_route.dart";
 import "reports/report_route.dart";
 import "search/search_route.dart";
+import "settings/settings_route.dart";
 import "shopping/shopping_route.dart";
 import "today/today_route.dart";
 
@@ -81,7 +85,17 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
         ),
       ],
     ),
-    TypedStatefulShellBranch<MoreBranch>(routes: [TypedGoRoute<MoreRoute>(path: "/more")]),
+    TypedStatefulShellBranch<MoreBranch>(
+      routes: [
+        TypedGoRoute<MoreRoute>(
+          path: "/more",
+          routes: [
+            TypedGoRoute<InboxRoute>(path: "inbox"),
+            TypedGoRoute<SettingsRoute>(path: "settings"),
+          ],
+        ),
+      ],
+    ),
   ],
 )
 class AppShellRoute extends StatefulShellRouteData {
@@ -122,6 +136,24 @@ class OnboardingRoute extends GoRouteData with $OnboardingRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) =>
       OnboardingScreen(onDone: () => const TodayRoute().go(context));
+}
+
+/// Board mode: Today full screen, above the tabs, for a tablet on the wall.
+@TypedGoRoute<BoardRoute>(path: "/board")
+class BoardRoute extends GoRouteData with $BoardRoute {
+  const BoardRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => BoardScreen(
+    onExit: () => const TodayRoute().go(context),
+    onOpenRecipes: () => const RecipesRoute().go(context),
+    onOpenDeadlines: () => const DeadlinesRoute().go(context),
+    onOpenMedicine: () => const MedicineRoute().go(context),
+    onOpenShopping: () => const ShoppingRoute().go(context),
+    onOpenSettlement: () => const SettlementRoute().go(context),
+    onOpenReport: () => const ReportRoute().go(context),
+    calendarSlot: TodayCalendar(onOpenCalendar: () => const CalendarRoute().go(context)),
+  );
 }
 
 class TodayBranch extends StatefulShellBranchData {

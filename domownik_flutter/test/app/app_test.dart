@@ -30,6 +30,6 @@ void main() {
 
     await act.tap(spotText(t.common.tabs.more));
     await tester.pumpAndSettle();
-    spotText(t.more.appearance).existsOnce();
+    spotText(t.more.modules.settings).existsOnce();
   });
 }

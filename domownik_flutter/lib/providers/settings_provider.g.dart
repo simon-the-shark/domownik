@@ -8,14 +8,54 @@ part of 'settings_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// App-wide user preferences. The locale is changed only through [setLocale].
+/// The settings [loadStoredSettings] read; overridden in bootstrap, defaults in tests.
+
+@ProviderFor(storedSettings)
+final storedSettingsProvider = StoredSettingsProvider._();
+
+/// The settings [loadStoredSettings] read; overridden in bootstrap, defaults in tests.
+
+final class StoredSettingsProvider extends $FunctionalProvider<Settings, Settings, Settings> with $Provider<Settings> {
+  /// The settings [loadStoredSettings] read; overridden in bootstrap, defaults in tests.
+  StoredSettingsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'storedSettingsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$storedSettingsHash();
+
+  @$internal
+  @override
+  $ProviderElement<Settings> $createElement($ProviderPointer pointer) => $ProviderElement(pointer);
+
+  @override
+  Settings create(Ref ref) {
+    return storedSettings(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Settings value) {
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<Settings>(value));
+  }
+}
+
+String _$storedSettingsHash() => r'd58797602001a0866ce74a64a4488a51badb3e44';
+
+/// App-wide user preferences, kept on this phone. The locale is changed only through [setLocale].
 
 @ProviderFor(SettingsNotifier)
 final settingsProvider = SettingsNotifierProvider._();
 
-/// App-wide user preferences. The locale is changed only through [setLocale].
+/// App-wide user preferences, kept on this phone. The locale is changed only through [setLocale].
 final class SettingsNotifierProvider extends $NotifierProvider<SettingsNotifier, Settings> {
-  /// App-wide user preferences. The locale is changed only through [setLocale].
+  /// App-wide user preferences, kept on this phone. The locale is changed only through [setLocale].
   SettingsNotifierProvider._()
     : super(
         from: null,
@@ -40,9 +80,9 @@ final class SettingsNotifierProvider extends $NotifierProvider<SettingsNotifier,
   }
 }
 
-String _$settingsNotifierHash() => r'ec169be4ffa863f09c0d2eeaa4ea1f04d46170e9';
+String _$settingsNotifierHash() => r'2051229a07827ce87933d0e9d44365e53c35d442';
 
-/// App-wide user preferences. The locale is changed only through [setLocale].
+/// App-wide user preferences, kept on this phone. The locale is changed only through [setLocale].
 
 abstract class _$SettingsNotifier extends $Notifier<Settings> {
   Settings build();

@@ -47,6 +47,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$common$pl common = Translations$common$pl.internal(_root);
 	late final Translations$deadlines$pl deadlines = Translations$deadlines$pl.internal(_root);
 	late final Translations$expenses$pl expenses = Translations$expenses$pl.internal(_root);
+	late final Translations$inbox$pl inbox = Translations$inbox$pl.internal(_root);
 	late final Translations$medicine$pl medicine = Translations$medicine$pl.internal(_root);
 	late final Translations$more$pl more = Translations$more$pl.internal(_root);
 	late final Translations$onboarding$pl onboarding = Translations$onboarding$pl.internal(_root);
@@ -54,6 +55,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$reminders$pl reminders = Translations$reminders$pl.internal(_root);
 	late final Translations$reports$pl reports = Translations$reports$pl.internal(_root);
 	late final Translations$search$pl search = Translations$search$pl.internal(_root);
+	late final Translations$settings$pl settings = Translations$settings$pl.internal(_root);
 	late final Translations$settlement$pl settlement = Translations$settlement$pl.internal(_root);
 	late final Translations$shopping$pl shopping = Translations$shopping$pl.internal(_root);
 	late final Translations$today$pl today = Translations$today$pl.internal(_root);
@@ -257,6 +259,9 @@ class Translations$common$pl {
 	String money({required Object amount}) => '${amount} zł';
 
 	late final Translations$common$expenseCategories$pl expenseCategories = Translations$common$expenseCategories$pl.internal(_root);
+
+	/// pl: 'Kopiuj'
+	String get copy => 'Kopiuj';
 }
 
 // Path: deadlines
@@ -332,6 +337,65 @@ class Translations$expenses$pl {
 	late final Translations$expenses$lines$pl lines = Translations$expenses$lines$pl.internal(_root);
 	late final Translations$expenses$scan$pl scan = Translations$expenses$scan$pl.internal(_root);
 	late final Translations$expenses$currency$pl currency = Translations$expenses$currency$pl.internal(_root);
+	late final Translations$expenses$inbox$pl inbox = Translations$expenses$inbox$pl.internal(_root);
+}
+
+// Path: inbox
+class Translations$inbox$pl {
+	Translations$inbox$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Do przejrzenia'
+	String get title => 'Do przejrzenia';
+
+	/// pl: '(zero) {Nic nie czeka} (one) {{n} wiadomość z e-maila Domownika} (few) {{n} wiadomości z e-maila Domownika} (many) {{n} wiadomości z e-maila Domownika} (other) {{n} wiadomości z e-maila Domownika}'
+	String subtitle({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		zero: 'Nic nie czeka',
+		one: '${n} wiadomość z e-maila Domownika',
+		few: '${n} wiadomości z e-maila Domownika',
+		many: '${n} wiadomości z e-maila Domownika',
+		other: '${n} wiadomości z e-maila Domownika',
+	);
+
+	/// pl: 'Pusto. Faktury i e-paragony przesłane na adres Domownika pojawią się tutaj do zatwierdzenia.'
+	String get empty => 'Pusto. Faktury i e-paragony przesłane na adres Domownika pojawią się tutaj do zatwierdzenia.';
+
+	/// pl: 'E-mail Domownika'
+	String get addressTitle => 'E-mail Domownika';
+
+	/// pl: 'Przekazuj tu faktury, e-paragony i polisy. Przyjmujemy maile od Was i od zaufanych nadawców z ustawień.'
+	String get addressHint => 'Przekazuj tu faktury, e-paragony i polisy. Przyjmujemy maile od Was i od zaufanych nadawców z ustawień.';
+
+	/// pl: 'Adres pojawi się, gdy będziesz online i serwer będzie miał skonfigurowaną skrzynkę.'
+	String get addressMissing => 'Adres pojawi się, gdy będziesz online i serwer będzie miał skonfigurowaną skrzynkę.';
+
+	/// pl: 'Skopiowano adres'
+	String get copied => 'Skopiowano adres';
+
+	/// pl: 'Od {sender} · {day}'
+	String from({required Object sender, required Object day}) => 'Od ${sender} · ${day}';
+
+	/// pl: 'termin {day}'
+	String due({required Object day}) => 'termin ${day}';
+
+	late final Translations$inbox$kinds$pl kinds = Translations$inbox$kinds$pl.internal(_root);
+
+	/// pl: 'Jako wydatek'
+	String get saveExpense => 'Jako wydatek';
+
+	/// pl: 'Do sejfu'
+	String get saveDeadline => 'Do sejfu';
+
+	/// pl: 'Odrzuć'
+	String get dismiss => 'Odrzuć';
+
+	/// pl: 'Odrzucono wiadomość'
+	String get dismissed => 'Odrzucono wiadomość';
+
+	late final Translations$inbox$trusted$pl trusted = Translations$inbox$trusted$pl.internal(_root);
 }
 
 // Path: medicine
@@ -377,43 +441,15 @@ class Translations$more$pl {
 	/// pl: 'Więcej'
 	String get title => 'Więcej';
 
-	/// pl: 'Wygląd'
-	String get appearance => 'Wygląd';
-
-	/// pl: 'Jak system'
-	String get themeSystem => 'Jak system';
-
-	/// pl: 'Jasny'
-	String get themeLight => 'Jasny';
-
-	/// pl: 'Ciemny'
-	String get themeDark => 'Ciemny';
-
-	/// pl: 'Gospodarstwo'
-	String get household => 'Gospodarstwo';
-
-	/// pl: 'Kod zaproszenia'
-	String get inviteCode => 'Kod zaproszenia';
-
-	/// pl: 'Nowy kod zaproszenia'
-	String get newInvite => 'Nowy kod zaproszenia';
-
-	/// pl: 'Do kodu potrzebny jest internet.'
-	String get inviteError => 'Do kodu potrzebny jest internet.';
-
-	/// pl: 'Druga osoba jeszcze nie dołączyła.'
-	String get waitingForPartner => 'Druga osoba jeszcze nie dołączyła.';
-
-	/// pl: 'Wyloguj'
-	String get signOut => 'Wyloguj';
-
-	/// pl: 'Podział wspólnych wydatków'
-	String get ratio => 'Podział wspólnych wydatków';
-
-	/// pl: 'Kopiuj'
-	String get copy => 'Kopiuj';
-
 	late final Translations$more$modules$pl modules = Translations$more$modules$pl.internal(_root);
+
+	/// pl: '(one) {{n} do przejrzenia} (few) {{n} do przejrzenia} (many) {{n} do przejrzenia} (other) {{n} do przejrzenia}'
+	String inboxBadge({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		one: '${n} do przejrzenia',
+		few: '${n} do przejrzenia',
+		many: '${n} do przejrzenia',
+		other: '${n} do przejrzenia',
+	);
 }
 
 // Path: onboarding
@@ -726,6 +762,31 @@ class Translations$search$pl {
 	late final Translations$search$kinds$pl kinds = Translations$search$kinds$pl.internal(_root);
 }
 
+// Path: settings
+class Translations$settings$pl {
+	Translations$settings$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Ustawienia'
+	String get title => 'Ustawienia';
+
+	late final Translations$settings$appearance$pl appearance = Translations$settings$appearance$pl.internal(_root);
+	late final Translations$settings$language$pl language = Translations$settings$language$pl.internal(_root);
+	late final Translations$settings$household$pl household = Translations$settings$household$pl.internal(_root);
+
+	/// pl: 'Połączenia'
+	String get connections => 'Połączenia';
+
+	late final Translations$settings$board$pl board = Translations$settings$board$pl.internal(_root);
+	late final Translations$settings$export$pl export = Translations$settings$export$pl.internal(_root);
+
+	/// pl: 'Wyloguj'
+	String get signOut => 'Wyloguj';
+}
+
 // Path: settlement
 class Translations$settlement$pl {
 	Translations$settlement$pl.internal(this._root);
@@ -902,6 +963,7 @@ class Translations$today$pl {
 	late final Translations$today$balance$pl balance = Translations$today$balance$pl.internal(_root);
 	late final Translations$today$sync$pl sync = Translations$today$sync$pl.internal(_root);
 	late final Translations$today$report$pl report = Translations$today$report$pl.internal(_root);
+	late final Translations$today$board$pl board = Translations$today$board$pl.internal(_root);
 }
 
 // Path: calendar.event
@@ -1865,6 +1927,72 @@ class Translations$expenses$currency$pl {
 	String get offline => 'Brak kursu NBP. Połącz się z internetem, żeby zapisać.';
 }
 
+// Path: expenses.inbox
+class Translations$expenses$inbox$pl {
+	Translations$expenses$inbox$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Zapłata: {name}'
+	String paymentTitle({required Object name}) => 'Zapłata: ${name}';
+}
+
+// Path: inbox.kinds
+class Translations$inbox$kinds$pl {
+	Translations$inbox$kinds$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Faktura'
+	String get invoice => 'Faktura';
+
+	/// pl: 'Paragon'
+	String get receipt => 'Paragon';
+
+	/// pl: 'Dokument'
+	String get document => 'Dokument';
+
+	/// pl: 'Wiadomość'
+	String get unknown => 'Wiadomość';
+}
+
+// Path: inbox.trusted
+class Translations$inbox$trusted$pl {
+	Translations$inbox$trusted$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Zaufani nadawcy'
+	String get title => 'Zaufani nadawcy';
+
+	/// pl: 'Poza Wami. Wpisz adres (faktury@dostawca.pl) albo całą domenę (@pge.pl).'
+	String get hint => 'Poza Wami. Wpisz adres (faktury@dostawca.pl) albo całą domenę (@pge.pl).';
+
+	/// pl: 'Dodaj'
+	String get add => 'Dodaj';
+
+	/// pl: 'adres lub @domena'
+	String get placeholder => 'adres lub @domena';
+
+	/// pl: 'Usuń {sender}'
+	String remove({required Object sender}) => 'Usuń ${sender}';
+
+	/// pl: 'To nie wygląda na adres ani domenę.'
+	String get invalid => 'To nie wygląda na adres ani domenę.';
+
+	/// pl: 'Nie udało się zapisać. Potrzebny jest internet.'
+	String get failed => 'Nie udało się zapisać. Potrzebny jest internet.';
+
+	/// pl: 'Na razie tylko Wasze adresy.'
+	String get none => 'Na razie tylko Wasze adresy.';
+}
+
 // Path: medicine.tabs
 class Translations$medicine$tabs$pl {
 	Translations$medicine$tabs$pl.internal(this._root);
@@ -2245,6 +2373,12 @@ class Translations$more$modules$pl {
 
 	/// pl: 'Raport miesiąca'
 	String get report => 'Raport miesiąca';
+
+	/// pl: 'Do przejrzenia'
+	String get inbox => 'Do przejrzenia';
+
+	/// pl: 'Ustawienia'
+	String get settings => 'Ustawienia';
 }
 
 // Path: onboarding.household
@@ -2662,6 +2796,123 @@ class Translations$search$kinds$pl {
 
 	/// pl: 'Wydatki'
 	String get expenses => 'Wydatki';
+}
+
+// Path: settings.appearance
+class Translations$settings$appearance$pl {
+	Translations$settings$appearance$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Wygląd'
+	String get title => 'Wygląd';
+
+	/// pl: 'Jak system'
+	String get themeSystem => 'Jak system';
+
+	/// pl: 'Jasny'
+	String get themeLight => 'Jasny';
+
+	/// pl: 'Ciemny'
+	String get themeDark => 'Ciemny';
+}
+
+// Path: settings.language
+class Translations$settings$language$pl {
+	Translations$settings$language$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Język'
+	String get title => 'Język';
+
+	/// pl: 'Jak telefon'
+	String get device => 'Jak telefon';
+
+	/// pl: 'Polski'
+	String get pl => 'Polski';
+
+	/// pl: 'English'
+	String get en => 'English';
+}
+
+// Path: settings.household
+class Translations$settings$household$pl {
+	Translations$settings$household$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Gospodarstwo'
+	String get title => 'Gospodarstwo';
+
+	/// pl: 'Nowy kod zaproszenia'
+	String get newInvite => 'Nowy kod zaproszenia';
+
+	/// pl: 'Do kodu potrzebny jest internet.'
+	String get inviteError => 'Do kodu potrzebny jest internet.';
+
+	/// pl: 'Druga osoba jeszcze nie dołączyła.'
+	String get waitingForPartner => 'Druga osoba jeszcze nie dołączyła.';
+
+	/// pl: 'Podział wspólnych wydatków'
+	String get ratio => 'Podział wspólnych wydatków';
+
+	/// pl: 'Zmień'
+	String get changeRatio => 'Zmień';
+}
+
+// Path: settings.board
+class Translations$settings$board$pl {
+	Translations$settings$board$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Tryb tablicy'
+	String get title => 'Tryb tablicy';
+
+	/// pl: 'Ekran Dziś na całym ekranie, np. na tablecie w przedpokoju. Ekran nie gaśnie.'
+	String get hint => 'Ekran Dziś na całym ekranie, np. na tablecie w przedpokoju. Ekran nie gaśnie.';
+
+	/// pl: 'Włącz tryb tablicy'
+	String get open => 'Włącz tryb tablicy';
+}
+
+// Path: settings.export
+class Translations$settings$export$pl {
+	Translations$settings$export$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Eksport danych'
+	String get title => 'Eksport danych';
+
+	/// pl: 'Wszystko w jednym pliku ZIP: dane w JSON oraz zdjęcia i PDF-y. Wydatki osobiste drugiej osoby zostają poza eksportem.'
+	String get hint => 'Wszystko w jednym pliku ZIP: dane w JSON oraz zdjęcia i PDF-y. Wydatki osobiste drugiej osoby zostają poza eksportem.';
+
+	/// pl: 'Eksportuj wszystko'
+	String get button => 'Eksportuj wszystko';
+
+	/// pl: 'Pakuję pliki: {done} z {total}'
+	String working({required Object done, required Object total}) => 'Pakuję pliki: ${done} z ${total}';
+
+	/// pl: 'Nie udało się przygotować eksportu.'
+	String get failed => 'Nie udało się przygotować eksportu.';
+
+	/// pl: 'domownik-{date}.zip'
+	String fileName({required Object date}) => 'domownik-${date}.zip';
+
+	/// pl: 'Eksport Domownika. data/*.json - każda tabela jako lista rekordów JSON (kwoty w groszach, daty w UTC). files/ - zdjęcia i PDF-y, w ścieżkach z pola storagePath w data/attachments.json. manifest.json - data eksportu, liczba rekordów i plików, pliki, których nie udało się pobrać. '
+	String get readme => 'Eksport Domownika.\n\ndata/*.json - każda tabela jako lista rekordów JSON (kwoty w groszach, daty w UTC).\nfiles/ - zdjęcia i PDF-y, w ścieżkach z pola storagePath w data/attachments.json.\nmanifest.json - data eksportu, liczba rekordów i plików, pliki, których nie udało się pobrać.\n';
 }
 
 // Path: settlement.steps
@@ -3135,6 +3386,18 @@ class Translations$today$report$pl {
 	String get hint => 'Wydatki, kategorie i rozliczenie';
 }
 
+// Path: today.board
+class Translations$today$board$pl {
+	Translations$today$board$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Zamknij tryb tablicy'
+	String get exit => 'Zamknij tryb tablicy';
+}
+
 // Path: calendar.tasks.repeat
 class Translations$calendar$tasks$repeat$pl {
 	Translations$calendar$tasks$repeat$pl.internal(this._root);
@@ -3540,6 +3803,7 @@ extension on Translations {
 			'common.expenseCategories.gifts' => 'Prezenty',
 			'common.expenseCategories.travel' => 'Podróże',
 			'common.expenseCategories.other' => 'Inne',
+			'common.copy' => 'Kopiuj',
 			'deadlines.title' => 'Sejf terminów',
 			'deadlines.subtitle' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, zero: 'Brak aktywnych · widoczne w kalendarzu „Dom”', one: '${n} aktywny · widoczne w kalendarzu „Dom”', few: '${n} aktywne · widoczne w kalendarzu „Dom”', many: '${n} aktywnych · widoczne w kalendarzu „Dom”', other: '${n} aktywnego · widoczne w kalendarzu „Dom”', ), 
 			'deadlines.add' => 'Dodaj termin',
@@ -3684,6 +3948,32 @@ extension on Translations {
 			'expenses.currency.converted' => ({required Object amount, required Object rate, required Object day}) => '= ${amount} po kursie NBP ${rate} z ${day}',
 			'expenses.currency.loading' => 'Pobieram kurs NBP…',
 			'expenses.currency.offline' => 'Brak kursu NBP. Połącz się z internetem, żeby zapisać.',
+			'expenses.inbox.paymentTitle' => ({required Object name}) => 'Zapłata: ${name}',
+			'inbox.title' => 'Do przejrzenia',
+			'inbox.subtitle' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, zero: 'Nic nie czeka', one: '${n} wiadomość z e-maila Domownika', few: '${n} wiadomości z e-maila Domownika', many: '${n} wiadomości z e-maila Domownika', other: '${n} wiadomości z e-maila Domownika', ), 
+			'inbox.empty' => 'Pusto. Faktury i e-paragony przesłane na adres Domownika pojawią się tutaj do zatwierdzenia.',
+			'inbox.addressTitle' => 'E-mail Domownika',
+			'inbox.addressHint' => 'Przekazuj tu faktury, e-paragony i polisy. Przyjmujemy maile od Was i od zaufanych nadawców z ustawień.',
+			'inbox.addressMissing' => 'Adres pojawi się, gdy będziesz online i serwer będzie miał skonfigurowaną skrzynkę.',
+			'inbox.copied' => 'Skopiowano adres',
+			'inbox.from' => ({required Object sender, required Object day}) => 'Od ${sender} · ${day}',
+			'inbox.due' => ({required Object day}) => 'termin ${day}',
+			'inbox.kinds.invoice' => 'Faktura',
+			'inbox.kinds.receipt' => 'Paragon',
+			'inbox.kinds.document' => 'Dokument',
+			'inbox.kinds.unknown' => 'Wiadomość',
+			'inbox.saveExpense' => 'Jako wydatek',
+			'inbox.saveDeadline' => 'Do sejfu',
+			'inbox.dismiss' => 'Odrzuć',
+			'inbox.dismissed' => 'Odrzucono wiadomość',
+			'inbox.trusted.title' => 'Zaufani nadawcy',
+			'inbox.trusted.hint' => 'Poza Wami. Wpisz adres (faktury@dostawca.pl) albo całą domenę (@pge.pl).',
+			'inbox.trusted.add' => 'Dodaj',
+			'inbox.trusted.placeholder' => 'adres lub @domena',
+			'inbox.trusted.remove' => ({required Object sender}) => 'Usuń ${sender}',
+			'inbox.trusted.invalid' => 'To nie wygląda na adres ani domenę.',
+			'inbox.trusted.failed' => 'Nie udało się zapisać. Potrzebny jest internet.',
+			'inbox.trusted.none' => 'Na razie tylko Wasze adresy.',
 			'medicine.title' => 'Apteczka',
 			'medicine.subtitleDiabetes' => ({required Object name}) => '${name} · leczenie cukrzycy',
 			'medicine.subtitleShared' => 'Cukrzyca i pozostałe leki',
@@ -3781,23 +4071,14 @@ extension on Translations {
 			'medicine.review.keep' => 'Zostaje',
 			'medicine.review.discard' => 'Wyrzucony',
 			'more.title' => 'Więcej',
-			'more.appearance' => 'Wygląd',
-			'more.themeSystem' => 'Jak system',
-			'more.themeLight' => 'Jasny',
-			'more.themeDark' => 'Ciemny',
-			'more.household' => 'Gospodarstwo',
-			'more.inviteCode' => 'Kod zaproszenia',
-			'more.newInvite' => 'Nowy kod zaproszenia',
-			'more.inviteError' => 'Do kodu potrzebny jest internet.',
-			'more.waitingForPartner' => 'Druga osoba jeszcze nie dołączyła.',
-			'more.signOut' => 'Wyloguj',
-			'more.ratio' => 'Podział wspólnych wydatków',
-			'more.copy' => 'Kopiuj',
 			'more.modules.recipes' => 'Przepisy',
 			'more.modules.medicine' => 'Apteczka',
 			'more.modules.deadlines' => 'Sejf terminów',
 			'more.modules.charges' => 'Stałe opłaty',
 			'more.modules.report' => 'Raport miesiąca',
+			'more.modules.inbox' => 'Do przejrzenia',
+			'more.modules.settings' => 'Ustawienia',
+			'more.inboxBadge' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} do przejrzenia', few: '${n} do przejrzenia', many: '${n} do przejrzenia', other: '${n} do przejrzenia', ), 
 			'onboarding.title' => 'Onboarding',
 			'onboarding.step' => ({required Object current, required Object count}) => 'Krok ${current} z ${count}',
 			'onboarding.next' => 'Dalej',
@@ -3826,6 +4107,8 @@ extension on Translations {
 			'onboarding.calendars.title' => 'Kalendarze',
 			'onboarding.calendars.subtitle' => 'Wasze kalendarze Google i wspólny kalendarz „Dom”.',
 			'onboarding.calendars.later' => 'Połączenie z Google podłączysz w ustawieniach. Do tego czasu wydarzenia i terminy zapisują się w Domowniku.',
+			_ => null,
+		} ?? switch (path) {
 			'onboarding.cookidoo.title' => 'Cookidoo',
 			'onboarding.cookidoo.subtitle' => 'Składniki z Cookidoo same trafią na listę zakupów.',
 			'onboarding.cookidoo.later' => 'Konto Cookidoo podasz w ustawieniach, jedno na gospodarstwo. Lista zakupów działa bez niego.',
@@ -3844,8 +4127,6 @@ extension on Translations {
 			'recipes.lastCooked' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, zero: 'ostatnio dziś', one: 'ostatnio wczoraj', few: 'ostatnio ${n} dni temu', many: 'ostatnio ${n} dni temu', other: 'ostatnio ${n} dnia temu', ), 
 			'recipes.neverCooked' => 'jeszcze nie robiony',
 			'recipes.ingredients' => 'Składniki',
-			_ => null,
-		} ?? switch (path) {
 			'recipes.steps' => 'Kroki',
 			'recipes.notes' => 'Notatka',
 			'recipes.ratings' => 'Oceny',
@@ -3962,6 +4243,33 @@ extension on Translations {
 			'search.kinds.deadlines' => 'Terminy',
 			'search.kinds.tasks' => 'Zadania',
 			'search.kinds.expenses' => 'Wydatki',
+			'settings.title' => 'Ustawienia',
+			'settings.appearance.title' => 'Wygląd',
+			'settings.appearance.themeSystem' => 'Jak system',
+			'settings.appearance.themeLight' => 'Jasny',
+			'settings.appearance.themeDark' => 'Ciemny',
+			'settings.language.title' => 'Język',
+			'settings.language.device' => 'Jak telefon',
+			'settings.language.pl' => 'Polski',
+			'settings.language.en' => 'English',
+			'settings.household.title' => 'Gospodarstwo',
+			'settings.household.newInvite' => 'Nowy kod zaproszenia',
+			'settings.household.inviteError' => 'Do kodu potrzebny jest internet.',
+			'settings.household.waitingForPartner' => 'Druga osoba jeszcze nie dołączyła.',
+			'settings.household.ratio' => 'Podział wspólnych wydatków',
+			'settings.household.changeRatio' => 'Zmień',
+			'settings.connections' => 'Połączenia',
+			'settings.board.title' => 'Tryb tablicy',
+			'settings.board.hint' => 'Ekran Dziś na całym ekranie, np. na tablecie w przedpokoju. Ekran nie gaśnie.',
+			'settings.board.open' => 'Włącz tryb tablicy',
+			'settings.export.title' => 'Eksport danych',
+			'settings.export.hint' => 'Wszystko w jednym pliku ZIP: dane w JSON oraz zdjęcia i PDF-y. Wydatki osobiste drugiej osoby zostają poza eksportem.',
+			'settings.export.button' => 'Eksportuj wszystko',
+			'settings.export.working' => ({required Object done, required Object total}) => 'Pakuję pliki: ${done} z ${total}',
+			'settings.export.failed' => 'Nie udało się przygotować eksportu.',
+			'settings.export.fileName' => ({required Object date}) => 'domownik-${date}.zip',
+			'settings.export.readme' => 'Eksport Domownika.\n\ndata/*.json - każda tabela jako lista rekordów JSON (kwoty w groszach, daty w UTC).\nfiles/ - zdjęcia i PDF-y, w ścieżkach z pola storagePath w data/attachments.json.\nmanifest.json - data eksportu, liczba rekordów i plików, pliki, których nie udało się pobrać.\n',
+			'settings.signOut' => 'Wyloguj',
 			'settlement.title' => 'Rozliczenie',
 			'settlement.subtitle' => ({required Object month, required Object ratio}) => '${month} · proporcja ${ratio}',
 			'settlement.transfer' => ({required Object from, required Object to}) => 'Przelew: ${from} → ${to}',
@@ -4109,6 +4417,7 @@ extension on Translations {
 			'today.sync.offline' => 'offline',
 			'today.report.title' => ({required Object month}) => 'Raport za ${month}',
 			'today.report.hint' => 'Wydatki, kategorie i rozliczenie',
+			'today.board.exit' => 'Zamknij tryb tablicy',
 			_ => null,
 		};
 	}

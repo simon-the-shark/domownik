@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Settings {
 
- ThemeMode get themeMode; AppLocale get locale;
+ ThemeMode get themeMode; AppLocale get locale;/// False once the language was picked by hand; the phone's language is used until then.
+ bool get followDevice;
 /// Create a copy of Settings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +28,20 @@ $SettingsCopyWith<Settings> get copyWith => _$SettingsCopyWithImpl<Settings>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as Settings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Settings&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.locale, _this.locale) || other.locale == _this.locale));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Settings&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.locale, _this.locale) || other.locale == _this.locale)&&(identical(other.followDevice, _this.followDevice) || other.followDevice == _this.followDevice));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Settings;
-  return Object.hash(runtimeType,_this.themeMode,_this.locale);
+  return Object.hash(runtimeType,_this.themeMode,_this.locale,_this.followDevice);
 }
 
 @override
 String toString() {
   final _this = this as Settings;
-  return 'Settings(themeMode: ${_this.themeMode}, locale: ${_this.locale})';
+  return 'Settings(themeMode: ${_this.themeMode}, locale: ${_this.locale}, followDevice: ${_this.followDevice})';
 }
 
 
@@ -51,7 +52,7 @@ abstract mixin class $SettingsCopyWith<$Res>  {
   factory $SettingsCopyWith(Settings value, $Res Function(Settings) _then) = _$SettingsCopyWithImpl;
 @useResult
 $Res call({
- ThemeMode themeMode, AppLocale locale
+ ThemeMode themeMode, AppLocale locale, bool followDevice
 });
 
 
@@ -68,11 +69,12 @@ class _$SettingsCopyWithImpl<$Res>
 
 /// Create a copy of Settings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? themeMode = null,Object? locale = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? themeMode = null,Object? locale = null,Object? followDevice = null,}) {
   return _then(Settings(
 themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
 as ThemeMode,locale: null == locale ? _self.locale : locale // ignore: cast_nullable_to_non_nullable
-as AppLocale,
+as AppLocale,followDevice: null == followDevice ? _self.followDevice : followDevice // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -157,10 +159,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ThemeMode themeMode,  AppLocale locale)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ThemeMode themeMode,  AppLocale locale,  bool followDevice)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Settings() when $default != null:
-return $default(_that.themeMode,_that.locale);case _:
+return $default(_that.themeMode,_that.locale,_that.followDevice);case _:
   return orElse();
 
 }
@@ -178,10 +180,10 @@ return $default(_that.themeMode,_that.locale);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ThemeMode themeMode,  AppLocale locale)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ThemeMode themeMode,  AppLocale locale,  bool followDevice)  $default,) {final _that = this;
 switch (_that) {
 case _Settings():
-return $default(_that.themeMode,_that.locale);case _:
+return $default(_that.themeMode,_that.locale,_that.followDevice);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +200,10 @@ return $default(_that.themeMode,_that.locale);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ThemeMode themeMode,  AppLocale locale)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ThemeMode themeMode,  AppLocale locale,  bool followDevice)?  $default,) {final _that = this;
 switch (_that) {
 case _Settings() when $default != null:
-return $default(_that.themeMode,_that.locale);case _:
+return $default(_that.themeMode,_that.locale,_that.followDevice);case _:
   return null;
 
 }
@@ -213,11 +215,13 @@ return $default(_that.themeMode,_that.locale);case _:
 
 
 class _Settings implements Settings {
-  const _Settings({this.themeMode = ThemeMode.system, this.locale = AppLocale.pl});
+  const _Settings({this.themeMode = ThemeMode.system, this.locale = AppLocale.pl, this.followDevice = true});
   
 
 @override@JsonKey() final  ThemeMode themeMode;
 @override@JsonKey() final  AppLocale locale;
+/// False once the language was picked by hand; the phone's language is used until then.
+@override@JsonKey() final  bool followDevice;
 
 /// Create a copy of Settings
 /// with the given fields replaced by the non-null parameter values.
@@ -229,18 +233,18 @@ _$SettingsCopyWith<_Settings> get copyWith => __$SettingsCopyWithImpl<_Settings>
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Settings&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.locale, locale) || other.locale == locale));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Settings&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.locale, locale) || other.locale == locale)&&(identical(other.followDevice, followDevice) || other.followDevice == followDevice));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,themeMode,locale);
+    return Object.hash(runtimeType,themeMode,locale,followDevice);
 }
 
 @override
 String toString() {
-    return 'Settings(themeMode: $themeMode, locale: $locale)';
+    return 'Settings(themeMode: $themeMode, locale: $locale, followDevice: $followDevice)';
 }
 
 
@@ -251,7 +255,7 @@ abstract mixin class _$SettingsCopyWith<$Res> implements $SettingsCopyWith<$Res>
   factory _$SettingsCopyWith(_Settings value, $Res Function(_Settings) _then) = __$SettingsCopyWithImpl;
 @override @useResult
 $Res call({
- ThemeMode themeMode, AppLocale locale
+ ThemeMode themeMode, AppLocale locale, bool followDevice
 });
 
 
@@ -268,11 +272,12 @@ class __$SettingsCopyWithImpl<$Res>
 
 /// Create a copy of Settings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? themeMode = null,Object? locale = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? themeMode = null,Object? locale = null,Object? followDevice = null,}) {
   return _then(_Settings(
 themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
 as ThemeMode,locale: null == locale ? _self.locale : locale // ignore: cast_nullable_to_non_nullable
-as AppLocale,
+as AppLocale,followDevice: null == followDevice ? _self.followDevice : followDevice // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

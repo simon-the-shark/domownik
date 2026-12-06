@@ -23,6 +23,7 @@ import "../../../models/person_slot.dart";
 import "../../../providers/attachments_provider.dart";
 import "../../../providers/category_ratios_provider.dart";
 import "../../../providers/household_provider.dart";
+import "../../../providers/inbox_provider.dart";
 import "../../../providers/month_expenses_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
@@ -71,11 +72,15 @@ class ExpenseEditScreen extends ConsumerWidget {
     required this.store,
     required this.scanOnOpen,
     required this.onDone,
+    this.inboxId,
     super.key,
   });
 
   final UuidValue? id;
   final String? store;
+
+  /// A new expense filled from a message of the household e-mail ("Do przejrzenia").
+  final String? inboxId;
 
   /// A new expense opened from the camera button starts by photographing the receipt.
   final bool scanOnOpen;
@@ -86,11 +91,31 @@ class ExpenseEditScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = this.id;
-    if (id == null) {
-      return _ExpenseEditForm(expense: null, items: const [], store: store, scanOnOpen: scanOnOpen, onDone: onDone);
-    }
     final t = context.t;
     final close = AppIconButton(icon: AppIcons.x, tooltip: t.common.cancel, onPressed: onDone);
+    if (id == null) {
+      final inboxId = this.inboxId;
+      if (inboxId == null) {
+        return _ExpenseEditForm(expense: null, items: const [], store: store, scanOnOpen: scanOnOpen, onDone: onDone);
+      }
+      return switch (ref.watch(inboxDocumentProvider(inboxId))) {
+        AsyncData(:final value) => _ExpenseEditForm(
+          key: ValueKey(inboxId),
+          expense: null,
+          items: const [],
+          store: null,
+          scanOnOpen: false,
+          inbox: value,
+          onDone: onDone,
+        ),
+        AsyncError(:final error, :final stackTrace) => AppScreen(
+          title: t.expenses.edit.newTitle,
+          leading: close,
+          slivers: [SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace))],
+        ),
+        _ => AppScreen(title: t.expenses.edit.newTitle, leading: close, slivers: const []),
+      };
+    }
     final items = ref.watch(expenseItemsProvider(id));
     return switch (ref.watch(expenseByIdProvider(id))) {
       AsyncData(value: final expense?)
@@ -134,10 +159,14 @@ class _ExpenseEditForm extends HookConsumerWidget {
     required this.store,
     required this.scanOnOpen,
     required this.onDone,
+    this.inbox,
     super.key,
   });
 
   final Expense? expense;
+
+  /// The household e-mail message this new expense is made from.
+  final InboxDocument? inbox;
 
   /// The receipt lines saved with [expense].
   final List<ExpenseItem> items;
@@ -149,6 +178,8 @@ class _ExpenseEditForm extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
     final expense = this.expense;
+    final inbox = this.inbox;
+    final inboxForeign = inbox?.currency != null && inbox?.currency != CurrencyConfig.home;
     final household = ref.watch(householdStateProvider).value;
     final history = ref.watch(storeHistoryProvider).value ?? const IListConst<Expense>([]);
     final schemes = ref.watch(splitSchemesProvider).value ?? const IListConst<SplitScheme>([]);
@@ -157,18 +188,26 @@ class _ExpenseEditForm extends HookConsumerWidget {
       useFormGroup(
         () => ExpenseFormForm.formElements(
           ExpenseForm(
-            amount: expense == null ? "" : formatMoneyInput(expense.originalAmount ?? expense.amount),
-            title: expense?.title ?? "",
-            store: expense?.store ?? store ?? "",
-            notes: expense?.notes ?? "",
+            amount: switch ((expense, inbox?.amount)) {
+              (final saved?, _) => formatMoneyInput(saved.originalAmount ?? saved.amount),
+              (null, final proposed?) => formatMoneyInput(proposed),
+              _ => "",
+            },
+            title: expense?.title ?? (inbox?.kind == InboxKind.receipt ? "" : inbox?.title ?? ""),
+            store: expense?.store ?? store ?? (inbox?.kind == InboxKind.receipt ? inbox?.title ?? "" : ""),
+            notes: expense?.notes ?? inbox?.subject ?? "",
           ),
         ),
       ),
       null,
       null,
     );
-    final day = useState(expense == null ? today() : readDay(expense.spentOn));
-    final currency = useState(expense?.currency ?? CurrencyConfig.home);
+    final day = useState(switch ((expense, inbox?.issuedOn)) {
+      (final saved?, _) => readDay(saved.spentOn),
+      (null, final issued?) => readDay(issued),
+      _ => today(),
+    });
+    final currency = useState(expense?.currency ?? (inboxForeign ? inbox!.currency! : CurrencyConfig.home));
     final payer = useState<UuidValue?>(expense == null ? household?.me?.id : expense.payerId);
     final split = useState(expense?.split ?? SplitKind.household);
     final customRatioA = useState(
@@ -176,13 +215,13 @@ class _ExpenseEditForm extends HookConsumerWidget {
           ? household?.ratioA ?? HouseholdConfig.defaultRatioA
           : _roundToStep(expense.shareA * HouseholdConfig.ratioScale ~/ expense.amount),
     );
-    final category = useState(expense?.category ?? ExpenseCategory.groceries);
+    final category = useState(expense?.category ?? inbox?.category ?? ExpenseCategory.groceries);
     final suggested = useState(false);
     final appliedScheme = useState<String?>(null);
     final lines = useState<List<ReceiptLine>>([for (final item in items) receiptLineOf(item)]);
     final pending = useState<List<PendingAttachment>>([]);
     final lineRules = useRef<String?>(null);
-    final categoryTouched = useRef(expense != null);
+    final categoryTouched = useRef(expense != null || inbox?.category != null);
     final amountText = useStream(form.amountControl.valueChanges, initialData: form.amountControl.value).data ?? "";
     final storeText = useStream(form.storeControl.valueChanges, initialData: form.storeControl.value).data ?? "";
     final monthExpenses = ref.watch(monthExpensesProvider(monthKey(day.value))).value ?? const IListConst<Expense>([]);
@@ -291,6 +330,13 @@ class _ExpenseEditForm extends HookConsumerWidget {
         await ref
             .read(attachmentWriterProvider.notifier)
             .addPending(kind: AttachmentOwner.expense, ownerId: id, pending: pending.value);
+        if (inbox != null) {
+          final actions = ref.read(inboxActionsProvider.notifier);
+          await actions.markSaved(inbox, kind: AttachmentOwner.expense, savedId: id);
+          if (inbox.kind == InboxKind.invoice) {
+            await actions.addPaymentDeadline(inbox, title: t.expenses.inbox.paymentTitle(name: saved.title));
+          }
+        }
       }
       onDone();
     }
@@ -554,7 +600,8 @@ class _ExpenseEditForm extends HookConsumerWidget {
                 const Gap(AppSpacing.md),
                 RecordAttachments(
                   kind: AttachmentOwner.expense,
-                  ownerId: expense?.id,
+                  // The message's files show until save, which hands them over to the expense.
+                  ownerId: expense?.id ?? inbox?.id,
                   pending: pending.value,
                   onAddPending: (file) => pending.value = [...pending.value, file],
                   onRemovePending: (file) => pending.value = [...pending.value]..remove(file),

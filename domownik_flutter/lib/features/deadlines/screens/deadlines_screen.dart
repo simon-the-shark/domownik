@@ -2,6 +2,7 @@ import "dart:async";
 
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter/widgets.dart";
+import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:skeletonizer/skeletonizer.dart";
@@ -11,6 +12,7 @@ import "../../../hooks/use_photo_on_open.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../providers/active_deadlines_provider.dart";
 import "../../../providers/household_provider.dart";
+import "../../../providers/inbox_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
@@ -33,12 +35,15 @@ import "deadlines_screen_fixtures.dart";
 
 /// The deadline safe: a timeline of what's coming, the next 7 days first.
 class DeadlinesScreen extends HookConsumerWidget {
-  const DeadlinesScreen({required this.onBack, this.scanOnOpen = false, super.key});
+  const DeadlinesScreen({required this.onBack, this.scanOnOpen = false, this.inboxId, super.key});
 
   final VoidCallback onBack;
 
   /// Start with a new deadline filled from a document photo (the camera button).
   final bool scanOnOpen;
+
+  /// Start with a new deadline filled from this household e-mail message.
+  final String? inboxId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -47,13 +52,14 @@ class DeadlinesScreen extends HookConsumerWidget {
     final repository = ref.read(deadlinesRepositoryProvider.notifier);
     final deadlines = ref.watch(activeDeadlinesProvider);
 
-    void open(Deadline? deadline, {DocumentScan? scan}) => unawaited(
+    void open(Deadline? deadline, {DocumentScan? scan, InboxDocument? inbox}) => unawaited(
       showAppSheet<void>(
         context,
         title: deadline == null ? t.deadlines.sheet.newTitle : t.deadlines.sheet.editTitle,
         builder: (_) => DeadlineSheet(
           deadline: deadline,
           scan: scan,
+          inbox: inbox,
           household: household,
           onDeleted: (deleted) {
             if (!context.mounted) return;
@@ -66,6 +72,18 @@ class DeadlinesScreen extends HookConsumerWidget {
         ),
       ),
     );
+
+    useEffect(() {
+      final id = inboxId;
+      if (id == null) return null;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        final document = await ref.read(inboxDocumentProvider(id).future);
+        if (document != null && context.mounted) {
+          open(null, scan: (type: document.deadlineType, due: document.dueOn), inbox: document);
+        }
+      });
+      return null;
+    }, [inboxId]);
 
     usePhotoOnOpen(
       ref,

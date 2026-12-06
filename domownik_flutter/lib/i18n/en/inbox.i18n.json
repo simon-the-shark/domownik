@@ -1,0 +1,35 @@
+{
+  "title": "To review",
+  "subtitle(param=n)": {
+    "zero": "Nothing waiting",
+    "one": "{n} message from the Domownik e-mail",
+    "other": "{n} messages from the Domownik e-mail"
+  },
+  "empty": "Empty. Invoices and e-receipts sent to the Domownik address show up here for approval.",
+  "addressTitle": "Domownik e-mail",
+  "addressHint": "Forward invoices, e-receipts and policies here. Mail from the two of you and from trusted senders in the settings gets in.",
+  "addressMissing": "The address shows up when you are online and the server has a mailbox configured.",
+  "copied": "Address copied",
+  "from": "From {sender} · {day}",
+  "due": "due {day}",
+  "kinds": {
+    "invoice": "Invoice",
+    "receipt": "Receipt",
+    "document": "Document",
+    "unknown": "Message"
+  },
+  "saveExpense": "As expense",
+  "saveDeadline": "To the safe",
+  "dismiss": "Dismiss",
+  "dismissed": "Message dismissed",
+  "trusted": {
+    "title": "Trusted senders",
+    "hint": "Besides the two of you. Enter an address (bills@supplier.com) or a whole domain (@supplier.com).",
+    "add": "Add",
+    "placeholder": "address or @domain",
+    "remove": "Remove {sender}",
+    "invalid": "That doesn't look like an address or a domain.",
+    "failed": "Could not save. This needs the internet.",
+    "none": "Only your own addresses so far."
+  }
+}

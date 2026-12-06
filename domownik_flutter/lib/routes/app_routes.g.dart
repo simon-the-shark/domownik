@@ -6,7 +6,7 @@ part of 'app_routes.dart';
 // GoRouterGenerator
 // **************************************************************************
 
-List<RouteBase> get $appRoutes => [$appShellRoute, $signInRoute, $onboardingRoute];
+List<RouteBase> get $appRoutes => [$appShellRoute, $signInRoute, $onboardingRoute, $boardRoute];
 
 RouteBase get $appShellRoute => StatefulShellRouteData.$route(
   factory: $AppShellRouteExtension._fromState,
@@ -87,7 +87,17 @@ RouteBase get $appShellRoute => StatefulShellRouteData.$route(
       ],
     ),
     StatefulShellBranchData.$branch(
-      routes: [GoRouteData.$route(path: '/more', hasOverriddenOnExit: false, factory: $MoreRoute._fromState)],
+      routes: [
+        GoRouteData.$route(
+          path: '/more',
+          hasOverriddenOnExit: false,
+          factory: $MoreRoute._fromState,
+          routes: [
+            GoRouteData.$route(path: 'inbox', hasOverriddenOnExit: false, factory: $InboxRoute._fromState),
+            GoRouteData.$route(path: 'settings', hasOverriddenOnExit: false, factory: $SettingsRoute._fromState),
+          ],
+        ),
+      ],
     ),
   ],
 );
@@ -116,14 +126,21 @@ mixin $TodayRoute on GoRouteData {
 }
 
 mixin $DeadlinesRoute on GoRouteData {
-  static DeadlinesRoute _fromState(GoRouterState state) =>
-      DeadlinesRoute(scan: _$convertMapValue('scan', state.uri.queryParameters, _$boolConverter) ?? false);
+  static DeadlinesRoute _fromState(GoRouterState state) => DeadlinesRoute(
+    scan: _$convertMapValue('scan', state.uri.queryParameters, _$boolConverter) ?? false,
+    inbox: state.uri.queryParameters['inbox'],
+  );
 
   DeadlinesRoute get _self => this as DeadlinesRoute;
 
   @override
-  String get location =>
-      GoRouteData.$location('/deadlines', queryParams: {if (_self.scan != false) 'scan': _self.scan.toString()});
+  String get location => GoRouteData.$location(
+    '/deadlines',
+    queryParams: {
+      if (_self.scan != false) 'scan': _self.scan.toString(),
+      if (_self.inbox != null) 'inbox': _self.inbox,
+    },
+  );
 
   @override
   void go(BuildContext context) => context.go(location);
@@ -396,6 +413,7 @@ mixin $ExpenseNewRoute on GoRouteData {
   static ExpenseNewRoute _fromState(GoRouterState state) => ExpenseNewRoute(
     store: state.uri.queryParameters['store'],
     scan: _$convertMapValue('scan', state.uri.queryParameters, _$boolConverter) ?? false,
+    inbox: state.uri.queryParameters['inbox'],
   );
 
   ExpenseNewRoute get _self => this as ExpenseNewRoute;
@@ -406,6 +424,7 @@ mixin $ExpenseNewRoute on GoRouteData {
     queryParams: {
       if (_self.store != null) 'store': _self.store,
       if (_self.scan != false) 'scan': _self.scan.toString(),
+      if (_self.inbox != null) 'inbox': _self.inbox,
     },
   );
 
@@ -522,6 +541,44 @@ mixin $MoreRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
+mixin $InboxRoute on GoRouteData {
+  static InboxRoute _fromState(GoRouterState state) => const InboxRoute();
+
+  @override
+  String get location => GoRouteData.$location('/more/inbox');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $SettingsRoute on GoRouteData {
+  static SettingsRoute _fromState(GoRouterState state) => const SettingsRoute();
+
+  @override
+  String get location => GoRouteData.$location('/more/settings');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
 T? _$convertMapValue<T>(String key, Map<String, String> map, T? Function(String) converter) {
   final value = map[key];
   return value == null ? null : converter(value);
@@ -568,6 +625,28 @@ mixin $OnboardingRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/onboarding');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $boardRoute =>
+    GoRouteData.$route(path: '/board', hasOverriddenOnExit: false, factory: $BoardRoute._fromState);
+
+mixin $BoardRoute on GoRouteData {
+  static BoardRoute _fromState(GoRouterState state) => const BoardRoute();
+
+  @override
+  String get location => GoRouteData.$location('/board');
 
   @override
   void go(BuildContext context) => context.go(location);

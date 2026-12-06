@@ -1,0 +1,39 @@
+{
+  "title": "Ustawienia",
+  "appearance": {
+    "title": "Wygląd",
+    "themeSystem": "Jak system",
+    "themeLight": "Jasny",
+    "themeDark": "Ciemny"
+  },
+  "language": {
+    "title": "Język",
+    "device": "Jak telefon",
+    "pl": "Polski",
+    "en": "English"
+  },
+  "household": {
+    "title": "Gospodarstwo",
+    "newInvite": "Nowy kod zaproszenia",
+    "inviteError": "Do kodu potrzebny jest internet.",
+    "waitingForPartner": "Druga osoba jeszcze nie dołączyła.",
+    "ratio": "Podział wspólnych wydatków",
+    "changeRatio": "Zmień"
+  },
+  "connections": "Połączenia",
+  "board": {
+    "title": "Tryb tablicy",
+    "hint": "Ekran Dziś na całym ekranie, np. na tablecie w przedpokoju. Ekran nie gaśnie.",
+    "open": "Włącz tryb tablicy"
+  },
+  "export": {
+    "title": "Eksport danych",
+    "hint": "Wszystko w jednym pliku ZIP: dane w JSON oraz zdjęcia i PDF-y. Wydatki osobiste drugiej osoby zostają poza eksportem.",
+    "button": "Eksportuj wszystko",
+    "working": "Pakuję pliki: {done} z {total}",
+    "failed": "Nie udało się przygotować eksportu.",
+    "fileName": "domownik-{date}.zip",
+    "readme": "Eksport Domownika.\n\ndata/*.json - każda tabela jako lista rekordów JSON (kwoty w groszach, daty w UTC).\nfiles/ - zdjęcia i PDF-y, w ścieżkach z pola storagePath w data/attachments.json.\nmanifest.json - data eksportu, liczba rekordów i plików, pliki, których nie udało się pobrać.\n"
+  },
+  "signOut": "Wyloguj"
+}

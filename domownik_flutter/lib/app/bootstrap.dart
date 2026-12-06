@@ -13,6 +13,7 @@ import "../core/sentry.dart";
 import "../core/serverpod_client.dart";
 import "../i18n/strings.g.dart";
 import "../providers/auth_provider.dart";
+import "../providers/settings_provider.dart";
 import "../providers/sync_session_provider.dart";
 import "../routes/router.dart";
 import "app.dart";
@@ -24,6 +25,7 @@ late final ProviderContainer appContainer;
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
   await LocaleSettings.useDeviceLocale();
+  final settings = await loadStoredSettings();
 
   await initSentry(() async {
     final client = createServerpodClient();
@@ -38,7 +40,10 @@ Future<void> bootstrap() async {
     );
 
     appContainer = ProviderContainer(
-      overrides: [serverpodClientProvider.overrideWithValue(client)],
+      overrides: [
+        serverpodClientProvider.overrideWithValue(client),
+        storedSettingsProvider.overrideWithValue(settings),
+      ],
       observers: [if (!kReleaseMode) TalkerRiverpodObserver(talker: appLogger)],
     );
 

@@ -45,6 +45,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$common$en common = _Translations$common$en._(_root);
 	@override late final _Translations$deadlines$en deadlines = _Translations$deadlines$en._(_root);
 	@override late final _Translations$expenses$en expenses = _Translations$expenses$en._(_root);
+	@override late final _Translations$inbox$en inbox = _Translations$inbox$en._(_root);
 	@override late final _Translations$medicine$en medicine = _Translations$medicine$en._(_root);
 	@override late final _Translations$more$en more = _Translations$more$en._(_root);
 	@override late final _Translations$onboarding$en onboarding = _Translations$onboarding$en._(_root);
@@ -52,6 +53,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$reminders$en reminders = _Translations$reminders$en._(_root);
 	@override late final _Translations$reports$en reports = _Translations$reports$en._(_root);
 	@override late final _Translations$search$en search = _Translations$search$en._(_root);
+	@override late final _Translations$settings$en settings = _Translations$settings$en._(_root);
 	@override late final _Translations$settlement$en settlement = _Translations$settlement$en._(_root);
 	@override late final _Translations$shopping$en shopping = _Translations$shopping$en._(_root);
 	@override late final _Translations$today$en today = _Translations$today$en._(_root);
@@ -154,6 +156,7 @@ class _Translations$common$en extends Translations$common$pl {
 	@override String get shared => 'shared';
 	@override String money({required Object amount}) => 'PLN ${amount}';
 	@override late final _Translations$common$expenseCategories$en expenseCategories = _Translations$common$expenseCategories$en._(_root);
+	@override String get copy => 'Copy';
 }
 
 // Path: deadlines
@@ -202,6 +205,35 @@ class _Translations$expenses$en extends Translations$expenses$pl {
 	@override late final _Translations$expenses$lines$en lines = _Translations$expenses$lines$en._(_root);
 	@override late final _Translations$expenses$scan$en scan = _Translations$expenses$scan$en._(_root);
 	@override late final _Translations$expenses$currency$en currency = _Translations$expenses$currency$en._(_root);
+	@override late final _Translations$expenses$inbox$en inbox = _Translations$expenses$inbox$en._(_root);
+}
+
+// Path: inbox
+class _Translations$inbox$en extends Translations$inbox$pl {
+	_Translations$inbox$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'To review';
+	@override String subtitle({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		zero: 'Nothing waiting',
+		one: '${n} message from the Domownik e-mail',
+		other: '${n} messages from the Domownik e-mail',
+	);
+	@override String get empty => 'Empty. Invoices and e-receipts sent to the Domownik address show up here for approval.';
+	@override String get addressTitle => 'Domownik e-mail';
+	@override String get addressHint => 'Forward invoices, e-receipts and policies here. Mail from the two of you and from trusted senders in the settings gets in.';
+	@override String get addressMissing => 'The address shows up when you are online and the server has a mailbox configured.';
+	@override String get copied => 'Address copied';
+	@override String from({required Object sender, required Object day}) => 'From ${sender} · ${day}';
+	@override String due({required Object day}) => 'due ${day}';
+	@override late final _Translations$inbox$kinds$en kinds = _Translations$inbox$kinds$en._(_root);
+	@override String get saveExpense => 'As expense';
+	@override String get saveDeadline => 'To the safe';
+	@override String get dismiss => 'Dismiss';
+	@override String get dismissed => 'Message dismissed';
+	@override late final _Translations$inbox$trusted$en trusted = _Translations$inbox$trusted$en._(_root);
 }
 
 // Path: medicine
@@ -234,19 +266,11 @@ class _Translations$more$en extends Translations$more$pl {
 
 	// Translations
 	@override String get title => 'More';
-	@override String get appearance => 'Appearance';
-	@override String get themeSystem => 'System';
-	@override String get themeLight => 'Light';
-	@override String get themeDark => 'Dark';
-	@override String get household => 'Household';
-	@override String get inviteCode => 'Invitation code';
-	@override String get newInvite => 'New invitation code';
-	@override String get inviteError => 'Getting a code needs the internet.';
-	@override String get waitingForPartner => 'The other person hasn\'t joined yet.';
-	@override String get signOut => 'Sign out';
-	@override String get ratio => 'Split of shared expenses';
-	@override String get copy => 'Copy';
 	@override late final _Translations$more$modules$en modules = _Translations$more$modules$en._(_root);
+	@override String inboxBadge({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} to review',
+		other: '${n} to review',
+	);
 }
 
 // Path: onboarding
@@ -400,6 +424,23 @@ class _Translations$search$en extends Translations$search$pl {
 	@override late final _Translations$search$kinds$en kinds = _Translations$search$kinds$en._(_root);
 }
 
+// Path: settings
+class _Translations$settings$en extends Translations$settings$pl {
+	_Translations$settings$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Settings';
+	@override late final _Translations$settings$appearance$en appearance = _Translations$settings$appearance$en._(_root);
+	@override late final _Translations$settings$language$en language = _Translations$settings$language$en._(_root);
+	@override late final _Translations$settings$household$en household = _Translations$settings$household$en._(_root);
+	@override String get connections => 'Connections';
+	@override late final _Translations$settings$board$en board = _Translations$settings$board$en._(_root);
+	@override late final _Translations$settings$export$en export = _Translations$settings$export$en._(_root);
+	@override String get signOut => 'Sign out';
+}
+
 // Path: settlement
 class _Translations$settlement$en extends Translations$settlement$pl {
 	_Translations$settlement$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -488,6 +529,7 @@ class _Translations$today$en extends Translations$today$pl {
 	@override late final _Translations$today$balance$en balance = _Translations$today$balance$en._(_root);
 	@override late final _Translations$today$sync$en sync = _Translations$today$sync$en._(_root);
 	@override late final _Translations$today$report$en report = _Translations$today$report$en._(_root);
+	@override late final _Translations$today$board$en board = _Translations$today$board$en._(_root);
 }
 
 // Path: calendar.event
@@ -1012,6 +1054,46 @@ class _Translations$expenses$currency$en extends Translations$expenses$currency$
 	@override String get offline => 'No NBP rate. Go online to save.';
 }
 
+// Path: expenses.inbox
+class _Translations$expenses$inbox$en extends Translations$expenses$inbox$pl {
+	_Translations$expenses$inbox$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String paymentTitle({required Object name}) => 'Payment: ${name}';
+}
+
+// Path: inbox.kinds
+class _Translations$inbox$kinds$en extends Translations$inbox$kinds$pl {
+	_Translations$inbox$kinds$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get invoice => 'Invoice';
+	@override String get receipt => 'Receipt';
+	@override String get document => 'Document';
+	@override String get unknown => 'Message';
+}
+
+// Path: inbox.trusted
+class _Translations$inbox$trusted$en extends Translations$inbox$trusted$pl {
+	_Translations$inbox$trusted$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Trusted senders';
+	@override String get hint => 'Besides the two of you. Enter an address (bills@supplier.com) or a whole domain (@supplier.com).';
+	@override String get add => 'Add';
+	@override String get placeholder => 'address or @domain';
+	@override String remove({required Object sender}) => 'Remove ${sender}';
+	@override String get invalid => 'That doesn\'t look like an address or a domain.';
+	@override String get failed => 'Could not save. This needs the internet.';
+	@override String get none => 'Only your own addresses so far.';
+}
+
 // Path: medicine.tabs
 class _Translations$medicine$tabs$en extends Translations$medicine$tabs$pl {
 	_Translations$medicine$tabs$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -1203,6 +1285,8 @@ class _Translations$more$modules$en extends Translations$more$modules$pl {
 	@override String get deadlines => 'Deadline safe';
 	@override String get charges => 'Recurring charges';
 	@override String get report => 'Monthly report';
+	@override String get inbox => 'To review';
+	@override String get settings => 'Settings';
 }
 
 // Path: onboarding.household
@@ -1439,6 +1523,75 @@ class _Translations$search$kinds$en extends Translations$search$kinds$pl {
 	@override String get deadlines => 'Deadlines';
 	@override String get tasks => 'Tasks';
 	@override String get expenses => 'Expenses';
+}
+
+// Path: settings.appearance
+class _Translations$settings$appearance$en extends Translations$settings$appearance$pl {
+	_Translations$settings$appearance$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Appearance';
+	@override String get themeSystem => 'System';
+	@override String get themeLight => 'Light';
+	@override String get themeDark => 'Dark';
+}
+
+// Path: settings.language
+class _Translations$settings$language$en extends Translations$settings$language$pl {
+	_Translations$settings$language$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Language';
+	@override String get device => 'Like the phone';
+	@override String get pl => 'Polski';
+	@override String get en => 'English';
+}
+
+// Path: settings.household
+class _Translations$settings$household$en extends Translations$settings$household$pl {
+	_Translations$settings$household$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Household';
+	@override String get newInvite => 'New invitation code';
+	@override String get inviteError => 'Getting a code needs the internet.';
+	@override String get waitingForPartner => 'The other person hasn\'t joined yet.';
+	@override String get ratio => 'Split of shared expenses';
+	@override String get changeRatio => 'Change';
+}
+
+// Path: settings.board
+class _Translations$settings$board$en extends Translations$settings$board$pl {
+	_Translations$settings$board$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Board mode';
+	@override String get hint => 'The Today screen full screen, e.g. on a tablet in the hallway. The screen stays on.';
+	@override String get open => 'Start board mode';
+}
+
+// Path: settings.export
+class _Translations$settings$export$en extends Translations$settings$export$pl {
+	_Translations$settings$export$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Data export';
+	@override String get hint => 'Everything in one ZIP file: data as JSON plus photos and PDFs. The other person\'s personal expenses stay out of it.';
+	@override String get button => 'Export everything';
+	@override String working({required Object done, required Object total}) => 'Packing files: ${done} of ${total}';
+	@override String get failed => 'Could not prepare the export.';
+	@override String fileName({required Object date}) => 'domownik-${date}.zip';
+	@override String get readme => 'Domownik export.\n\ndata/*.json - every table as a list of JSON records (amounts in grosze, dates in UTC).\nfiles/ - photos and PDFs, at the paths in the storagePath field of data/attachments.json.\nmanifest.json - export time, record and file counts, files that could not be downloaded.\n';
 }
 
 // Path: settlement.steps
@@ -1684,6 +1837,16 @@ class _Translations$today$report$en extends Translations$today$report$pl {
 	// Translations
 	@override String title({required Object month}) => 'Report for ${month}';
 	@override String get hint => 'Expenses, categories and the settlement';
+}
+
+// Path: today.board
+class _Translations$today$board$en extends Translations$today$board$pl {
+	_Translations$today$board$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get exit => 'Leave board mode';
 }
 
 // Path: calendar.tasks.repeat
@@ -2007,6 +2170,7 @@ extension on TranslationsEn {
 			'common.expenseCategories.gifts' => 'Gifts',
 			'common.expenseCategories.travel' => 'Travel',
 			'common.expenseCategories.other' => 'Other',
+			'common.copy' => 'Copy',
 			'deadlines.title' => 'Deadline safe',
 			'deadlines.subtitle' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'None active · shown in the Home calendar', one: '${n} active · shown in the Home calendar', other: '${n} active · shown in the Home calendar', ), 
 			'deadlines.add' => 'Add deadline',
@@ -2151,6 +2315,32 @@ extension on TranslationsEn {
 			'expenses.currency.converted' => ({required Object amount, required Object rate, required Object day}) => '= ${amount} at the NBP rate ${rate} of ${day}',
 			'expenses.currency.loading' => 'Getting the NBP rate…',
 			'expenses.currency.offline' => 'No NBP rate. Go online to save.',
+			'expenses.inbox.paymentTitle' => ({required Object name}) => 'Payment: ${name}',
+			'inbox.title' => 'To review',
+			'inbox.subtitle' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'Nothing waiting', one: '${n} message from the Domownik e-mail', other: '${n} messages from the Domownik e-mail', ), 
+			'inbox.empty' => 'Empty. Invoices and e-receipts sent to the Domownik address show up here for approval.',
+			'inbox.addressTitle' => 'Domownik e-mail',
+			'inbox.addressHint' => 'Forward invoices, e-receipts and policies here. Mail from the two of you and from trusted senders in the settings gets in.',
+			'inbox.addressMissing' => 'The address shows up when you are online and the server has a mailbox configured.',
+			'inbox.copied' => 'Address copied',
+			'inbox.from' => ({required Object sender, required Object day}) => 'From ${sender} · ${day}',
+			'inbox.due' => ({required Object day}) => 'due ${day}',
+			'inbox.kinds.invoice' => 'Invoice',
+			'inbox.kinds.receipt' => 'Receipt',
+			'inbox.kinds.document' => 'Document',
+			'inbox.kinds.unknown' => 'Message',
+			'inbox.saveExpense' => 'As expense',
+			'inbox.saveDeadline' => 'To the safe',
+			'inbox.dismiss' => 'Dismiss',
+			'inbox.dismissed' => 'Message dismissed',
+			'inbox.trusted.title' => 'Trusted senders',
+			'inbox.trusted.hint' => 'Besides the two of you. Enter an address (bills@supplier.com) or a whole domain (@supplier.com).',
+			'inbox.trusted.add' => 'Add',
+			'inbox.trusted.placeholder' => 'address or @domain',
+			'inbox.trusted.remove' => ({required Object sender}) => 'Remove ${sender}',
+			'inbox.trusted.invalid' => 'That doesn\'t look like an address or a domain.',
+			'inbox.trusted.failed' => 'Could not save. This needs the internet.',
+			'inbox.trusted.none' => 'Only your own addresses so far.',
 			'medicine.title' => 'Medicine cabinet',
 			'medicine.subtitleDiabetes' => ({required Object name}) => '${name} · diabetes care',
 			'medicine.subtitleShared' => 'Diabetes and other medicines',
@@ -2248,23 +2438,14 @@ extension on TranslationsEn {
 			'medicine.review.keep' => 'Keep',
 			'medicine.review.discard' => 'Thrown away',
 			'more.title' => 'More',
-			'more.appearance' => 'Appearance',
-			'more.themeSystem' => 'System',
-			'more.themeLight' => 'Light',
-			'more.themeDark' => 'Dark',
-			'more.household' => 'Household',
-			'more.inviteCode' => 'Invitation code',
-			'more.newInvite' => 'New invitation code',
-			'more.inviteError' => 'Getting a code needs the internet.',
-			'more.waitingForPartner' => 'The other person hasn\'t joined yet.',
-			'more.signOut' => 'Sign out',
-			'more.ratio' => 'Split of shared expenses',
-			'more.copy' => 'Copy',
 			'more.modules.recipes' => 'Recipes',
 			'more.modules.medicine' => 'Medicine cabinet',
 			'more.modules.deadlines' => 'Deadline safe',
 			'more.modules.charges' => 'Recurring charges',
 			'more.modules.report' => 'Monthly report',
+			'more.modules.inbox' => 'To review',
+			'more.modules.settings' => 'Settings',
+			'more.inboxBadge' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} to review', other: '${n} to review', ), 
 			'onboarding.title' => 'Onboarding',
 			'onboarding.step' => ({required Object current, required Object count}) => 'Step ${current} of ${count}',
 			'onboarding.next' => 'Next',
@@ -2293,6 +2474,8 @@ extension on TranslationsEn {
 			'onboarding.calendars.title' => 'Calendars',
 			'onboarding.calendars.subtitle' => 'Your Google calendars and the shared “Home” calendar.',
 			'onboarding.calendars.later' => 'You\'ll connect Google in settings. Until then events and deadlines are saved in Domownik.',
+			_ => null,
+		} ?? switch (path) {
 			'onboarding.cookidoo.title' => 'Cookidoo',
 			'onboarding.cookidoo.subtitle' => 'Ingredients from Cookidoo land on the shopping list.',
 			'onboarding.cookidoo.later' => 'You\'ll add the Cookidoo account in settings, one per household. The shopping list works without it.',
@@ -2311,8 +2494,6 @@ extension on TranslationsEn {
 			'recipes.lastCooked' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'last today', one: 'last yesterday', other: 'last ${n} days ago', ), 
 			'recipes.neverCooked' => 'not cooked yet',
 			'recipes.ingredients' => 'Ingredients',
-			_ => null,
-		} ?? switch (path) {
 			'recipes.steps' => 'Steps',
 			'recipes.notes' => 'Note',
 			'recipes.ratings' => 'Ratings',
@@ -2429,6 +2610,33 @@ extension on TranslationsEn {
 			'search.kinds.deadlines' => 'Deadlines',
 			'search.kinds.tasks' => 'Tasks',
 			'search.kinds.expenses' => 'Expenses',
+			'settings.title' => 'Settings',
+			'settings.appearance.title' => 'Appearance',
+			'settings.appearance.themeSystem' => 'System',
+			'settings.appearance.themeLight' => 'Light',
+			'settings.appearance.themeDark' => 'Dark',
+			'settings.language.title' => 'Language',
+			'settings.language.device' => 'Like the phone',
+			'settings.language.pl' => 'Polski',
+			'settings.language.en' => 'English',
+			'settings.household.title' => 'Household',
+			'settings.household.newInvite' => 'New invitation code',
+			'settings.household.inviteError' => 'Getting a code needs the internet.',
+			'settings.household.waitingForPartner' => 'The other person hasn\'t joined yet.',
+			'settings.household.ratio' => 'Split of shared expenses',
+			'settings.household.changeRatio' => 'Change',
+			'settings.connections' => 'Connections',
+			'settings.board.title' => 'Board mode',
+			'settings.board.hint' => 'The Today screen full screen, e.g. on a tablet in the hallway. The screen stays on.',
+			'settings.board.open' => 'Start board mode',
+			'settings.export.title' => 'Data export',
+			'settings.export.hint' => 'Everything in one ZIP file: data as JSON plus photos and PDFs. The other person\'s personal expenses stay out of it.',
+			'settings.export.button' => 'Export everything',
+			'settings.export.working' => ({required Object done, required Object total}) => 'Packing files: ${done} of ${total}',
+			'settings.export.failed' => 'Could not prepare the export.',
+			'settings.export.fileName' => ({required Object date}) => 'domownik-${date}.zip',
+			'settings.export.readme' => 'Domownik export.\n\ndata/*.json - every table as a list of JSON records (amounts in grosze, dates in UTC).\nfiles/ - photos and PDFs, at the paths in the storagePath field of data/attachments.json.\nmanifest.json - export time, record and file counts, files that could not be downloaded.\n',
+			'settings.signOut' => 'Sign out',
 			'settlement.title' => 'Settlement',
 			'settlement.subtitle' => ({required Object month, required Object ratio}) => '${month} · ratio ${ratio}',
 			'settlement.transfer' => ({required Object from, required Object to}) => 'Transfer: ${from} → ${to}',
@@ -2576,6 +2784,7 @@ extension on TranslationsEn {
 			'today.sync.offline' => 'offline',
 			'today.report.title' => ({required Object month}) => 'Report for ${month}',
 			'today.report.hint' => 'Expenses, categories and the settlement',
+			'today.board.exit' => 'Leave board mode',
 			_ => null,
 		};
 	}

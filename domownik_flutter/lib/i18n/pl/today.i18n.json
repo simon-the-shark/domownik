@@ -44,5 +44,8 @@
   "report": {
     "title": "Raport za {month}",
     "hint": "Wydatki, kategorie i rozliczenie"
+  },
+  "board": {
+    "exit": "Zamknij tryb tablicy"
   }
 }

@@ -111,6 +111,14 @@ abstract class AppIcons {
     fontPackage: _package,
     matchTextDirection: true,
   );
+  static const tray = IconData(0xe4aa, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
+  static const archive = IconData(0xe00c, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
+  static const arrowsOut = IconData(0xe0a2, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
+  static const at = IconData(0xe0ac, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
+  static const deviceTablet = IconData(0xe1e6, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
+  static const translate = IconData(0xe4a2, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
+  static const plugsConnected = IconData(0xeb5a, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
+  static const sliders = IconData(0xe432, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
 
   static const houseFill = IconData(0xe2c2, fontFamily: _fill, fontPackage: _package, matchTextDirection: true);
   static const basketFill = IconData(0xe964, fontFamily: _fill, fontPackage: _package, matchTextDirection: true);

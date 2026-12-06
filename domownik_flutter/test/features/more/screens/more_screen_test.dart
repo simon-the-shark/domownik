@@ -6,7 +6,7 @@ import "package:spot/spot.dart";
 import "../../../testing/pump_app.dart";
 
 void main() {
-  testWidgets("shows the title and opens the modules without a tab", (tester) async {
+  testWidgets("opens the modules, the inbox and the settings", (tester) async {
     final opened = <String>[];
     await pumpApp(
       tester,
@@ -16,12 +16,16 @@ void main() {
         onOpenDeadlines: () => opened.add("deadlines"),
         onOpenCharges: () => opened.add("charges"),
         onOpenReport: () => opened.add("report"),
+        onOpenInbox: () => opened.add("inbox"),
+        onOpenSettings: () => opened.add("settings"),
       ),
     );
 
     spot<MoreScreen>().spotText(t.more.title).existsOnce();
     await act.tap(spotText(t.more.modules.medicine));
     await act.tap(spotText(t.more.modules.charges));
-    expect(opened, ["medicine", "charges"]);
+    await act.tap(spotText(t.more.modules.inbox));
+    await act.tap(spotText(t.more.modules.settings));
+    expect(opened, ["medicine", "charges", "inbox", "settings"]);
   });
 }
