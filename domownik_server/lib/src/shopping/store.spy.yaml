@@ -1,0 +1,9 @@
+### A store profile: sections in the order you walk through the store.
+class: Store
+table: store
+database: sync
+fields:
+  name: String
+  ### Comma-separated ShopSection names.
+  sectionOrder: String
+  createdAt: DateTime

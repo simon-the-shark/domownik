@@ -1,0 +1,14 @@
+{
+  "title": "Domownik",
+  "subtitle": "Zaloguj się, żeby zacząć",
+  "emailLabel": "Twój e-mail",
+  "emailHint": "ola@example.com",
+  "sendCode": "Wyślij kod",
+  "codeLabel": "Kod z e-maila",
+  "codeSent": "Wysłaliśmy kod na {email}",
+  "signIn": "Zaloguj",
+  "newAccount": "Nie masz jeszcze konta. Założymy je dla tego adresu.",
+  "createAccount": "Załóż konto",
+  "changeEmail": "Zmień adres",
+  "error": "Nie udało się. Sprawdź połączenie i spróbuj jeszcze raz."
+}

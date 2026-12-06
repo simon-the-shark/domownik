@@ -1,0 +1,45 @@
+{
+  "title": "Deadline safe",
+  "subtitle(param=n)": {
+    "zero": "None active · shown in the Home calendar",
+    "one": "{n} active · shown in the Home calendar",
+    "other": "{n} active · shown in the Home calendar"
+  },
+  "add": "Add deadline",
+  "empty": "The safe is empty. Add insurance, car inspection, IDs and warranties, and they'll show up in the calendar.",
+  "groups": {
+    "week": "Within 7 days",
+    "soon": "In the next 2 months",
+    "later": "Later"
+  },
+  "overdue": "overdue",
+  "done": "Done",
+  "doneNext": "Done, next one: {day}",
+  "repeat": {
+    "once": "one-off",
+    "yearly": "yearly",
+    "everyTwoYears": "every 2 years"
+  },
+  "templates": {
+    "title": "Seasonal templates",
+    "hint": "Add in one tap",
+    "badge": "seasonal template",
+    "tyresSpring": "Summer tyres",
+    "tyresAutumn": "Winter tyres",
+    "pit": "Tax return for {year}",
+    "radiators": "Bleed the radiators",
+    "medicineCheck": "Check the medicine cabinet"
+  },
+  "sheet": {
+    "newTitle": "New deadline",
+    "editTitle": "Deadline",
+    "typeLabel": "Type",
+    "titleLabel": "Name",
+    "titleHint": "e.g. Car insurance",
+    "dueLabel": "Date",
+    "whoLabel": "Whose",
+    "repeatLabel": "Repeat",
+    "notesLabel": "Note",
+    "notesHint": "e.g. the blue car, policy in the drawer"
+  }
+}

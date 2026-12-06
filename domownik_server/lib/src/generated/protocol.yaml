@@ -13,3 +13,7 @@ emailIdp:
   - hasAccount:
 jwtRefresh:
   - refreshAccessToken:
+household:
+  - createSpace:
+  - createInvite:
+  - joinWithCode:

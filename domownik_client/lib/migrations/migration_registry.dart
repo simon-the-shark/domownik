@@ -5,12 +5,18 @@ library;
 import 'package:serverpod_database/serverpod_database.dart';
 
 part '20261202231723388/migration.dart';
+part '20261205010015889/migration.dart';
+part '20261205140706121/migration.dart';
 
 /// Migration registry for the client-side database.
 class MigrationRegistry {
   /// Ordered list of all client-side database migrations.
   /// New migrations are always appended at the end.
-  static final List<MigrationVersionSql> migrations = [_Migration20261202231723388()];
+  static final List<MigrationVersionSql> migrations = [
+    _Migration20261202231723388(),
+    _Migration20261205010015889(),
+    _Migration20261205140706121(),
+  ];
 
   /// List of all client-side database migration versions.
   static List<String> get versions => migrations.map((m) => m.version).toList();

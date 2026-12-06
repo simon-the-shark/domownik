@@ -1,16 +1,139 @@
 import "package:flutter/widgets.dart";
 import "package:go_router/go_router.dart";
 
+import "../features/auth/auth.dart";
+import "../features/onboarding/onboarding.dart";
+import "../i18n/strings.g.dart";
+import "../theme/app_icons.dart";
+import "../widgets/tab_shell.dart";
+import "calendar/calendar_route.dart";
+import "deadlines/deadlines_route.dart";
+import "expenses/expense_new_route.dart";
+import "expenses/expense_route.dart";
+import "expenses/expenses_route.dart";
+import "expenses/recurring_charges_route.dart";
+import "expenses/settlement_route.dart";
+import "expenses/split_rules_route.dart";
+import "medicine/medicine_route.dart";
+import "more/more_route.dart";
+import "recipes/cooking_route.dart";
+import "recipes/recipe_edit_route.dart";
+import "recipes/recipe_new_route.dart";
+import "recipes/recipe_route.dart";
+import "recipes/recipes_route.dart";
+import "shopping/shopping_route.dart";
+import "today/today_route.dart";
+
 part "app_routes.g.dart";
+
+/// The navigator above the tab shell, for full-screen routes (cooking mode) that hide the tab bar.
+final rootNavigatorKey = GlobalKey<NavigatorState>();
 
 // The URL tree. Top-level routes are declared here; child routes live in their own thin files under routes/ and are
 // listed in the `routes:` of their parent's annotation. go_router_builder collects the top-level ones into $appRoutes.
 
-/// `/`. Replaced by the tab shell (StatefulShellRoute) once the first feature lands.
-@TypedGoRoute<IndexRoute>(path: "/")
-class IndexRoute extends GoRouteData with $IndexRoute {
-  const IndexRoute();
+/// The tabs: Dziś, Zakupy, Kalendarz, Wydatki, Więcej, each keeping its own navigation stack.
+@TypedStatefulShellRoute<AppShellRoute>(
+  branches: [
+    TypedStatefulShellBranch<TodayBranch>(
+      routes: [
+        TypedGoRoute<TodayRoute>(
+          path: "/",
+          routes: [
+            TypedGoRoute<DeadlinesRoute>(path: "deadlines"),
+            TypedGoRoute<MedicineRoute>(path: "medicine"),
+            TypedGoRoute<RecipesRoute>(
+              path: "recipes",
+              routes: [
+                TypedGoRoute<RecipeNewRoute>(path: "new"),
+                TypedGoRoute<RecipeRoute>(
+                  path: ":id",
+                  routes: [
+                    TypedGoRoute<RecipeEditRoute>(path: "edit"),
+                    TypedGoRoute<CookingRoute>(path: "cook"),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    ),
+    TypedStatefulShellBranch<ShoppingBranch>(routes: [TypedGoRoute<ShoppingRoute>(path: "/shopping")]),
+    TypedStatefulShellBranch<CalendarBranch>(routes: [TypedGoRoute<CalendarRoute>(path: "/calendar")]),
+    TypedStatefulShellBranch<ExpensesBranch>(
+      routes: [
+        TypedGoRoute<ExpensesRoute>(
+          path: "/expenses",
+          routes: [
+            TypedGoRoute<ExpenseNewRoute>(path: "new"),
+            TypedGoRoute<RecurringChargesRoute>(path: "charges"),
+            TypedGoRoute<SettlementRoute>(path: "settlement"),
+            TypedGoRoute<SplitRulesRoute>(path: "ratios"),
+            TypedGoRoute<ExpenseRoute>(path: ":id"),
+          ],
+        ),
+      ],
+    ),
+    TypedStatefulShellBranch<MoreBranch>(routes: [TypedGoRoute<MoreRoute>(path: "/more")]),
+  ],
+)
+class AppShellRoute extends StatefulShellRouteData {
+  const AppShellRoute();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) => const SizedBox.shrink();
+  Widget builder(BuildContext context, GoRouterState state, StatefulNavigationShell navigationShell) {
+    final tabs = context.t.common.tabs;
+    return TabShell(
+      items: [
+        (icon: AppIcons.house, activeIcon: AppIcons.houseFill, label: tabs.today),
+        (icon: AppIcons.basket, activeIcon: AppIcons.basketFill, label: tabs.shopping),
+        (icon: AppIcons.calendarBlank, activeIcon: AppIcons.calendarBlankFill, label: tabs.calendar),
+        (icon: AppIcons.receipt, activeIcon: AppIcons.receiptFill, label: tabs.expenses),
+        (icon: AppIcons.dotsThree, activeIcon: AppIcons.dotsThreeFill, label: tabs.more),
+      ],
+      currentIndex: navigationShell.currentIndex,
+      onSelect: (index) => navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex),
+      cameraLabel: context.t.common.camera,
+      onCamera: () => const ExpenseNewRoute(scan: true).push<void>(context),
+      child: navigationShell,
+    );
+  }
+}
+
+@TypedGoRoute<SignInRoute>(path: "/sign-in")
+class SignInRoute extends GoRouteData with $SignInRoute {
+  const SignInRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const SignInScreen();
+}
+
+@TypedGoRoute<OnboardingRoute>(path: "/onboarding")
+class OnboardingRoute extends GoRouteData with $OnboardingRoute {
+  const OnboardingRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      OnboardingScreen(onDone: () => const TodayRoute().go(context));
+}
+
+class TodayBranch extends StatefulShellBranchData {
+  const TodayBranch();
+}
+
+class ShoppingBranch extends StatefulShellBranchData {
+  const ShoppingBranch();
+}
+
+class CalendarBranch extends StatefulShellBranchData {
+  const CalendarBranch();
+}
+
+class ExpensesBranch extends StatefulShellBranchData {
+  const ExpensesBranch();
+}
+
+class MoreBranch extends StatefulShellBranchData {
+  const MoreBranch();
 }

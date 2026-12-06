@@ -1,0 +1,55 @@
+import "package:domownik_server/src/generated/protocol.dart";
+import "package:serverpod/serverpod.dart";
+import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart";
+import "package:test/test.dart";
+
+import "test_tools/serverpod_test_tools.dart";
+
+void main() {
+  withServerpod("Given the household endpoint", (sessionBuilder, endpoints) {
+    final founder = const Uuid().v4obj();
+    final partner = const Uuid().v4obj();
+    final stranger = const Uuid().v4obj();
+
+    TestSessionBuilder as(UuidValue user) =>
+        sessionBuilder.copyWith(authentication: AuthenticationOverride.authenticationInfo(user.uuid, {}));
+
+    test("the founder creates a space, invites and the partner joins with the code", () async {
+      final space = await endpoints.household.createSpace(as(founder));
+      final code = await endpoints.household.createInvite(as(founder), space);
+      expect(code, hasLength(6));
+
+      final joined = await endpoints.household.joinWithCode(as(partner), code.toLowerCase());
+      expect(joined, space);
+
+      final members = await sessionBuilder.build().offlineSync.spaces.members(space);
+      expect(members.keys, containsAll([founder, partner]));
+    });
+
+    test("a used code cannot be reused by someone else", () async {
+      final space = await endpoints.household.createSpace(as(founder));
+      final code = await endpoints.household.createInvite(as(founder), space);
+      await endpoints.household.joinWithCode(as(partner), code);
+
+      expect(
+        () => endpoints.household.joinWithCode(as(stranger), code),
+        throwsA(isA<HouseholdException>().having((e) => e.reason, "reason", HouseholdError.codeUsed)),
+      );
+    });
+
+    test("only members can invite", () async {
+      final space = await endpoints.household.createSpace(as(founder));
+      expect(
+        () => endpoints.household.createInvite(as(stranger), space),
+        throwsA(isA<HouseholdException>().having((e) => e.reason, "reason", HouseholdError.notAMember)),
+      );
+    });
+
+    test("an unknown code is rejected", () {
+      expect(
+        () => endpoints.household.joinWithCode(as(partner), "ZZZZZZ"),
+        throwsA(isA<HouseholdException>().having((e) => e.reason, "reason", HouseholdError.invalidCode)),
+      );
+    });
+  });
+}

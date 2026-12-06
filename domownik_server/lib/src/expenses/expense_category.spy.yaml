@@ -1,0 +1,15 @@
+enum: ExpenseCategory
+serialized: byName
+values:
+  - groceries
+  - home
+  - bills
+  - transport
+  - health
+  - cosmetics
+  - eatingOut
+  - entertainment
+  - clothes
+  - gifts
+  - travel
+  - other

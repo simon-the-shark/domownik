@@ -15,12 +15,19 @@ import 'dart:async' as _ida;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:serverpod_database/serverpod_database.dart' as _isd;
 
-/// A household shared by its members. Every other synced record belongs to one.
+/// A household shared by its members. Every other synced record belongs to its shared space.
 abstract class Household implements _isd.TableRow<_isc.UuidValue?>, _isc.ProtocolSerialization {
-  Household._({this.id, this.spaceId, required this.name, required this.createdAt});
+  Household._({this.id, this.spaceId, required this.name, required this.createdAt, this.spaceUuid, int? ratioA})
+    : ratioA = ratioA ?? 5000;
 
-  factory Household({_isc.UuidValue? id, int? spaceId, required String name, required DateTime createdAt}) =
-      _HouseholdImpl;
+  factory Household({
+    _isc.UuidValue? id,
+    int? spaceId,
+    required String name,
+    required DateTime createdAt,
+    _isc.UuidValue? spaceUuid,
+    int? ratioA,
+  }) = _HouseholdImpl;
 
   factory Household.fromJson(Map<String, dynamic> jsonSerialization) {
     return Household(
@@ -28,6 +35,10 @@ abstract class Household implements _isd.TableRow<_isc.UuidValue?>, _isc.Protoco
       spaceId: jsonSerialization['spaceId'] as int?,
       name: jsonSerialization['name'] as String,
       createdAt: _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
+      spaceUuid: jsonSerialization['spaceUuid'] == null
+          ? null
+          : _isc.UuidValueJsonExtension.fromJson(jsonSerialization['spaceUuid']),
+      ratioA: jsonSerialization['ratioA'] as int?,
     );
   }
 
@@ -45,6 +56,12 @@ abstract class Household implements _isd.TableRow<_isc.UuidValue?>, _isc.Protoco
 
   DateTime createdAt;
 
+  /// The shared offline-sync space of the household (created on the server, see HouseholdEndpoint).
+  _isc.UuidValue? spaceUuid;
+
+  /// Person A's share of shared expenses in basis points (6000 = 60/40).
+  int ratioA;
+
   @override
   _isd.Table<_isc.UuidValue?> get table => t;
 
@@ -56,6 +73,8 @@ abstract class Household implements _isd.TableRow<_isc.UuidValue?>, _isc.Protoco
     int? spaceId,
     String? name,
     DateTime? createdAt,
+    _isc.UuidValue? spaceUuid = const _isc.$UndefinedUuidValue(),
+    int? ratioA,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -65,6 +84,8 @@ abstract class Household implements _isd.TableRow<_isc.UuidValue?>, _isc.Protoco
       if (spaceId != null) 'spaceId': spaceId,
       'name': name,
       'createdAt': createdAt.toJson(),
+      if (spaceUuid != null) 'spaceUuid': spaceUuid?.toJson(),
+      'ratioA': ratioA,
     };
   }
 
@@ -76,6 +97,8 @@ abstract class Household implements _isd.TableRow<_isc.UuidValue?>, _isc.Protoco
       if (spaceId != null) 'spaceId': spaceId,
       'name': name,
       'createdAt': createdAt.toJson(),
+      if (spaceUuid != null) 'spaceUuid': spaceUuid?.toJson(),
+      'ratioA': ratioA,
     };
   }
 
@@ -110,8 +133,14 @@ abstract class Household implements _isd.TableRow<_isc.UuidValue?>, _isc.Protoco
 class _Undefined {}
 
 class _HouseholdImpl extends Household {
-  _HouseholdImpl({_isc.UuidValue? id, int? spaceId, required String name, required DateTime createdAt})
-    : super._(id: id, spaceId: spaceId, name: name, createdAt: createdAt);
+  _HouseholdImpl({
+    _isc.UuidValue? id,
+    int? spaceId,
+    required String name,
+    required DateTime createdAt,
+    _isc.UuidValue? spaceUuid,
+    int? ratioA,
+  }) : super._(id: id, spaceId: spaceId, name: name, createdAt: createdAt, spaceUuid: spaceUuid, ratioA: ratioA);
 
   /// Returns a shallow copy of this [Household]
   /// with some or all fields replaced by the given arguments.
@@ -122,12 +151,16 @@ class _HouseholdImpl extends Household {
     Object? spaceId = _Undefined,
     String? name,
     DateTime? createdAt,
+    _isc.UuidValue? spaceUuid = const _isc.$UndefinedUuidValue(),
+    int? ratioA,
   }) {
     return Household(
       id: id is _isc.UndefinedSentinel ? this.id : id,
       spaceId: spaceId is int? ? spaceId : this.spaceId,
       name: name ?? this.name,
       createdAt: createdAt ?? this.createdAt,
+      spaceUuid: spaceUuid is _isc.UndefinedSentinel ? this.spaceUuid : spaceUuid,
+      ratioA: ratioA ?? this.ratioA,
     );
   }
 }
@@ -140,6 +173,11 @@ class HouseholdUpdateTable extends _isd.UpdateTable<HouseholdTable> {
   _isd.ColumnValue<String, String> name(String value) => _isd.ColumnValue(table.name, value);
 
   _isd.ColumnValue<DateTime, DateTime> createdAt(DateTime value) => _isd.ColumnValue(table.createdAt, value);
+
+  _isd.ColumnValue<_isc.UuidValue, _isc.UuidValue> spaceUuid(_isc.UuidValue? value) =>
+      _isd.ColumnValue(table.spaceUuid, value);
+
+  _isd.ColumnValue<int, int> ratioA(int value) => _isd.ColumnValue(table.ratioA, value);
 }
 
 class HouseholdTable extends _isd.Table<_isc.UuidValue?> {
@@ -148,6 +186,8 @@ class HouseholdTable extends _isd.Table<_isc.UuidValue?> {
     spaceId = _isd.ColumnInt('spaceId', this);
     name = _isd.ColumnString('name', this);
     createdAt = _isd.ColumnDateTime('createdAt', this);
+    spaceUuid = _isd.ColumnUuid('spaceUuid', this);
+    ratioA = _isd.ColumnInt('ratioA', this, hasDefault: true);
   }
 
   late final HouseholdUpdateTable updateTable;
@@ -159,8 +199,14 @@ class HouseholdTable extends _isd.Table<_isc.UuidValue?> {
 
   late final _isd.ColumnDateTime createdAt;
 
+  /// The shared offline-sync space of the household (created on the server, see HouseholdEndpoint).
+  late final _isd.ColumnUuid spaceUuid;
+
+  /// Person A's share of shared expenses in basis points (6000 = 60/40).
+  late final _isd.ColumnInt ratioA;
+
   @override
-  List<_isd.Column> get columns => [id, spaceId, name, createdAt];
+  List<_isd.Column> get columns => [id, spaceId, name, createdAt, spaceUuid, ratioA];
 }
 
 class HouseholdInclude extends _isd.IncludeObject {

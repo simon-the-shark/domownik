@@ -1,0 +1,130 @@
+{
+  "title": "Apteczka",
+  "subtitleDiabetes": "{name} · leczenie cukrzycy",
+  "subtitleShared": "Cukrzyca i pozostałe leki",
+  "tabs": {
+    "diabetes": "Cukrzyca",
+    "medicines": "Pozostałe leki · {n}"
+  },
+  "add": "Dodaj",
+  "next": {
+    "title": "Następny wykup",
+    "detail": "{name}, {day}.",
+    "detailEarliest": "{name}, {day}. Można iść do apteki już od {earliest}.",
+    "record": "Zapisz wykup",
+    "history": "Historia dla lekarza",
+    "noneTitle": "Brak zaplanowanego wykupu",
+    "noneHint": "Zapisz wykup, a apka wyliczy, kiedy iść po następny."
+  },
+  "prescription": {
+    "ending": "{name}: zlecenie kończy się {when}",
+    "ended": "{name}: zlecenie już się skończyło",
+    "hint": "Umów wizytę po nowe przed {day}",
+    "hintEnded": "Umów wizytę po nowe"
+  },
+  "supplies": {
+    "title": "Zapasy",
+    "empty": "Dodaj insulinę, sensory, paski albo igły. Apka przypilnuje zleceń, wykupów i ważności partii.",
+    "batch": "partia do {date}",
+    "nextPurchase": "wykup {when}",
+    "presets": {
+      "insulin": "Insulina",
+      "sensors": "Sensory",
+      "strips": "Paski do glukometru",
+      "lancets": "Lancety",
+      "needles": "Igły do penów",
+      "infusionSets": "Zestawy infuzyjne",
+      "patches": "Plastry"
+    },
+    "stock(param=n)": {
+      "one": "{n} w zapasie",
+      "few": "{n} w zapasie",
+      "many": "{n} w zapasie",
+      "other": "{n} w zapasie"
+    },
+    "change": "wymiana {when}",
+    "changeOverdue": "wymiana po terminie",
+    "short(param=n)": {
+      "one": "Skończy się {n} dzień przed wykupem",
+      "few": "Skończy się {n} dni przed wykupem",
+      "many": "Skończy się {n} dni przed wykupem",
+      "other": "Skończy się {n} dnia przed wykupem"
+    },
+    "tooFew": "za mało",
+    "used": "Otwarte nowe",
+    "usedSaved": "{name}: zapisano nową sztukę"
+  },
+  "medicines": {
+    "searchHint": "Szukaj po nazwie, substancji, notatce",
+    "empty": "Apteczka jest pusta. Dodaj leki z datą ważności, a apka przypomni, zanim się przeterminują.",
+    "noResults": "Nic nie pasuje do wyszukiwania.",
+    "expiredTitle": "Przeterminowane",
+    "expiredHint": "Przeterminowane leki oddaje się do pojemnika w aptece.",
+    "validTitle": "Leki",
+    "expiresOn": "ważny do {date}",
+    "expired": "przeterminowany",
+    "runningOut": "Kończy się",
+    "addedToList": "{name} na liście zakupów"
+  },
+  "sheet": {
+    "newMedicine": "Nowy lek",
+    "newSupply": "Nowy sprzęt cukrzycowy",
+    "editTitle": "Edycja",
+    "kindLabel": "Dział",
+    "nameLabel": "Nazwa",
+    "nameHint": "tak jak na opakowaniu",
+    "substanceLabel": "Substancja czynna",
+    "substanceHint": "np. paracetamol",
+    "strengthLabel": "Postać i moc",
+    "strengthHint": "np. tabletki 500 mg",
+    "quantityLabel": "Ilość",
+    "quantityHint": "np. 2 opakowania",
+    "locationLabel": "Miejsce",
+    "locationHint": "np. lodówka, szafka w łazience",
+    "whoLabel": "Dla kogo",
+    "notesLabel": "Na co, notatka",
+    "notesHint": "np. na gorączkę",
+    "expiresLabel": "Ważny do",
+    "batchLabel": "Partia ważna do",
+    "prescriptionLabel": "Recepta albo zlecenie ważne do",
+    "earliestLabel": "Kolejny wykup najwcześniej od",
+    "noDosage": "Apka nie podpowiada dawkowania. Zawsze według zaleceń lekarza i ulotki.",
+    "stockLabel": "W zapasie",
+    "stockHint": "np. 4",
+    "wearDaysLabel": "Jedna sztuka na dni",
+    "wearDaysHint": "np. 14 dla sensora",
+    "countError": "Wpisz liczbę sztuk albo dni",
+    "scan": "Zeskanuj opakowanie",
+    "scanCheck": "Odczytano opakowanie. Sprawdź nazwę i datę ważności.",
+    "scanNothing": "Nie udało się odczytać opakowania. Wpisz dane ręcznie."
+  },
+  "purchase": {
+    "title": "Zapisz wykup",
+    "itemLabel": "Co",
+    "dateLabel": "Kiedy",
+    "coverageLabel": "Na jak długo wystarczy",
+    "months(param=n)": {
+      "one": "{n} miesiąc",
+      "few": "{n} miesiące",
+      "many": "{n} miesięcy",
+      "other": "{n} miesiąca"
+    },
+    "quantityLabel": "Ile kupione",
+    "quantityHint": "np. 3 opakowania",
+    "saved": "Zapisano wykup, następny {day}",
+    "noSupplies": "Najpierw dodaj sprzęt cukrzycowy.",
+    "unitsLabel": "Ile sztuk do zapasu",
+    "unitsHint": "np. 6 sensorów"
+  },
+  "history": {
+    "title": "Historia wykupów i zużycia",
+    "empty": "Jeszcze nie ma wykupów ani zużycia.",
+    "coverage(param=n)": {
+      "one": "na {n} dzień",
+      "few": "na {n} dni",
+      "many": "na {n} dni",
+      "other": "na {n} dnia"
+    },
+    "used": "otwarte nowe"
+  }
+}

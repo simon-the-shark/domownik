@@ -1,0 +1,48 @@
+{
+  "title": "Onboarding",
+  "step": "Step {current} of {count}",
+  "next": "Next",
+  "done": "Done",
+  "myNameLabel": "What's your name?",
+  "myNameHint": "Sam",
+  "error": "That didn't work. This step needs the internet, try again.",
+  "household": {
+    "title": "Your shared home in one app",
+    "subtitle": "Recipes, shopping, medicine, deadlines and settlements. Works offline too.",
+    "nameLabel": "What do you call your household?",
+    "nameHint": "Home",
+    "create": "Create household",
+    "haveCode": "I have an invitation code"
+  },
+  "join": {
+    "title": "Join a household",
+    "subtitle": "Enter the code you got from the other person.",
+    "codeLabel": "Invitation code",
+    "codeHint": "K7Q2PX",
+    "join": "Join",
+    "back": "Create a new household"
+  },
+  "invite": {
+    "title": "Invite the other person",
+    "subtitle": "Send them this code. After signing in they choose “I have an invitation code”.",
+    "codeLabel": "Invitation code",
+    "copy": "Copy code",
+    "retry": "Try again",
+    "validity": "The code works for 7 days. You can make a new one in settings."
+  },
+  "calendars": {
+    "title": "Calendars",
+    "subtitle": "Your Google calendars and the shared “Home” calendar.",
+    "later": "You'll connect Google in settings. Until then events and deadlines are saved in Domownik."
+  },
+  "cookidoo": {
+    "title": "Cookidoo",
+    "subtitle": "Ingredients from Cookidoo land on the shopping list.",
+    "later": "You'll add the Cookidoo account in settings, one per household. The shopping list works without it."
+  },
+  "ratio": {
+    "title": "How do you split shared expenses?",
+    "subtitle": "The first number is your share. You can change it later from a chosen month.",
+    "hint": "Category and single-expense exceptions are set with the expenses."
+  }
+}

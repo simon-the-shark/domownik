@@ -1,8 +1,16 @@
 import "package:go_router/go_router.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
 
+import "_guards.dart";
 import "app_routes.dart";
 import "not_found.dart";
 
-/// The app router. Created once in `app/bootstrap.dart`; auth gating goes into `redirect` here
-/// (refreshed through `refreshListenable`) together with the sign-in route.
-GoRouter createRouter() => GoRouter(routes: $appRoutes, errorBuilder: buildNotFound);
+/// The app router, created once in `app/bootstrap.dart` with the app-wide container (route guards read auth and
+/// household state from it).
+GoRouter createRouter(ProviderContainer container) => GoRouter(
+  navigatorKey: rootNavigatorKey,
+  routes: $appRoutes,
+  errorBuilder: buildNotFound,
+  refreshListenable: GuardRefresh(container),
+  redirect: (context, state) => requireHousehold(container, state),
+);

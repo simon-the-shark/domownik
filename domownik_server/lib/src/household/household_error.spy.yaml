@@ -1,0 +1,7 @@
+enum: HouseholdError
+serialized: byName
+values:
+  - notAMember
+  - invalidCode
+  - codeUsed
+  - codeExpired

@@ -1,0 +1,63 @@
+{
+  "title": "Shopping list",
+  "summary": "{toBuy} to buy · {checked} checked",
+  "quickAddHint": "Add an item, e.g. 2 l milk",
+  "quickAddLabel": "Add an item",
+  "storeOrderHint": "Sections in the order of your route",
+  "noStore": "Add a store",
+  "noStoreHint": "Set the sections in the order of your route",
+  "checkedSection": "Checked",
+  "checkedBy": "checked by {name}",
+  "addReceipt": "Add receipt",
+  "clearChecked": "Clear checked",
+  "cleared(param=n)": {
+    "one": "Removed {n} item",
+    "other": "Removed {n} items"
+  },
+  "empty": "The list is empty. Add something above or add ingredients from a recipe.",
+  "recipes(param=n)": {
+    "one": "{n} recipe",
+    "other": "{n} recipes"
+  },
+  "itemCount(param=n)": {
+    "one": "{n} item",
+    "other": "{n} items"
+  },
+  "sources": {
+    "manual": "by hand",
+    "recipe": "recipe",
+    "cookidoo": "Cookidoo",
+    "medicine": "medicine"
+  },
+  "sections": {
+    "vegetables": "Fruit & vegetables",
+    "bakery": "Bakery",
+    "dairy": "Dairy",
+    "meat": "Meat & fish",
+    "dry": "Dry goods",
+    "frozen": "Frozen",
+    "drinks": "Drinks",
+    "sweets": "Sweets & snacks",
+    "household": "Household",
+    "cosmetics": "Toiletries",
+    "pharmacy": "Pharmacy",
+    "other": "Other"
+  },
+  "stores": {
+    "title": "Stores",
+    "newStore": "New store",
+    "nameLabel": "Store name",
+    "nameHint": "e.g. Tesco, High Street",
+    "orderTitle": "Section order",
+    "orderHint": "Drag the sections into the order you pass them.",
+    "deleteStore": "Delete store"
+  },
+  "item": {
+    "title": "Item",
+    "nameLabel": "Name",
+    "quantityLabel": "Quantity",
+    "unitLabel": "Unit",
+    "sectionLabel": "Section",
+    "addedBy": "Added by {name}"
+  }
+}

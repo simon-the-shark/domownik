@@ -1,0 +1,13 @@
+### A deadline in the safe: an all-day event in the "Dom" calendar.
+class: Deadline
+table: deadline
+database: sync
+fields:
+  title: String
+  type: DeadlineType
+  dueOn: DateTime
+  memberId: UuidValue?
+  repeat: DeadlineRepeat
+  notes: String?
+  doneAt: DateTime?
+  createdAt: DateTime

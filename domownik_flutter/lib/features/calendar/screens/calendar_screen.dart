@@ -1,0 +1,297 @@
+import "dart:async";
+
+import "package:domownik_client/domownik_client.dart";
+import "package:fast_immutable_collections/fast_immutable_collections.dart";
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:flutter_hooks/flutter_hooks.dart";
+import "package:gap/gap.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
+
+import "../../../config/spacing_config.dart";
+import "../../../i18n/strings.g.dart";
+import "../../../models/household_state.dart";
+import "../../../providers/active_deadlines_provider.dart";
+import "../../../providers/household_provider.dart";
+import "../../../providers/medicines_provider.dart";
+import "../../../theme/app_icons.dart";
+import "../../../theme/theme_context.dart";
+import "../../../utils/dates.dart";
+import "../../../widgets/app_button.dart";
+import "../../../widgets/app_card.dart";
+import "../../../widgets/app_icon_button.dart";
+import "../../../widgets/app_screen.dart";
+import "../../../widgets/app_segmented_control.dart";
+import "../../../widgets/app_sheet.dart";
+import "../../../widgets/app_text_field.dart";
+import "../../../widgets/empty_state.dart";
+import "../../../widgets/error_view.dart";
+import "../../../widgets/undo_snackbar.dart";
+import "../api/events_repository.dart";
+import "../api/tasks_repository.dart";
+import "../models/agenda_entry.dart";
+import "../models/tasks_data.dart";
+import "../utils/agenda.dart";
+import "../utils/task_lists.dart";
+import "../widgets/agenda_row.dart";
+import "../widgets/event_sheet.dart";
+import "../widgets/task_row.dart";
+import "../widgets/task_sheet.dart";
+import "../widgets/week_strip.dart";
+
+enum _TaskList { mine, partner, shared }
+
+/// The week with both people's events and the "Dom" calendar, and the three task lists.
+class CalendarScreen extends HookConsumerWidget {
+  const CalendarScreen({required this.onOpenDeadlines, required this.onOpenMedicine, super.key});
+
+  final VoidCallback onOpenDeadlines;
+  final VoidCallback onOpenMedicine;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.calendar;
+    final day = useState(today());
+    final list = useState(_TaskList.mine);
+    final quickAdd = useTextEditingController();
+    final household = ref.watch(householdStateProvider).value;
+    final events = ref.watch(eventsRepositoryProvider);
+    final tasks = ref.watch(tasksRepositoryProvider);
+    final deadlines = ref.watch(activeDeadlinesProvider).value ?? const IListConst<Deadline>([]);
+    final medicines = ref.watch(medicinesProvider).value ?? const IListConst<Medicine>([]);
+    final data = tasks.value ?? const TasksData();
+    final me = household?.me;
+    final partner = household?.partner;
+    final tasksRepository = ref.read(tasksRepositoryProvider.notifier);
+    final eventsRepository = ref.read(eventsRepositoryProvider.notifier);
+
+    UuidValue? ownerOf(_TaskList value) => switch (value) {
+      _TaskList.mine => me?.id,
+      _TaskList.partner => partner?.id,
+      _TaskList.shared => null,
+    };
+
+    void requestSent() {
+      if (partner == null || !context.mounted) return;
+      showUndoSnackbar(context, message: t.tasks.requestSent(name: partner.name));
+    }
+
+    void openEvent(CalendarEvent? event) => unawaited(
+      showAppSheet<void>(
+        context,
+        title: event == null ? t.event.newTitle : t.event.editTitle,
+        builder: (_) => EventSheet(
+          event: event,
+          day: day.value,
+          household: household,
+          onDeleted: (deleted) {
+            if (!context.mounted) return;
+            showUndoSnackbar(
+              context,
+              message: context.t.common.deleted(name: deleted.title),
+              onUndo: () => unawaited(eventsRepository.restore(deleted)),
+            );
+          },
+        ),
+      ),
+    );
+
+    void openTask(Task task) => unawaited(
+      showAppSheet<void>(
+        context,
+        title: t.tasks.sheet.title,
+        builder: (_) => TaskSheet(
+          task: task,
+          household: household,
+          onResult: (task, {required deleted, required requested}) {
+            if (requested) return requestSent();
+            if (!deleted || !context.mounted) return;
+            showUndoSnackbar(
+              context,
+              message: context.t.common.deleted(name: task.title),
+              onUndo: () => unawaited(tasksRepository.restore(task)),
+            );
+          },
+        ),
+      ),
+    );
+
+    void addTask(String text) {
+      if (text.trim().isEmpty) return;
+      quickAdd.clear();
+      unawaited(tasksRepository.add(title: text, ownerId: ownerOf(list.value)));
+    }
+
+    final allEvents = events.value ?? const IListConst<CalendarEvent>([]);
+    final agenda = agendaFor(day.value, allEvents, data.tasks, deadlines: deadlines, medicines: medicines);
+    final requests = [
+      for (final suggestion in data.openSuggestions)
+        if (data.tasks.where((task) => task.id == suggestion.taskId).firstOrNull case final task?
+            when task.ownerId == me?.id && suggestion.requestedBy != me?.id)
+          (suggestion, task),
+    ];
+    final visibleTasks = tasksOnList(data.tasks, ownerOf(list.value));
+
+    return AppScreen(
+      title: t.title,
+      subtitle: t.subtitle(
+        monthYear: formatMonthYear(day.value),
+        week: context.t.common.dates.week(n: isoWeek(day.value)),
+      ),
+      trailing: [AppIconButton(icon: AppIcons.calendarPlus, tooltip: t.addEvent, onPressed: () => openEvent(null))],
+      slivers: [
+        SliverToBoxAdapter(
+          child: WeekStrip(
+            selected: day.value,
+            busyDays: busyDays(allEvents, data.tasks, deadlines: deadlines, medicines: medicines),
+            onSelect: (value) => day.value = value,
+          ),
+        ),
+        const SliverGap(AppSpacing.md),
+        if (events case AsyncError(:final error, :final stackTrace))
+          SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace))
+        else if (agenda.isEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+              child: Text(t.nothingThisDay, style: context.typo.secondary, textAlign: TextAlign.center),
+            ),
+          )
+        else
+          SliverList.list(
+            children: [
+              for (final entry in agenda)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                  child: AgendaRow(
+                    entry: entry,
+                    household: household,
+                    onTap: () => switch (entry) {
+                      AgendaEvent(:final event) => openEvent(event),
+                      AgendaDeadline() => onOpenDeadlines(),
+                      AgendaMedicine() => onOpenMedicine(),
+                      AgendaTask(:final task) => openTask(task),
+                    },
+                  ),
+                ),
+            ],
+          ),
+        const SliverGap(AppSpacing.xl),
+        SliverToBoxAdapter(child: Text(t.tasks.title, style: context.typo.section)),
+        const SliverGap(AppSpacing.sm),
+        for (final (suggestion, task) in requests) ...[
+          SliverToBoxAdapter(
+            child: _RequestCard(
+              suggestion: suggestion,
+              task: task,
+              household: household,
+              onAnswer: (accept) => unawaited(tasksRepository.resolve(suggestion, accept: accept)),
+            ),
+          ),
+          const SliverGap(AppSpacing.sm),
+        ],
+        SliverToBoxAdapter(
+          child: AppSegmentedControl(
+            segments: [
+              (_TaskList.mine, t.tasks.mine),
+              if (partner != null) (_TaskList.partner, t.tasks.partner(name: partner.name)),
+              (_TaskList.shared, t.tasks.shared),
+            ],
+            selected: list.value,
+            onChanged: (value) => list.value = value,
+          ),
+        ),
+        const SliverGap(AppSpacing.sm),
+        SliverToBoxAdapter(
+          child: AppTextField(
+            controller: quickAdd,
+            hint: t.tasks.addHint,
+            textInputAction: TextInputAction.done,
+            onSubmitted: addTask,
+          ),
+        ),
+        const SliverGap(AppSpacing.sm),
+        if (tasks case AsyncError(:final error, :final stackTrace))
+          SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace))
+        else if (visibleTasks.isEmpty)
+          SliverToBoxAdapter(
+            child: EmptyState(message: t.tasks.empty, icon: AppIcons.listChecks),
+          )
+        else
+          SliverToBoxAdapter(
+            child: AppCard(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+              child: Column(
+                children: [
+                  for (final task in visibleTasks)
+                    TaskRow(
+                      key: ValueKey(task.id),
+                      task: task,
+                      household: household,
+                      pending: switch (data.suggestionFor(task)) {
+                        final suggestion? when suggestion.requestedBy == me?.id => suggestion,
+                        _ => null,
+                      },
+                      onChecked: (checked) => unawaited(
+                        checked
+                            ? tasksRepository.complete(task).then((requested) => requested ? requestSent() : null)
+                            : tasksRepository.reopen(task),
+                      ),
+                      onTap: () => openTask(task),
+                      onTake: task.ownerId == null ? () => unawaited(tasksRepository.take(task)) : null,
+                    ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _RequestCard extends StatelessWidget {
+  const _RequestCard({required this.suggestion, required this.task, required this.household, required this.onAnswer});
+
+  final TaskSuggestion suggestion;
+  final Task task;
+  final HouseholdState? household;
+  final ValueChanged<bool> onAnswer;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.calendar.tasks;
+    final c = context.appColors;
+    final name = household?.memberById(suggestion.requestedBy)?.name ?? "";
+    final message = switch (suggestion.kind) {
+      TaskSuggestionKind.complete => t.request.complete(name: name, task: task.title),
+      TaskSuggestionKind.delete => t.request.delete(name: name, task: task.title),
+      TaskSuggestionKind.moveToShared => t.request.moveToShared(name: name, task: task.title),
+    };
+    return AppCard(
+      color: c.warningSoft,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(message, style: context.typo.body.copyWith(color: c.onWarningSoft)),
+          const Gap(AppSpacing.sm),
+          Row(
+            children: [
+              Expanded(
+                child: AppButton(
+                  label: t.reject,
+                  variant: AppButtonVariant.outlined,
+                  size: AppButtonSize.small,
+                  onPressed: () => onAnswer(false),
+                ),
+              ),
+              const Gap(AppSpacing.sm),
+              Expanded(
+                child: AppButton(label: t.accept, size: AppButtonSize.small, onPressed: () => onAnswer(true)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

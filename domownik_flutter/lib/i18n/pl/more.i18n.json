@@ -1,0 +1,21 @@
+{
+  "title": "Więcej",
+  "appearance": "Wygląd",
+  "themeSystem": "Jak system",
+  "themeLight": "Jasny",
+  "themeDark": "Ciemny",
+  "household": "Gospodarstwo",
+  "inviteCode": "Kod zaproszenia",
+  "newInvite": "Nowy kod zaproszenia",
+  "inviteError": "Do kodu potrzebny jest internet.",
+  "waitingForPartner": "Druga osoba jeszcze nie dołączyła.",
+  "signOut": "Wyloguj",
+  "ratio": "Podział wspólnych wydatków",
+  "copy": "Kopiuj",
+  "modules": {
+    "recipes": "Przepisy",
+    "medicine": "Apteczka",
+    "deadlines": "Sejf terminów",
+    "charges": "Stałe opłaty"
+  }
+}

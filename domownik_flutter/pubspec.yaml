@@ -23,6 +23,8 @@ dependencies:
   serverpod_flutter: 4.1.2
   serverpod_auth_idp_flutter: 4.1.2
   serverpod_offline_sync_client: 0.0.13
+  # Transaction and query types used by the repositories (same pin as domownik_client).
+  serverpod_database: 4.1.2
   path: ^1.9.1
   path_provider: ^2.1.5
 
@@ -37,6 +39,8 @@ dependencies:
   # i18n
   slang: ^4.19.3
   slang_flutter: ^4.19.0
+  # Number and date formatting (amounts as „1 234,56 zł”).
+  intl: ^0.20.2
 
   # Models
   freezed_annotation: ^3.1.0
@@ -61,6 +65,14 @@ dependencies:
   motor: ^1.1.0
   flutter_animate: ^4.5.2
   gap: ^3.1.0
+  phosphor_flutter: ^2.1.0
+  # Keeps the screen on in cooking mode (core/screen_awake.dart).
+  wakelock_plus: ^1.8.2
+  flutter_local_notifications: ^23.0.4
+  timezone: ^0.11.2
+  share_plus: ^13.3.1
+  image_picker: ^1.2.4
+  google_mlkit_text_recognition: ^1.0.3
 
 dev_dependencies:
   flutter_test:
@@ -96,6 +108,25 @@ dependency_overrides:
 flutter:
   # Our UI never uses Icons.* (see docs/design); the debug-only Talker screen does.
   uses-material-design: true
+  fonts:
+    - family: Gabarito
+      fonts:
+        - asset: assets/fonts/Gabarito-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Gabarito-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Gabarito-ExtraBold.ttf
+          weight: 800
+    - family: Onest
+      fonts:
+        - asset: assets/fonts/Onest-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Onest-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Onest-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Onest-Bold.ttf
+          weight: 700
 
 flutter_gen:
   output: lib/gen/

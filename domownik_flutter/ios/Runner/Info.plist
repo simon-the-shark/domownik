@@ -4,6 +4,10 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Domownik odczytuje zdjęcie paragonu albo opakowania leku, żeby wypełnić formularz.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Domownik odczytuje zdjęcie paragonu albo opakowania leku z galerii, żeby wypełnić formularz.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>

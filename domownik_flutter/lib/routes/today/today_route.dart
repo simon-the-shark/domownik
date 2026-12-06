@@ -1,0 +1,26 @@
+import "package:flutter/widgets.dart";
+import "package:go_router/go_router.dart";
+
+import "../../features/calendar/calendar.dart";
+import "../../features/today/today.dart";
+import "../app_routes.dart";
+import "../calendar/calendar_route.dart";
+import "../deadlines/deadlines_route.dart";
+import "../expenses/settlement_route.dart";
+import "../medicine/medicine_route.dart";
+import "../recipes/recipes_route.dart";
+import "../shopping/shopping_route.dart";
+
+class TodayRoute extends GoRouteData with $TodayRoute {
+  const TodayRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => TodayScreen(
+    onOpenRecipes: () => const RecipesRoute().go(context),
+    onOpenDeadlines: () => const DeadlinesRoute().go(context),
+    onOpenMedicine: () => const MedicineRoute().go(context),
+    onOpenShopping: () => const ShoppingRoute().go(context),
+    onOpenSettlement: () => const SettlementRoute().go(context),
+    calendarSlot: TodayCalendar(onOpenCalendar: () => const CalendarRoute().go(context)),
+  );
+}

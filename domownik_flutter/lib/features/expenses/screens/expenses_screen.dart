@@ -1,0 +1,278 @@
+import "dart:async";
+
+import "package:clock/clock.dart";
+
+import "package:domownik_client/domownik_client.dart";
+import "package:fast_immutable_collections/fast_immutable_collections.dart";
+import "package:flutter/widgets.dart";
+import "package:flutter_hooks/flutter_hooks.dart";
+import "package:gap/gap.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
+import "package:skeletonizer/skeletonizer.dart";
+
+import "../../../config/household_config.dart";
+import "../../../config/spacing_config.dart";
+import "../../../i18n/strings.g.dart";
+import "../../../models/household_state.dart";
+import "../../../providers/category_ratios_provider.dart";
+import "../../../providers/household_provider.dart";
+import "../../../providers/month_expenses_provider.dart";
+import "../../../theme/app_icons.dart";
+import "../../../theme/theme_context.dart";
+import "../../../utils/category_ratio.dart";
+import "../../../utils/dates.dart";
+import "../../../utils/expense_labels.dart";
+import "../../../utils/expense_split.dart";
+import "../../../utils/money.dart";
+import "../../../utils/month_key.dart";
+import "../../../widgets/app_button.dart";
+import "../../../widgets/app_card.dart";
+import "../../../widgets/app_icon_button.dart";
+import "../../../widgets/app_screen.dart";
+import "../../../widgets/app_sheet.dart";
+import "../../../widgets/empty_state.dart";
+import "../../../widgets/error_view.dart";
+import "../../../widgets/undo_snackbar.dart";
+import "../api/expenses_writer.dart";
+import "../api/recurring_charges_provider.dart";
+import "../utils/due_charges.dart";
+import "../widgets/balance_card.dart";
+import "../widgets/charge_amount_sheet.dart";
+import "../widgets/money_row.dart";
+import "expenses_screen_fixtures.dart";
+
+/// Expenses of a month, newest first, with the balance so far and the recurring charges waiting to be added.
+class ExpensesScreen extends HookConsumerWidget {
+  const ExpensesScreen({
+    required this.onAdd,
+    required this.onOpen,
+    required this.onOpenCharges,
+    required this.onOpenRatios,
+    required this.onOpenSettlement,
+    super.key,
+  });
+
+  final VoidCallback onAdd;
+  final ValueChanged<UuidValue> onOpen;
+  final VoidCallback onOpenCharges;
+  final VoidCallback onOpenRatios;
+
+  /// Gets the month shown ("2026-12").
+  final ValueChanged<String> onOpenSettlement;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t;
+    final month = useState(monthKey(today()));
+    final household = ref.watch(householdStateProvider).value;
+    final expenses = ref.watch(monthExpensesProvider(month.value));
+    final charges = ref.watch(recurringChargesProvider).value ?? const IListConst<RecurringCharge>([]);
+    final exceptions = ref.watch(categoryRatiosProvider).value ?? const IMapConst<ExpenseCategory, int>({});
+    final writer = ref.read(expensesWriterProvider.notifier);
+    final isCurrent = month.value == monthKey(today());
+    final due = isCurrent ? dueCharges(charges, today()) : const <RecurringCharge>[];
+
+    Future<void> book(RecurringCharge charge) async {
+      var amount = charge.amount;
+      if (charge.variable) {
+        final real = await showAppSheet<int>(
+          context,
+          title: t.expenses.due.amountTitle(title: charge.title),
+          builder: (_) => ChargeAmountSheet(initial: charge.amount),
+        );
+        if (real == null) return;
+        amount = real;
+      }
+      final payer = household?.slotOf(charge.payerId);
+      final ratio = charge.split == SplitKind.custom
+          ? charge.customRatioA ?? HouseholdConfig.defaultRatioA
+          : ratioFor(charge.category, exceptions, household?.ratioA ?? HouseholdConfig.defaultRatioA);
+      final shares = splitAmount(amount: amount, split: charge.split, ratioA: ratio, payer: payer);
+      final booked = await writer.bookCharge(
+        charge,
+        Expense(
+          title: charge.title,
+          amount: amount,
+          currency: "PLN",
+          category: charge.category,
+          spentOn: storeDay(chargeDay(charge, monthKey(today()))),
+          payerId: charge.payerId,
+          split: charge.split,
+          shareA: shares.a,
+          shareB: shares.b,
+          createdAt: clock.now().toUtc(),
+        ),
+      );
+      if (!context.mounted) return;
+      showUndoSnackbar(
+        context,
+        message: t.expenses.due.booked(title: charge.title),
+        onUndo: () => unawaited(writer.undoCharge(booked)),
+      );
+    }
+
+    final values = expenses.value;
+    final total = values?.fold(0, (sum, expense) => sum + expense.amount);
+    final monthName = formatMonthYear(monthStart(month.value));
+    return AppScreen(
+      title: t.expenses.title,
+      subtitle: total == null ? monthName : t.expenses.monthTotal(month: monthName, amount: formatMoney(total)),
+      trailing: [
+        AppIconButton(icon: AppIcons.scales, tooltip: t.expenses.ratios.open, onPressed: onOpenRatios),
+        AppIconButton(icon: AppIcons.repeat, tooltip: t.expenses.charges.open, onPressed: onOpenCharges),
+        AppIconButton(icon: AppIcons.plus, tooltip: t.expenses.add, onPressed: onAdd),
+      ],
+      slivers: [
+        SliverToBoxAdapter(
+          child: Row(
+            children: [
+              AppIconButton(
+                icon: AppIcons.caretLeft,
+                tooltip: t.common.dates.previousMonth,
+                onPressed: () => month.value = shiftMonth(month.value, -1),
+              ),
+              Expanded(
+                child: Text(monthName, style: context.typo.section, textAlign: TextAlign.center),
+              ),
+              if (!isCurrent)
+                AppIconButton(
+                  icon: AppIcons.caretRight,
+                  tooltip: t.common.dates.nextMonth,
+                  onPressed: () => month.value = shiftMonth(month.value, 1),
+                )
+              else
+                const SizedBox.square(dimension: AppSizes.tap),
+            ],
+          ),
+        ),
+        const SliverGap(AppSpacing.sm),
+        if (values != null) ...[
+          SliverToBoxAdapter(
+            child: BalanceCard(
+              balanceA: balanceA(values, (id) => household?.slotOf(id)),
+              joint: values.where((expense) => expense.payerId == null).fold(0, (sum, e) => sum + e.amount),
+              household: household,
+              onTap: () => onOpenSettlement(month.value),
+            ),
+          ),
+          const SliverGap(AppSpacing.md),
+        ],
+        if (due.isNotEmpty) ...[
+          SliverToBoxAdapter(
+            child: _DueCharges(charges: due, onBook: (charge) => unawaited(book(charge))),
+          ),
+          const SliverGap(AppSpacing.md),
+        ],
+        ...switch (expenses) {
+          AsyncError(:final error, :final stackTrace) => [
+            SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace)),
+          ],
+          AsyncData(:final value) when value.isEmpty => [
+            SliverToBoxAdapter(
+              child: EmptyState(
+                message: t.expenses.empty,
+                icon: AppIcons.receipt,
+                actionLabel: t.expenses.add,
+                onAction: onAdd,
+              ),
+            ),
+          ],
+          AsyncData(:final value) => _days(context, value, household, onOpen),
+          _ => [
+            Skeletonizer.sliver(
+              child: SliverMainAxisGroup(slivers: _days(context, expensesScreenFixture, household, (_) {})),
+            ),
+          ],
+        },
+      ],
+    );
+  }
+}
+
+List<Widget> _days(
+  BuildContext context,
+  IList<Expense> expenses,
+  HouseholdState? household,
+  ValueChanged<UuidValue> onOpen,
+) {
+  final byDay = <DateTime, List<Expense>>{};
+  for (final expense in expenses) {
+    byDay.putIfAbsent(readDay(expense.spentOn), () => []).add(expense);
+  }
+  return [
+    for (final MapEntry(key: day, value: items) in byDay.entries) ...[
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+          child: Text(
+            formatRelativeDay(day).toUpperCase(),
+            style: context.typo.caption.copyWith(color: context.appColors.inkMuted),
+          ),
+        ),
+      ),
+      SliverToBoxAdapter(
+        child: AppCard(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+          child: Column(
+            children: [
+              for (final expense in items)
+                MoneyRow(
+                  icon: expenseCategoryIcon(expense.category),
+                  title: expense.title,
+                  detail: expenseDetail(expense, household),
+                  amount: formatMoney(expense.amount),
+                  onTap: () => onOpen(expense.id!),
+                ),
+            ],
+          ),
+        ),
+      ),
+      const SliverGap(AppSpacing.md),
+    ],
+  ];
+}
+
+class _DueCharges extends StatelessWidget {
+  const _DueCharges({required this.charges, required this.onBook});
+
+  final List<RecurringCharge> charges;
+  final ValueChanged<RecurringCharge> onBook;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.expenses.due;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(t.title, style: context.typo.section),
+          const Gap(AppSpacing.sm),
+          for (final charge in charges)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(charge.title, style: context.typo.bodyStrong),
+                        Text(charge.variable ? t.variable : formatMoney(charge.amount), style: context.typo.secondary),
+                      ],
+                    ),
+                  ),
+                  AppButton(
+                    label: t.add,
+                    icon: AppIcons.plus,
+                    size: AppButtonSize.small,
+                    variant: AppButtonVariant.soft,
+                    onPressed: () => onBook(charge),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

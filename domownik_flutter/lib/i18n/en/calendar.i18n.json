@@ -1,0 +1,93 @@
+{
+  "title": "Calendar & tasks",
+  "subtitle": "{monthYear} · {week}",
+  "previousWeek": "Previous week",
+  "nextWeek": "Next week",
+  "addEvent": "Add event",
+  "nothingThisDay": "Nothing on this day.",
+  "allDay": "all day",
+  "until": "until {time}",
+  "home": "Home",
+  "calendarOf": "{name}'s calendar",
+  "taskBadge": "task",
+  "event": {
+    "newTitle": "New event",
+    "editTitle": "Event",
+    "titleLabel": "What",
+    "titleHint": "e.g. Furniture delivery",
+    "dayLabel": "Day",
+    "allDayLabel": "All day",
+    "startLabel": "From",
+    "endLabel": "To",
+    "placeLabel": "Where",
+    "notesLabel": "Note",
+    "whoLabel": "Whose",
+    "endBeforeStart": "The end must be after the start"
+  },
+  "tasks": {
+    "title": "Tasks",
+    "mine": "Mine",
+    "partner": "{name}",
+    "shared": "Shared",
+    "addHint": "Add a task",
+    "empty": "Empty. Add something above.",
+    "take": "I'll do it",
+    "due": "by {day}",
+    "overdue": "overdue: {day}",
+    "repeat": {
+      "none": "Doesn't repeat",
+      "daily": "daily",
+      "weekly": "weekly",
+      "weeklyOn": "weekly, {weekday}",
+      "monthly": "monthly"
+    },
+    "pending": {
+      "complete": "Waiting for {name} to check it off",
+      "delete": "Waiting for {name} to delete it",
+      "moveToShared": "Waiting for {name} to move it to shared"
+    },
+    "request": {
+      "complete": "{name} asks to check off: {task}",
+      "delete": "{name} asks to delete: {task}",
+      "moveToShared": "{name} asks to move to shared: {task}"
+    },
+    "accept": "Accept",
+    "reject": "Reject",
+    "requestSent": "Request sent to {name}",
+    "done": "Done",
+    "doneBy": "done by {name}",
+    "sheet": {
+      "title": "Task",
+      "titleLabel": "What",
+      "notesLabel": "Note",
+      "dueLabel": "Due",
+      "repeatLabel": "Repeat",
+      "listLabel": "List",
+      "moveToShared": "Move to shared",
+      "reopen": "Reopen"
+    },
+    "dueToday": "today",
+    "dueTomorrow": "tomorrow",
+    "dueWeekday": "by {weekday}",
+    "weekdaysUntil": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ]
+  },
+  "today": {
+    "title": "On the calendar",
+    "week": "Week",
+    "tasksTitle": "Today's tasks",
+    "tasksCount": "{done} of {all}"
+  },
+  "medicine": {
+    "purchase": "{name}: purchase",
+    "prescriptionEnds": "{name}: prescription ends",
+    "detail": "Medicine cabinet · Home"
+  }
+}

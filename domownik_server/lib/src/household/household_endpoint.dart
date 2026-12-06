@@ -1,0 +1,70 @@
+import "dart:math";
+
+import "package:serverpod/serverpod.dart";
+import "package:serverpod_auth_idp_server/core.dart";
+import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart";
+
+import "../generated/protocol.dart";
+
+/// Household membership: the shared offline-sync space and invitations for the second person.
+/// The data itself (Household, Member, everything else) is written by the clients into that space and synced.
+class HouseholdEndpoint extends Endpoint {
+  @override
+  bool get requireLogin => true;
+
+  static const _codeLength = 6;
+  static const _codeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  static const _inviteValidity = Duration(days: 7);
+
+  /// Creates the shared space of a new household for the signed-in user and returns its id.
+  Future<UuidValue> createSpace(Session session) {
+    final user = session.authenticated!.authUserId;
+    return session.offlineSync.spaces.createFor(user);
+  }
+
+  /// Creates an invitation code for [spaceUuid]. Only a member of the space can invite.
+  Future<String> createInvite(Session session, UuidValue spaceUuid) async {
+    final user = session.authenticated!.authUserId;
+    final role = await session.offlineSync.spaces.roleOf(user: user, space: spaceUuid);
+    if (role != OfflineSyncSpaceRole.readWrite) throw HouseholdException(reason: HouseholdError.notAMember);
+
+    final random = Random.secure();
+    final code = List.generate(_codeLength, (_) => _codeAlphabet[random.nextInt(_codeAlphabet.length)]).join();
+    await HouseholdInvite.db.insertRow(
+      session,
+      HouseholdInvite(
+        code: code,
+        spaceUuid: spaceUuid,
+        createdBy: user,
+        expiresAt: DateTime.now().toUtc().add(_inviteValidity),
+      ),
+    );
+    return code;
+  }
+
+  /// Joins the household of [code] with read-write access and returns its space id.
+  Future<UuidValue> joinWithCode(Session session, String code) {
+    final user = session.authenticated!.authUserId;
+    return session.db.transaction((transaction) async {
+      final invite = await HouseholdInvite.db.findFirstRow(
+        session,
+        where: (t) => t.code.equals(code.trim().toUpperCase()),
+        transaction: transaction,
+      );
+      if (invite == null) throw HouseholdException(reason: HouseholdError.invalidCode);
+      if (invite.usedBy != null && invite.usedBy != user) throw HouseholdException(reason: HouseholdError.codeUsed);
+      if (invite.expiresAt.isBefore(DateTime.now().toUtc())) {
+        throw HouseholdException(reason: HouseholdError.codeExpired);
+      }
+
+      await session.offlineSync.spaces.grant(
+        space: invite.spaceUuid,
+        user: user,
+        role: OfflineSyncSpaceRole.readWrite,
+        transaction: transaction,
+      );
+      await HouseholdInvite.db.updateRow(session, invite.copyWith(usedBy: user), transaction: transaction);
+      return invite.spaceUuid;
+    });
+  }
+}

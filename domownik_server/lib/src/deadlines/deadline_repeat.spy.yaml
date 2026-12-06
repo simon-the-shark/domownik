@@ -1,0 +1,6 @@
+enum: DeadlineRepeat
+serialized: byName
+values:
+  - once
+  - yearly
+  - everyTwoYears

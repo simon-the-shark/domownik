@@ -1,0 +1,80 @@
+{
+  "title": "Recipes",
+  "searchHint": "Search by name, ingredient or tag",
+  "favorites": "Favourites",
+  "add": "Add recipe",
+  "empty": "No recipes yet. Add the first one and send its ingredients to the list in one tap.",
+  "noResults": "Nothing matches your search.",
+  "minutes": "{n} min",
+  "servings(param=n)": {
+    "one": "{n} serving",
+    "other": "{n} servings"
+  },
+  "cooked(param=n)": {
+    "one": "cooked once",
+    "other": "cooked {n} times"
+  },
+  "lastCooked(param=n)": {
+    "zero": "last today",
+    "one": "last yesterday",
+    "other": "last {n} days ago"
+  },
+  "neverCooked": "not cooked yet",
+  "ingredients": "Ingredients",
+  "steps": "Steps",
+  "notes": "Note",
+  "ratings": "Ratings",
+  "rating": "{name} {rating}/5",
+  "onList": "on the list",
+  "missing": "missing",
+  "markMissingHint": "Tap an ingredient you don't have at home.",
+  "addMissing(param=n)": {
+    "one": "Add {n} missing item to the list",
+    "other": "Add {n} missing items to the list"
+  },
+  "addedToList(param=n)": {
+    "one": "Added {n} ingredient to the list",
+    "other": "Added {n} ingredients to the list"
+  },
+  "cook": "Cook",
+  "favorite": "Add to favourites",
+  "unfavorite": "Remove from favourites",
+  "lessServings": "Fewer servings",
+  "moreServings": "More servings",
+  "notFound": "This recipe no longer exists.",
+  "edit": {
+    "newTitle": "New recipe",
+    "editTitle": "Edit recipe",
+    "titleLabel": "Name",
+    "titleHint": "e.g. Sour rye soup",
+    "servingsLabel": "Servings",
+    "minutesLabel": "Time (min)",
+    "sourceLabel": "Source",
+    "sourceHint": "e.g. from mum, a website",
+    "sourceUrlLabel": "Link",
+    "tagsLabel": "Tags",
+    "tagsHint": "dinner, quick, Thermomix",
+    "ingredientsLabel": "Ingredients, one per line",
+    "ingredientsHint": "300 g white sausage\n2 onions\nSauce:\n1 tbsp honey",
+    "stepsLabel": "Steps, one per line",
+    "stepsHint": "Fry the onion in butter.\nAdd water and simmer for 20 minutes.",
+    "notesLabel": "Note",
+    "notesHint": "e.g. use less salt",
+    "deleteRecipe": "Delete recipe"
+  },
+  "cooking": {
+    "stepOf": "Step {current} of {total}",
+    "next": "Next",
+    "previous": "Back",
+    "startTimer": "Start timer",
+    "stopTimer": "Stop",
+    "timerDone": "Time's up",
+    "finish": "Done, rate the dish",
+    "rateTitle": "How was it?",
+    "rateStar(param=n)": {
+      "one": "{n} star",
+      "other": "{n} stars"
+    },
+    "saveCooked": "Save that we cooked it"
+  }
+}

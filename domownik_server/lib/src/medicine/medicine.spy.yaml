@@ -1,0 +1,27 @@
+### A medicine or a diabetes supply (insulin, sensors, strips…). Dosage is never suggested.
+class: Medicine
+table: medicine
+database: sync
+fields:
+  name: String
+  kind: MedicineKind
+  substance: String?
+  strength: String?
+  expiresOn: DateTime?
+  quantity: String?
+  location: String?
+  memberId: UuidValue?
+  notes: String?
+  ### Diabetes supplies: end of the prescription / order.
+  prescriptionExpiresOn: DateTime?
+  ### Diabetes supplies: when the current purchase runs out (last purchase + coverage).
+  nextPurchaseOn: DateTime?
+  ### Diabetes supplies: the order allows the next purchase only from this day.
+  earliestPurchaseOn: DateTime?
+  ### Diabetes supplies: units in stock (sensors, pens, boxes), lowered by "zużyte".
+  stock: int?
+  ### Diabetes supplies: how many days one unit lasts (a sensor: 14).
+  wearDays: int?
+  ### Diabetes supplies: when the unit in use was put on.
+  inUseSince: DateTime?
+  createdAt: DateTime

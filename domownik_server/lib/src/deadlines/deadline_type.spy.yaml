@@ -1,0 +1,15 @@
+enum: DeadlineType
+serialized: byName
+values:
+  - carInsurance
+  - carInspection
+  - idCard
+  - passport
+  - drivingLicence
+  - warranty
+  - lease
+  - internetPhone
+  - medicalCheck
+  - subscription
+  - invoice
+  - other

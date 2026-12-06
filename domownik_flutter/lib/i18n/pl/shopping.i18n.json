@@ -1,0 +1,69 @@
+{
+  "title": "Lista zakupów",
+  "summary": "{toBuy} do kupienia · {checked} odhaczone",
+  "quickAddHint": "Dodaj produkt, np. 2 l mleka",
+  "quickAddLabel": "Dodaj produkt",
+  "storeOrderHint": "Kolejność działów jak na Waszej trasie",
+  "noStore": "Dodaj sklep",
+  "noStoreHint": "Ustaw kolejność działów jak na Waszej trasie",
+  "checkedSection": "Odhaczone",
+  "checkedBy": "odhaczył(a) {name}",
+  "addReceipt": "Dodaj paragon",
+  "clearChecked": "Wyczyść odhaczone",
+  "cleared(param=n)": {
+    "one": "Usunięto {n} produkt",
+    "few": "Usunięto {n} produkty",
+    "many": "Usunięto {n} produktów",
+    "other": "Usunięto {n} produktu"
+  },
+  "empty": "Lista jest pusta. Dopisz coś powyżej albo dodaj składniki z przepisu.",
+  "recipes(param=n)": {
+    "one": "{n} przepis",
+    "few": "{n} przepisy",
+    "many": "{n} przepisów",
+    "other": "{n} przepisu"
+  },
+  "itemCount(param=n)": {
+    "one": "{n} pozycja",
+    "few": "{n} pozycje",
+    "many": "{n} pozycji",
+    "other": "{n} pozycji"
+  },
+  "sources": {
+    "manual": "ręcznie",
+    "recipe": "przepis",
+    "cookidoo": "Cookidoo",
+    "medicine": "apteczka"
+  },
+  "sections": {
+    "vegetables": "Warzywa i owoce",
+    "bakery": "Pieczywo",
+    "dairy": "Nabiał",
+    "meat": "Mięso i ryby",
+    "dry": "Produkty suche",
+    "frozen": "Mrożonki",
+    "drinks": "Napoje",
+    "sweets": "Słodycze i przekąski",
+    "household": "Chemia",
+    "cosmetics": "Kosmetyki",
+    "pharmacy": "Apteka",
+    "other": "Inne"
+  },
+  "stores": {
+    "title": "Sklepy",
+    "newStore": "Nowy sklep",
+    "nameLabel": "Nazwa sklepu",
+    "nameHint": "np. Biedronka, Kromera",
+    "orderTitle": "Kolejność działów",
+    "orderHint": "Przeciągnij działy w kolejności, w jakiej je mijacie.",
+    "deleteStore": "Usuń sklep"
+  },
+  "item": {
+    "title": "Produkt",
+    "nameLabel": "Nazwa",
+    "quantityLabel": "Ilość",
+    "unitLabel": "Jednostka",
+    "sectionLabel": "Dział",
+    "addedBy": "Dodał(a) {name}"
+  }
+}

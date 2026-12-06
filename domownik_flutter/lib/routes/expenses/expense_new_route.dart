@@ -1,0 +1,26 @@
+import "package:flutter/widgets.dart";
+import "package:go_router/go_router.dart";
+
+import "../../features/expenses/expenses.dart";
+import "../app_routes.dart";
+import "expenses_route.dart";
+
+/// Full screen above the tabs (the camera button and "dodaj paragon" open it).
+class ExpenseNewRoute extends GoRouteData with $ExpenseNewRoute {
+  const ExpenseNewRoute({this.store, this.scan = false});
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey = rootNavigatorKey;
+
+  final String? store; // query param ?store=
+
+  /// Start with the receipt photo (the camera button): ?scan=true.
+  final bool scan;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => ExpenseEditScreen(
+    id: null,
+    store: store,
+    scanOnOpen: scan,
+    onDone: () => context.canPop() ? context.pop() : const ExpensesRoute().go(context),
+  );
+}

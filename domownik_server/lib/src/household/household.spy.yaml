@@ -1,7 +1,11 @@
-### A household shared by its members. Every other synced record belongs to one.
+### A household shared by its members. Every other synced record belongs to its shared space.
 class: Household
 table: household
 database: sync
 fields:
   name: String
   createdAt: DateTime
+  ### The shared offline-sync space of the household (created on the server, see HouseholdEndpoint).
+  spaceUuid: UuidValue?
+  ### Person A's share of shared expenses in basis points (6000 = 60/40).
+  ratioA: int, default=5000

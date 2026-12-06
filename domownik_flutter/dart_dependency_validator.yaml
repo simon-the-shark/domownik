@@ -11,8 +11,9 @@ exclude:
 ignore:
   # Required by every Flutter app, even when only material_ui is imported.
   - flutter
-  # Asset-only packages (fonts, icons).
+  # Asset-only packages (fonts, icons). phosphor_flutter: only its fonts are used, see theme/app_icons.dart.
   - cupertino_icons
+  - phosphor_flutter
   # Used only as executables, builders or analyzer plugins, which the
   # validator would otherwise report as unused.
   - build_runner
@@ -36,8 +37,6 @@ ignore:
   - flutter_native_splash
   - solvro_config
   - total_lints
-  # Imported only by slang's generated lib/i18n/*.g.dart; version comes with slang.
-  - intl
   # Dev dependency that only caps the version for reactive_forms_generator (AGENTS.md → Toolchain notes).
   - analyzer
   # Approved stack, installed up front for the features to come. Remove a package from this list once lib/ or

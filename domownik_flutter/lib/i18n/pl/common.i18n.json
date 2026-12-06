@@ -1,4 +1,142 @@
 {
   "appName": "Domownik",
-  "notFound": "Nie ma takiej strony"
+  "notFound": "Nie ma takiej strony",
+  "undo": "Cofnij",
+  "close": "Zamknij",
+  "save": "Zapisz",
+  "cancel": "Anuluj",
+  "add": "Dodaj",
+  "delete": "Usuń",
+  "edit": "Edytuj",
+  "deleted": "Usunięto „{name}”",
+  "tabs": {
+    "today": "Dziś",
+    "shopping": "Zakupy",
+    "calendar": "Kalendarz",
+    "expenses": "Wydatki",
+    "more": "Więcej"
+  },
+  "camera": "Aparat",
+  "back": "Wstecz",
+  "validation": {
+    "required": "Uzupełnij to pole",
+    "email": "To nie wygląda na adres e-mail",
+    "number": "Wpisz liczbę",
+    "time": "Wpisz godzinę, np. 18:30",
+    "amount": "Wpisz kwotę, np. 12,50",
+    "dayOfMonth": "Wpisz dzień od 1 do 31"
+  },
+  "loadError": "Nie udało się wczytać danych.",
+  "dates": {
+    "months": [
+      "styczeń",
+      "luty",
+      "marzec",
+      "kwiecień",
+      "maj",
+      "czerwiec",
+      "lipiec",
+      "sierpień",
+      "wrzesień",
+      "październik",
+      "listopad",
+      "grudzień"
+    ],
+    "monthsOf": [
+      "stycznia",
+      "lutego",
+      "marca",
+      "kwietnia",
+      "maja",
+      "czerwca",
+      "lipca",
+      "sierpnia",
+      "września",
+      "października",
+      "listopada",
+      "grudnia"
+    ],
+    "weekdaysShort": [
+      "pon",
+      "wt",
+      "śr",
+      "czw",
+      "pt",
+      "sob",
+      "nd"
+    ],
+    "weekdaysLong": [
+      "poniedziałek",
+      "wtorek",
+      "środa",
+      "czwartek",
+      "piątek",
+      "sobota",
+      "niedziela"
+    ],
+    "monthYear": "{month} {year}",
+    "dayMonth": "{day} {month}",
+    "dayMonthYear": "{day} {month} {year}",
+    "week": "tydzień {n}",
+    "today": "dziś",
+    "tomorrow": "jutro",
+    "yesterday": "wczoraj",
+    "pickDate": "Wybierz datę",
+    "previousMonth": "Poprzedni miesiąc",
+    "nextMonth": "Następny miesiąc",
+    "noDate": "Bez daty",
+    "clear": "Wyczyść",
+    "onWeekday": [
+      "w poniedziałek",
+      "we wtorek",
+      "w środę",
+      "w czwartek",
+      "w piątek",
+      "w sobotę",
+      "w niedzielę"
+    ]
+  },
+  "deadlineTypes": {
+    "carInsurance": "OC i AC",
+    "carInspection": "Przegląd auta",
+    "idCard": "Dowód osobisty",
+    "passport": "Paszport",
+    "drivingLicence": "Prawo jazdy",
+    "warranty": "Gwarancja",
+    "lease": "Umowa najmu",
+    "internetPhone": "Internet i telefon",
+    "medicalCheck": "Badania",
+    "subscription": "Abonament",
+    "invoice": "Faktura",
+    "other": "Inne"
+  },
+  "inDays(param=n)": {
+    "zero": "dziś",
+    "one": "jutro",
+    "few": "za {n} dni",
+    "many": "za {n} dni",
+    "other": "za {n} dnia"
+  },
+  "daysAgo(param=n)": {
+    "one": "{n} dzień temu",
+    "few": "{n} dni temu",
+    "many": "{n} dni temu",
+    "other": "{n} dnia temu"
+  },
+  "shared": "wspólne",
+  "money": "{amount} zł",
+  "expenseCategories": {
+    "groceries": "Spożywcze",
+    "home": "Dom",
+    "bills": "Rachunki",
+    "transport": "Transport",
+    "health": "Zdrowie",
+    "cosmetics": "Drogeria",
+    "eatingOut": "Na mieście",
+    "entertainment": "Rozrywka",
+    "clothes": "Ubrania",
+    "gifts": "Prezenty",
+    "travel": "Podróże",
+    "other": "Inne"
+  }
 }

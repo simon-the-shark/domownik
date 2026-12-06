@@ -1,0 +1,48 @@
+{
+  "title": "Onboarding",
+  "step": "Krok {current} z {count}",
+  "next": "Dalej",
+  "done": "Gotowe",
+  "myNameLabel": "Jak masz na imię?",
+  "myNameHint": "Szymon",
+  "error": "Nie udało się. Do tego kroku potrzebny jest internet, spróbuj jeszcze raz.",
+  "household": {
+    "title": "Wasz wspólny dom w jednej apce",
+    "subtitle": "Przepisy, zakupy, apteczka, terminy i rozliczenia. Działa też bez zasięgu.",
+    "nameLabel": "Jak nazwiecie gospodarstwo?",
+    "nameHint": "Dom na Krzykach",
+    "create": "Załóż gospodarstwo",
+    "haveCode": "Mam kod zaproszenia"
+  },
+  "join": {
+    "title": "Dołącz do gospodarstwa",
+    "subtitle": "Wpisz kod, który dostałeś od drugiej osoby.",
+    "codeLabel": "Kod zaproszenia",
+    "codeHint": "K7Q2PX",
+    "join": "Dołącz",
+    "back": "Załóż nowe gospodarstwo"
+  },
+  "invite": {
+    "title": "Zaproś drugą osobę",
+    "subtitle": "Wyślij jej ten kod. Po zalogowaniu wybierze „Mam kod zaproszenia”.",
+    "codeLabel": "Kod zaproszenia",
+    "copy": "Kopiuj kod",
+    "retry": "Spróbuj jeszcze raz",
+    "validity": "Kod działa przez 7 dni. Nowy wygenerujesz w ustawieniach."
+  },
+  "calendars": {
+    "title": "Kalendarze",
+    "subtitle": "Wasze kalendarze Google i wspólny kalendarz „Dom”.",
+    "later": "Połączenie z Google podłączysz w ustawieniach. Do tego czasu wydarzenia i terminy zapisują się w Domowniku."
+  },
+  "cookidoo": {
+    "title": "Cookidoo",
+    "subtitle": "Składniki z Cookidoo same trafią na listę zakupów.",
+    "later": "Konto Cookidoo podasz w ustawieniach, jedno na gospodarstwo. Lista zakupów działa bez niego."
+  },
+  "ratio": {
+    "title": "Jak dzielicie wspólne wydatki?",
+    "subtitle": "Pierwsza liczba to Twój udział. Zmienisz to później od wybranego miesiąca.",
+    "hint": "Wyjątki dla kategorii i pojedynczych wydatków ustawisz przy wydatkach."
+  }
+}

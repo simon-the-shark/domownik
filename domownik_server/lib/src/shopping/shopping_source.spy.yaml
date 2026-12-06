@@ -1,0 +1,7 @@
+enum: ShoppingSource
+serialized: byName
+values:
+  - manual
+  - recipe
+  - cookidoo
+  - medicine

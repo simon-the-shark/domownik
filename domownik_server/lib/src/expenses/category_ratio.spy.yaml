@@ -1,0 +1,9 @@
+### Exception to the household ratio for one category (rent 50/50, food 60/40). The newest row wins.
+class: CategoryRatio
+table: category_ratio
+database: sync
+fields:
+  category: ExpenseCategory
+  ### Person A's share in basis points.
+  ratioA: int
+  createdAt: DateTime

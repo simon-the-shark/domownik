@@ -1,0 +1,16 @@
+### A position on the one shared shopping list.
+class: ShoppingItem
+table: shopping_item
+database: sync
+fields:
+  name: String
+  quantity: double?
+  unit: String?
+  section: ShopSection
+  source: ShoppingSource
+  ### Recipe title, "Cookidoo" recipe or medicine name the item came from.
+  sourceLabel: String?
+  addedBy: UuidValue?
+  checkedBy: UuidValue?
+  checkedAt: DateTime?
+  createdAt: DateTime

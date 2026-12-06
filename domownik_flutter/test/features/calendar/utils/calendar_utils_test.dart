@@ -1,0 +1,101 @@
+import "package:clock/clock.dart";
+import "package:domownik/features/calendar/models/agenda_entry.dart";
+import "package:domownik/features/calendar/utils/agenda.dart";
+import "package:domownik/features/calendar/utils/next_due.dart";
+import "package:domownik/features/calendar/utils/task_labels.dart";
+import "package:domownik/features/calendar/utils/task_lists.dart";
+import "package:domownik/features/calendar/widgets/today_calendar.dart";
+import "package:domownik_client/domownik_client.dart";
+import "package:flutter_test/flutter_test.dart";
+
+final _created = DateTime.utc(2026, 12);
+
+Task _task(String title, {DateTime? due, DateTime? doneAt, UuidValue? owner, TaskRepeat repeat = TaskRepeat.none}) =>
+    Task(title: title, dueOn: due, doneAt: doneAt, ownerId: owner, repeat: repeat, createdAt: _created);
+
+CalendarEvent _event(String title, DateTime startsAt, {DateTime? endsAt, bool allDay = false}) =>
+    CalendarEvent(title: title, startsAt: startsAt, endsAt: endsAt, allDay: allDay, createdAt: _created);
+
+void main() {
+  test("agenda: all-day first, then by time, then tasks due that day", () {
+    final day = DateTime(2026, 12, 5);
+    final agenda = agendaFor(
+      day,
+      [
+        _event("Kolacja", DateTime(2026, 12, 5, 18, 30).toUtc()),
+        _event("Basen", DateTime(2026, 12, 5, 7, 30).toUtc()),
+        _event("Wyjazd", DateTime.utc(2026, 12, 4), endsAt: DateTime.utc(2026, 12, 6), allDay: true),
+        _event("Jutro", DateTime(2026, 12, 6, 10).toUtc()),
+      ],
+      [_task("Wynieść szkło", due: DateTime.utc(2026, 12, 5)), _task("Bez terminu")],
+      medicines: [
+        Medicine(
+          name: "Sensory",
+          kind: MedicineKind.diabetes,
+          nextPurchaseOn: DateTime.utc(2026, 12, 5),
+          prescriptionExpiresOn: DateTime.utc(2027),
+          createdAt: _created,
+        ),
+      ],
+    );
+    expect(
+      agenda.map(
+        (entry) => switch (entry) {
+          AgendaEvent(:final event) => event.title,
+          AgendaDeadline(:final deadline) => deadline.title,
+          AgendaMedicine(:final medicine, :final prescription) => "${medicine.name} $prescription",
+          AgendaTask(:final task) => task.title,
+        },
+      ),
+      ["Sensory false", "Wyjazd", "Basen", "Kolacja", "Wynieść szkło"],
+    );
+    expect(
+      busyDays([_event("Wyjazd", DateTime.utc(2026, 12, 4), endsAt: DateTime.utc(2026, 12, 6), allDay: true)], []),
+      {DateTime(2026, 12, 4), DateTime(2026, 12, 5), DateTime(2026, 12, 6)},
+    );
+  });
+
+  test("next due dates", () {
+    final due = DateTime.utc(2026, 1, 31);
+    expect(nextDue(due, TaskRepeat.none), isNull);
+    expect(nextDue(due, TaskRepeat.daily), DateTime.utc(2026, 2));
+    expect(nextDue(due, TaskRepeat.weekly), DateTime.utc(2026, 2, 7));
+    expect(nextDue(due, TaskRepeat.monthly), DateTime.utc(2026, 2, 28));
+    expect(nextDue(null, TaskRepeat.weekly), isNull);
+  });
+
+  test("lists: open by due date, done only for a day", () {
+    withClock(Clock.fixed(DateTime.utc(2026, 12, 5, 12)), () {
+      final list = tasksOnList([
+        _task("bez terminu"),
+        _task("później", due: DateTime.utc(2026, 12, 10)),
+        _task("wcześniej", due: DateTime.utc(2026, 12, 6)),
+        _task("zrobione wczoraj", doneAt: DateTime.utc(2026, 12, 4, 18)),
+        _task("zrobione dawno", doneAt: DateTime.utc(2026, 12)),
+      ], null);
+      expect(list.map((task) => task.title), ["wcześniej", "później", "bez terminu", "zrobione wczoraj"]);
+    });
+  });
+
+  test("labels", () {
+    withClock(Clock.fixed(DateTime(2026, 12, 5, 12)), () {
+      expect(dueLabel(_task("x", due: DateTime.utc(2026, 12, 6))), "na jutro");
+      expect(dueLabel(_task("x", due: DateTime.utc(2026, 12, 11))), "do piątku");
+      expect(dueLabel(_task("x", due: DateTime.utc(2026, 12, 24))), "do 24 grudnia");
+      expect(dueLabel(_task("x", due: DateTime.utc(2026, 12))), "po terminie: 1 grudnia");
+      expect(repeatLabel(TaskRepeat.weekly, DateTime.utc(2026, 12, 3)), "co tydzień, w czwartek");
+    });
+  });
+
+  test("today's tasks: open and due by today, then done today", () {
+    final day = DateTime(2026, 12, 5);
+    final tasks = todayTasks([
+      _task("Jutro", due: DateTime.utc(2026, 12, 6)),
+      _task("Zaległe", due: DateTime.utc(2026, 12, 3)),
+      _task("Bez daty"),
+      _task("Zrobione dziś", due: DateTime.utc(2026, 12, 5), doneAt: DateTime(2026, 12, 5, 8).toUtc()),
+      _task("Zrobione wczoraj", doneAt: DateTime(2026, 12, 4, 8).toUtc()),
+    ], day);
+    expect(tasks.map((task) => task.title), ["Zaległe", "Zrobione dziś"]);
+  });
+}

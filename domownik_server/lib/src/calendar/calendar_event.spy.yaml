@@ -1,0 +1,15 @@
+### An event in the household calendar ("Dom"); memberId null means both of you.
+class: CalendarEvent
+table: calendar_event
+database: sync
+fields:
+  title: String
+  startsAt: DateTime
+  endsAt: DateTime?
+  allDay: bool
+  place: String?
+  notes: String?
+  memberId: UuidValue?
+  ### Set once the event is mirrored to Google Calendar.
+  googleEventId: String?
+  createdAt: DateTime

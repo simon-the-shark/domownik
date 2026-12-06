@@ -1,0 +1,80 @@
+import "package:clock/clock.dart";
+import "package:domownik/features/medicine/api/medicine_repository.dart";
+import "package:domownik_client/domownik_client.dart";
+import "package:flutter_test/flutter_test.dart";
+
+import "../../../testing/fake_household.dart";
+
+void main() {
+  test("a purchase sets the next one; undo and delete with restore keep the history straight", () async {
+    final fake = await FakeHousehold.create();
+    final container = fake.container();
+    final repository = container.read(medicineRepositoryProvider.notifier);
+    container.listen(medicineRepositoryProvider, (_, _) {});
+
+    await repository.save(Medicine(name: "Sensory", kind: MedicineKind.diabetes, createdAt: clock.now().toUtc()));
+    final sensors = (await Medicine.db.find(fake.session)).single;
+
+    final recorded = await repository.recordPurchase(
+      sensors,
+      purchasedOn: DateTime(2026, 12, 5),
+      coverageDays: 90,
+      quantity: "3 sztuki",
+    );
+    var row = (await Medicine.db.find(fake.session)).single;
+    expect(row.nextPurchaseOn, DateTime.utc(2027, 3, 5));
+    expect(row.quantity, "3 sztuki");
+    expect(recorded.purchase.coverageDays, 90);
+
+    await repository.undoPurchase(recorded);
+    row = (await Medicine.db.find(fake.session)).single;
+    expect(row.nextPurchaseOn, isNull);
+    expect(await MedicinePurchase.db.count(fake.session), 0);
+
+    await repository.recordPurchase(row, purchasedOn: DateTime(2026, 12, 5), coverageDays: 30);
+    row = (await Medicine.db.find(fake.session)).single;
+    final history = await repository.delete(row);
+    expect(history.purchases, hasLength(1));
+    expect(await Medicine.db.count(fake.session), 0);
+
+    await repository.restore(row, history);
+    expect(await Medicine.db.count(fake.session), 1);
+    expect(await MedicinePurchase.db.count(fake.session), 1);
+  });
+
+  test("purchased pieces go to the stock, opening one takes it out and starts the wear time", () async {
+    final fake = await FakeHousehold.create();
+    final container = fake.container();
+    final repository = container.read(medicineRepositoryProvider.notifier);
+    container.listen(medicineRepositoryProvider, (_, _) {});
+
+    await repository.save(
+      Medicine(name: "Sensory", kind: MedicineKind.diabetes, stock: 1, wearDays: 14, createdAt: clock.now().toUtc()),
+    );
+    var row = (await Medicine.db.find(fake.session)).single;
+    await repository.recordPurchase(row, purchasedOn: DateTime(2026, 12, 5), coverageDays: 90, units: 6);
+    row = (await Medicine.db.find(fake.session)).single;
+    expect(row.stock, 7);
+    expect((await MedicinePurchase.db.find(fake.session)).single.units, 6);
+
+    final used = await repository.recordUsage(row, day: DateTime(2026, 12, 6));
+    row = (await Medicine.db.find(fake.session)).single;
+    expect(row.stock, 6);
+    expect(row.inUseSince, DateTime.utc(2026, 12, 6));
+    expect(used.usage.usedOn, DateTime.utc(2026, 12, 6));
+
+    await repository.undoUsage(used);
+    row = (await Medicine.db.find(fake.session)).single;
+    expect(row.stock, 7);
+    expect(row.inUseSince, isNull);
+    expect(await MedicineUsage.db.count(fake.session), 0);
+
+    await repository.recordUsage(row, day: DateTime(2026, 12, 6));
+    row = (await Medicine.db.find(fake.session)).single;
+    final history = await repository.delete(row);
+    expect(history.usages, hasLength(1));
+    expect(await MedicineUsage.db.count(fake.session), 0);
+    await repository.restore(row, history);
+    expect(await MedicineUsage.db.count(fake.session), 1);
+  });
+}

@@ -1,0 +1,63 @@
+{
+  "title": "Settlement",
+  "subtitle": "{month} · ratio {ratio}",
+  "transfer": "Transfer: {from} → {to}",
+  "settled": "You are settled",
+  "closed": "Closed {day}",
+  "transferred": "Transferred {day}",
+  "notTransferred": "Not transferred yet",
+  "changedAfterClosing": "Expenses changed after closing. Today the balance would be {amount}: even it out next month.",
+  "review(param=n)": {
+    "one": "To review: {n} possible duplicate",
+    "other": "To review: {n} possible duplicates"
+  },
+  "steps": {
+    "title": "Step by step",
+    "paid": "Paid, shared",
+    "share": "Share {ratio}",
+    "shareMixed": "Share",
+    "difference": "Difference",
+    "forOther": "For the other person",
+    "balance": "Balance",
+    "hint": "Shared total {amount}. Tap a number to see the expenses behind it."
+  },
+  "categories": {
+    "title": "Shared by category",
+    "mixed": "mixed",
+    "joint": "Joint account, outside the balance"
+  },
+  "empty": "No shared expenses to settle this month.",
+  "close": "Close the month",
+  "closedMessage": "Settlement closed: {month}",
+  "markTransferred": "Transfer done",
+  "unmarkTransferred": "Undo transfer done",
+  "reopen": "Reopen",
+  "reopenedMessage": "Reopened: {month}",
+  "expensesOf": "{label}: {name}",
+  "export": {
+    "title": "Settlement: {month}",
+    "date": "Date",
+    "what": "What",
+    "store": "Store",
+    "category": "Category",
+    "payer": "Paid by",
+    "split": "Split",
+    "amount": "Amount",
+    "share": "Share: {name}",
+    "joint": "Joint account",
+    "splitShared": "shared",
+    "splitOnly": "only {name}",
+    "splitCustom": "custom",
+    "splitItems": "per line",
+    "paid": "Shared paid (P)",
+    "shareOfShared": "Share of shared (U)",
+    "forOther": "For the other one (Z)",
+    "balance": "Balance",
+    "button": "Export to a spreadsheet",
+    "fileName": "domownik-settlement-{month}.csv"
+  },
+  "request": {
+    "button": "Send a transfer request",
+    "message": "{month}: transfer {from} → {to}, {amount}. The settlement is in Domownik."
+  }
+}

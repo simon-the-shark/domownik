@@ -123,7 +123,7 @@ Use these; ask before adding anything else.
 | Motion | `motor` (springs, state-driven), `flutter_animate` (enter/exit effects) | |
 | Material plumbing | `material_ui` | replaces `package:flutter/material.dart` (deprecated in Flutter 3.50): `MaterialApp.router`, `ThemeData`, localizations. Never import `flutter/material.dart` |
 | Spacing | `gap` | `Gap(AppSpacing.md)` instead of `SizedBox` spacers |
-| Icons | `phosphor_flutter` | approved 2026-12-02, added with the fonts (HANDOFF step 1) |
+| Icons | `phosphor_flutter` | approved 2026-12-02. Fonts only: its Dart classes extend `IconData`, which is `final` since Flutter 3.50, so icons are declared in `theme/app_icons.dart` (`AppIcons.house`). Never import `package:phosphor_flutter` |
 | Local DB path | `path_provider`, `path` | only in `utils/resolve_database_path.dart` |
 | Tests | `flutter_test`, `spot`, `mocktail`, `patrol` (E2E) | |
 | Scaffolding (dev tool) | `mason` | bricks in `bricks/`, e.g. `mason make feature` |
@@ -374,7 +374,7 @@ Wygląd apki opisuje `docs/design/` (motyw Ceramika). Przed pracą nad UI przecz
 
 - Wartości tylko z `docs/design/tokens.json`, przez `theme/` i `config/`. Makiety w `docs/design/screens/` (i zrzuty w `docs/design/png/`) to referencja układu, nie kod.
 - Jeden wygląd na iOS i Android: własne widgety z `widgets/`, bez Material/Cupertino look (bez ripple, bez `Icons.*`).
-- Ikony: `phosphor_flutter` (zatwierdzony 2026-12-02).
+- Ikony: `phosphor_flutter` (zatwierdzony 2026-12-02), tylko przez `AppIcons` z `theme/app_icons.dart` (brakującą ikonę dopisz tam z kodem znaku z pakietu).
 - Logo („Dom z oczkiem”): źródła SVG w `docs/design/brand/` (warianty `lg`/`md`/`sm`/`xs` według rozmiaru, znak jasny/ciemny/mono). Ikony aplikacji na wszystkie platformy generuje `scripts/generate_icons.sh` (rsvg-convert + ImageMagick); po zmianie logo uruchom go i zacommituj PNG. Nie edytuj ikon ręcznie.
 - Fonty Gabarito i Onest (OFL) leżą w `domownik_flutter/assets/fonts/`; rejestracja w `pubspec.yaml` to krok 1 HANDOFF.
 

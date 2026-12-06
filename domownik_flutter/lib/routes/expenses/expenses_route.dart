@@ -1,0 +1,23 @@
+import "package:flutter/widgets.dart";
+import "package:go_router/go_router.dart";
+
+import "../../features/expenses/expenses.dart";
+import "../app_routes.dart";
+import "expense_new_route.dart";
+import "expense_route.dart";
+import "recurring_charges_route.dart";
+import "settlement_route.dart";
+import "split_rules_route.dart";
+
+class ExpensesRoute extends GoRouteData with $ExpensesRoute {
+  const ExpensesRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => ExpensesScreen(
+    onAdd: () => const ExpenseNewRoute().push<void>(context),
+    onOpen: (id) => ExpenseRoute(id: id.uuid).push<void>(context),
+    onOpenCharges: () => const RecurringChargesRoute().go(context),
+    onOpenRatios: () => const SplitRulesRoute().go(context),
+    onOpenSettlement: (month) => SettlementRoute(month: month).go(context),
+  );
+}

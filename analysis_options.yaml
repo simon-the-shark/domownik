@@ -10,7 +10,18 @@ plugins:
     haptic_wrappers:
       - AppHaptics.
     # Shared widgets from widgets/ that trigger haptics themselves; callers then pass business-only callbacks.
-    haptic_owning_widgets: []
+    haptic_owning_widgets:
+      - Pressable
+      - AppButton
+      - AppCard
+      - AppCheckbox
+      - AppTabBar
+      - ModuleTile
+      - UndoSnackbar
+      - AppSegmentedControl
+      - TabShell
+      - AppIconButton
+      - AppChip
 
 analyzer:
   exclude:

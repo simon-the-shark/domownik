@@ -1,0 +1,88 @@
+import "package:domownik_client/domownik_client.dart";
+import "package:flutter/widgets.dart";
+import "package:gap/gap.dart";
+
+import "../../../config/household_config.dart";
+import "../../../config/spacing_config.dart";
+import "../../../i18n/strings.g.dart";
+import "../../../models/household_state.dart";
+import "../../../theme/theme_context.dart";
+import "../../../utils/expense_labels.dart";
+import "../../../utils/format_ratio.dart";
+import "../../../widgets/app_shapes.dart";
+import "../../../widgets/pressable.dart";
+
+/// A row with an amount: an expense in the month list or a recurring charge.
+class MoneyRow extends StatelessWidget {
+  const MoneyRow({
+    required this.icon,
+    required this.title,
+    required this.detail,
+    required this.amount,
+    required this.onTap,
+    this.muted = false,
+    super.key,
+  });
+
+  final IconData icon;
+  final String title;
+  final String detail;
+
+  /// Already formatted ("86,47 zł").
+  final String amount;
+  final VoidCallback onTap;
+
+  /// Dimmed (a paused charge).
+  final bool muted;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    final titleStyle = context.typo.bodyStrong.copyWith(color: muted ? c.inkMuted : null);
+    return Pressable(
+      onTap: onTap,
+      shape: AppShapes.rounded(AppRadius.sm),
+      semanticLabel: "$title, $amount, $detail",
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: Row(
+          children: [
+            Icon(icon, size: AppSizes.icon, color: c.inkMuted),
+            const Gap(AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: titleStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Text(detail, style: context.typo.secondary, maxLines: 2, overflow: TextOverflow.ellipsis),
+                ],
+              ),
+            ),
+            const Gap(AppSpacing.sm),
+            Text(amount, style: titleStyle),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Spożywcze · płaci Szymon · wspólne 60/40".
+String expenseDetail(Expense expense, HouseholdState? household) {
+  final labels = t.expenses.row;
+  final payer = household?.memberById(expense.payerId)?.name;
+  final a = household?.memberBySlot(MemberSlot.a)?.name ?? "A";
+  final b = household?.memberBySlot(MemberSlot.b)?.name ?? "B";
+  final ratio = expense.amount == 0 ? "" : formatRatio(expense.shareA * HouseholdConfig.ratioScale ~/ expense.amount);
+  return [
+    expenseCategoryName(expense.category),
+    if (expense.payerId == null) labels.joint else if (payer != null) labels.paidBy(name: payer),
+    switch (expense.split) {
+      SplitKind.household => labels.shared(ratio: ratio),
+      SplitKind.onlyA => labels.only(name: a),
+      SplitKind.onlyB => labels.only(name: b),
+      SplitKind.custom => labels.custom(ratio: ratio),
+      SplitKind.items => labels.items,
+    },
+  ].join(" · ");
+}

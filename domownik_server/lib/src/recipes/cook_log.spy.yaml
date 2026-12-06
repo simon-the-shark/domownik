@@ -1,0 +1,13 @@
+### "Kiedy robione": one entry per cooking, with the cook's rating.
+class: CookLog
+table: cook_log
+database: sync
+fields:
+  recipeId: UuidValue
+  cookedOn: DateTime
+  cookedBy: UuidValue?
+  ### 1-5, optional.
+  rating: int?
+indexes:
+  cook_log_recipe_idx:
+    fields: recipeId

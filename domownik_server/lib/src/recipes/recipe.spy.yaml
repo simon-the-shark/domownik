@@ -1,0 +1,16 @@
+class: Recipe
+table: recipe
+database: sync
+fields:
+  title: String
+  servings: int
+  totalMinutes: int?
+  ### Where it came from: a website name, "Cookidoo", "od mamy".
+  source: String?
+  sourceUrl: String?
+  ### Comma-separated tags (obiad, szybkie, Thermomix).
+  tags: String
+  notes: String?
+  favorite: bool
+  createdAt: DateTime
+  updatedAt: DateTime
