@@ -22,10 +22,19 @@ googleIdp:
   - hasAccount:
 jwtRefresh:
   - refreshAccessToken:
+cookidoo:
+  - status:
+  - connect:
+  - disconnect:
+  - setPushAdditional:
+  - sync:
 household:
   - createSpace:
   - createInvite:
   - joinWithCode:
+inbox:
+  - mailbox:
+  - setTrustedSenders:
 exchangeRate:
   - midRate:
 recipeImport:

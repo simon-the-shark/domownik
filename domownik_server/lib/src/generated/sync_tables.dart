@@ -23,6 +23,7 @@ import 'expenses/recurring_charge.dart' as _ihw4cj81;
 import 'expenses/split_scheme.dart' as _i2wvzd05;
 import 'household/household.dart' as _i6mgtzds;
 import 'household/member.dart' as _iz8ynt8q;
+import 'inbox/inbox_document.dart' as _ii55y2j3;
 import 'medicine/medicine.dart' as _ic8z97i1;
 import 'medicine/medicine_purchase.dart' as _iep200ya;
 import 'medicine/medicine_usage.dart' as _iojwrr05;
@@ -50,6 +51,7 @@ final List<_is.Table> syncTables = [
   _irrz92md.Expense.t,
   _in1mu8ek.ExpenseItem.t,
   _i6mgtzds.Household.t,
+  _ii55y2j3.InboxDocument.t,
   _ij1ssjuv.Ingredient.t,
   _ic8z97i1.Medicine.t,
   _iep200ya.MedicinePurchase.t,

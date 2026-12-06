@@ -31,6 +31,7 @@ abstract class ShoppingItem implements _is.TableRow<_is.UuidValue?>, _is.Protoco
     this.addedBy,
     this.checkedBy,
     this.checkedAt,
+    this.cookidooId,
     required this.createdAt,
   });
 
@@ -46,6 +47,7 @@ abstract class ShoppingItem implements _is.TableRow<_is.UuidValue?>, _is.Protoco
     _is.UuidValue? addedBy,
     _is.UuidValue? checkedBy,
     DateTime? checkedAt,
+    String? cookidooId,
     required DateTime createdAt,
   }) = _ShoppingItemImpl;
 
@@ -68,6 +70,7 @@ abstract class ShoppingItem implements _is.TableRow<_is.UuidValue?>, _is.Protoco
       checkedAt: jsonSerialization['checkedAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['checkedAt']),
+      cookidooId: jsonSerialization['cookidooId'] as String?,
       createdAt: _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
     );
   }
@@ -101,6 +104,9 @@ abstract class ShoppingItem implements _is.TableRow<_is.UuidValue?>, _is.Protoco
 
   DateTime? checkedAt;
 
+  /// Id of the matching Cookidoo item: an ingredient (source cookidoo) or an additional item (source manual).
+  String? cookidooId;
+
   DateTime createdAt;
 
   @override
@@ -121,6 +127,7 @@ abstract class ShoppingItem implements _is.TableRow<_is.UuidValue?>, _is.Protoco
     _is.UuidValue? addedBy = const _is.$UndefinedUuidValue(),
     _is.UuidValue? checkedBy = const _is.$UndefinedUuidValue(),
     DateTime? checkedAt = const _is.$UndefinedDateTime(),
+    String? cookidooId,
     DateTime? createdAt,
   });
   @override
@@ -138,6 +145,7 @@ abstract class ShoppingItem implements _is.TableRow<_is.UuidValue?>, _is.Protoco
       if (addedBy != null) 'addedBy': addedBy?.toJson(),
       if (checkedBy != null) 'checkedBy': checkedBy?.toJson(),
       if (checkedAt != null) 'checkedAt': checkedAt?.toJson(),
+      if (cookidooId != null) 'cookidooId': cookidooId,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -157,6 +165,7 @@ abstract class ShoppingItem implements _is.TableRow<_is.UuidValue?>, _is.Protoco
       if (addedBy != null) 'addedBy': addedBy?.toJson(),
       if (checkedBy != null) 'checkedBy': checkedBy?.toJson(),
       if (checkedAt != null) 'checkedAt': checkedAt?.toJson(),
+      if (cookidooId != null) 'cookidooId': cookidooId,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -204,6 +213,7 @@ class _ShoppingItemImpl extends ShoppingItem {
     _is.UuidValue? addedBy,
     _is.UuidValue? checkedBy,
     DateTime? checkedAt,
+    String? cookidooId,
     required DateTime createdAt,
   }) : super._(
          id: id,
@@ -217,6 +227,7 @@ class _ShoppingItemImpl extends ShoppingItem {
          addedBy: addedBy,
          checkedBy: checkedBy,
          checkedAt: checkedAt,
+         cookidooId: cookidooId,
          createdAt: createdAt,
        );
 
@@ -236,6 +247,7 @@ class _ShoppingItemImpl extends ShoppingItem {
     _is.UuidValue? addedBy = const _is.$UndefinedUuidValue(),
     _is.UuidValue? checkedBy = const _is.$UndefinedUuidValue(),
     DateTime? checkedAt = const _is.$UndefinedDateTime(),
+    Object? cookidooId = _Undefined,
     DateTime? createdAt,
   }) {
     return ShoppingItem(
@@ -250,6 +262,7 @@ class _ShoppingItemImpl extends ShoppingItem {
       addedBy: addedBy is _is.UndefinedSentinel ? this.addedBy : addedBy,
       checkedBy: checkedBy is _is.UndefinedSentinel ? this.checkedBy : checkedBy,
       checkedAt: checkedAt is _is.UndefinedSentinel ? this.checkedAt : checkedAt,
+      cookidooId: cookidooId is String? ? cookidooId : this.cookidooId,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -281,6 +294,8 @@ class ShoppingItemUpdateTable extends _is.UpdateTable<ShoppingItemTable> {
 
   _is.ColumnValue<DateTime, DateTime> checkedAt(DateTime? value) => _is.ColumnValue(table.checkedAt, value);
 
+  _is.ColumnValue<String, String> cookidooId(String? value) => _is.ColumnValue(table.cookidooId, value);
+
   _is.ColumnValue<DateTime, DateTime> createdAt(DateTime value) => _is.ColumnValue(table.createdAt, value);
 }
 
@@ -297,6 +312,7 @@ class ShoppingItemTable extends _is.Table<_is.UuidValue?> {
     addedBy = _is.ColumnUuid('addedBy', this);
     checkedBy = _is.ColumnUuid('checkedBy', this);
     checkedAt = _is.ColumnDateTime('checkedAt', this);
+    cookidooId = _is.ColumnString('cookidooId', this);
     createdAt = _is.ColumnDateTime('createdAt', this);
   }
 
@@ -324,6 +340,9 @@ class ShoppingItemTable extends _is.Table<_is.UuidValue?> {
 
   late final _is.ColumnDateTime checkedAt;
 
+  /// Id of the matching Cookidoo item: an ingredient (source cookidoo) or an additional item (source manual).
+  late final _is.ColumnString cookidooId;
+
   late final _is.ColumnDateTime createdAt;
 
   @override
@@ -339,6 +358,7 @@ class ShoppingItemTable extends _is.Table<_is.UuidValue?> {
     addedBy,
     checkedBy,
     checkedAt,
+    cookidooId,
     createdAt,
   ];
 }

@@ -1,0 +1,20 @@
+### The household e-mail address. Server only: the address is the IMAP mailbox's plus alias with [code].
+class: HouseholdMailbox
+table: household_mailbox
+database: server
+fields:
+  spaceUuid: UuidValue
+  ### Lowercase alias, the part after "+" in the address.
+  code: String
+  ### Member whose identity the server uses to write delivered messages into the household space.
+  ownerUserId: UuidValue
+  ### Addresses allowed to send besides your own accounts (automatic forwarding from suppliers).
+  trustedSenders: List<String>
+  createdAt: DateTime
+indexes:
+  household_mailbox_space_idx:
+    fields: spaceUuid
+    unique: true
+  household_mailbox_code_idx:
+    fields: code
+    unique: true

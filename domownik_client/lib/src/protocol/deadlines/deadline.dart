@@ -30,6 +30,10 @@ abstract class Deadline implements _isd.TableRow<_isc.UuidValue?>, _isc.Protocol
     required this.repeat,
     this.notes,
     this.doneAt,
+    this.googleEventId,
+    this.updatedAt,
+    this.googleSyncedAt,
+    this.deletedInGoogleAt,
     required this.createdAt,
   });
 
@@ -43,6 +47,10 @@ abstract class Deadline implements _isd.TableRow<_isc.UuidValue?>, _isc.Protocol
     required _ifsfxres.DeadlineRepeat repeat,
     String? notes,
     DateTime? doneAt,
+    String? googleEventId,
+    DateTime? updatedAt,
+    DateTime? googleSyncedAt,
+    DateTime? deletedInGoogleAt,
     required DateTime createdAt,
   }) = _DeadlineImpl;
 
@@ -61,6 +69,16 @@ abstract class Deadline implements _isd.TableRow<_isc.UuidValue?>, _isc.Protocol
       doneAt: jsonSerialization['doneAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['doneAt']),
+      googleEventId: jsonSerialization['googleEventId'] as String?,
+      updatedAt: jsonSerialization['updatedAt'] == null
+          ? null
+          : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['updatedAt']),
+      googleSyncedAt: jsonSerialization['googleSyncedAt'] == null
+          ? null
+          : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['googleSyncedAt']),
+      deletedInGoogleAt: jsonSerialization['deletedInGoogleAt'] == null
+          ? null
+          : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['deletedInGoogleAt']),
       createdAt: _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
     );
   }
@@ -89,6 +107,17 @@ abstract class Deadline implements _isd.TableRow<_isc.UuidValue?>, _isc.Protocol
 
   DateTime? doneAt;
 
+  /// The all-day event in the "Dom" Google calendar.
+  String? googleEventId;
+
+  /// Last local edit; newer than googleSyncedAt means the change still has to go to Google.
+  DateTime? updatedAt;
+
+  DateTime? googleSyncedAt;
+
+  /// The event was deleted in Google: the deadline waits for confirmation instead of disappearing.
+  DateTime? deletedInGoogleAt;
+
   DateTime createdAt;
 
   @override
@@ -107,6 +136,10 @@ abstract class Deadline implements _isd.TableRow<_isc.UuidValue?>, _isc.Protocol
     _ifsfxres.DeadlineRepeat? repeat,
     String? notes,
     DateTime? doneAt = const _isc.$UndefinedDateTime(),
+    String? googleEventId,
+    DateTime? updatedAt = const _isc.$UndefinedDateTime(),
+    DateTime? googleSyncedAt = const _isc.$UndefinedDateTime(),
+    DateTime? deletedInGoogleAt = const _isc.$UndefinedDateTime(),
     DateTime? createdAt,
   });
   @override
@@ -122,6 +155,10 @@ abstract class Deadline implements _isd.TableRow<_isc.UuidValue?>, _isc.Protocol
       'repeat': repeat.toJson(),
       if (notes != null) 'notes': notes,
       if (doneAt != null) 'doneAt': doneAt?.toJson(),
+      if (googleEventId != null) 'googleEventId': googleEventId,
+      if (updatedAt != null) 'updatedAt': updatedAt?.toJson(),
+      if (googleSyncedAt != null) 'googleSyncedAt': googleSyncedAt?.toJson(),
+      if (deletedInGoogleAt != null) 'deletedInGoogleAt': deletedInGoogleAt?.toJson(),
       'createdAt': createdAt.toJson(),
     };
   }
@@ -139,6 +176,10 @@ abstract class Deadline implements _isd.TableRow<_isc.UuidValue?>, _isc.Protocol
       'repeat': repeat.toJson(),
       if (notes != null) 'notes': notes,
       if (doneAt != null) 'doneAt': doneAt?.toJson(),
+      if (googleEventId != null) 'googleEventId': googleEventId,
+      if (updatedAt != null) 'updatedAt': updatedAt?.toJson(),
+      if (googleSyncedAt != null) 'googleSyncedAt': googleSyncedAt?.toJson(),
+      if (deletedInGoogleAt != null) 'deletedInGoogleAt': deletedInGoogleAt?.toJson(),
       'createdAt': createdAt.toJson(),
     };
   }
@@ -184,6 +225,10 @@ class _DeadlineImpl extends Deadline {
     required _ifsfxres.DeadlineRepeat repeat,
     String? notes,
     DateTime? doneAt,
+    String? googleEventId,
+    DateTime? updatedAt,
+    DateTime? googleSyncedAt,
+    DateTime? deletedInGoogleAt,
     required DateTime createdAt,
   }) : super._(
          id: id,
@@ -195,6 +240,10 @@ class _DeadlineImpl extends Deadline {
          repeat: repeat,
          notes: notes,
          doneAt: doneAt,
+         googleEventId: googleEventId,
+         updatedAt: updatedAt,
+         googleSyncedAt: googleSyncedAt,
+         deletedInGoogleAt: deletedInGoogleAt,
          createdAt: createdAt,
        );
 
@@ -212,6 +261,10 @@ class _DeadlineImpl extends Deadline {
     _ifsfxres.DeadlineRepeat? repeat,
     Object? notes = _Undefined,
     DateTime? doneAt = const _isc.$UndefinedDateTime(),
+    Object? googleEventId = _Undefined,
+    DateTime? updatedAt = const _isc.$UndefinedDateTime(),
+    DateTime? googleSyncedAt = const _isc.$UndefinedDateTime(),
+    DateTime? deletedInGoogleAt = const _isc.$UndefinedDateTime(),
     DateTime? createdAt,
   }) {
     return Deadline(
@@ -224,6 +277,10 @@ class _DeadlineImpl extends Deadline {
       repeat: repeat ?? this.repeat,
       notes: notes is String? ? notes : this.notes,
       doneAt: doneAt is _isc.UndefinedSentinel ? this.doneAt : doneAt,
+      googleEventId: googleEventId is String? ? googleEventId : this.googleEventId,
+      updatedAt: updatedAt is _isc.UndefinedSentinel ? this.updatedAt : updatedAt,
+      googleSyncedAt: googleSyncedAt is _isc.UndefinedSentinel ? this.googleSyncedAt : googleSyncedAt,
+      deletedInGoogleAt: deletedInGoogleAt is _isc.UndefinedSentinel ? this.deletedInGoogleAt : deletedInGoogleAt,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -251,6 +308,15 @@ class DeadlineUpdateTable extends _isd.UpdateTable<DeadlineTable> {
 
   _isd.ColumnValue<DateTime, DateTime> doneAt(DateTime? value) => _isd.ColumnValue(table.doneAt, value);
 
+  _isd.ColumnValue<String, String> googleEventId(String? value) => _isd.ColumnValue(table.googleEventId, value);
+
+  _isd.ColumnValue<DateTime, DateTime> updatedAt(DateTime? value) => _isd.ColumnValue(table.updatedAt, value);
+
+  _isd.ColumnValue<DateTime, DateTime> googleSyncedAt(DateTime? value) => _isd.ColumnValue(table.googleSyncedAt, value);
+
+  _isd.ColumnValue<DateTime, DateTime> deletedInGoogleAt(DateTime? value) =>
+      _isd.ColumnValue(table.deletedInGoogleAt, value);
+
   _isd.ColumnValue<DateTime, DateTime> createdAt(DateTime value) => _isd.ColumnValue(table.createdAt, value);
 }
 
@@ -265,6 +331,10 @@ class DeadlineTable extends _isd.Table<_isc.UuidValue?> {
     repeat = _isd.ColumnEnum('repeat', this, _isd.EnumSerialization.byName);
     notes = _isd.ColumnString('notes', this);
     doneAt = _isd.ColumnDateTime('doneAt', this);
+    googleEventId = _isd.ColumnString('googleEventId', this);
+    updatedAt = _isd.ColumnDateTime('updatedAt', this);
+    googleSyncedAt = _isd.ColumnDateTime('googleSyncedAt', this);
+    deletedInGoogleAt = _isd.ColumnDateTime('deletedInGoogleAt', this);
     createdAt = _isd.ColumnDateTime('createdAt', this);
   }
 
@@ -287,10 +357,36 @@ class DeadlineTable extends _isd.Table<_isc.UuidValue?> {
 
   late final _isd.ColumnDateTime doneAt;
 
+  /// The all-day event in the "Dom" Google calendar.
+  late final _isd.ColumnString googleEventId;
+
+  /// Last local edit; newer than googleSyncedAt means the change still has to go to Google.
+  late final _isd.ColumnDateTime updatedAt;
+
+  late final _isd.ColumnDateTime googleSyncedAt;
+
+  /// The event was deleted in Google: the deadline waits for confirmation instead of disappearing.
+  late final _isd.ColumnDateTime deletedInGoogleAt;
+
   late final _isd.ColumnDateTime createdAt;
 
   @override
-  List<_isd.Column> get columns => [id, spaceId, title, type, dueOn, memberId, repeat, notes, doneAt, createdAt];
+  List<_isd.Column> get columns => [
+    id,
+    spaceId,
+    title,
+    type,
+    dueOn,
+    memberId,
+    repeat,
+    notes,
+    doneAt,
+    googleEventId,
+    updatedAt,
+    googleSyncedAt,
+    deletedInGoogleAt,
+    createdAt,
+  ];
 }
 
 class DeadlineInclude extends _isd.IncludeObject {

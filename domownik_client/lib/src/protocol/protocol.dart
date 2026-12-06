@@ -11,6 +11,7 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:domownik_client/src/protocol/cookidoo/cookidoo_change.dart' as _i4769od2;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart' as _iacc;
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart' as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
@@ -22,6 +23,13 @@ import 'attachments/attachment_error.dart' as _izre5apx;
 import 'attachments/attachment_exception.dart' as _idrottvc;
 import 'attachments/attachment_owner.dart' as _inz2n1cr;
 import 'calendar/calendar_event.dart' as _i2b1t099;
+import 'cookidoo/cookidoo_account.dart' as _io8j7ttv;
+import 'cookidoo/cookidoo_change.dart' as _ilw8p7ez;
+import 'cookidoo/cookidoo_error.dart' as _io40prs5;
+import 'cookidoo/cookidoo_exception.dart' as _izvfnnjc;
+import 'cookidoo/cookidoo_item.dart' as _ip28bxps;
+import 'cookidoo/cookidoo_list.dart' as _io0xuha5;
+import 'cookidoo/cookidoo_status.dart' as _i8rgfcdz;
 import 'deadlines/deadline.dart' as _ii30g6w8;
 import 'deadlines/deadline_reminder.dart' as _ilh1w1zz;
 import 'deadlines/deadline_repeat.dart' as _ir4jx1b9;
@@ -40,6 +48,11 @@ import 'household/household_exception.dart' as _iz8cudb7;
 import 'household/household_invite.dart' as _izhucrj6;
 import 'household/member.dart' as _iz8ynt8q;
 import 'household/member_slot.dart' as _ildvlu02;
+import 'inbox/household_mailbox.dart' as _ihd0dri9;
+import 'inbox/inbox_document.dart' as _ii55y2j3;
+import 'inbox/inbox_kind.dart' as _iolp1f53;
+import 'inbox/inbox_status.dart' as _iojfyta7;
+import 'inbox/mailbox_info.dart' as _ixqqth5j;
 import 'medicine/medicine.dart' as _ic8z97i1;
 import 'medicine/medicine_kind.dart' as _i2pzyydp;
 import 'medicine/medicine_purchase.dart' as _iep200ya;
@@ -66,6 +79,13 @@ export 'attachments/attachment_error.dart';
 export 'attachments/attachment_exception.dart';
 export 'attachments/attachment_owner.dart';
 export 'calendar/calendar_event.dart';
+export 'cookidoo/cookidoo_account.dart';
+export 'cookidoo/cookidoo_change.dart';
+export 'cookidoo/cookidoo_error.dart';
+export 'cookidoo/cookidoo_exception.dart';
+export 'cookidoo/cookidoo_item.dart';
+export 'cookidoo/cookidoo_list.dart';
+export 'cookidoo/cookidoo_status.dart';
 export 'deadlines/deadline.dart';
 export 'deadlines/deadline_reminder.dart';
 export 'deadlines/deadline_repeat.dart';
@@ -84,6 +104,11 @@ export 'household/household_exception.dart';
 export 'household/household_invite.dart';
 export 'household/member.dart';
 export 'household/member_slot.dart';
+export 'inbox/household_mailbox.dart';
+export 'inbox/inbox_document.dart';
+export 'inbox/inbox_kind.dart';
+export 'inbox/inbox_status.dart';
+export 'inbox/mailbox_info.dart';
 export 'medicine/medicine.dart';
 export 'medicine/medicine_kind.dart';
 export 'medicine/medicine_purchase.dart';
@@ -124,6 +149,13 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       _isc.getType<_idrottvc.AttachmentException>,
       _isc.getType<_inz2n1cr.AttachmentOwner>,
       _isc.getType<_i2b1t099.CalendarEvent>,
+      _isc.getType<_io8j7ttv.CookidooAccount>,
+      _isc.getType<_ilw8p7ez.CookidooChange>,
+      _isc.getType<_io40prs5.CookidooError>,
+      _isc.getType<_izvfnnjc.CookidooException>,
+      _isc.getType<_ip28bxps.CookidooItem>,
+      _isc.getType<_io0xuha5.CookidooList>,
+      _isc.getType<_i8rgfcdz.CookidooStatus>,
       _isc.getType<_ii30g6w8.Deadline>,
       _isc.getType<_ilh1w1zz.DeadlineReminder>,
       _isc.getType<_ir4jx1b9.DeadlineRepeat>,
@@ -142,6 +174,11 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       _isc.getType<_izhucrj6.HouseholdInvite>,
       _isc.getType<_iz8ynt8q.Member>,
       _isc.getType<_ildvlu02.MemberSlot>,
+      _isc.getType<_ihd0dri9.HouseholdMailbox>,
+      _isc.getType<_ii55y2j3.InboxDocument>,
+      _isc.getType<_iolp1f53.InboxKind>,
+      _isc.getType<_iojfyta7.InboxStatus>,
+      _isc.getType<_ixqqth5j.MailboxInfo>,
       _isc.getType<_ic8z97i1.Medicine>,
       _isc.getType<_i2pzyydp.MedicineKind>,
       _isc.getType<_iep200ya.MedicinePurchase>,
@@ -168,6 +205,13 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       _isc.getType<_idrottvc.AttachmentException?>,
       _isc.getType<_inz2n1cr.AttachmentOwner?>,
       _isc.getType<_i2b1t099.CalendarEvent?>,
+      _isc.getType<_io8j7ttv.CookidooAccount?>,
+      _isc.getType<_ilw8p7ez.CookidooChange?>,
+      _isc.getType<_io40prs5.CookidooError?>,
+      _isc.getType<_izvfnnjc.CookidooException?>,
+      _isc.getType<_ip28bxps.CookidooItem?>,
+      _isc.getType<_io0xuha5.CookidooList?>,
+      _isc.getType<_i8rgfcdz.CookidooStatus?>,
       _isc.getType<_ii30g6w8.Deadline?>,
       _isc.getType<_ilh1w1zz.DeadlineReminder?>,
       _isc.getType<_ir4jx1b9.DeadlineRepeat?>,
@@ -186,6 +230,11 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       _isc.getType<_izhucrj6.HouseholdInvite?>,
       _isc.getType<_iz8ynt8q.Member?>,
       _isc.getType<_ildvlu02.MemberSlot?>,
+      _isc.getType<_ihd0dri9.HouseholdMailbox?>,
+      _isc.getType<_ii55y2j3.InboxDocument?>,
+      _isc.getType<_iolp1f53.InboxKind?>,
+      _isc.getType<_iojfyta7.InboxStatus?>,
+      _isc.getType<_ixqqth5j.MailboxInfo?>,
       _isc.getType<_ic8z97i1.Medicine?>,
       _isc.getType<_i2pzyydp.MedicineKind?>,
       _isc.getType<_iep200ya.MedicinePurchase?>,
@@ -207,6 +256,9 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       _isc.getType<_ikjws6zu.TaskSuggestionKind?>,
       _isc.getType<_ivx22aim.WebFetchError?>,
       _isc.getType<_ilx714bb.WebFetchException?>,
+      _isc.getType<List<_ip28bxps.CookidooItem>>,
+      _isc.getType<List<String>>,
+      _isc.getType<List<_i4769od2.CookidooChange>>,
       _isc.getType<List<String>>,
     ],
     modules: const [_iaic.Protocol.new, _ipulbpi2.Protocol.new, _iacc.Protocol.new],
@@ -216,6 +268,13 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       'AttachmentException',
       'AttachmentOwner',
       'CalendarEvent',
+      'CookidooAccount',
+      'CookidooChange',
+      'CookidooError',
+      'CookidooException',
+      'CookidooItem',
+      'CookidooList',
+      'CookidooStatus',
       'Deadline',
       'DeadlineReminder',
       'DeadlineRepeat',
@@ -234,6 +293,11 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       'HouseholdInvite',
       'Member',
       'MemberSlot',
+      'HouseholdMailbox',
+      'InboxDocument',
+      'InboxKind',
+      'InboxStatus',
+      'MailboxInfo',
       'Medicine',
       'MedicineKind',
       'MedicinePurchase',
@@ -402,6 +466,68 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
           dartType: 'String?',
         ),
         _isd.ColumnDefinition(
+          name: 'googleCalendarId',
+          columnType: _isd.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isd.ColumnDefinition(
+          name: 'recurrence',
+          columnType: _isd.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isd.ColumnDefinition(
+          name: 'recurringEventId',
+          columnType: _isd.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isd.ColumnDefinition(
+          name: 'originalStartsAt',
+          columnType: _isd.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isd.ColumnDefinition(
+          name: 'cancelled',
+          columnType: _isd.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isd.ColumnDefinition(
+          name: 'busyOnly',
+          columnType: _isd.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isd.ColumnDefinition(
+          name: 'updatedAt',
+          columnType: _isd.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isd.ColumnDefinition(
+          name: 'googleSyncedAt',
+          columnType: _isd.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isd.ColumnDefinition(
+          name: 'deletedAt',
+          columnType: _isd.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isd.ColumnDefinition(
+          name: 'conflictNote',
+          columnType: _isd.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isd.ColumnDefinition(
           name: 'createdAt',
           columnType: _isd.ColumnType.timestampWithoutTimeZone,
           isNullable: false,
@@ -420,7 +546,18 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
           matchType: null,
         ),
       ],
-      indexes: [],
+      indexes: [
+        _isd.IndexDefinition(
+          indexName: 'calendar_event_google_idx',
+          tableSpace: null,
+          elements: [
+            _isd.IndexElementDefinition(type: _isd.IndexElementDefinitionType.column, definition: 'googleEventId'),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
       managed: true,
     ),
     _isd.TableDefinition(
@@ -566,6 +703,30 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
         _isd.ColumnDefinition(name: 'notes', columnType: _isd.ColumnType.text, isNullable: true, dartType: 'String?'),
         _isd.ColumnDefinition(
           name: 'doneAt',
+          columnType: _isd.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isd.ColumnDefinition(
+          name: 'googleEventId',
+          columnType: _isd.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isd.ColumnDefinition(
+          name: 'updatedAt',
+          columnType: _isd.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isd.ColumnDefinition(
+          name: 'googleSyncedAt',
+          columnType: _isd.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isd.ColumnDefinition(
+          name: 'deletedInGoogleAt',
           columnType: _isd.ColumnType.timestampWithoutTimeZone,
           isNullable: true,
           dartType: 'DateTime?',
@@ -826,6 +987,12 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
           dartType: 'int',
           columnDefault: '5000',
         ),
+        _isd.ColumnDefinition(
+          name: 'googleCalendarId',
+          columnType: _isd.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
       ],
       foreignKeys: [
         _isd.ForeignKeyDefinition(
@@ -840,6 +1007,123 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
         ),
       ],
       indexes: [],
+      managed: true,
+    ),
+    _isd.TableDefinition(
+      name: 'inbox_document',
+      dartName: 'InboxDocument',
+      schema: 'public',
+      module: 'domownik',
+      columns: [
+        _isd.ColumnDefinition(
+          name: 'id',
+          columnType: _isd.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isd.ColumnDefinition(name: 'spaceId', columnType: _isd.ColumnType.bigint, isNullable: true, dartType: 'int?'),
+        _isd.ColumnDefinition(
+          name: 'kind',
+          columnType: _isd.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:InboxKind',
+        ),
+        _isd.ColumnDefinition(
+          name: 'status',
+          columnType: _isd.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:InboxStatus',
+        ),
+        _isd.ColumnDefinition(name: 'sender', columnType: _isd.ColumnType.text, isNullable: false, dartType: 'String'),
+        _isd.ColumnDefinition(name: 'subject', columnType: _isd.ColumnType.text, isNullable: false, dartType: 'String'),
+        _isd.ColumnDefinition(
+          name: 'receivedAt',
+          columnType: _isd.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isd.ColumnDefinition(
+          name: 'bodyText',
+          columnType: _isd.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isd.ColumnDefinition(name: 'title', columnType: _isd.ColumnType.text, isNullable: true, dartType: 'String?'),
+        _isd.ColumnDefinition(name: 'amount', columnType: _isd.ColumnType.bigint, isNullable: true, dartType: 'int?'),
+        _isd.ColumnDefinition(
+          name: 'currency',
+          columnType: _isd.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isd.ColumnDefinition(
+          name: 'dueOn',
+          columnType: _isd.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isd.ColumnDefinition(
+          name: 'issuedOn',
+          columnType: _isd.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isd.ColumnDefinition(
+          name: 'category',
+          columnType: _isd.ColumnType.text,
+          isNullable: true,
+          dartType: 'protocol:ExpenseCategory?',
+        ),
+        _isd.ColumnDefinition(
+          name: 'deadlineType',
+          columnType: _isd.ColumnType.text,
+          isNullable: true,
+          dartType: 'protocol:DeadlineType?',
+        ),
+        _isd.ColumnDefinition(
+          name: 'savedId',
+          columnType: _isd.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
+        _isd.ColumnDefinition(
+          name: 'messageId',
+          columnType: _isd.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isd.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isd.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+      ],
+      foreignKeys: [
+        _isd.ForeignKeyDefinition(
+          constraintName: 'inbox_document_fk_0',
+          columns: ['spaceId'],
+          referenceTable: 'offline_sync_spaces',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isd.ForeignKeyAction.noAction,
+          onDelete: _isd.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isd.IndexDefinition(
+          indexName: 'inbox_document_received_idx',
+          tableSpace: null,
+          elements: [
+            _isd.IndexElementDefinition(type: _isd.IndexElementDefinitionType.column, definition: 'receivedAt'),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
       managed: true,
     ),
     _isd.TableDefinition(
@@ -1548,6 +1832,12 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
           dartType: 'DateTime?',
         ),
         _isd.ColumnDefinition(
+          name: 'cookidooId',
+          columnType: _isd.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isd.ColumnDefinition(
           name: 'createdAt',
           columnType: _isd.ColumnType.timestampWithoutTimeZone,
           isNullable: false,
@@ -1857,6 +2147,27 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     if (t == _i2b1t099.CalendarEvent) {
       return _i2b1t099.CalendarEvent.fromJson(data) as T;
     }
+    if (t == _io8j7ttv.CookidooAccount) {
+      return _io8j7ttv.CookidooAccount.fromJson(data) as T;
+    }
+    if (t == _ilw8p7ez.CookidooChange) {
+      return _ilw8p7ez.CookidooChange.fromJson(data) as T;
+    }
+    if (t == _io40prs5.CookidooError) {
+      return _io40prs5.CookidooError.fromJson(data) as T;
+    }
+    if (t == _izvfnnjc.CookidooException) {
+      return _izvfnnjc.CookidooException.fromJson(data) as T;
+    }
+    if (t == _ip28bxps.CookidooItem) {
+      return _ip28bxps.CookidooItem.fromJson(data) as T;
+    }
+    if (t == _io0xuha5.CookidooList) {
+      return _io0xuha5.CookidooList.fromJson(data) as T;
+    }
+    if (t == _i8rgfcdz.CookidooStatus) {
+      return _i8rgfcdz.CookidooStatus.fromJson(data) as T;
+    }
     if (t == _ii30g6w8.Deadline) {
       return _ii30g6w8.Deadline.fromJson(data) as T;
     }
@@ -1910,6 +2221,21 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     }
     if (t == _ildvlu02.MemberSlot) {
       return _ildvlu02.MemberSlot.fromJson(data) as T;
+    }
+    if (t == _ihd0dri9.HouseholdMailbox) {
+      return _ihd0dri9.HouseholdMailbox.fromJson(data) as T;
+    }
+    if (t == _ii55y2j3.InboxDocument) {
+      return _ii55y2j3.InboxDocument.fromJson(data) as T;
+    }
+    if (t == _iolp1f53.InboxKind) {
+      return _iolp1f53.InboxKind.fromJson(data) as T;
+    }
+    if (t == _iojfyta7.InboxStatus) {
+      return _iojfyta7.InboxStatus.fromJson(data) as T;
+    }
+    if (t == _ixqqth5j.MailboxInfo) {
+      return _ixqqth5j.MailboxInfo.fromJson(data) as T;
     }
     if (t == _ic8z97i1.Medicine) {
       return _ic8z97i1.Medicine.fromJson(data) as T;
@@ -1989,6 +2315,27 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     if (t == _isc.getType<_i2b1t099.CalendarEvent?>()) {
       return (data != null ? _i2b1t099.CalendarEvent.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_io8j7ttv.CookidooAccount?>()) {
+      return (data != null ? _io8j7ttv.CookidooAccount.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ilw8p7ez.CookidooChange?>()) {
+      return (data != null ? _ilw8p7ez.CookidooChange.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_io40prs5.CookidooError?>()) {
+      return (data != null ? _io40prs5.CookidooError.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_izvfnnjc.CookidooException?>()) {
+      return (data != null ? _izvfnnjc.CookidooException.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ip28bxps.CookidooItem?>()) {
+      return (data != null ? _ip28bxps.CookidooItem.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_io0xuha5.CookidooList?>()) {
+      return (data != null ? _io0xuha5.CookidooList.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i8rgfcdz.CookidooStatus?>()) {
+      return (data != null ? _i8rgfcdz.CookidooStatus.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_ii30g6w8.Deadline?>()) {
       return (data != null ? _ii30g6w8.Deadline.fromJson(data) : null) as T;
     }
@@ -2042,6 +2389,21 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     }
     if (t == _isc.getType<_ildvlu02.MemberSlot?>()) {
       return (data != null ? _ildvlu02.MemberSlot.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ihd0dri9.HouseholdMailbox?>()) {
+      return (data != null ? _ihd0dri9.HouseholdMailbox.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ii55y2j3.InboxDocument?>()) {
+      return (data != null ? _ii55y2j3.InboxDocument.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iolp1f53.InboxKind?>()) {
+      return (data != null ? _iolp1f53.InboxKind.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iojfyta7.InboxStatus?>()) {
+      return (data != null ? _iojfyta7.InboxStatus.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ixqqth5j.MailboxInfo?>()) {
+      return (data != null ? _ixqqth5j.MailboxInfo.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_ic8z97i1.Medicine?>()) {
       return (data != null ? _ic8z97i1.Medicine.fromJson(data) : null) as T;
@@ -2106,6 +2468,15 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     if (t == _isc.getType<_ilx714bb.WebFetchException?>()) {
       return (data != null ? _ilx714bb.WebFetchException.fromJson(data) : null) as T;
     }
+    if (t == List<_ip28bxps.CookidooItem>) {
+      return (data as List).map((e) => deserialize<_ip28bxps.CookidooItem>(e)).toList() as T;
+    }
+    if (t == List<String>) {
+      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
+    }
+    if (t == List<_i4769od2.CookidooChange>) {
+      return (data as List).map((e) => deserialize<_i4769od2.CookidooChange>(e)).toList() as T;
+    }
     if (t == List<String>) {
       return (data as List).map((e) => deserialize<String>(e)).toList() as T;
     }
@@ -2126,6 +2497,13 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       _idrottvc.AttachmentException => 'AttachmentException',
       _inz2n1cr.AttachmentOwner => 'AttachmentOwner',
       _i2b1t099.CalendarEvent => 'CalendarEvent',
+      _io8j7ttv.CookidooAccount => 'CookidooAccount',
+      _ilw8p7ez.CookidooChange => 'CookidooChange',
+      _io40prs5.CookidooError => 'CookidooError',
+      _izvfnnjc.CookidooException => 'CookidooException',
+      _ip28bxps.CookidooItem => 'CookidooItem',
+      _io0xuha5.CookidooList => 'CookidooList',
+      _i8rgfcdz.CookidooStatus => 'CookidooStatus',
       _ii30g6w8.Deadline => 'Deadline',
       _ilh1w1zz.DeadlineReminder => 'DeadlineReminder',
       _ir4jx1b9.DeadlineRepeat => 'DeadlineRepeat',
@@ -2144,6 +2522,11 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
       _izhucrj6.HouseholdInvite => 'HouseholdInvite',
       _iz8ynt8q.Member => 'Member',
       _ildvlu02.MemberSlot => 'MemberSlot',
+      _ihd0dri9.HouseholdMailbox => 'HouseholdMailbox',
+      _ii55y2j3.InboxDocument => 'InboxDocument',
+      _iolp1f53.InboxKind => 'InboxKind',
+      _iojfyta7.InboxStatus => 'InboxStatus',
+      _ixqqth5j.MailboxInfo => 'MailboxInfo',
       _ic8z97i1.Medicine => 'Medicine',
       _i2pzyydp.MedicineKind => 'MedicineKind',
       _iep200ya.MedicinePurchase => 'MedicinePurchase',
@@ -2189,6 +2572,20 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
         return 'AttachmentOwner';
       case _i2b1t099.CalendarEvent():
         return 'CalendarEvent';
+      case _io8j7ttv.CookidooAccount():
+        return 'CookidooAccount';
+      case _ilw8p7ez.CookidooChange():
+        return 'CookidooChange';
+      case _io40prs5.CookidooError():
+        return 'CookidooError';
+      case _izvfnnjc.CookidooException():
+        return 'CookidooException';
+      case _ip28bxps.CookidooItem():
+        return 'CookidooItem';
+      case _io0xuha5.CookidooList():
+        return 'CookidooList';
+      case _i8rgfcdz.CookidooStatus():
+        return 'CookidooStatus';
       case _ii30g6w8.Deadline():
         return 'Deadline';
       case _ilh1w1zz.DeadlineReminder():
@@ -2225,6 +2622,16 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
         return 'Member';
       case _ildvlu02.MemberSlot():
         return 'MemberSlot';
+      case _ihd0dri9.HouseholdMailbox():
+        return 'HouseholdMailbox';
+      case _ii55y2j3.InboxDocument():
+        return 'InboxDocument';
+      case _iolp1f53.InboxKind():
+        return 'InboxKind';
+      case _iojfyta7.InboxStatus():
+        return 'InboxStatus';
+      case _ixqqth5j.MailboxInfo():
+        return 'MailboxInfo';
       case _ic8z97i1.Medicine():
         return 'Medicine';
       case _i2pzyydp.MedicineKind():
@@ -2304,6 +2711,27 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     if (dataClassName == 'CalendarEvent') {
       return deserialize<_i2b1t099.CalendarEvent>(data['data']);
     }
+    if (dataClassName == 'CookidooAccount') {
+      return deserialize<_io8j7ttv.CookidooAccount>(data['data']);
+    }
+    if (dataClassName == 'CookidooChange') {
+      return deserialize<_ilw8p7ez.CookidooChange>(data['data']);
+    }
+    if (dataClassName == 'CookidooError') {
+      return deserialize<_io40prs5.CookidooError>(data['data']);
+    }
+    if (dataClassName == 'CookidooException') {
+      return deserialize<_izvfnnjc.CookidooException>(data['data']);
+    }
+    if (dataClassName == 'CookidooItem') {
+      return deserialize<_ip28bxps.CookidooItem>(data['data']);
+    }
+    if (dataClassName == 'CookidooList') {
+      return deserialize<_io0xuha5.CookidooList>(data['data']);
+    }
+    if (dataClassName == 'CookidooStatus') {
+      return deserialize<_i8rgfcdz.CookidooStatus>(data['data']);
+    }
     if (dataClassName == 'Deadline') {
       return deserialize<_ii30g6w8.Deadline>(data['data']);
     }
@@ -2357,6 +2785,21 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
     }
     if (dataClassName == 'MemberSlot') {
       return deserialize<_ildvlu02.MemberSlot>(data['data']);
+    }
+    if (dataClassName == 'HouseholdMailbox') {
+      return deserialize<_ihd0dri9.HouseholdMailbox>(data['data']);
+    }
+    if (dataClassName == 'InboxDocument') {
+      return deserialize<_ii55y2j3.InboxDocument>(data['data']);
+    }
+    if (dataClassName == 'InboxKind') {
+      return deserialize<_iolp1f53.InboxKind>(data['data']);
+    }
+    if (dataClassName == 'InboxStatus') {
+      return deserialize<_iojfyta7.InboxStatus>(data['data']);
+    }
+    if (dataClassName == 'MailboxInfo') {
+      return deserialize<_ixqqth5j.MailboxInfo>(data['data']);
     }
     if (dataClassName == 'Medicine') {
       return deserialize<_ic8z97i1.Medicine>(data['data']);
@@ -2491,6 +2934,8 @@ class Protocol extends _isd.DatabaseSerializationManager implements _isd.Databas
         return _i6mgtzds.Household.t;
       case _iz8ynt8q.Member:
         return _iz8ynt8q.Member.t;
+      case _ii55y2j3.InboxDocument:
+        return _ii55y2j3.InboxDocument.t;
       case _ic8z97i1.Medicine:
         return _ic8z97i1.Medicine.t;
       case _iep200ya.MedicinePurchase:

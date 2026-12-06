@@ -9,3 +9,5 @@ fields:
   spaceUuid: UuidValue?
   ### Person A's share of shared expenses in basis points (6000 = 60/40).
   ratioA: int, default=5000
+  ### The shared "Dom" calendar in Google, on the founder's account and shared with the other person.
+  googleCalendarId: String?

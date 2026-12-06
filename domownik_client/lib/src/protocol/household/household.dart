@@ -17,8 +17,15 @@ import 'package:serverpod_database/serverpod_database.dart' as _isd;
 
 /// A household shared by its members. Every other synced record belongs to its shared space.
 abstract class Household implements _isd.TableRow<_isc.UuidValue?>, _isc.ProtocolSerialization {
-  Household._({this.id, this.spaceId, required this.name, required this.createdAt, this.spaceUuid, int? ratioA})
-    : ratioA = ratioA ?? 5000;
+  Household._({
+    this.id,
+    this.spaceId,
+    required this.name,
+    required this.createdAt,
+    this.spaceUuid,
+    int? ratioA,
+    this.googleCalendarId,
+  }) : ratioA = ratioA ?? 5000;
 
   factory Household({
     _isc.UuidValue? id,
@@ -27,6 +34,7 @@ abstract class Household implements _isd.TableRow<_isc.UuidValue?>, _isc.Protoco
     required DateTime createdAt,
     _isc.UuidValue? spaceUuid,
     int? ratioA,
+    String? googleCalendarId,
   }) = _HouseholdImpl;
 
   factory Household.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -39,6 +47,7 @@ abstract class Household implements _isd.TableRow<_isc.UuidValue?>, _isc.Protoco
           ? null
           : _isc.UuidValueJsonExtension.fromJson(jsonSerialization['spaceUuid']),
       ratioA: jsonSerialization['ratioA'] as int?,
+      googleCalendarId: jsonSerialization['googleCalendarId'] as String?,
     );
   }
 
@@ -62,6 +71,9 @@ abstract class Household implements _isd.TableRow<_isc.UuidValue?>, _isc.Protoco
   /// Person A's share of shared expenses in basis points (6000 = 60/40).
   int ratioA;
 
+  /// The shared "Dom" calendar in Google, on the founder's account and shared with the other person.
+  String? googleCalendarId;
+
   @override
   _isd.Table<_isc.UuidValue?> get table => t;
 
@@ -75,6 +87,7 @@ abstract class Household implements _isd.TableRow<_isc.UuidValue?>, _isc.Protoco
     DateTime? createdAt,
     _isc.UuidValue? spaceUuid = const _isc.$UndefinedUuidValue(),
     int? ratioA,
+    String? googleCalendarId,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -86,6 +99,7 @@ abstract class Household implements _isd.TableRow<_isc.UuidValue?>, _isc.Protoco
       'createdAt': createdAt.toJson(),
       if (spaceUuid != null) 'spaceUuid': spaceUuid?.toJson(),
       'ratioA': ratioA,
+      if (googleCalendarId != null) 'googleCalendarId': googleCalendarId,
     };
   }
 
@@ -99,6 +113,7 @@ abstract class Household implements _isd.TableRow<_isc.UuidValue?>, _isc.Protoco
       'createdAt': createdAt.toJson(),
       if (spaceUuid != null) 'spaceUuid': spaceUuid?.toJson(),
       'ratioA': ratioA,
+      if (googleCalendarId != null) 'googleCalendarId': googleCalendarId,
     };
   }
 
@@ -140,7 +155,16 @@ class _HouseholdImpl extends Household {
     required DateTime createdAt,
     _isc.UuidValue? spaceUuid,
     int? ratioA,
-  }) : super._(id: id, spaceId: spaceId, name: name, createdAt: createdAt, spaceUuid: spaceUuid, ratioA: ratioA);
+    String? googleCalendarId,
+  }) : super._(
+         id: id,
+         spaceId: spaceId,
+         name: name,
+         createdAt: createdAt,
+         spaceUuid: spaceUuid,
+         ratioA: ratioA,
+         googleCalendarId: googleCalendarId,
+       );
 
   /// Returns a shallow copy of this [Household]
   /// with some or all fields replaced by the given arguments.
@@ -153,6 +177,7 @@ class _HouseholdImpl extends Household {
     DateTime? createdAt,
     _isc.UuidValue? spaceUuid = const _isc.$UndefinedUuidValue(),
     int? ratioA,
+    Object? googleCalendarId = _Undefined,
   }) {
     return Household(
       id: id is _isc.UndefinedSentinel ? this.id : id,
@@ -161,6 +186,7 @@ class _HouseholdImpl extends Household {
       createdAt: createdAt ?? this.createdAt,
       spaceUuid: spaceUuid is _isc.UndefinedSentinel ? this.spaceUuid : spaceUuid,
       ratioA: ratioA ?? this.ratioA,
+      googleCalendarId: googleCalendarId is String? ? googleCalendarId : this.googleCalendarId,
     );
   }
 }
@@ -178,6 +204,8 @@ class HouseholdUpdateTable extends _isd.UpdateTable<HouseholdTable> {
       _isd.ColumnValue(table.spaceUuid, value);
 
   _isd.ColumnValue<int, int> ratioA(int value) => _isd.ColumnValue(table.ratioA, value);
+
+  _isd.ColumnValue<String, String> googleCalendarId(String? value) => _isd.ColumnValue(table.googleCalendarId, value);
 }
 
 class HouseholdTable extends _isd.Table<_isc.UuidValue?> {
@@ -188,6 +216,7 @@ class HouseholdTable extends _isd.Table<_isc.UuidValue?> {
     createdAt = _isd.ColumnDateTime('createdAt', this);
     spaceUuid = _isd.ColumnUuid('spaceUuid', this);
     ratioA = _isd.ColumnInt('ratioA', this, hasDefault: true);
+    googleCalendarId = _isd.ColumnString('googleCalendarId', this);
   }
 
   late final HouseholdUpdateTable updateTable;
@@ -205,8 +234,11 @@ class HouseholdTable extends _isd.Table<_isc.UuidValue?> {
   /// Person A's share of shared expenses in basis points (6000 = 60/40).
   late final _isd.ColumnInt ratioA;
 
+  /// The shared "Dom" calendar in Google, on the founder's account and shared with the other person.
+  late final _isd.ColumnString googleCalendarId;
+
   @override
-  List<_isd.Column> get columns => [id, spaceId, name, createdAt, spaceUuid, ratioA];
+  List<_isd.Column> get columns => [id, spaceId, name, createdAt, spaceUuid, ratioA, googleCalendarId];
 }
 
 class HouseholdInclude extends _isd.IncludeObject {

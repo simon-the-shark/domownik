@@ -7,6 +7,8 @@ import "package:serverpod_auth_idp_server/providers/google.dart";
 import "src/attachments/attachment_storage.dart";
 import "src/cache_busting.dart";
 import "src/generated/serverpod.dart";
+import "src/inbox/inbox_poller.dart";
+import "src/inbox/mail_config.dart";
 
 /// The starting point of the Serverpod server.
 Future<void> run(List<String> args) async {
@@ -69,4 +71,9 @@ Future<void> run(List<String> args) async {
 
   // Start the server.
   await pod.start();
+
+  // Household e-mail: polls the IMAP mailbox when `inboxImapHost` and its login are in passwords.yaml.
+  // Only the monolith (or a single maintenance-free instance) reads mail, so a message is delivered once.
+  final mailConfig = MailConfig.fromPasswords(pod);
+  if (mailConfig != null && pod.config.role.name == "monolith") InboxPoller(pod, mailConfig).start();
 }

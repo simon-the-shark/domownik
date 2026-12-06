@@ -10,6 +10,7 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:domownik_server/src/generated/cookidoo/cookidoo_change.dart' as _ih3me55p;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart' as _iacs;
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart' as _iais;
@@ -19,7 +20,9 @@ import '../attachments/attachment_endpoint.dart' as _iq7hrylv;
 import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/google_idp_endpoint.dart' as _i71axiz0;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
+import '../cookidoo/cookidoo_endpoint.dart' as _iyrocd0c;
 import '../household/household_endpoint.dart' as _ibrq9pgn;
+import '../inbox/inbox_endpoint.dart' as _i4we402o;
 import '../web/exchange_rate_endpoint.dart' as _i6li5ckf;
 import '../web/recipe_import_endpoint.dart' as _i72fao6v;
 
@@ -39,7 +42,9 @@ class Endpoints extends _is.EndpointDispatch {
       'emailIdp': _iuc1hd5t.EmailIdpEndpoint()..initialize(server, 'emailIdp', null),
       'googleIdp': _i71axiz0.GoogleIdpEndpoint()..initialize(server, 'googleIdp', null),
       'jwtRefresh': _inwq3ztq.JwtRefreshEndpoint()..initialize(server, 'jwtRefresh', null),
+      'cookidoo': _iyrocd0c.CookidooEndpoint()..initialize(server, 'cookidoo', null),
       'household': _ibrq9pgn.HouseholdEndpoint()..initialize(server, 'household', null),
+      'inbox': _i4we402o.InboxEndpoint()..initialize(server, 'inbox', null),
       'exchangeRate': _i6li5ckf.ExchangeRateEndpoint()..initialize(server, 'exchangeRate', null),
       'recipeImport': _i72fao6v.RecipeImportEndpoint()..initialize(server, 'recipeImport', null),
     };
@@ -338,6 +343,77 @@ class Endpoints extends _is.EndpointDispatch {
         ),
       },
     );
+    connectors['cookidoo'] = _is.EndpointConnector(
+      name: 'cookidoo',
+      endpoint: endpoints['cookidoo']!,
+      methodConnectors: {
+        'status': _is.MethodConnector(
+          name: 'status',
+          params: {
+            'space': _is.ParameterDescription(name: 'space', type: _is.getType<_is.UuidValue>(), nullable: false),
+          },
+          call: (_is.Session session, Map<String, dynamic> params) async =>
+              (endpoints['cookidoo'] as _iyrocd0c.CookidooEndpoint).status(session, params['space']),
+        ),
+        'connect': _is.MethodConnector(
+          name: 'connect',
+          params: {
+            'space': _is.ParameterDescription(name: 'space', type: _is.getType<_is.UuidValue>(), nullable: false),
+            'email': _is.ParameterDescription(name: 'email', type: _is.getType<String>(), nullable: false),
+            'password': _is.ParameterDescription(name: 'password', type: _is.getType<String>(), nullable: false),
+            'locale': _is.ParameterDescription(name: 'locale', type: _is.getType<String>(), nullable: false),
+          },
+          call: (_is.Session session, Map<String, dynamic> params) async =>
+              (endpoints['cookidoo'] as _iyrocd0c.CookidooEndpoint).connect(
+                session,
+                params['space'],
+                params['email'],
+                params['password'],
+                params['locale'],
+              ),
+        ),
+        'disconnect': _is.MethodConnector(
+          name: 'disconnect',
+          params: {
+            'space': _is.ParameterDescription(name: 'space', type: _is.getType<_is.UuidValue>(), nullable: false),
+          },
+          call: (_is.Session session, Map<String, dynamic> params) async =>
+              (endpoints['cookidoo'] as _iyrocd0c.CookidooEndpoint).disconnect(session, params['space']),
+        ),
+        'setPushAdditional': _is.MethodConnector(
+          name: 'setPushAdditional',
+          params: {
+            'space': _is.ParameterDescription(name: 'space', type: _is.getType<_is.UuidValue>(), nullable: false),
+            'value': _is.ParameterDescription(name: 'value', type: _is.getType<bool>(), nullable: false),
+          },
+          call: (_is.Session session, Map<String, dynamic> params) async =>
+              (endpoints['cookidoo'] as _iyrocd0c.CookidooEndpoint).setPushAdditional(
+                session,
+                params['space'],
+                params['value'],
+              ),
+        ),
+        'sync': _is.MethodConnector(
+          name: 'sync',
+          params: {
+            'space': _is.ParameterDescription(name: 'space', type: _is.getType<_is.UuidValue>(), nullable: false),
+            'changes': _is.ParameterDescription(
+              name: 'changes',
+              type: _is.getType<List<_ih3me55p.CookidooChange>>(),
+              nullable: false,
+            ),
+            'add': _is.ParameterDescription(name: 'add', type: _is.getType<List<String>>(), nullable: false),
+          },
+          call: (_is.Session session, Map<String, dynamic> params) async =>
+              (endpoints['cookidoo'] as _iyrocd0c.CookidooEndpoint).sync(
+                session,
+                params['space'],
+                params['changes'],
+                params['add'],
+              ),
+        ),
+      },
+    );
     connectors['household'] = _is.EndpointConnector(
       name: 'household',
       endpoint: endpoints['household']!,
@@ -365,6 +441,33 @@ class Endpoints extends _is.EndpointDispatch {
           params: {'code': _is.ParameterDescription(name: 'code', type: _is.getType<String>(), nullable: false)},
           call: (_is.Session session, Map<String, dynamic> params) async =>
               (endpoints['household'] as _ibrq9pgn.HouseholdEndpoint).joinWithCode(session, params['code']),
+        ),
+      },
+    );
+    connectors['inbox'] = _is.EndpointConnector(
+      name: 'inbox',
+      endpoint: endpoints['inbox']!,
+      methodConnectors: {
+        'mailbox': _is.MethodConnector(
+          name: 'mailbox',
+          params: {
+            'space': _is.ParameterDescription(name: 'space', type: _is.getType<_is.UuidValue>(), nullable: false),
+          },
+          call: (_is.Session session, Map<String, dynamic> params) async =>
+              (endpoints['inbox'] as _i4we402o.InboxEndpoint).mailbox(session, params['space']),
+        ),
+        'setTrustedSenders': _is.MethodConnector(
+          name: 'setTrustedSenders',
+          params: {
+            'space': _is.ParameterDescription(name: 'space', type: _is.getType<_is.UuidValue>(), nullable: false),
+            'senders': _is.ParameterDescription(name: 'senders', type: _is.getType<List<String>>(), nullable: false),
+          },
+          call: (_is.Session session, Map<String, dynamic> params) async =>
+              (endpoints['inbox'] as _i4we402o.InboxEndpoint).setTrustedSenders(
+                session,
+                params['space'],
+                params['senders'],
+              ),
         ),
       },
     );

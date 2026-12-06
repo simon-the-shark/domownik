@@ -16,7 +16,8 @@ enum AttachmentOwner implements _isc.SerializableModel {
   expense,
   deadline,
   medicine,
-  recipe;
+  recipe,
+  inbox;
 
   static AttachmentOwner fromJson(String name) {
     switch (name) {
@@ -28,6 +29,8 @@ enum AttachmentOwner implements _isc.SerializableModel {
         return AttachmentOwner.medicine;
       case 'recipe':
         return AttachmentOwner.recipe;
+      case 'inbox':
+        return AttachmentOwner.inbox;
       default:
         throw ArgumentError('Value "$name" cannot be converted to "AttachmentOwner"');
     }

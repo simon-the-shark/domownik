@@ -1,0 +1,8 @@
+### What the household e-mail thinks a message is.
+enum: InboxKind
+serialized: byName
+values:
+  - invoice
+  - receipt
+  - document
+  - unknown

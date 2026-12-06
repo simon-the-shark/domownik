@@ -13,4 +13,6 @@ fields:
   addedBy: UuidValue?
   checkedBy: UuidValue?
   checkedAt: DateTime?
+  ### Id of the matching Cookidoo item: an ingredient (source cookidoo) or an additional item (source manual).
+  cookidooId: String?
   createdAt: DateTime

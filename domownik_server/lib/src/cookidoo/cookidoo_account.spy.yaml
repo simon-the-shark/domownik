@@ -1,0 +1,21 @@
+### The household's Cookidoo login (one per household). Server only. The password is never stored: only the tokens
+### Vorwerk issues. When they stop working, someone signs in again from the settings.
+class: CookidooAccount
+table: cookidoo_account
+database: server
+fields:
+  spaceUuid: UuidValue
+  email: String
+  ### Cookidoo localization, e.g. "pl-PL".
+  locale: String
+  accessToken: String
+  refreshToken: String
+  expiresAt: DateTime
+  ### Also send manual items to Cookidoo's "dodatkowe zakupy" (off by default).
+  pushAdditional: bool, default=false
+  lastError: String?
+  updatedAt: DateTime
+indexes:
+  cookidoo_account_space_idx:
+    fields: spaceUuid
+    unique: true

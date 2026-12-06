@@ -1,0 +1,8 @@
+### Cookidoo connection of the household, for the settings and the shopping list badge.
+class: CookidooStatus
+fields:
+  connected: bool
+  email: String?
+  pushAdditional: bool
+  ### Set when the last call to Cookidoo failed.
+  error: CookidooError?

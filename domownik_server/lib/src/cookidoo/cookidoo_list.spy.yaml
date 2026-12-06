@@ -1,0 +1,4 @@
+### The Cookidoo shopping list after applying the app's changes.
+class: CookidooList
+fields:
+  items: List<CookidooItem>

@@ -13,7 +13,11 @@
 import 'dart:async' as _ida;
 import 'dart:typed_data' as _idt;
 
+import 'package:domownik_client/src/protocol/cookidoo/cookidoo_change.dart' as _i4769od2;
+import 'package:domownik_client/src/protocol/cookidoo/cookidoo_list.dart' as _inalcu56;
+import 'package:domownik_client/src/protocol/cookidoo/cookidoo_status.dart' as _imij0ha1;
 import 'package:domownik_client/src/protocol/expenses/exchange_rate.dart' as _in9rh1rb;
+import 'package:domownik_client/src/protocol/inbox/mailbox_info.dart' as _i7v76dgp;
 import 'package:domownik_client/src/protocol/recipes/web_recipe.dart' as _iljsxrwr;
 import 'package:http/http.dart' as _i85jenna;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart' as _iacc;
@@ -354,6 +358,47 @@ class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
       }, authenticated: false);
 }
 
+/// The household's Cookidoo shopping list. The app keeps its own list and calls [sync] to exchange check-offs;
+/// the server only holds the Cookidoo tokens (one account per household, shared by both people).
+/// {@category Endpoint}
+class EndpointCookidoo extends _isc.EndpointRef {
+  EndpointCookidoo(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'cookidoo';
+
+  _ida.Future<_imij0ha1.CookidooStatus> status(_isc.UuidValue space) =>
+      caller.callServerEndpoint<_imij0ha1.CookidooStatus>('cookidoo', 'status', {'space': space});
+
+  /// Signs the household in to Cookidoo. The password is passed to Vorwerk once and never stored.
+  _ida.Future<_imij0ha1.CookidooStatus> connect(_isc.UuidValue space, String email, String password, String locale) =>
+      caller.callServerEndpoint<_imij0ha1.CookidooStatus>('cookidoo', 'connect', {
+        'space': space,
+        'email': email,
+        'password': password,
+        'locale': locale,
+      });
+
+  _ida.Future<_imij0ha1.CookidooStatus> disconnect(_isc.UuidValue space) =>
+      caller.callServerEndpoint<_imij0ha1.CookidooStatus>('cookidoo', 'disconnect', {'space': space});
+
+  /// Whether manual items of the list also go to Cookidoo's additional items.
+  _ida.Future<_imij0ha1.CookidooStatus> setPushAdditional(_isc.UuidValue space, bool value) => caller
+      .callServerEndpoint<_imij0ha1.CookidooStatus>('cookidoo', 'setPushAdditional', {'space': space, 'value': value});
+
+  /// Applies the app's check-offs ([changes]) and new additional items ([add], only when pushing is on), then
+  /// returns Cookidoo's whole list for the app to merge into its own.
+  _ida.Future<_inalcu56.CookidooList> sync(
+    _isc.UuidValue space,
+    List<_i4769od2.CookidooChange> changes,
+    List<String> add,
+  ) => caller.callServerEndpoint<_inalcu56.CookidooList>('cookidoo', 'sync', {
+    'space': space,
+    'changes': changes,
+    'add': add,
+  });
+}
+
 /// Household membership: the shared offline-sync space and invitations for the second person.
 /// The data itself (Household, Member, everything else) is written by the clients into that space and synced.
 /// {@category Endpoint}
@@ -374,6 +419,23 @@ class EndpointHousehold extends _isc.EndpointRef {
   /// Joins the household of [code] with read-write access and returns its space id.
   _ida.Future<_isc.UuidValue> joinWithCode(String code) =>
       caller.callServerEndpoint<_isc.UuidValue>('household', 'joinWithCode', {'code': code});
+}
+
+/// The household e-mail address and who may send to it.
+/// {@category Endpoint}
+class EndpointInbox extends _isc.EndpointRef {
+  EndpointInbox(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'inbox';
+
+  /// The address of [space]'s household, created on first use. `address` is null when the server has no mailbox.
+  _ida.Future<_i7v76dgp.MailboxInfo> mailbox(_isc.UuidValue space) =>
+      caller.callServerEndpoint<_i7v76dgp.MailboxInfo>('inbox', 'mailbox', {'space': space});
+
+  /// Replaces the trusted senders (addresses, or `@domain` for a whole supplier).
+  _ida.Future<_i7v76dgp.MailboxInfo> setTrustedSenders(_isc.UuidValue space, List<String> senders) => caller
+      .callServerEndpoint<_i7v76dgp.MailboxInfo>('inbox', 'setTrustedSenders', {'space': space, 'senders': senders});
 }
 
 /// NBP mid rates (table A) for expenses in foreign currencies. The app calls this when online and falls back to
@@ -442,7 +504,9 @@ class Client extends _isc.ServerpodClientShared {
     emailIdp = EndpointEmailIdp(this);
     googleIdp = EndpointGoogleIdp(this);
     jwtRefresh = EndpointJwtRefresh(this);
+    cookidoo = EndpointCookidoo(this);
     household = EndpointHousehold(this);
+    inbox = EndpointInbox(this);
     exchangeRate = EndpointExchangeRate(this);
     recipeImport = EndpointRecipeImport(this);
     modules = Modules(this);
@@ -456,7 +520,11 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointJwtRefresh jwtRefresh;
 
+  late final EndpointCookidoo cookidoo;
+
   late final EndpointHousehold household;
+
+  late final EndpointInbox inbox;
 
   late final EndpointExchangeRate exchangeRate;
 
@@ -470,7 +538,9 @@ class Client extends _isc.ServerpodClientShared {
     'emailIdp': emailIdp,
     'googleIdp': googleIdp,
     'jwtRefresh': jwtRefresh,
+    'cookidoo': cookidoo,
     'household': household,
+    'inbox': inbox,
     'exchangeRate': exchangeRate,
     'recipeImport': recipeImport,
   };

@@ -1,0 +1,169 @@
+import "dart:convert";
+
+import "package:domownik_server/src/generated/protocol.dart";
+import "package:domownik_server/src/inbox/inbox_delivery.dart";
+import "package:domownik_server/src/inbox/inbox_endpoint.dart";
+import "package:domownik_server/src/inbox/mail_classifier.dart";
+import "package:domownik_server/src/inbox/mail_config.dart";
+import "package:domownik_server/src/inbox/mail_reader.dart";
+import "package:enough_mail/enough_mail.dart";
+import "package:test/test.dart";
+
+void main() {
+  group("classifyMail", () {
+    test("reads an electricity invoice: supplier, amount, due date", () {
+      final proposal = classifyMail(
+        senderName: "PGE Obrót",
+        senderAddress: "efaktura@gkpge.pl",
+        subject: "Faktura VAT nr 12/2026",
+        text:
+            "Dzień dobry,\nw załączniku faktura za energię elektryczną.\nDo zapłaty: 1 234,56 zł\n"
+            "Termin płatności: 20.12.2026\nData wystawienia: 2026-12-01",
+        fileNames: ["faktura.pdf"],
+      );
+      expect(proposal.kind, InboxKind.invoice);
+      expect(proposal.title, "PGE");
+      expect(proposal.amount, 123456);
+      expect(proposal.currency, "PLN");
+      expect(proposal.dueOn, DateTime.utc(2026, 12, 20));
+      expect(proposal.issuedOn, DateTime.utc(2026, 12));
+      expect(proposal.category, ExpenseCategory.bills);
+      expect(proposal.deadlineType, DeadlineType.invoice);
+    });
+
+    test("reads an e-receipt with the amount on the line after the label", () {
+      final proposal = classifyMail(
+        senderName: "Rossmann",
+        senderAddress: "eparagon@rossmann.pl",
+        subject: "Twój e-paragon",
+        text: "Dziękujemy za zakup\nSUMA PLN\n45,99",
+        fileNames: const [],
+        sentAt: DateTime.utc(2026, 12, 3, 14),
+      );
+      expect(proposal.kind, InboxKind.receipt);
+      expect(proposal.title, "Rossmann");
+      expect(proposal.amount, 4599);
+      expect(proposal.category, ExpenseCategory.cosmetics);
+      expect(proposal.issuedOn, DateTime.utc(2026, 12, 3));
+    });
+
+    test("a car policy becomes a deadline proposal with the end of the period", () {
+      final proposal = classifyMail(
+        senderName: "Agent",
+        senderAddress: "agent@example.com",
+        subject: "Fwd: Polisa OC/AC samochodu",
+        text: "Okres ubezpieczenia od 01.01.2027 do 31 grudnia 2027.",
+        fileNames: ["polisa.pdf"],
+      );
+      expect(proposal.kind, InboxKind.document);
+      expect(proposal.title, "Polisa OC/AC samochodu");
+      expect(proposal.deadlineType, DeadlineType.carInsurance);
+      expect(proposal.dueOn, DateTime.utc(2027, 12, 31));
+    });
+
+    test("a message without hints stays unknown and keeps the sender as title", () {
+      final proposal = classifyMail(
+        senderName: "Mama",
+        senderAddress: "mama@example.com",
+        subject: "Zdjęcia",
+        text: "Pozdrawiam",
+        fileNames: const [],
+      );
+      expect(proposal.kind, InboxKind.unknown);
+      expect(proposal.title, "Mama");
+      expect(proposal.amount, isNull);
+    });
+  });
+
+  group("amounts and dates", () {
+    test("parseGrosze handles Polish and English separators", () {
+      expect(parseGrosze("1 234,56"), 123456);
+      expect(parseGrosze("1.234,56"), 123456);
+      expect(parseGrosze("1234.5"), 123450);
+      expect(parseGrosze("99"), 9900);
+    });
+
+    test("readAmount prefers the labelled amount over a larger one", () {
+      expect(readAmount("Abonament 500,00 zł\nDo zapłaty: 89,99 zł")?.amount, 8999);
+      expect(readAmount("Total: EUR 12.50")?.currency, "EUR");
+    });
+
+    test("readDate rejects impossible days", () {
+      expect(readDate("31.02.2026"), isNull);
+      expect(readDate("5 maja 2026"), DateTime.utc(2026, 5, 5));
+    });
+  });
+
+  group("MailConfig aliases", () {
+    const config = MailConfig(
+      host: "imap.example.com",
+      port: 993,
+      user: "dom",
+      password: "x",
+      address: "dom@example.com",
+    );
+
+    test("each household gets a plus alias", () {
+      expect(config.aliasFor("ab12cd34"), "dom+ab12cd34@example.com");
+      expect(config.codeOf("DOM+AB12CD34@example.com"), "ab12cd34");
+      expect(config.codeOf("dom@example.com"), isNull);
+      expect(config.codeOf("dom+x@other.com"), isNull);
+    });
+  });
+
+  group("senders", () {
+    test("own and trusted addresses pass, @domain trusts a supplier", () {
+      final allowed = {"ja@example.com", "@pge.pl"};
+      expect(isAllowedSender("Ja@Example.com", allowed), isTrue);
+      expect(isAllowedSender("faktury@pge.pl", allowed), isTrue);
+      expect(isAllowedSender("spam@example.org", allowed), isFalse);
+      expect(isAllowedSender("", allowed), isFalse);
+    });
+
+    test("normalizeSenders keeps valid unique entries", () {
+      expect(normalizeSenders([" A@b.pl ", "a@b.pl", "@pge.pl", "nonsense", ""]), ["a@b.pl", "@pge.pl"]);
+    });
+  });
+
+  group("readMail", () {
+    test("takes text from HTML, recipients from forwarding headers and keeps the PDF", () {
+      final pdf = base64.encode(utf8.encode("%PDF-1.4 test"));
+      final raw = [
+        "From: =?UTF-8?Q?PGE_Obr=C3=B3t?= <efaktura@gkpge.pl>",
+        "To: someone@example.com",
+        "Delivered-To: dom+ab12cd34@example.com",
+        "Subject: Faktura",
+        "Message-ID: <abc@gkpge.pl>",
+        "Date: Tue, 01 Dec 2026 10:00:00 +0100",
+        "MIME-Version: 1.0",
+        'Content-Type: multipart/mixed; boundary="b1"',
+        "",
+        "--b1",
+        "Content-Type: text/html; charset=utf-8",
+        "",
+        "<html><body><table><tr><td>Do zapłaty</td><td>10,00&nbsp;zł</td></tr></table></body></html>",
+        "--b1",
+        'Content-Type: application/pdf; name="faktura.pdf"',
+        'Content-Disposition: attachment; filename="faktura.pdf"',
+        "Content-Transfer-Encoding: base64",
+        "",
+        pdf,
+        "--b1--",
+        "",
+      ].join("\r\n");
+      final mail = readMail(MimeMessage.parseFromText(raw));
+      expect(mail.messageId, "<abc@gkpge.pl>");
+      expect(mail.senderName, "PGE Obrót");
+      expect(mail.senderAddress, "efaktura@gkpge.pl");
+      expect(mail.recipients, containsAll(["someone@example.com", "dom+ab12cd34@example.com"]));
+      expect(mail.text, contains("Do zapłaty 10,00 zł"));
+      expect(mail.files.single.name, "faktura.pdf");
+      expect(mail.files.single.mimeType, "application/pdf");
+      expect(utf8.decode(mail.files.single.bytes), "%PDF-1.4 test");
+    });
+
+    test("htmlToText decodes entities and drops styles", () {
+      expect(htmlToText("<style>p{}</style><p>A&amp;B</p><p>C</p>"), "A&B\nC");
+    });
+  });
+}

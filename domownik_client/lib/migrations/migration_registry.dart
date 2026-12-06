@@ -8,6 +8,7 @@ part '20261202231723388/migration.dart';
 part '20261205010015889/migration.dart';
 part '20261205140706121/migration.dart';
 part '20261206150947816/migration.dart';
+part '20261206224126590/migration.dart';
 
 /// Migration registry for the client-side database.
 class MigrationRegistry {
@@ -18,6 +19,7 @@ class MigrationRegistry {
     _Migration20261205010015889(),
     _Migration20261205140706121(),
     _Migration20261206150947816(),
+    _Migration20261206224126590(),
   ];
 
   /// List of all client-side database migration versions.

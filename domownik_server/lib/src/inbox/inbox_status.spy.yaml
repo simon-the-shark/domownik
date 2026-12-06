@@ -1,0 +1,6 @@
+enum: InboxStatus
+serialized: byName
+values:
+  - pending
+  - saved
+  - dismissed

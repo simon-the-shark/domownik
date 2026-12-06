@@ -1,0 +1,7 @@
+enum: CookidooError
+serialized: byName
+values:
+  - notConnected
+  - signInFailed
+  - unreachable
+  - notMember

@@ -1,0 +1,6 @@
+### A check-off made in the app, to apply in Cookidoo.
+class: CookidooChange
+fields:
+  id: String
+  isOwned: bool
+  additional: bool

@@ -27,8 +27,19 @@ abstract class CalendarEvent implements _is.TableRow<_is.UuidValue?>, _is.Protoc
     this.notes,
     this.memberId,
     this.googleEventId,
+    this.googleCalendarId,
+    this.recurrence,
+    this.recurringEventId,
+    this.originalStartsAt,
+    bool? cancelled,
+    bool? busyOnly,
+    this.updatedAt,
+    this.googleSyncedAt,
+    this.deletedAt,
+    this.conflictNote,
     required this.createdAt,
-  });
+  }) : cancelled = cancelled ?? false,
+       busyOnly = busyOnly ?? false;
 
   factory CalendarEvent({
     _is.UuidValue? id,
@@ -41,6 +52,16 @@ abstract class CalendarEvent implements _is.TableRow<_is.UuidValue?>, _is.Protoc
     String? notes,
     _is.UuidValue? memberId,
     String? googleEventId,
+    String? googleCalendarId,
+    String? recurrence,
+    String? recurringEventId,
+    DateTime? originalStartsAt,
+    bool? cancelled,
+    bool? busyOnly,
+    DateTime? updatedAt,
+    DateTime? googleSyncedAt,
+    DateTime? deletedAt,
+    String? conflictNote,
     required DateTime createdAt,
   }) = _CalendarEventImpl;
 
@@ -60,6 +81,28 @@ abstract class CalendarEvent implements _is.TableRow<_is.UuidValue?>, _is.Protoc
           ? null
           : _is.UuidValueJsonExtension.fromJson(jsonSerialization['memberId']),
       googleEventId: jsonSerialization['googleEventId'] as String?,
+      googleCalendarId: jsonSerialization['googleCalendarId'] as String?,
+      recurrence: jsonSerialization['recurrence'] as String?,
+      recurringEventId: jsonSerialization['recurringEventId'] as String?,
+      originalStartsAt: jsonSerialization['originalStartsAt'] == null
+          ? null
+          : _is.DateTimeJsonExtension.fromJson(jsonSerialization['originalStartsAt']),
+      cancelled: jsonSerialization['cancelled'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['cancelled']),
+      busyOnly: jsonSerialization['busyOnly'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['busyOnly']),
+      updatedAt: jsonSerialization['updatedAt'] == null
+          ? null
+          : _is.DateTimeJsonExtension.fromJson(jsonSerialization['updatedAt']),
+      googleSyncedAt: jsonSerialization['googleSyncedAt'] == null
+          ? null
+          : _is.DateTimeJsonExtension.fromJson(jsonSerialization['googleSyncedAt']),
+      deletedAt: jsonSerialization['deletedAt'] == null
+          ? null
+          : _is.DateTimeJsonExtension.fromJson(jsonSerialization['deletedAt']),
+      conflictNote: jsonSerialization['conflictNote'] as String?,
       createdAt: _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
     );
   }
@@ -91,6 +134,35 @@ abstract class CalendarEvent implements _is.TableRow<_is.UuidValue?>, _is.Protoc
   /// Set once the event is mirrored to Google Calendar.
   String? googleEventId;
 
+  /// The Google calendar the event lives in: the household "Dom" calendar or a member's primary one.
+  String? googleCalendarId;
+
+  /// RFC 5545 recurrence lines of a series ("RRULE:FREQ=WEEKLY;BYDAY=MO"), one per line.
+  String? recurrence;
+
+  /// For a changed or cancelled occurrence: the Google id of its series.
+  String? recurringEventId;
+
+  /// For a changed or cancelled occurrence: when it was planned in the series.
+  DateTime? originalStartsAt;
+
+  /// A cancelled occurrence of a series; hides that one day.
+  bool cancelled;
+
+  /// The other person's private event: shown as "zajęty" without details.
+  bool busyOnly;
+
+  /// Last local edit; newer than googleSyncedAt means the change still has to go to Google.
+  DateTime? updatedAt;
+
+  DateTime? googleSyncedAt;
+
+  /// Deleted in the app, waiting to be removed from Google (then the row goes away).
+  DateTime? deletedAt;
+
+  /// What Google overwrote when both of you changed the event at once, shown once in the app.
+  String? conflictNote;
+
   DateTime createdAt;
 
   @override
@@ -110,6 +182,16 @@ abstract class CalendarEvent implements _is.TableRow<_is.UuidValue?>, _is.Protoc
     String? notes,
     _is.UuidValue? memberId = const _is.$UndefinedUuidValue(),
     String? googleEventId,
+    String? googleCalendarId,
+    String? recurrence,
+    String? recurringEventId,
+    DateTime? originalStartsAt = const _is.$UndefinedDateTime(),
+    bool? cancelled,
+    bool? busyOnly,
+    DateTime? updatedAt = const _is.$UndefinedDateTime(),
+    DateTime? googleSyncedAt = const _is.$UndefinedDateTime(),
+    DateTime? deletedAt = const _is.$UndefinedDateTime(),
+    String? conflictNote,
     DateTime? createdAt,
   });
   @override
@@ -126,6 +208,16 @@ abstract class CalendarEvent implements _is.TableRow<_is.UuidValue?>, _is.Protoc
       if (notes != null) 'notes': notes,
       if (memberId != null) 'memberId': memberId?.toJson(),
       if (googleEventId != null) 'googleEventId': googleEventId,
+      if (googleCalendarId != null) 'googleCalendarId': googleCalendarId,
+      if (recurrence != null) 'recurrence': recurrence,
+      if (recurringEventId != null) 'recurringEventId': recurringEventId,
+      if (originalStartsAt != null) 'originalStartsAt': originalStartsAt?.toJson(),
+      'cancelled': cancelled,
+      'busyOnly': busyOnly,
+      if (updatedAt != null) 'updatedAt': updatedAt?.toJson(),
+      if (googleSyncedAt != null) 'googleSyncedAt': googleSyncedAt?.toJson(),
+      if (deletedAt != null) 'deletedAt': deletedAt?.toJson(),
+      if (conflictNote != null) 'conflictNote': conflictNote,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -144,6 +236,16 @@ abstract class CalendarEvent implements _is.TableRow<_is.UuidValue?>, _is.Protoc
       if (notes != null) 'notes': notes,
       if (memberId != null) 'memberId': memberId?.toJson(),
       if (googleEventId != null) 'googleEventId': googleEventId,
+      if (googleCalendarId != null) 'googleCalendarId': googleCalendarId,
+      if (recurrence != null) 'recurrence': recurrence,
+      if (recurringEventId != null) 'recurringEventId': recurringEventId,
+      if (originalStartsAt != null) 'originalStartsAt': originalStartsAt?.toJson(),
+      'cancelled': cancelled,
+      'busyOnly': busyOnly,
+      if (updatedAt != null) 'updatedAt': updatedAt?.toJson(),
+      if (googleSyncedAt != null) 'googleSyncedAt': googleSyncedAt?.toJson(),
+      if (deletedAt != null) 'deletedAt': deletedAt?.toJson(),
+      if (conflictNote != null) 'conflictNote': conflictNote,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -190,6 +292,16 @@ class _CalendarEventImpl extends CalendarEvent {
     String? notes,
     _is.UuidValue? memberId,
     String? googleEventId,
+    String? googleCalendarId,
+    String? recurrence,
+    String? recurringEventId,
+    DateTime? originalStartsAt,
+    bool? cancelled,
+    bool? busyOnly,
+    DateTime? updatedAt,
+    DateTime? googleSyncedAt,
+    DateTime? deletedAt,
+    String? conflictNote,
     required DateTime createdAt,
   }) : super._(
          id: id,
@@ -202,6 +314,16 @@ class _CalendarEventImpl extends CalendarEvent {
          notes: notes,
          memberId: memberId,
          googleEventId: googleEventId,
+         googleCalendarId: googleCalendarId,
+         recurrence: recurrence,
+         recurringEventId: recurringEventId,
+         originalStartsAt: originalStartsAt,
+         cancelled: cancelled,
+         busyOnly: busyOnly,
+         updatedAt: updatedAt,
+         googleSyncedAt: googleSyncedAt,
+         deletedAt: deletedAt,
+         conflictNote: conflictNote,
          createdAt: createdAt,
        );
 
@@ -220,6 +342,16 @@ class _CalendarEventImpl extends CalendarEvent {
     Object? notes = _Undefined,
     _is.UuidValue? memberId = const _is.$UndefinedUuidValue(),
     Object? googleEventId = _Undefined,
+    Object? googleCalendarId = _Undefined,
+    Object? recurrence = _Undefined,
+    Object? recurringEventId = _Undefined,
+    DateTime? originalStartsAt = const _is.$UndefinedDateTime(),
+    bool? cancelled,
+    bool? busyOnly,
+    DateTime? updatedAt = const _is.$UndefinedDateTime(),
+    DateTime? googleSyncedAt = const _is.$UndefinedDateTime(),
+    DateTime? deletedAt = const _is.$UndefinedDateTime(),
+    Object? conflictNote = _Undefined,
     DateTime? createdAt,
   }) {
     return CalendarEvent(
@@ -233,6 +365,16 @@ class _CalendarEventImpl extends CalendarEvent {
       notes: notes is String? ? notes : this.notes,
       memberId: memberId is _is.UndefinedSentinel ? this.memberId : memberId,
       googleEventId: googleEventId is String? ? googleEventId : this.googleEventId,
+      googleCalendarId: googleCalendarId is String? ? googleCalendarId : this.googleCalendarId,
+      recurrence: recurrence is String? ? recurrence : this.recurrence,
+      recurringEventId: recurringEventId is String? ? recurringEventId : this.recurringEventId,
+      originalStartsAt: originalStartsAt is _is.UndefinedSentinel ? this.originalStartsAt : originalStartsAt,
+      cancelled: cancelled ?? this.cancelled,
+      busyOnly: busyOnly ?? this.busyOnly,
+      updatedAt: updatedAt is _is.UndefinedSentinel ? this.updatedAt : updatedAt,
+      googleSyncedAt: googleSyncedAt is _is.UndefinedSentinel ? this.googleSyncedAt : googleSyncedAt,
+      deletedAt: deletedAt is _is.UndefinedSentinel ? this.deletedAt : deletedAt,
+      conflictNote: conflictNote is String? ? conflictNote : this.conflictNote,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -260,6 +402,27 @@ class CalendarEventUpdateTable extends _is.UpdateTable<CalendarEventTable> {
 
   _is.ColumnValue<String, String> googleEventId(String? value) => _is.ColumnValue(table.googleEventId, value);
 
+  _is.ColumnValue<String, String> googleCalendarId(String? value) => _is.ColumnValue(table.googleCalendarId, value);
+
+  _is.ColumnValue<String, String> recurrence(String? value) => _is.ColumnValue(table.recurrence, value);
+
+  _is.ColumnValue<String, String> recurringEventId(String? value) => _is.ColumnValue(table.recurringEventId, value);
+
+  _is.ColumnValue<DateTime, DateTime> originalStartsAt(DateTime? value) =>
+      _is.ColumnValue(table.originalStartsAt, value);
+
+  _is.ColumnValue<bool, bool> cancelled(bool value) => _is.ColumnValue(table.cancelled, value);
+
+  _is.ColumnValue<bool, bool> busyOnly(bool value) => _is.ColumnValue(table.busyOnly, value);
+
+  _is.ColumnValue<DateTime, DateTime> updatedAt(DateTime? value) => _is.ColumnValue(table.updatedAt, value);
+
+  _is.ColumnValue<DateTime, DateTime> googleSyncedAt(DateTime? value) => _is.ColumnValue(table.googleSyncedAt, value);
+
+  _is.ColumnValue<DateTime, DateTime> deletedAt(DateTime? value) => _is.ColumnValue(table.deletedAt, value);
+
+  _is.ColumnValue<String, String> conflictNote(String? value) => _is.ColumnValue(table.conflictNote, value);
+
   _is.ColumnValue<DateTime, DateTime> createdAt(DateTime value) => _is.ColumnValue(table.createdAt, value);
 }
 
@@ -275,6 +438,16 @@ class CalendarEventTable extends _is.Table<_is.UuidValue?> {
     notes = _is.ColumnString('notes', this);
     memberId = _is.ColumnUuid('memberId', this);
     googleEventId = _is.ColumnString('googleEventId', this);
+    googleCalendarId = _is.ColumnString('googleCalendarId', this);
+    recurrence = _is.ColumnString('recurrence', this);
+    recurringEventId = _is.ColumnString('recurringEventId', this);
+    originalStartsAt = _is.ColumnDateTime('originalStartsAt', this);
+    cancelled = _is.ColumnBool('cancelled', this, hasDefault: true);
+    busyOnly = _is.ColumnBool('busyOnly', this, hasDefault: true);
+    updatedAt = _is.ColumnDateTime('updatedAt', this);
+    googleSyncedAt = _is.ColumnDateTime('googleSyncedAt', this);
+    deletedAt = _is.ColumnDateTime('deletedAt', this);
+    conflictNote = _is.ColumnString('conflictNote', this);
     createdAt = _is.ColumnDateTime('createdAt', this);
   }
 
@@ -300,6 +473,35 @@ class CalendarEventTable extends _is.Table<_is.UuidValue?> {
   /// Set once the event is mirrored to Google Calendar.
   late final _is.ColumnString googleEventId;
 
+  /// The Google calendar the event lives in: the household "Dom" calendar or a member's primary one.
+  late final _is.ColumnString googleCalendarId;
+
+  /// RFC 5545 recurrence lines of a series ("RRULE:FREQ=WEEKLY;BYDAY=MO"), one per line.
+  late final _is.ColumnString recurrence;
+
+  /// For a changed or cancelled occurrence: the Google id of its series.
+  late final _is.ColumnString recurringEventId;
+
+  /// For a changed or cancelled occurrence: when it was planned in the series.
+  late final _is.ColumnDateTime originalStartsAt;
+
+  /// A cancelled occurrence of a series; hides that one day.
+  late final _is.ColumnBool cancelled;
+
+  /// The other person's private event: shown as "zajęty" without details.
+  late final _is.ColumnBool busyOnly;
+
+  /// Last local edit; newer than googleSyncedAt means the change still has to go to Google.
+  late final _is.ColumnDateTime updatedAt;
+
+  late final _is.ColumnDateTime googleSyncedAt;
+
+  /// Deleted in the app, waiting to be removed from Google (then the row goes away).
+  late final _is.ColumnDateTime deletedAt;
+
+  /// What Google overwrote when both of you changed the event at once, shown once in the app.
+  late final _is.ColumnString conflictNote;
+
   late final _is.ColumnDateTime createdAt;
 
   @override
@@ -314,6 +516,16 @@ class CalendarEventTable extends _is.Table<_is.UuidValue?> {
     notes,
     memberId,
     googleEventId,
+    googleCalendarId,
+    recurrence,
+    recurringEventId,
+    originalStartsAt,
+    cancelled,
+    busyOnly,
+    updatedAt,
+    googleSyncedAt,
+    deletedAt,
+    conflictNote,
     createdAt,
   ];
 }
