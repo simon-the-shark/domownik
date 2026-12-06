@@ -41,5 +41,15 @@
     "repeatLabel": "Repeat",
     "notesLabel": "Note",
     "notesHint": "e.g. the blue car, policy in the drawer"
+  },
+  "reminders": {
+    "title": "Reminders",
+    "button": "Deadline reminders",
+    "hint": "When to remind about deadlines of each type. The setting is shared by both of you.",
+    "onTheDay": "on the day",
+    "daysBefore(param=n)": {
+      "one": "{n} day before",
+      "other": "{n} days before"
+    }
   }
 }

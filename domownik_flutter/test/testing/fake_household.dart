@@ -1,4 +1,5 @@
 import "package:clock/clock.dart";
+import "package:domownik/core/notifications.dart";
 import "package:domownik/core/serverpod_client.dart";
 import "package:domownik/models/household_state.dart";
 import "package:domownik/providers/auth_provider.dart";
@@ -13,6 +14,7 @@ import "package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart" show
 import "package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart" show OfflineSyncDatabaseSession, Uuid;
 
 import "create_container.dart";
+import "fake_notifications.dart";
 import "local_session.dart";
 
 class FakeAuth extends Auth {
@@ -63,7 +65,11 @@ HouseholdState fixtureHouseholdState({bool withHousehold = true}) {
 }
 
 /// Overrides for widget tests: no database, a fixed household state. Feature repositories are overridden on top.
-List<Override> widgetTestOverrides({bool signedIn = true, bool withHousehold = true}) {
+List<Override> widgetTestOverrides({
+  bool signedIn = true,
+  bool withHousehold = true,
+  FakeNotifications? notifications,
+}) {
   final state = fixtureHouseholdState(withHousehold: withHousehold);
   final client = Client("http://localhost:0/");
   addTearDown(client.close);
@@ -71,6 +77,7 @@ List<Override> widgetTestOverrides({bool signedIn = true, bool withHousehold = t
     serverpodClientProvider.overrideWithValue(client),
     authProvider.overrideWith(() => FakeAuth(signedIn ? state.userId : null)),
     householdStateProvider.overrideWith((ref) => Stream.value(state)),
+    appNotificationsProvider.overrideWithValue(notifications ?? FakeNotifications()),
   ];
 }
 

@@ -1,0 +1,16 @@
+{
+  "title": "Szukaj",
+  "button": "Szukaj w Domowniku",
+  "hint": "Przepis, lek, termin, zadanie, wydatek…",
+  "start": "Wpisz co najmniej dwie litery",
+  "empty": "Nic nie znaleziono",
+  "ingredient": "składnik: {name}",
+  "done": "zrobione",
+  "kinds": {
+    "recipes": "Przepisy",
+    "medicines": "Apteczka",
+    "deadlines": "Terminy",
+    "tasks": "Zadania",
+    "expenses": "Wydatki"
+  }
+}

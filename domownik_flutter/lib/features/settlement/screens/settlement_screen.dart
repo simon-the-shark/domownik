@@ -1,6 +1,7 @@
 import "dart:async";
 
 import "package:domownik_client/domownik_client.dart";
+import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/widgets.dart";
 import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
@@ -8,7 +9,6 @@ import "package:skeletonizer/skeletonizer.dart";
 
 import "../../../config/household_config.dart";
 import "../../../config/spacing_config.dart";
-import "../../../core/share.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../providers/household_provider.dart";
@@ -21,7 +21,6 @@ import "../../../utils/expense_labels.dart";
 import "../../../utils/format_ratio.dart";
 import "../../../utils/money.dart";
 import "../../../utils/month_key.dart";
-import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
@@ -30,21 +29,29 @@ import "../../../widgets/app_sheet.dart";
 import "../../../widgets/error_view.dart";
 import "../../../widgets/pressable.dart";
 import "../../../widgets/status_badge.dart";
-import "../../../widgets/undo_snackbar.dart";
+import "../api/settlement_approvals_provider.dart";
+import "../api/settlement_correction_provider.dart";
 import "../api/settlement_provider.dart";
-import "../api/settlement_writer.dart";
-import "../utils/settlement_csv.dart";
+import "../utils/settlement_correction.dart";
 import "../utils/settlement_math.dart";
 import "../widgets/expense_list_sheet.dart";
+import "../widgets/settlement_actions.dart";
 
 /// The month's settlement: one balance, the steps behind it, shared expenses by category, closing the month.
 class SettlementScreen extends ConsumerWidget {
-  const SettlementScreen({required this.month, required this.onBack, required this.onMonth, super.key});
+  const SettlementScreen({
+    required this.month,
+    required this.onBack,
+    required this.onMonth,
+    required this.onOpenReport,
+    super.key,
+  });
 
   /// "2026-11".
   final String month;
   final VoidCallback onBack;
   final ValueChanged<String> onMonth;
+  final VoidCallback onOpenReport;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -52,10 +59,10 @@ class SettlementScreen extends ConsumerWidget {
     final household = ref.watch(householdStateProvider).value;
     final settlement = ref.watch(monthSettlementProvider(month)).value;
     final expenses = ref.watch(monthExpensesProvider(month));
-    final writer = ref.read(settlementWriterProvider.notifier);
+    final correction = ref.watch(settlementCorrectionProvider(month)).value ?? 0;
+    final approvals = ref.watch(settlementApprovalsProvider(month)).value ?? const IListConst<SettlementApproval>([]);
     final monthName = formatMonthYear(monthStart(month));
     final ratioA = settlement?.ratioA ?? household?.ratioA ?? HouseholdConfig.defaultRatioA;
-    final isFuture = month.compareTo(monthKey(today())) >= 0;
 
     void showExpenses(String title, List<Expense> items) {
       if (items.isEmpty) return;
@@ -68,61 +75,25 @@ class SettlementScreen extends ConsumerWidget {
       );
     }
 
-    Future<void> close(MonthBreakdown breakdown) async {
-      await writer.close(month: month, balanceA: breakdown.balanceA, ratioA: ratioA);
-      if (!context.mounted) return;
-      showUndoSnackbar(context, message: t.settlement.closedMessage(month: monthName));
-    }
-
-    Future<void> reopen(Settlement closed) async {
-      await writer.reopen(closed);
-      if (!context.mounted) return;
-      showUndoSnackbar(
-        context,
-        message: t.settlement.reopenedMessage(month: monthName),
-        onUndo: () => unawaited(writer.restore(closed)),
-      );
-    }
-
-    void export(MonthBreakdown breakdown, List<Expense> all, int balance) => unawaited(
-      AppShare.textFile(
-        settlementCsv(
-          monthName: monthName,
-          expenses: all,
-          breakdown: breakdown,
-          balanceA: balance,
-          household: household,
-        ),
-        name: t.settlement.export.fileName(month: month),
-        mimeType: _csv,
-      ),
-    );
-
-    void requestTransfer(int balance) {
-      final a = household?.memberBySlot(MemberSlot.a)?.name ?? "A";
-      final b = household?.memberBySlot(MemberSlot.b)?.name ?? "B";
-      final (from, to) = balance >= 0 ? (b, a) : (a, b);
-      unawaited(
-        AppShare.text(
-          t.settlement.request.message(month: monthName, from: from, to: to, amount: formatMoney(balance.abs())),
-        ),
-      );
-    }
-
     List<Widget> content(MonthBreakdown breakdown, List<Expense> all, {required bool interactive}) {
-      final balance = settlement?.balanceA ?? breakdown.balanceA;
+      final carried = settlement == null ? correction : settlement.correctionA ?? 0;
+      final balance = settlement?.balanceA ?? breakdown.balanceA + carried;
+      final late = settlement == null ? 0 : lateChange(settlement, all, (id) => household?.slotOf(id));
       final reviews = duplicateCount(all);
       return [
         SliverToBoxAdapter(
           child: _Hero(balanceA: balance, household: household, settlement: settlement),
         ),
         const SliverGap(AppSpacing.md),
-        if (settlement != null && settlement.balanceA != breakdown.balanceA) ...[
+        if (late != 0) ...[
           SliverToBoxAdapter(
             child: AppCard(
               color: context.appColors.warningSoft,
               child: Text(
-                t.settlement.changedAfterClosing(amount: formatMoney(breakdown.balanceA)),
+                t.settlement.changedAfterClosing(
+                  amount: formatMoney(late.abs()),
+                  month: formatMonthYear(monthStart(shiftMonth(month, 1))),
+                ),
                 style: context.typo.body.copyWith(color: context.appColors.onWarningSoft),
               ),
             ),
@@ -152,6 +123,7 @@ class SettlementScreen extends ConsumerWidget {
         SliverToBoxAdapter(
           child: _Steps(
             breakdown: breakdown,
+            correctionA: carried,
             household: household,
             ratioA: ratioA,
             onShow: interactive ? showExpenses : (_, _) {},
@@ -165,48 +137,18 @@ class SettlementScreen extends ConsumerWidget {
           const SliverGap(AppSpacing.md),
         ],
         SliverToBoxAdapter(
-          child: Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              if (settlement == null)
-                AppButton(
-                  label: t.settlement.close,
-                  icon: AppIcons.checkCircle,
-                  onPressed: interactive && !isFuture ? () => unawaited(close(breakdown)) : null,
-                )
-              else ...[
-                if (balance != 0 && settlement.transferredAt == null)
-                  AppButton(
-                    label: t.settlement.request.button,
-                    icon: AppIcons.paperPlaneTilt,
-                    variant: AppButtonVariant.soft,
-                    onPressed: () => requestTransfer(balance),
-                  ),
-                if (balance != 0)
-                  AppButton(
-                    label: settlement.transferredAt == null
-                        ? t.settlement.markTransferred
-                        : t.settlement.unmarkTransferred,
-                    icon: AppIcons.handCoins,
-                    variant: settlement.transferredAt == null ? AppButtonVariant.primary : AppButtonVariant.soft,
-                    onPressed: () =>
-                        unawaited(writer.setTransferred(settlement, done: settlement.transferredAt == null)),
-                  ),
-                AppButton(
-                  label: t.settlement.reopen,
-                  variant: AppButtonVariant.text,
-                  onPressed: () => unawaited(reopen(settlement)),
-                ),
-              ],
-              if (all.isNotEmpty)
-                AppButton(
-                  label: t.settlement.export.button,
-                  icon: AppIcons.export,
-                  variant: AppButtonVariant.text,
-                  onPressed: interactive ? () => export(breakdown, all, balance) : null,
-                ),
-            ],
+          child: SettlementActions(
+            month: month,
+            settlement: settlement,
+            breakdown: breakdown,
+            expenses: all,
+            correctionA: carried,
+            balanceA: balance,
+            ratioA: ratioA,
+            household: household,
+            approvals: approvals,
+            enabled: interactive,
+            onOpenReport: onOpenReport,
           ),
         ),
       ];
@@ -304,9 +246,18 @@ class _Hero extends StatelessWidget {
 
 /// The breakdown as a table: a label and one tappable number per person.
 class _Steps extends StatelessWidget {
-  const _Steps({required this.breakdown, required this.household, required this.ratioA, required this.onShow});
+  const _Steps({
+    required this.breakdown,
+    required this.correctionA,
+    required this.household,
+    required this.ratioA,
+    required this.onShow,
+  });
 
   final MonthBreakdown breakdown;
+
+  /// Late changes of earlier months carried into this one.
+  final int correctionA;
   final HouseholdState? household;
   final int ratioA;
   final void Function(String title, List<Expense> expenses) onShow;
@@ -338,7 +289,7 @@ class _Steps extends StatelessWidget {
       );
     }
 
-    final balance = breakdown.balanceA;
+    final balance = breakdown.balanceA + correctionA;
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -357,6 +308,12 @@ class _Steps extends StatelessWidget {
             ],
           ),
           row(t.steps.forOther, breakdown.forOther),
+          if (correctionA != 0)
+            _TableRow(
+              label: t.steps.correction,
+              style: context.typo.body,
+              cells: [(text: signed(correctionA), onTap: null), (text: signed(-correctionA), onTap: null)],
+            ),
           _TableRow(
             label: t.steps.balance,
             style: context.typo.bodyStrong,
@@ -476,5 +433,3 @@ class _CategoryRow extends StatelessWidget {
 
 const _labelFlex = 4;
 const _cellFlex = 3;
-
-const _csv = "text/csv";

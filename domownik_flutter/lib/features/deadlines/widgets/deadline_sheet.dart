@@ -23,12 +23,16 @@ import "../../../widgets/reactive_app_text_field.dart";
 import "../api/deadlines_repository.dart";
 import "../models/deadline_form.dart";
 import "../utils/deadline_repeat_name.dart";
+import "../utils/document_text.dart";
 
 /// Add or edit a deadline. Picking a type fills in the name while it is still empty or the previous type's name.
 class DeadlineSheet extends HookConsumerWidget {
-  const DeadlineSheet({required this.deadline, required this.household, required this.onDeleted, super.key});
+  const DeadlineSheet({required this.deadline, required this.household, required this.onDeleted, this.scan, super.key});
 
   final Deadline? deadline;
+
+  /// What a document photo told about a new deadline (the camera button).
+  final DocumentScan? scan;
   final HouseholdState? household;
   final ValueChanged<Deadline> onDeleted;
 
@@ -38,13 +42,23 @@ class DeadlineSheet extends HookConsumerWidget {
     final deadline = this.deadline;
     final form = DeadlineFormForm(
       useFormGroup(
-        () => DeadlineFormForm.formElements(DeadlineForm(title: deadline?.title ?? "", notes: deadline?.notes ?? "")),
+        () => DeadlineFormForm.formElements(
+          DeadlineForm(
+            title:
+                deadline?.title ??
+                switch (scan?.type) {
+                  final scanned? => deadlineTypeName(scanned),
+                  null => "",
+                },
+            notes: deadline?.notes ?? "",
+          ),
+        ),
       ),
       null,
       null,
     );
-    final type = useState(deadline?.type ?? DeadlineType.carInsurance);
-    final due = useState(deadline == null ? today() : readDay(deadline.dueOn));
+    final type = useState(deadline?.type ?? scan?.type ?? DeadlineType.carInsurance);
+    final due = useState(deadline == null ? scan?.due ?? today() : readDay(deadline.dueOn));
     final whose = useState<UuidValue?>(deadline?.memberId);
     final repeat = useState(deadline?.repeat ?? DeadlineRepeat.yearly);
     final repository = ref.read(deadlinesRepositoryProvider.notifier);

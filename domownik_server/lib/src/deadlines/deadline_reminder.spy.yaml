@@ -1,0 +1,8 @@
+### When to remind about deadlines of one type, set once per household. Types without a row use the defaults.
+class: DeadlineReminder
+table: deadline_reminder
+database: sync
+fields:
+  type: DeadlineType
+  ### Days before the deadline, comma separated, e.g. "30,7,1". Empty: no reminders.
+  daysBefore: String

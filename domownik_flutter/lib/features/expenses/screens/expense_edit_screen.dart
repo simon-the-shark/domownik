@@ -10,10 +10,12 @@ import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:reactive_forms/reactive_forms.dart";
 
+import "../../../config/currency_config.dart";
 import "../../../config/household_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../core/text_scanner.dart";
 import "../../../hooks/use_form_group.dart";
+import "../../../hooks/use_photo_on_open.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../models/person_slot.dart";
@@ -40,6 +42,7 @@ import "../../../widgets/empty_state.dart";
 import "../../../widgets/error_view.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../../../widgets/undo_snackbar.dart";
+import "../api/exchange_rate_provider.dart";
 import "../api/expense_by_id_provider.dart";
 import "../api/expense_items_provider.dart";
 import "../api/expenses_writer.dart";
@@ -47,9 +50,11 @@ import "../api/split_schemes_provider.dart";
 import "../api/store_history_provider.dart";
 import "../models/expense_form.dart";
 import "../models/receipt_line.dart";
+import "../utils/convert_currency.dart";
 import "../utils/receipt_text.dart";
 import "../utils/scheme_summary.dart";
 import "../utils/store_hints.dart";
+import "../widgets/currency_field.dart";
 import "../widgets/line_sheet.dart";
 import "../widgets/payer_split_fields.dart";
 import "../widgets/receipt_lines.dart";
@@ -141,7 +146,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
       useFormGroup(
         () => ExpenseFormForm.formElements(
           ExpenseForm(
-            amount: expense == null ? "" : formatMoneyInput(expense.amount),
+            amount: expense == null ? "" : formatMoneyInput(expense.originalAmount ?? expense.amount),
             title: expense?.title ?? "",
             store: expense?.store ?? store ?? "",
             notes: expense?.notes ?? "",
@@ -152,6 +157,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
       null,
     );
     final day = useState(expense == null ? today() : readDay(expense.spentOn));
+    final currency = useState(expense?.currency ?? CurrencyConfig.home);
     final payer = useState<UuidValue?>(expense == null ? household?.me?.id : expense.payerId);
     final split = useState(expense?.split ?? SplitKind.household);
     final customRatioA = useState(
@@ -194,7 +200,14 @@ class _ExpenseEditForm extends HookConsumerWidget {
       return null;
     }, [storeText, history.length, schemes.length]);
 
-    final amount = parseMoney(amountText) ?? 0;
+    final entered = parseMoney(amountText) ?? 0;
+    final foreign = currency.value != CurrencyConfig.home;
+    final rate = foreign ? ref.watch(exchangeRateProvider(currency.value, day.value)) : null;
+    final amount = switch (rate) {
+      null => entered,
+      AsyncData(:final value) => convertToPln(entered, value.rate),
+      _ => 0,
+    };
     final householdRatioA = ratioFor(category.value, exceptions, household?.ratioA ?? HouseholdConfig.defaultRatioA);
     final ratio = split.value == SplitKind.custom ? customRatioA.value : householdRatioA;
     final payerSlot = household?.slotOf(payer.value);
@@ -223,6 +236,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
         return;
       }
       if (byLines && listed > amount) return;
+      if (rate != null && !rate.hasValue) return;
       final model = form.model;
       final title = model.title.trim();
       final notes = model.notes.trim();
@@ -231,7 +245,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
                   Expense(
                     title: "",
                     amount: 0,
-                    currency: _pln,
+                    currency: CurrencyConfig.home,
                     category: category.value,
                     spentOn: storeDay(day.value),
                     split: split.value,
@@ -243,6 +257,8 @@ class _ExpenseEditForm extends HookConsumerWidget {
                 title: title.isNotEmpty ? title : storeName ?? expenseCategoryName(category.value),
                 store: storeName,
                 amount: amount,
+                currency: currency.value,
+                originalAmount: foreign ? entered : null,
                 category: category.value,
                 spentOn: storeDay(day.value),
                 payerId: payer.value,
@@ -293,9 +309,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
     }
 
     final scanner = ref.read(textScannerProvider);
-    Future<void> scanReceipt() async {
-      final text = await scanner.scan(ScanSource.camera);
-      if (text == null || !context.mounted) return;
+    void applyReceipt(String text) {
       final found = parseReceipt(text);
       if (found.total case final total?) form.amountControl.value = formatMoneyInput(total);
       if (found.store case final name?) form.storeControl.value = name;
@@ -304,12 +318,12 @@ class _ExpenseEditForm extends HookConsumerWidget {
       showUndoSnackbar(context, message: nothing ? t.expenses.scan.nothing : t.expenses.scan.check);
     }
 
-    useEffect(() {
-      if (scanOnOpen && scanner.isSupported) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(scanReceipt()));
-      }
-      return null;
-    }, const []);
+    Future<void> scanReceipt() async {
+      final text = await scanner.scan(ScanSource.camera);
+      if (text != null && context.mounted) applyReceipt(text);
+    }
+
+    usePhotoOnOpen(ref, enabled: scanOnOpen, onText: applyReceipt);
 
     void delete(Expense expense) {
       final deleted = writer.delete(expense);
@@ -380,6 +394,13 @@ class _ExpenseEditForm extends HookConsumerWidget {
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   textInputAction: TextInputAction.next,
                   validationMessages: amountMessages,
+                ),
+                const Gap(AppSpacing.sm),
+                CurrencyField(
+                  currency: currency.value,
+                  rate: rate,
+                  pln: amount,
+                  onChanged: (value) => currency.value = value,
                 ),
                 const Gap(AppSpacing.md),
                 ReactiveAppTextField<String>(
@@ -610,5 +631,4 @@ ExpenseItem _itemOf(ReceiptLine line, {required int ratioA, required PersonSlot?
 
 final _unsaved = UuidValue.fromString("00000000-0000-0000-0000-000000000000");
 
-const _pln = "PLN";
 const _storeSuggestions = 6;

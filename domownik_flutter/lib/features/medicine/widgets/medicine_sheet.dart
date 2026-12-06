@@ -32,10 +32,14 @@ class MedicineSheet extends HookConsumerWidget {
     required this.kind,
     required this.household,
     required this.onDeleted,
+    this.scannedText,
     super.key,
   });
 
   final Medicine? medicine;
+
+  /// The text of a box photo taken before the sheet opened (the camera button).
+  final String? scannedText;
 
   /// Section of a new item; an existing one keeps its own.
   final MedicineKind kind;
@@ -78,14 +82,22 @@ class MedicineSheet extends HookConsumerWidget {
     String? text(String value) => value.trim().isEmpty ? null : value.trim();
     DateTime? store(DateTime? day) => day == null ? null : storeDay(day);
 
-    Future<void> scanBox() async {
-      final text = await scanner.scan(ScanSource.camera);
-      if (text == null || !context.mounted) return;
+    void applyBox(String text) {
       final found = parseMedicineBox(text);
       if (found.name case final name?) form.nameControl.value = name;
       if (found.expires case final day?) expires.value = day;
       scanNote.value = found.name == null && found.expires == null ? t.scanNothing : t.scanCheck;
     }
+
+    Future<void> scanBox() async {
+      final text = await scanner.scan(ScanSource.camera);
+      if (text != null && context.mounted) applyBox(text);
+    }
+
+    useEffect(() {
+      if (scannedText case final text?) WidgetsBinding.instance.addPostFrameCallback((_) => applyBox(text));
+      return null;
+    }, const <Object?>[]);
 
     void save() {
       if (!form.form.valid) {

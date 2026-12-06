@@ -1,0 +1,114 @@
+import "package:domownik_client/domownik_client.dart";
+import "package:fast_immutable_collections/fast_immutable_collections.dart";
+import "package:riverpod_annotation/riverpod_annotation.dart";
+
+import "../../../config/search_config.dart";
+import "../../../providers/sync_session_provider.dart";
+import "../models/search_hit.dart";
+import "../utils/search_text.dart";
+
+part "search_results_provider.g.dart";
+
+/// Recipes (title, tags, notes, ingredients), medicines (name, substance, notes), deadlines, tasks and expenses
+/// (title, store, notes) matching [query], read from the local database. Title matches come first in each kind.
+@riverpod
+Future<IList<SearchHit>> searchResults(Ref ref, String query) async {
+  final folded = foldForSearch(query);
+  if (folded.length < SearchConfig.minLength) return const IListConst([]);
+  final session = await ref.watch(syncSessionProvider.future);
+  bool title(String text) => matchesSearch(folded, text);
+  bool any(Iterable<String?> texts) => texts.any((text) => matchesSearch(folded, text));
+
+  final ingredients = <UuidValue, List<String>>{};
+  for (final ingredient in await Ingredient.db.find(session)) {
+    (ingredients[ingredient.recipeId] ??= []).add(ingredient.name);
+  }
+  final recipes = [
+    for (final recipe in await Recipe.db.find(session, orderBy: (t) => t.title))
+      if (title(recipe.title) || any([recipe.tags, recipe.notes]))
+        _hit(SearchKind.recipe, recipe.id, recipe.title, titled: title(recipe.title))
+      else if (ingredients[recipe.id]?.where((name) => matchesSearch(folded, name)).firstOrNull case final name?)
+        _hit(SearchKind.recipe, recipe.id, recipe.title, extra: name, titled: false),
+  ];
+  final medicines = [
+    for (final medicine in await Medicine.db.find(session, orderBy: (t) => t.name))
+      if (title(medicine.name) || any([medicine.substance, medicine.notes]))
+        _hit(
+          SearchKind.medicine,
+          medicine.id,
+          medicine.name,
+          extra: medicine.substance,
+          day: medicine.expiresOn,
+          titled: title(medicine.name),
+        ),
+  ];
+  final deadlines = [
+    for (final deadline in await Deadline.db.find(session, orderBy: (t) => t.dueOn))
+      if (title(deadline.title) || any([deadline.notes]))
+        _hit(
+          SearchKind.deadline,
+          deadline.id,
+          deadline.title,
+          day: deadline.dueOn,
+          done: deadline.doneAt != null,
+          titled: title(deadline.title),
+        ),
+  ];
+  final tasks = [
+    for (final task in (await Task.db.find(session, orderBy: (t) => t.createdAt)).reversed)
+      if (title(task.title) || any([task.notes]))
+        _hit(
+          SearchKind.task,
+          task.id,
+          task.title,
+          day: task.dueOn,
+          done: task.doneAt != null,
+          titled: title(task.title),
+        ),
+  ];
+  final expenses = [
+    for (final expense in (await Expense.db.find(session, orderBy: (t) => t.spentOn)).reversed)
+      if (title(expense.title) || any([expense.store, expense.notes]))
+        _hit(
+          SearchKind.expense,
+          expense.id,
+          expense.title,
+          extra: expense.store,
+          day: expense.spentOn,
+          amount: expense.amount,
+          titled: title(expense.title),
+        ),
+  ];
+  return [
+    for (final hits in [recipes, medicines, deadlines, tasks, expenses]) ..._ranked(hits),
+  ].toIList();
+}
+
+typedef _Ranked = ({SearchHit hit, bool titled});
+
+_Ranked _hit(
+  SearchKind kind,
+  UuidValue? id,
+  String title, {
+  required bool titled,
+  String? extra,
+  DateTime? day,
+  int? amount,
+  bool done = false,
+}) => (
+  hit: (kind: kind, id: id.toString(), title: title, extra: extra, day: day, amount: amount, done: done),
+  titled: titled,
+);
+
+/// Title matches first, open before done, otherwise the database order; at most [SearchConfig.perKind].
+Iterable<SearchHit> _ranked(List<_Ranked> hits) {
+  int rank(_Ranked entry) => (entry.titled ? 0 : 2) + (entry.hit.done ? 1 : 0);
+  final indexed = hits.indexed.toList()
+    ..sort(
+      (x, y) => switch (rank(x.$2).compareTo(rank(y.$2))) {
+        0 => x.$1.compareTo(y.$1),
+        final order => order,
+      },
+    );
+  return indexed.take(SearchConfig.perKind).map((entry) => entry.$2.hit);
+}

@@ -20,6 +20,14 @@ RouteBase get $appShellRoute => StatefulShellRouteData.$route(
           routes: [
             GoRouteData.$route(path: 'deadlines', hasOverriddenOnExit: false, factory: $DeadlinesRoute._fromState),
             GoRouteData.$route(path: 'medicine', hasOverriddenOnExit: false, factory: $MedicineRoute._fromState),
+            GoRouteData.$route(path: 'report', hasOverriddenOnExit: false, factory: $ReportRoute._fromState),
+            GoRouteData.$route(path: 'search', hasOverriddenOnExit: false, factory: $SearchRoute._fromState),
+            GoRouteData.$route(
+              path: 'photo',
+              hasOverriddenOnExit: false,
+              parentNavigatorKey: CameraRoute.$parentNavigatorKey,
+              factory: $CameraRoute._fromState,
+            ),
             GoRouteData.$route(
               path: 'recipes',
               hasOverriddenOnExit: false,
@@ -108,10 +116,14 @@ mixin $TodayRoute on GoRouteData {
 }
 
 mixin $DeadlinesRoute on GoRouteData {
-  static DeadlinesRoute _fromState(GoRouterState state) => const DeadlinesRoute();
+  static DeadlinesRoute _fromState(GoRouterState state) =>
+      DeadlinesRoute(scan: _$convertMapValue('scan', state.uri.queryParameters, _$boolConverter) ?? false);
+
+  DeadlinesRoute get _self => this as DeadlinesRoute;
 
   @override
-  String get location => GoRouteData.$location('/deadlines');
+  String get location =>
+      GoRouteData.$location('/deadlines', queryParams: {if (_self.scan != false) 'scan': _self.scan.toString()});
 
   @override
   void go(BuildContext context) => context.go(location);
@@ -127,10 +139,73 @@ mixin $DeadlinesRoute on GoRouteData {
 }
 
 mixin $MedicineRoute on GoRouteData {
-  static MedicineRoute _fromState(GoRouterState state) => const MedicineRoute();
+  static MedicineRoute _fromState(GoRouterState state) =>
+      MedicineRoute(scan: _$convertMapValue('scan', state.uri.queryParameters, _$boolConverter) ?? false);
+
+  MedicineRoute get _self => this as MedicineRoute;
 
   @override
-  String get location => GoRouteData.$location('/medicine');
+  String get location =>
+      GoRouteData.$location('/medicine', queryParams: {if (_self.scan != false) 'scan': _self.scan.toString()});
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $ReportRoute on GoRouteData {
+  static ReportRoute _fromState(GoRouterState state) => ReportRoute(month: state.uri.queryParameters['month']);
+
+  ReportRoute get _self => this as ReportRoute;
+
+  @override
+  String get location => GoRouteData.$location('/report', queryParams: {if (_self.month != null) 'month': _self.month});
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $SearchRoute on GoRouteData {
+  static SearchRoute _fromState(GoRouterState state) => const SearchRoute();
+
+  @override
+  String get location => GoRouteData.$location('/search');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $CameraRoute on GoRouteData {
+  static CameraRoute _fromState(GoRouterState state) => const CameraRoute();
+
+  @override
+  String get location => GoRouteData.$location('/photo');
 
   @override
   void go(BuildContext context) => context.go(location);
@@ -165,10 +240,18 @@ mixin $RecipesRoute on GoRouteData {
 }
 
 mixin $RecipeNewRoute on GoRouteData {
-  static RecipeNewRoute _fromState(GoRouterState state) => const RecipeNewRoute();
+  static RecipeNewRoute _fromState(GoRouterState state) => RecipeNewRoute(
+    url: state.uri.queryParameters['url'],
+    scan: _$convertMapValue('scan', state.uri.queryParameters, _$boolConverter) ?? false,
+  );
+
+  RecipeNewRoute get _self => this as RecipeNewRoute;
 
   @override
-  String get location => GoRouteData.$location('/recipes/new');
+  String get location => GoRouteData.$location(
+    '/recipes/new',
+    queryParams: {if (_self.url != null) 'url': _self.url, if (_self.scan != false) 'scan': _self.scan.toString()},
+  );
 
   @override
   void go(BuildContext context) => context.go(location);

@@ -126,5 +126,13 @@
       "other": "na {n} dnia"
     },
     "used": "otwarte nowe"
+  },
+  "review": {
+    "button": "Przegląd apteczki",
+    "title": "Przegląd apteczki",
+    "hint": "Przejrzyj każdy lek. Przeterminowane oddaje się do pojemnika w aptece.",
+    "progress": "Przejrzane: {done} z {all}",
+    "keep": "Zostaje",
+    "discard": "Wyrzucony"
   }
 }

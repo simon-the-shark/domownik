@@ -14,6 +14,9 @@ void main() {
     TestSessionBuilder as(UuidValue user) =>
         sessionBuilder.copyWith(authentication: AuthenticationOverride.authenticationInfo(user.uuid, {}));
 
+    // The test tools build a plain Serverpod, so the generated one's sync setup has to be repeated here.
+    setUpAll(() => sessionBuilder.build().serverpod.initializeOfflineSync(syncTables: syncTables));
+
     test("the founder creates a space, invites and the partner joins with the code", () async {
       final space = await endpoints.household.createSpace(as(founder));
       final code = await endpoints.household.createInvite(as(founder), space);

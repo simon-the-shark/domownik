@@ -5,6 +5,7 @@ import "../i18n/strings.g.dart";
 import "../models/reminder.dart";
 import "dates.dart";
 import "month_key.dart";
+import "trading_sundays.dart";
 
 /// Every reminder this phone should show, soonest first: deadlines, prescriptions, purchases and changes of
 /// diabetes supplies, expiring medicines and settling the month. Items of the other person are left to their phone.
@@ -13,23 +14,31 @@ List<Reminder> plannedReminders({
   required Iterable<Medicine> medicines,
   required UuidValue? me,
   required DateTime now,
+  required Map<DeadlineType, Iterable<int>> deadlineDays,
+  required int shoppingItems,
 }) {
   final r = t.reminders;
   bool mine(UuidValue? owner) => owner == null || owner == me;
   final planned = <Reminder>[];
 
-  void on(DateTime stored, int daysBefore, String title, String body) {
+  void on(DateTime stored, int daysBefore, String title, String body, {String? deadlineId, int? hour}) {
     final day = readDay(stored);
-    final at = DateTime(day.year, day.month, day.day - daysBefore, ReminderConfig.hour);
-    if (at.isAfter(now)) planned.add((at: at, title: title, body: body));
+    final at = DateTime(day.year, day.month, day.day - daysBefore, hour ?? ReminderConfig.hour);
+    if (at.isAfter(now)) planned.add((at: at, title: title, body: body, deadlineId: deadlineId));
   }
 
   String inDays(int days) => t.common.inDays(n: days);
 
   for (final deadline in deadlines) {
     if (deadline.doneAt != null || !mine(deadline.memberId)) continue;
-    for (final days in ReminderConfig.deadlineDaysBefore) {
-      on(deadline.dueOn, days, deadline.title, r.deadline(when: inDays(days), day: formatDay(readDay(deadline.dueOn))));
+    for (final days in deadlineDays[deadline.type] ?? ReminderConfig.deadlineDaysBefore) {
+      on(
+        deadline.dueOn,
+        days,
+        deadline.title,
+        r.deadline(when: inDays(days), day: formatDay(readDay(deadline.dueOn))),
+        deadlineId: deadline.id?.uuid,
+      );
     }
   }
 
@@ -69,6 +78,27 @@ List<Reminder> plannedReminders({
     r.settlementTitle(month: formatMonthYear(monthStart(month))),
     r.settlement,
   );
+
+  if (medicines.any((medicine) => medicine.kind == MedicineKind.medicine)) {
+    for (final year in [now.year, now.year + 1]) {
+      for (final month in ReminderConfig.reviewMonths) {
+        on(DateTime.utc(year, month), 0, r.reviewTitle, r.review);
+      }
+    }
+  }
+
+  if (shoppingItems >= ReminderConfig.fullListItems) {
+    var closed = nextClosedSunday(dateOnly(now));
+    if (!DateTime(
+      closed.friday.year,
+      closed.friday.month,
+      closed.friday.day,
+      ReminderConfig.shoppingHour,
+    ).isAfter(now)) {
+      closed = nextClosedSunday(closed.sunday);
+    }
+    on(storeDay(closed.friday), 0, r.sundayTitle, r.sunday(n: shoppingItems), hour: ReminderConfig.shoppingHour);
+  }
 
   planned.sort((a, b) => a.at.compareTo(b.at));
   return planned.take(ReminderConfig.maxScheduled).toList();

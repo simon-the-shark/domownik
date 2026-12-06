@@ -1,0 +1,12 @@
+{
+  "title": "Photo",
+  "reading": "Reading the photo…",
+  "question": "What's in the photo?",
+  "again": "Take the photo again",
+  "kinds": {
+    "receipt": "Receipt",
+    "medicine": "Medicine box",
+    "document": "Document with a deadline (policy, inspection, ID)",
+    "recipe": "Recipe"
+  }
+}

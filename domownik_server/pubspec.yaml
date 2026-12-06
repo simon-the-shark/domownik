@@ -11,6 +11,7 @@ dependencies:
   serverpod: 4.1.2
   serverpod_auth_idp_server: 4.1.2
   serverpod_cloud_storage: 4.1.2
+  serverpod_cloud_storage_s3: 4.1.2
   serverpod_offline_sync_server: 0.0.13
 
 dev_dependencies:

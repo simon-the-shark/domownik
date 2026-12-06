@@ -6,9 +6,14 @@ import "../app_routes.dart";
 import "../today/today_route.dart";
 
 class DeadlinesRoute extends GoRouteData with $DeadlinesRoute {
-  const DeadlinesRoute();
+  const DeadlinesRoute({this.scan = false});
+
+  /// Start from the camera button's photo: ?scan=true.
+  final bool scan;
 
   @override
-  Widget build(BuildContext context, GoRouterState state) =>
-      DeadlinesScreen(onBack: () => context.canPop() ? context.pop() : const TodayRoute().go(context));
+  Widget build(BuildContext context, GoRouterState state) => DeadlinesScreen(
+    scanOnOpen: scan,
+    onBack: () => context.canPop() ? context.pop() : const TodayRoute().go(context),
+  );
 }

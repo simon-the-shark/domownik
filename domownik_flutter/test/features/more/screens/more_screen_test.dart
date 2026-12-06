@@ -15,6 +15,7 @@ void main() {
         onOpenMedicine: () => opened.add("medicine"),
         onOpenDeadlines: () => opened.add("deadlines"),
         onOpenCharges: () => opened.add("charges"),
+        onOpenReport: () => opened.add("report"),
       ),
     );
 

@@ -24,6 +24,7 @@ abstract class Settlement implements _is.TableRow<_is.UuidValue?>, _is.ProtocolS
     required this.ratioA,
     required this.closedAt,
     this.transferredAt,
+    this.correctionA,
   });
 
   factory Settlement({
@@ -34,6 +35,7 @@ abstract class Settlement implements _is.TableRow<_is.UuidValue?>, _is.ProtocolS
     required int ratioA,
     required DateTime closedAt,
     DateTime? transferredAt,
+    int? correctionA,
   }) = _SettlementImpl;
 
   factory Settlement.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -47,6 +49,7 @@ abstract class Settlement implements _is.TableRow<_is.UuidValue?>, _is.ProtocolS
       transferredAt: jsonSerialization['transferredAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['transferredAt']),
+      correctionA: jsonSerialization['correctionA'] as int?,
     );
   }
 
@@ -70,6 +73,9 @@ abstract class Settlement implements _is.TableRow<_is.UuidValue?>, _is.ProtocolS
 
   DateTime? transferredAt;
 
+  /// Late changes of earlier closed months carried into this one (grosze), already part of balanceA.
+  int? correctionA;
+
   @override
   _is.Table<_is.UuidValue?> get table => t;
 
@@ -84,6 +90,7 @@ abstract class Settlement implements _is.TableRow<_is.UuidValue?>, _is.ProtocolS
     int? ratioA,
     DateTime? closedAt,
     DateTime? transferredAt = const _is.$UndefinedDateTime(),
+    int? correctionA,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -96,6 +103,7 @@ abstract class Settlement implements _is.TableRow<_is.UuidValue?>, _is.ProtocolS
       'ratioA': ratioA,
       'closedAt': closedAt.toJson(),
       if (transferredAt != null) 'transferredAt': transferredAt?.toJson(),
+      if (correctionA != null) 'correctionA': correctionA,
     };
   }
 
@@ -110,6 +118,7 @@ abstract class Settlement implements _is.TableRow<_is.UuidValue?>, _is.ProtocolS
       'ratioA': ratioA,
       'closedAt': closedAt.toJson(),
       if (transferredAt != null) 'transferredAt': transferredAt?.toJson(),
+      if (correctionA != null) 'correctionA': correctionA,
     };
   }
 
@@ -152,6 +161,7 @@ class _SettlementImpl extends Settlement {
     required int ratioA,
     required DateTime closedAt,
     DateTime? transferredAt,
+    int? correctionA,
   }) : super._(
          id: id,
          spaceId: spaceId,
@@ -160,6 +170,7 @@ class _SettlementImpl extends Settlement {
          ratioA: ratioA,
          closedAt: closedAt,
          transferredAt: transferredAt,
+         correctionA: correctionA,
        );
 
   /// Returns a shallow copy of this [Settlement]
@@ -174,6 +185,7 @@ class _SettlementImpl extends Settlement {
     int? ratioA,
     DateTime? closedAt,
     DateTime? transferredAt = const _is.$UndefinedDateTime(),
+    Object? correctionA = _Undefined,
   }) {
     return Settlement(
       id: id is _is.UndefinedSentinel ? this.id : id,
@@ -183,6 +195,7 @@ class _SettlementImpl extends Settlement {
       ratioA: ratioA ?? this.ratioA,
       closedAt: closedAt ?? this.closedAt,
       transferredAt: transferredAt is _is.UndefinedSentinel ? this.transferredAt : transferredAt,
+      correctionA: correctionA is int? ? correctionA : this.correctionA,
     );
   }
 }
@@ -201,6 +214,8 @@ class SettlementUpdateTable extends _is.UpdateTable<SettlementTable> {
   _is.ColumnValue<DateTime, DateTime> closedAt(DateTime value) => _is.ColumnValue(table.closedAt, value);
 
   _is.ColumnValue<DateTime, DateTime> transferredAt(DateTime? value) => _is.ColumnValue(table.transferredAt, value);
+
+  _is.ColumnValue<int, int> correctionA(int? value) => _is.ColumnValue(table.correctionA, value);
 }
 
 class SettlementTable extends _is.Table<_is.UuidValue?> {
@@ -212,6 +227,7 @@ class SettlementTable extends _is.Table<_is.UuidValue?> {
     ratioA = _is.ColumnInt('ratioA', this);
     closedAt = _is.ColumnDateTime('closedAt', this);
     transferredAt = _is.ColumnDateTime('transferredAt', this);
+    correctionA = _is.ColumnInt('correctionA', this);
   }
 
   late final SettlementUpdateTable updateTable;
@@ -229,8 +245,11 @@ class SettlementTable extends _is.Table<_is.UuidValue?> {
 
   late final _is.ColumnDateTime transferredAt;
 
+  /// Late changes of earlier closed months carried into this one (grosze), already part of balanceA.
+  late final _is.ColumnInt correctionA;
+
   @override
-  List<_is.Column> get columns => [id, spaceId, month, balanceA, ratioA, closedAt, transferredAt];
+  List<_is.Column> get columns => [id, spaceId, month, balanceA, ratioA, closedAt, transferredAt, correctionA];
 }
 
 class SettlementInclude extends _is.IncludeObject {

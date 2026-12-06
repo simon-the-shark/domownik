@@ -1,35 +1,30 @@
 import "dart:async";
 
-import "package:domownik/core/notifications.dart";
-import "package:domownik/models/reminder.dart";
 import "package:domownik/providers/active_deadlines_provider.dart";
+import "package:domownik/providers/deadline_reminders_provider.dart";
 import "package:domownik/providers/medicines_provider.dart";
 import "package:domownik/providers/reminders_provider.dart";
+import "package:domownik/providers/shopping_list_keys_provider.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 
 import "../testing/fake_household.dart";
-
-class _FakeNotifications extends AppNotifications {
-  final scheduled = <List<Reminder>>[];
-
-  @override
-  Future<void> replaceAll(List<Reminder> reminders) async => scheduled.add(reminders);
-}
+import "../testing/fake_notifications.dart";
 
 void main() {
   test("reschedules when the deadlines change", () async {
-    final notifications = _FakeNotifications();
+    final notifications = FakeNotifications();
     final deadlines = StreamController<IList<Deadline>>();
     addTearDown(deadlines.close);
     final container = ProviderContainer(
       overrides: [
-        ...widgetTestOverrides(),
-        appNotificationsProvider.overrideWithValue(notifications),
+        ...widgetTestOverrides(notifications: notifications),
         activeDeadlinesProvider.overrideWith((ref) => deadlines.stream),
         medicinesProvider.overrideWith((ref) => Stream.value(const IListConst([]))),
+        deadlineReminderDaysProvider.overrideWith((ref) => Stream.value(const IMapConst({}))),
+        shoppingListKeysProvider.overrideWith((ref) => Stream.value(const ISetConst({}))),
       ],
     );
     addTearDown(container.dispose);

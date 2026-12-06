@@ -43,5 +43,17 @@
     "repeatLabel": "Powtarzanie",
     "notesLabel": "Notatka",
     "notesHint": "np. Skoda, polisa w szufladzie"
+  },
+  "reminders": {
+    "title": "Przypomnienia",
+    "button": "Przypomnienia o terminach",
+    "hint": "Kiedy przypominać o terminach każdego typu. Ustawienie jest wspólne dla Was obojga.",
+    "onTheDay": "w dniu",
+    "daysBefore(param=n)": {
+      "one": "{n} dzień przed",
+      "few": "{n} dni przed",
+      "many": "{n} dni przed",
+      "other": "{n} dnia przed"
+    }
   }
 }

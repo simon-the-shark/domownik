@@ -1,3 +1,8 @@
+attachment:
+  - uploadDescription:
+  - verifyUpload:
+  - download:
+  - delete:
 emailIdp:
   - startOtpLogin:
   - verifyOtpLoginCode:
@@ -17,3 +22,7 @@ household:
   - createSpace:
   - createInvite:
   - joinWithCode:
+exchangeRate:
+  - midRate:
+recipeImport:
+  - fromUrl:

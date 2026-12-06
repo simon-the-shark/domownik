@@ -10,6 +10,7 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:skeletonizer/skeletonizer.dart";
 
 import "../../../config/spacing_config.dart";
+import "../../../hooks/use_photo_on_open.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../providers/household_provider.dart";
@@ -19,6 +20,7 @@ import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/medicine_dates.dart";
+import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
@@ -38,14 +40,18 @@ import "../widgets/next_purchase_card.dart";
 import "../widgets/prescription_card.dart";
 import "../widgets/purchase_history.dart";
 import "../widgets/purchase_sheet.dart";
+import "../widgets/review_sheet.dart";
 import "../widgets/supply_row.dart";
 import "medicine_screen_fixtures.dart";
 
 /// The medicine cabinet: diabetes supplies with prescriptions and purchases, and the other medicines.
 class MedicineScreen extends HookConsumerWidget {
-  const MedicineScreen({required this.onBack, super.key});
+  const MedicineScreen({required this.onBack, this.scanOnOpen = false, super.key});
 
   final VoidCallback onBack;
+
+  /// Start with a new medicine filled from the box photo (the camera button).
+  final bool scanOnOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -61,7 +67,7 @@ class MedicineScreen extends HookConsumerWidget {
     final all = medicines.value ?? const IListConst<Medicine>([]);
     final supplies = all.where((item) => item.kind == MedicineKind.diabetes).toList();
 
-    void open(Medicine? medicine) => unawaited(
+    void open(Medicine? medicine, {String? scannedText}) => unawaited(
       showAppSheet<void>(
         context,
         title: medicine != null
@@ -71,6 +77,7 @@ class MedicineScreen extends HookConsumerWidget {
             : t.medicine.sheet.newMedicine,
         builder: (_) => MedicineSheet(
           medicine: medicine,
+          scannedText: scannedText,
           kind: section.value,
           household: household,
           onDeleted: (deleted, history) {
@@ -83,6 +90,15 @@ class MedicineScreen extends HookConsumerWidget {
           },
         ),
       ),
+    );
+
+    usePhotoOnOpen(
+      ref,
+      enabled: scanOnOpen,
+      onText: (text) {
+        section.value = MedicineKind.medicine;
+        open(null, scannedText: text);
+      },
     );
 
     Future<void> record(PurchaseInput input) async {
@@ -148,6 +164,27 @@ class MedicineScreen extends HookConsumerWidget {
       );
     }
 
+    Future<void> discard(Medicine medicine) async {
+      final history = await repository.delete(medicine);
+      if (!context.mounted) return;
+      showUndoSnackbar(
+        context,
+        message: context.t.common.deleted(name: medicine.name),
+        onUndo: () => unawaited(repository.restore(medicine, history)),
+      );
+    }
+
+    void openReview() => unawaited(
+      showAppSheet<void>(
+        context,
+        title: t.medicine.review.title,
+        builder: (_) => ReviewSheet(
+          onDiscard: (medicine) => unawaited(discard(medicine)),
+          onRunningOut: (medicine) => unawaited(runningOut(medicine)),
+        ),
+      ),
+    );
+
     final owners = {for (final item in supplies) item.memberId}.toList();
     final owner = owners.length == 1 ? household?.memberById(owners.single)?.name : null;
     final otherCount = all.length - supplies.length;
@@ -169,6 +206,7 @@ class MedicineScreen extends HookConsumerWidget {
             household: household,
             onOpen: interactive ? open : (_) {},
             onRunningOut: interactive ? (medicine) => unawaited(runningOut(medicine)) : (_) {},
+            onReview: interactive ? openReview : () {},
           );
 
     return AppScreen(
@@ -272,6 +310,7 @@ List<Widget> _medicines(
   required HouseholdState? household,
   required ValueChanged<Medicine?> onOpen,
   required ValueChanged<Medicine> onRunningOut,
+  required VoidCallback onReview,
 }) {
   final t = context.t.medicine;
   final all = items.where((item) => item.kind == MedicineKind.medicine).toList();
@@ -331,6 +370,19 @@ List<Widget> _medicines(
 
   return [
     if (expired.isNotEmpty) ...group(t.medicines.expiredTitle, expired, hint: t.medicines.expiredHint),
+    if (query.isEmpty)
+      SliverToBoxAdapter(
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: AppButton(
+            label: t.review.button,
+            icon: AppIcons.checkCircle,
+            variant: AppButtonVariant.soft,
+            onPressed: onReview,
+          ),
+        ),
+      ),
+    if (query.isEmpty) const SliverGap(AppSpacing.md),
     if (valid.isNotEmpty) ...group(t.medicines.validTitle, valid),
   ];
 }

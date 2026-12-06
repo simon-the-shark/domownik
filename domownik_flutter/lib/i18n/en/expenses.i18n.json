@@ -117,5 +117,11 @@
     "button": "Scan a receipt",
     "check": "Receipt read. Check the amount, store and date before saving.",
     "nothing": "Couldn't read the receipt. Enter it by hand."
+  },
+  "currency": {
+    "title": "Currency",
+    "converted": "= {amount} at the NBP rate {rate} of {day}",
+    "loading": "Getting the NBP rate…",
+    "offline": "No NBP rate. Go online to save."
   }
 }

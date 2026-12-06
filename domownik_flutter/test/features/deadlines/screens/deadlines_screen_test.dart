@@ -3,6 +3,7 @@ import "package:domownik/features/deadlines/api/deadlines_repository.dart";
 import "package:domownik/features/deadlines/deadlines.dart";
 import "package:domownik/i18n/strings.g.dart";
 import "package:domownik/providers/active_deadlines_provider.dart";
+import "package:domownik/providers/pending_photo_provider.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -21,6 +22,15 @@ class _FakeDeadlines extends DeadlinesRepository {
     done.add(deadline.title);
     return null;
   }
+}
+
+class _Photo extends PendingPhoto {
+  _Photo(this.text);
+
+  final String text;
+
+  @override
+  String? build() => text;
 }
 
 Deadline _deadline(String title, DateTime dueOn) => Deadline(
@@ -64,6 +74,24 @@ void main() {
       expect(done, ["Przegląd auta"]);
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
+    });
+  });
+
+  testWidgets("opened from a policy photo: a new deadline with the type and the end date", (tester) async {
+    usePhoneSize(tester);
+    await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
+      await pumpApp(
+        tester,
+        DeadlinesScreen(onBack: () {}, scanOnOpen: true),
+        overrides: [
+          ...widgetTestOverrides(),
+          activeDeadlinesProvider.overrideWith((ref) => Stream.value(const IListConst([]))),
+          pendingPhotoProvider.overrideWith(() => _Photo("POLISA OC\nod 11.01.2026 do 10.01.2027")),
+        ],
+      );
+      await tester.pumpAndSettle();
+      spotText(t.deadlines.sheet.newTitle).existsOnce();
+      expect(find.text("10 stycznia 2027"), findsOneWidget);
     });
   });
 }

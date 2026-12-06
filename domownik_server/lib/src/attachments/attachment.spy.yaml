@@ -1,0 +1,19 @@
+### A photo or PDF kept with a record (receipt, policy, prescription, medicine box). The file lives in cloud
+### storage under storagePath; the row syncs like any other record.
+class: Attachment
+table: attachment
+database: sync
+fields:
+  ownerKind: AttachmentOwner
+  ownerId: UuidValue
+  ### Path in the private cloud storage, "attachments/<space>/<id>.<ext>".
+  storagePath: String
+  fileName: String
+  mimeType: String
+  sizeBytes: int
+  ### Set once the file is in cloud storage; until then only the device that added it has the file.
+  uploadedAt: DateTime?
+  createdAt: DateTime
+indexes:
+  attachment_owner_idx:
+    fields: ownerId

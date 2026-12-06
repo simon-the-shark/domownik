@@ -7,6 +7,7 @@ import "../i18n/strings.g.dart";
 import "../theme/app_icons.dart";
 import "../widgets/tab_shell.dart";
 import "calendar/calendar_route.dart";
+import "camera/camera_route.dart";
 import "deadlines/deadlines_route.dart";
 import "expenses/expense_new_route.dart";
 import "expenses/expense_route.dart";
@@ -21,6 +22,8 @@ import "recipes/recipe_edit_route.dart";
 import "recipes/recipe_new_route.dart";
 import "recipes/recipe_route.dart";
 import "recipes/recipes_route.dart";
+import "reports/report_route.dart";
+import "search/search_route.dart";
 import "shopping/shopping_route.dart";
 import "today/today_route.dart";
 
@@ -42,6 +45,9 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
           routes: [
             TypedGoRoute<DeadlinesRoute>(path: "deadlines"),
             TypedGoRoute<MedicineRoute>(path: "medicine"),
+            TypedGoRoute<ReportRoute>(path: "report"),
+            TypedGoRoute<SearchRoute>(path: "search"),
+            TypedGoRoute<CameraRoute>(path: "photo"),
             TypedGoRoute<RecipesRoute>(
               path: "recipes",
               routes: [
@@ -95,7 +101,7 @@ class AppShellRoute extends StatefulShellRouteData {
       currentIndex: navigationShell.currentIndex,
       onSelect: (index) => navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex),
       cameraLabel: context.t.common.camera,
-      onCamera: () => const ExpenseNewRoute(scan: true).push<void>(context),
+      onCamera: () => const CameraRoute().push<void>(context),
       child: navigationShell,
     );
   }

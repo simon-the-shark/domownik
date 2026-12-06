@@ -10,12 +10,14 @@ rules:
       - recipes
       - medicine
       - calendar
+      - camera
       - tasks
       - deadlines
       - expenses
       - inbox
       - settlement
       - reports
+      - search
       - onboarding
       - settings
       - more

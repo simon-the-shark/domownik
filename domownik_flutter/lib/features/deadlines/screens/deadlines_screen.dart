@@ -7,6 +7,7 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:skeletonizer/skeletonizer.dart";
 
 import "../../../config/spacing_config.dart";
+import "../../../hooks/use_photo_on_open.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../providers/active_deadlines_provider.dart";
 import "../../../providers/household_provider.dart";
@@ -23,16 +24,21 @@ import "../../../widgets/error_view.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/deadlines_repository.dart";
 import "../utils/deadline_rules.dart";
+import "../utils/document_text.dart";
 import "../utils/seasonal_templates.dart";
 import "../widgets/deadline_row.dart";
 import "../widgets/deadline_sheet.dart";
+import "../widgets/reminder_settings_sheet.dart";
 import "deadlines_screen_fixtures.dart";
 
 /// The deadline safe: a timeline of what's coming, the next 7 days first.
-class DeadlinesScreen extends ConsumerWidget {
-  const DeadlinesScreen({required this.onBack, super.key});
+class DeadlinesScreen extends HookConsumerWidget {
+  const DeadlinesScreen({required this.onBack, this.scanOnOpen = false, super.key});
 
   final VoidCallback onBack;
+
+  /// Start with a new deadline filled from a document photo (the camera button).
+  final bool scanOnOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,12 +47,13 @@ class DeadlinesScreen extends ConsumerWidget {
     final repository = ref.read(deadlinesRepositoryProvider.notifier);
     final deadlines = ref.watch(activeDeadlinesProvider);
 
-    void open(Deadline? deadline) => unawaited(
+    void open(Deadline? deadline, {DocumentScan? scan}) => unawaited(
       showAppSheet<void>(
         context,
         title: deadline == null ? t.deadlines.sheet.newTitle : t.deadlines.sheet.editTitle,
         builder: (_) => DeadlineSheet(
           deadline: deadline,
+          scan: scan,
           household: household,
           onDeleted: (deleted) {
             if (!context.mounted) return;
@@ -58,6 +65,12 @@ class DeadlinesScreen extends ConsumerWidget {
           },
         ),
       ),
+    );
+
+    usePhotoOnOpen(
+      ref,
+      enabled: scanOnOpen,
+      onText: (text) => open(null, scan: parseDocument(text)),
     );
 
     Future<void> done(Deadline deadline) async {
@@ -110,7 +123,20 @@ class DeadlinesScreen extends ConsumerWidget {
       title: t.deadlines.title,
       subtitle: active == null ? null : t.deadlines.subtitle(n: active.length),
       leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: t.common.back, onPressed: onBack),
-      trailing: [AppIconButton(icon: AppIcons.plus, tooltip: t.deadlines.add, onPressed: () => open(null))],
+      trailing: [
+        AppIconButton(
+          icon: AppIcons.bell,
+          tooltip: t.deadlines.reminders.button,
+          onPressed: () => unawaited(
+            showAppSheet<void>(
+              context,
+              title: t.deadlines.reminders.title,
+              builder: (_) => const ReminderSettingsSheet(),
+            ),
+          ),
+        ),
+        AppIconButton(icon: AppIcons.plus, tooltip: t.deadlines.add, onPressed: () => open(null)),
+      ],
       slivers: [
         ...switch (deadlines) {
           AsyncError(:final error, :final stackTrace) => [

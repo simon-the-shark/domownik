@@ -15,9 +15,12 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart' as _
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart' as _iais;
 import 'package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart' as _izehhkf5;
 
+import '../attachments/attachment_endpoint.dart' as _iq7hrylv;
 import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
 import '../household/household_endpoint.dart' as _ibrq9pgn;
+import '../web/exchange_rate_endpoint.dart' as _i6li5ckf;
+import '../web/recipe_import_endpoint.dart' as _i72fao6v;
 
 class Endpoints extends _is.EndpointDispatch {
   @override
@@ -31,10 +34,71 @@ class Endpoints extends _is.EndpointDispatch {
   @override
   void initializeOwnEndpoints(_is.Server server) {
     var endpoints = <String, _is.Endpoint>{
+      'attachment': _iq7hrylv.AttachmentEndpoint()..initialize(server, 'attachment', null),
       'emailIdp': _iuc1hd5t.EmailIdpEndpoint()..initialize(server, 'emailIdp', null),
       'jwtRefresh': _inwq3ztq.JwtRefreshEndpoint()..initialize(server, 'jwtRefresh', null),
       'household': _ibrq9pgn.HouseholdEndpoint()..initialize(server, 'household', null),
+      'exchangeRate': _i6li5ckf.ExchangeRateEndpoint()..initialize(server, 'exchangeRate', null),
+      'recipeImport': _i72fao6v.RecipeImportEndpoint()..initialize(server, 'recipeImport', null),
     };
+    connectors['attachment'] = _is.EndpointConnector(
+      name: 'attachment',
+      endpoint: endpoints['attachment']!,
+      methodConnectors: {
+        'uploadDescription': _is.MethodConnector(
+          name: 'uploadDescription',
+          params: {
+            'space': _is.ParameterDescription(name: 'space', type: _is.getType<_is.UuidValue>(), nullable: false),
+            'path': _is.ParameterDescription(name: 'path', type: _is.getType<String>(), nullable: false),
+          },
+          call: (_is.Session session, Map<String, dynamic> params) async =>
+              (endpoints['attachment'] as _iq7hrylv.AttachmentEndpoint).uploadDescription(
+                session,
+                params['space'],
+                params['path'],
+              ),
+        ),
+        'verifyUpload': _is.MethodConnector(
+          name: 'verifyUpload',
+          params: {
+            'space': _is.ParameterDescription(name: 'space', type: _is.getType<_is.UuidValue>(), nullable: false),
+            'path': _is.ParameterDescription(name: 'path', type: _is.getType<String>(), nullable: false),
+          },
+          call: (_is.Session session, Map<String, dynamic> params) async =>
+              (endpoints['attachment'] as _iq7hrylv.AttachmentEndpoint).verifyUpload(
+                session,
+                params['space'],
+                params['path'],
+              ),
+        ),
+        'download': _is.MethodConnector(
+          name: 'download',
+          params: {
+            'space': _is.ParameterDescription(name: 'space', type: _is.getType<_is.UuidValue>(), nullable: false),
+            'path': _is.ParameterDescription(name: 'path', type: _is.getType<String>(), nullable: false),
+          },
+          call: (_is.Session session, Map<String, dynamic> params) async =>
+              (endpoints['attachment'] as _iq7hrylv.AttachmentEndpoint).download(
+                session,
+                params['space'],
+                params['path'],
+              ),
+        ),
+        'delete': _is.MethodConnector(
+          name: 'delete',
+          params: {
+            'space': _is.ParameterDescription(name: 'space', type: _is.getType<_is.UuidValue>(), nullable: false),
+            'path': _is.ParameterDescription(name: 'path', type: _is.getType<String>(), nullable: false),
+          },
+          call: (_is.Session session, Map<String, dynamic> params) async =>
+              (endpoints['attachment'] as _iq7hrylv.AttachmentEndpoint).delete(
+                session,
+                params['space'],
+                params['path'],
+              ),
+        ),
+      },
+    );
     connectors['emailIdp'] = _is.EndpointConnector(
       name: 'emailIdp',
       endpoint: endpoints['emailIdp']!,
@@ -255,6 +319,37 @@ class Endpoints extends _is.EndpointDispatch {
           params: {'code': _is.ParameterDescription(name: 'code', type: _is.getType<String>(), nullable: false)},
           call: (_is.Session session, Map<String, dynamic> params) async =>
               (endpoints['household'] as _ibrq9pgn.HouseholdEndpoint).joinWithCode(session, params['code']),
+        ),
+      },
+    );
+    connectors['exchangeRate'] = _is.EndpointConnector(
+      name: 'exchangeRate',
+      endpoint: endpoints['exchangeRate']!,
+      methodConnectors: {
+        'midRate': _is.MethodConnector(
+          name: 'midRate',
+          params: {
+            'currency': _is.ParameterDescription(name: 'currency', type: _is.getType<String>(), nullable: false),
+            'day': _is.ParameterDescription(name: 'day', type: _is.getType<DateTime>(), nullable: false),
+          },
+          call: (_is.Session session, Map<String, dynamic> params) async =>
+              (endpoints['exchangeRate'] as _i6li5ckf.ExchangeRateEndpoint).midRate(
+                session,
+                params['currency'],
+                params['day'],
+              ),
+        ),
+      },
+    );
+    connectors['recipeImport'] = _is.EndpointConnector(
+      name: 'recipeImport',
+      endpoint: endpoints['recipeImport']!,
+      methodConnectors: {
+        'fromUrl': _is.MethodConnector(
+          name: 'fromUrl',
+          params: {'url': _is.ParameterDescription(name: 'url', type: _is.getType<String>(), nullable: false)},
+          call: (_is.Session session, Map<String, dynamic> params) async =>
+              (endpoints['recipeImport'] as _i72fao6v.RecipeImportEndpoint).fromUrl(session, params['url']),
         ),
       },
     );

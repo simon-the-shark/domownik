@@ -6,7 +6,7 @@
   "closed": "Zamknięte {day}",
   "transferred": "Przelew zrobiony {day}",
   "notTransferred": "Przelew jeszcze nie",
-  "changedAfterClosing": "Po zamknięciu wydatki się zmieniły. Dziś saldo wynosiłoby {amount}: wyrównajcie to w następnym miesiącu.",
+  "changedAfterClosing": "Po zamknięciu wydatki zmieniły saldo o {amount}. Różnica przejdzie do rozliczenia za {month} jako korekta.",
   "review(param=n)": {
     "one": "Do przejrzenia: {n} możliwy duplikat",
     "few": "Do przejrzenia: {n} możliwe duplikaty",
@@ -21,7 +21,8 @@
     "difference": "Różnica",
     "forOther": "Za drugą osobę",
     "balance": "Saldo",
-    "hint": "Wspólne razem {amount}. Stuknij liczbę, żeby zobaczyć wydatki, z których powstała."
+    "hint": "Wspólne razem {amount}. Stuknij liczbę, żeby zobaczyć wydatki, z których powstała.",
+    "correction": "Korekty z poprzednich miesięcy"
   },
   "categories": {
     "title": "Wspólne według kategorii",
@@ -56,10 +57,31 @@
     "forOther": "Za drugą osobę (Z)",
     "balance": "Saldo",
     "button": "Eksportuj do arkusza",
-    "fileName": "domownik-rozliczenie-{month}.csv"
+    "fileName": "domownik-rozliczenie-{month}.csv",
+    "range": "Eksportuj kilka miesięcy",
+    "rangeTitle": "Eksport do arkusza",
+    "from": "Od",
+    "to": "Do",
+    "month": "Miesiąc",
+    "monthsTitle": "Miesiące {from} – {to}",
+    "correction": "Korekty",
+    "status": "Status",
+    "statusClosed": "zamknięte",
+    "statusOpen": "otwarte",
+    "rangeFileName": "domownik-rozliczenie-{from}-{to}.csv",
+    "create": "Eksportuj"
   },
   "request": {
     "button": "Wyślij prośbę o przelew",
     "message": "{month}: przelew {from} → {to}, {amount}. Rozliczenie jest w Domowniku."
-  }
+  },
+  "approve": "Zatwierdzam saldo",
+  "withdraw": "Cofnij zatwierdzenie",
+  "approval": {
+    "waiting": "Czeka na zatwierdzenie: {name}",
+    "approved": "{name}: zatwierdzone",
+    "stale": "{name} zatwierdza {amount}, ale saldo się zmieniło",
+    "both": "Oboje zatwierdziliście saldo. Zamknijcie miesiąc."
+  },
+  "openReport": "Raport miesiąca"
 }

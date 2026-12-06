@@ -1,0 +1,7 @@
+enum: AttachmentOwner
+serialized: byName
+values:
+  - expense
+  - deadline
+  - medicine
+  - recipe

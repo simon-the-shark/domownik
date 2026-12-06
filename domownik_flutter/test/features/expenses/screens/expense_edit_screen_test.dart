@@ -1,6 +1,7 @@
 import "package:clock/clock.dart";
 import "package:domownik/config/motion_config.dart";
 import "package:domownik/core/text_scanner.dart";
+import "package:domownik/features/expenses/api/exchange_rate_provider.dart";
 import "package:domownik/features/expenses/api/expenses_writer.dart";
 import "package:domownik/features/expenses/api/split_schemes_provider.dart";
 import "package:domownik/features/expenses/api/store_history_provider.dart";
@@ -228,6 +229,44 @@ void main() {
       final expense = saved.single;
       expect((expense.amount, expense.store, expense.spentOn), (2310, "Lidl", DateTime.utc(2026, 12, 4)));
       await tester.pump(MotionConfig.undoVisible * 2);
+    });
+  });
+
+  testWidgets("an expense in euro is saved in złoty at the NBP rate of its day, with the original amount", (
+    tester,
+  ) async {
+    usePhoneSize(tester);
+    final saved = <Expense>[];
+    await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
+      await pumpApp(
+        tester,
+        ExpenseEditScreen(id: null, store: "Spar", scanOnOpen: false, onDone: () {}),
+        overrides: [
+          ...widgetTestOverrides(),
+          expensesWriterProvider.overrideWith(() => _FakeWriter(saved)),
+          monthExpensesProvider("2026-12").overrideWith((ref) => Stream.value(const IListConst([]))),
+          storeHistoryProvider.overrideWith((ref) => Future.syncValue(const IListConst([]))),
+          exchangeRateProvider(
+            "EUR",
+            DateTime(2026, 12, 5),
+          ).overrideWith((ref) => ExchangeRate(currency: "EUR", rate: 4.2512, effectiveOn: DateTime.utc(2026, 12, 4))),
+        ],
+      );
+      await tester.pump();
+      await tester.enterText(find.byType(EditableText).first, "10,00");
+      await act.tap(spotText("PLN"));
+      await tester.pumpAndSettle();
+      await act.tap(spotText("EUR"));
+      await tester.pumpAndSettle();
+      spotText(t.expenses.currency.converted(amount: "42,51 zł", rate: "4,2512", day: "4 grudnia")).existsOnce();
+
+      await tester.ensureVisible(find.text(t.expenses.edit.save));
+      await tester.pumpAndSettle();
+      await act.tap(spotText(t.expenses.edit.save));
+      await tester.pump();
+      final expense = saved.single;
+      expect((expense.amount, expense.originalAmount, expense.currency), (4251, 1000, "EUR"));
+      expect(expense.shareA + expense.shareB, 4251);
     });
   });
 }

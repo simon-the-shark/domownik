@@ -11,7 +11,10 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+import 'dart:typed_data' as _idt;
 
+import 'package:domownik_client/src/protocol/expenses/exchange_rate.dart' as _in9rh1rb;
+import 'package:domownik_client/src/protocol/recipes/web_recipe.dart' as _iljsxrwr;
 import 'package:http/http.dart' as _i85jenna;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart' as _iacc;
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart' as _iaic;
@@ -23,6 +26,30 @@ import 'protocol.dart' as _il2as5qe;
 import 'sync_tables.dart' as _ii3f3u05;
 
 import 'package:domownik_client/migrations/migration_registry.dart';
+
+/// Files of attachments in private cloud storage. Every path is `attachments/<space>/<file>`, and only members of
+/// that household space may upload, download or delete it. The Attachment rows themselves sync like other records.
+/// {@category Endpoint}
+class EndpointAttachment extends _isc.EndpointRef {
+  EndpointAttachment(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'attachment';
+
+  /// A description for the client's FileUploader; the file goes straight to the storage.
+  _ida.Future<String> uploadDescription(_isc.UuidValue space, String path) =>
+      caller.callServerEndpoint<String>('attachment', 'uploadDescription', {'space': space, 'path': path});
+
+  /// Confirms a direct upload; false when the file did not arrive.
+  _ida.Future<bool> verifyUpload(_isc.UuidValue space, String path) =>
+      caller.callServerEndpoint<bool>('attachment', 'verifyUpload', {'space': space, 'path': path});
+
+  _ida.Future<_idt.ByteData> download(_isc.UuidValue space, String path) =>
+      caller.callServerEndpoint<_idt.ByteData>('attachment', 'download', {'space': space, 'path': path});
+
+  _ida.Future<void> delete(_isc.UuidValue space, String path) =>
+      caller.callServerEndpoint<void>('attachment', 'delete', {'space': space, 'path': path});
+}
 
 /// By extending [EmailOtpIdpBaseEndpoint], the email identity provider
 /// endpoints, including the passwordless sign-in with one-time passwords, are
@@ -309,6 +336,33 @@ class EndpointHousehold extends _isc.EndpointRef {
       caller.callServerEndpoint<_isc.UuidValue>('household', 'joinWithCode', {'code': code});
 }
 
+/// NBP mid rates (table A) for expenses in foreign currencies. The app calls this when online and falls back to
+/// a rate typed by hand.
+/// {@category Endpoint}
+class EndpointExchangeRate extends _isc.EndpointRef {
+  EndpointExchangeRate(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'exchangeRate';
+
+  /// The mid rate of [currency] (ISO code, e.g. "EUR") on [day], or on the last NBP working day before it.
+  _ida.Future<_in9rh1rb.ExchangeRate> midRate(String currency, DateTime day) =>
+      caller.callServerEndpoint<_in9rh1rb.ExchangeRate>('exchangeRate', 'midRate', {'currency': currency, 'day': day});
+}
+
+/// Reads a recipe from a link shared to the app. The page is fetched by the server, so the app gets one small
+/// answer instead of a whole web page, and sites that block mobile apps still work.
+/// {@category Endpoint}
+class EndpointRecipeImport extends _isc.EndpointRef {
+  EndpointRecipeImport(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'recipeImport';
+
+  _ida.Future<_iljsxrwr.WebRecipe> fromUrl(String url) =>
+      caller.callServerEndpoint<_iljsxrwr.WebRecipe>('recipeImport', 'fromUrl', {'url': url});
+}
+
 class Modules {
   Modules(Client client) {
     serverpod_auth_idp = _iaic.Caller(client);
@@ -344,11 +398,16 @@ class Client extends _isc.ServerpodClientShared {
          disconnectStreamsOnLostInternetConnection: disconnectStreamsOnLostInternetConnection,
          httpClientOverride: httpClientOverride,
        ) {
+    attachment = EndpointAttachment(this);
     emailIdp = EndpointEmailIdp(this);
     jwtRefresh = EndpointJwtRefresh(this);
     household = EndpointHousehold(this);
+    exchangeRate = EndpointExchangeRate(this);
+    recipeImport = EndpointRecipeImport(this);
     modules = Modules(this);
   }
+
+  late final EndpointAttachment attachment;
 
   late final EndpointEmailIdp emailIdp;
 
@@ -356,13 +415,20 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointHousehold household;
 
+  late final EndpointExchangeRate exchangeRate;
+
+  late final EndpointRecipeImport recipeImport;
+
   late final Modules modules;
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {
+    'attachment': attachment,
     'emailIdp': emailIdp,
     'jwtRefresh': jwtRefresh,
     'household': household,
+    'exchangeRate': exchangeRate,
+    'recipeImport': recipeImport,
   };
 
   @override

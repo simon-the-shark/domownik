@@ -29,6 +29,8 @@ void main() {
       medicines: const [],
       me: _me,
       now: now,
+      deadlineDays: const {},
+      shoppingItems: 0,
     );
     final oc = planned.where((reminder) => reminder.title == "OC").map((reminder) => reminder.at);
     expect(oc, [DateTime(2026, 12, 11, 9), DateTime(2027, 1, 3, 9), DateTime(2027, 1, 9, 9)]);
@@ -61,6 +63,8 @@ void main() {
       ],
       me: _me,
       now: now,
+      deadlineDays: const {},
+      shoppingItems: 0,
     );
     String titled(DateTime at) => planned.where((reminder) => reminder.at == at).map((r) => r.title).join("|");
     expect(titled(DateTime(2026, 12, 15, 9)), t.reminders.changeTitle(name: "Sensory"));
@@ -69,5 +73,30 @@ void main() {
     expect(titled(DateTime(2027, 1, 2, 9)), t.reminders.prescriptionTitle(name: "Sensory"));
     expect(titled(DateTime(2027, 1, 25, 9)), t.reminders.prescriptionTitle(name: "Sensory"));
     expect(titled(DateTime(2027, 1, 30, 9)), "Apap");
+  });
+
+  test("days set per deadline type, buttons on deadline reminders, the review and a closed Sunday", () {
+    final now = DateTime(2026, 12, 5, 12);
+    final planned = plannedReminders(
+      deadlines: [_deadline("OC", DateTime.utc(2027, 1, 10))],
+      medicines: [Medicine(name: "Apap", kind: MedicineKind.medicine, createdAt: _created)],
+      me: _me,
+      now: now,
+      deadlineDays: const {
+        DeadlineType.carInsurance: [14, 0],
+      },
+      shoppingItems: 6,
+    );
+    final oc = planned.where((reminder) => reminder.title == "OC").toList();
+    expect(oc.map((reminder) => reminder.at), [DateTime(2026, 12, 27, 9), DateTime(2027, 1, 10, 9)]);
+    expect(planned.where((reminder) => reminder.title == t.reminders.reviewTitle).map((reminder) => reminder.at), [
+      DateTime(2027, 4, 1, 9),
+      DateTime(2027, 10, 1, 9),
+    ]);
+    // 6, 13 and 20 December are trading Sundays; 27 December is not.
+    expect(
+      planned.where((reminder) => reminder.title == t.reminders.sundayTitle).single.at,
+      DateTime(2026, 12, 25, 16),
+    );
   });
 }

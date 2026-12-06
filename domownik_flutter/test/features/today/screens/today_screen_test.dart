@@ -27,6 +27,8 @@ void main() {
           onOpenMedicine: () => medicine++,
           onOpenShopping: () {},
           onOpenSettlement: () {},
+          onOpenReport: () {},
+          onOpenSearch: () {},
           calendarSlot: const Text("calendar slot"),
         ),
         overrides: [

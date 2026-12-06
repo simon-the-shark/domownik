@@ -10,5 +10,26 @@
   "changeTitle": "{name}: dziś wymiana",
   "change": "Po założeniu nowej stuknij „Otwarte nowe”.",
   "settlementTitle": "Czas rozliczyć: {month}",
-  "settlement": "Saldo i przelew czekają w wydatkach."
+  "settlement": "Saldo i przelew czekają w wydatkach.",
+  "reviewTitle": "Przegląd apteczki",
+  "review": "Sprawdź daty ważności. Przeterminowane leki oddaje się do pojemnika w aptece.",
+  "sundayTitle": "W niedzielę sklepy są zamknięte",
+  "sunday(param=n)": {
+    "one": "Na liście zakupów jest {n} pozycja.",
+    "few": "Na liście zakupów są {n} pozycje.",
+    "many": "Na liście zakupów jest {n} pozycji.",
+    "other": "Na liście zakupów jest {n} pozycji."
+  },
+  "actions": {
+    "done": "Załatwione",
+    "snooze": "Przypomnij jutro"
+  },
+  "tasksChannel": "Zadania",
+  "tasksChannelDescription": "Zadania i prośby od drugiej osoby",
+  "taskForYou": "{name}: nowe zadanie dla Ciebie",
+  "suggestion": {
+    "complete": "{name} prosi o odhaczenie zadania",
+    "delete": "{name} prosi o usunięcie zadania",
+    "moveToShared": "{name} prosi o przeniesienie zadania na wspólną listę"
+  }
 }
