@@ -58,6 +58,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$settings$pl settings = Translations$settings$pl.internal(_root);
 	late final Translations$settlement$pl settlement = Translations$settlement$pl.internal(_root);
 	late final Translations$shopping$pl shopping = Translations$shopping$pl.internal(_root);
+	late final Translations$shortcuts$pl shortcuts = Translations$shortcuts$pl.internal(_root);
 	late final Translations$today$pl today = Translations$today$pl.internal(_root);
 }
 
@@ -945,6 +946,19 @@ class Translations$shopping$pl {
 	late final Translations$shopping$stores$pl stores = Translations$shopping$stores$pl.internal(_root);
 	late final Translations$shopping$item$pl item = Translations$shopping$item$pl.internal(_root);
 	late final Translations$shopping$cookidoo$pl cookidoo = Translations$shopping$cookidoo$pl.internal(_root);
+}
+
+// Path: shortcuts
+class Translations$shortcuts$pl {
+	Translations$shortcuts$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	late final Translations$shortcuts$actions$pl actions = Translations$shortcuts$actions$pl.internal(_root);
+	late final Translations$shortcuts$widgets$pl widgets = Translations$shortcuts$widgets$pl.internal(_root);
+	late final Translations$shortcuts$share$pl share = Translations$shortcuts$share$pl.internal(_root);
+	late final Translations$shortcuts$voice$pl voice = Translations$shortcuts$voice$pl.internal(_root);
 }
 
 // Path: today
@@ -3406,6 +3420,112 @@ class Translations$shopping$cookidoo$pl {
 	late final Translations$shopping$cookidoo$errors$pl errors = Translations$shopping$cookidoo$errors$pl.internal(_root);
 }
 
+// Path: shortcuts.actions
+class Translations$shortcuts$actions$pl {
+	Translations$shortcuts$actions$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Dodaj paragon'
+	String get receipt => 'Dodaj paragon';
+
+	/// pl: 'Lista zakupów'
+	String get shopping => 'Lista zakupów';
+
+	/// pl: 'Nowy wydatek'
+	String get expense => 'Nowy wydatek';
+}
+
+// Path: shortcuts.widgets
+class Translations$shortcuts$widgets$pl {
+	Translations$shortcuts$widgets$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Lista zakupów'
+	String get shopping => 'Lista zakupów';
+
+	/// pl: 'Wszystko kupione'
+	String get shoppingEmpty => 'Wszystko kupione';
+
+	/// pl: '(one) {i jeszcze {n} pozycja} (few) {i jeszcze {n} pozycje} (many) {i jeszcze {n} pozycji} (other) {i jeszcze {n} pozycji}'
+	String more({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		one: 'i jeszcze ${n} pozycja',
+		few: 'i jeszcze ${n} pozycje',
+		many: 'i jeszcze ${n} pozycji',
+		other: 'i jeszcze ${n} pozycji',
+	);
+
+	/// pl: 'Zadania na dziś'
+	String get tasks => 'Zadania na dziś';
+
+	/// pl: 'Na dziś nic'
+	String get tasksEmpty => 'Na dziś nic';
+
+	/// pl: 'zaległe'
+	String get overdue => 'zaległe';
+
+	/// pl: 'Sprzęt cukrzycowy'
+	String get supplies => 'Sprzęt cukrzycowy';
+
+	/// pl: 'Brak zaplanowanych wykupów'
+	String get suppliesEmpty => 'Brak zaplanowanych wykupów';
+
+	/// pl: 'wykup {when}'
+	String purchase({required Object when}) => 'wykup ${when}';
+
+	/// pl: 'Saldo: {month}'
+	String balance({required Object month}) => 'Saldo: ${month}';
+
+	/// pl: 'Najbliższe terminy'
+	String get deadlines => 'Najbliższe terminy';
+
+	/// pl: 'Nic w sejfie'
+	String get deadlinesEmpty => 'Nic w sejfie';
+
+	/// pl: 'Nowy wydatek'
+	String get newExpense => 'Nowy wydatek';
+}
+
+// Path: shortcuts.share
+class Translations$shortcuts$share$pl {
+	Translations$shortcuts$share$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Udostępnione z telefonu'
+	String get sender => 'Udostępnione z telefonu';
+
+	/// pl: 'Dodano do „Do przejrzenia”'
+	String get saved => 'Dodano do „Do przejrzenia”';
+
+	/// pl: 'Nie udało się zapisać udostępnionego pliku'
+	String get failed => 'Nie udało się zapisać udostępnionego pliku';
+}
+
+// Path: shortcuts.voice
+class Translations$shortcuts$voice$pl {
+	Translations$shortcuts$voice$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: '(one) {Dodano {n} pozycję do listy} (few) {Dodano {n} pozycje do listy} (many) {Dodano {n} pozycji do listy} (other) {Dodano {n} pozycji do listy}'
+	String added({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n,
+		one: 'Dodano ${n} pozycję do listy',
+		few: 'Dodano ${n} pozycje do listy',
+		many: 'Dodano ${n} pozycji do listy',
+		other: 'Dodano ${n} pozycji do listy',
+	);
+}
+
 // Path: today.modules
 class Translations$today$modules$pl {
 	Translations$today$modules$pl.internal(this._root);
@@ -4664,6 +4784,26 @@ extension on Translations {
 			'shopping.cookidoo.errors.unreachable' => 'Cookidoo teraz nie odpowiada. Lista działa dalej, spróbujemy później.',
 			'shopping.cookidoo.errors.notConnected' => 'Konto Cookidoo nie jest połączone.',
 			'shopping.cookidoo.errors.notMember' => 'Nie masz dostępu do tego domu.',
+			'shortcuts.actions.receipt' => 'Dodaj paragon',
+			'shortcuts.actions.shopping' => 'Lista zakupów',
+			'shortcuts.actions.expense' => 'Nowy wydatek',
+			'shortcuts.widgets.shopping' => 'Lista zakupów',
+			'shortcuts.widgets.shoppingEmpty' => 'Wszystko kupione',
+			'shortcuts.widgets.more' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: 'i jeszcze ${n} pozycja', few: 'i jeszcze ${n} pozycje', many: 'i jeszcze ${n} pozycji', other: 'i jeszcze ${n} pozycji', ), 
+			'shortcuts.widgets.tasks' => 'Zadania na dziś',
+			'shortcuts.widgets.tasksEmpty' => 'Na dziś nic',
+			'shortcuts.widgets.overdue' => 'zaległe',
+			'shortcuts.widgets.supplies' => 'Sprzęt cukrzycowy',
+			'shortcuts.widgets.suppliesEmpty' => 'Brak zaplanowanych wykupów',
+			'shortcuts.widgets.purchase' => ({required Object when}) => 'wykup ${when}',
+			'shortcuts.widgets.balance' => ({required Object month}) => 'Saldo: ${month}',
+			'shortcuts.widgets.deadlines' => 'Najbliższe terminy',
+			'shortcuts.widgets.deadlinesEmpty' => 'Nic w sejfie',
+			'shortcuts.widgets.newExpense' => 'Nowy wydatek',
+			'shortcuts.share.sender' => 'Udostępnione z telefonu',
+			'shortcuts.share.saved' => 'Dodano do „Do przejrzenia”',
+			'shortcuts.share.failed' => 'Nie udało się zapisać udostępnionego pliku',
+			'shortcuts.voice.added' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: 'Dodano ${n} pozycję do listy', few: 'Dodano ${n} pozycje do listy', many: 'Dodano ${n} pozycji do listy', other: 'Dodano ${n} pozycji do listy', ), 
 			'today.title' => 'Dziś',
 			'today.modules.recipes' => 'Przepisy',
 			'today.modules.recipesStatus' => 'Baza przepisów',

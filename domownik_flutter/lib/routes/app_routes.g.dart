@@ -353,10 +353,12 @@ mixin $CookingRoute on GoRouteData {
 }
 
 mixin $ShoppingRoute on GoRouteData {
-  static ShoppingRoute _fromState(GoRouterState state) => const ShoppingRoute();
+  static ShoppingRoute _fromState(GoRouterState state) => ShoppingRoute(add: state.uri.queryParameters['add']);
+
+  ShoppingRoute get _self => this as ShoppingRoute;
 
   @override
-  String get location => GoRouteData.$location('/shopping');
+  String get location => GoRouteData.$location('/shopping', queryParams: {if (_self.add != null) 'add': _self.add});
 
   @override
   void go(BuildContext context) => context.go(location);

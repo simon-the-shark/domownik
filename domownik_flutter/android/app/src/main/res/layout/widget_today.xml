@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Today: tasks, diabetes supplies and the nearest deadlines. Each section opens its screen. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:orientation="vertical"
+    android:padding="@dimen/widget_padding">
+
+    <TextView
+        android:id="@+id/tasks_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="0dp"
+        android:textColor="@color/widget_ink"
+        android:textSize="@dimen/widget_title"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:id="@+id/tasks_rows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+
+    <TextView
+        android:id="@+id/tasks_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/widget_ink_muted"
+        android:textSize="@dimen/widget_caption"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/supplies_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/widget_gap"
+        android:textColor="@color/widget_ink"
+        android:textSize="@dimen/widget_title"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:id="@+id/supplies_rows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+
+    <TextView
+        android:id="@+id/supplies_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/widget_ink_muted"
+        android:textSize="@dimen/widget_caption"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/deadlines_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/widget_gap"
+        android:textColor="@color/widget_ink"
+        android:textSize="@dimen/widget_title"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:id="@+id/deadlines_rows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+
+    <TextView
+        android:id="@+id/deadlines_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/widget_ink_muted"
+        android:textSize="@dimen/widget_caption"
+        android:visibility="gone" />
+</LinearLayout>

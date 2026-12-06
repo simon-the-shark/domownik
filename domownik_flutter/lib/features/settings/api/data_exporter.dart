@@ -20,7 +20,7 @@ class DataExporter extends _$DataExporter {
   @override
   void build() {}
 
-  Future<Uint8List> export({void Function(int done, int total)? onFile}) async {
+  Future<Uint8List> export({required void Function(int done, int total) onFile}) async {
     final session = await ref.read(syncSessionProvider.future);
     final household = await ref.read(householdStateProvider.future);
     final allExpenses = await Expense.db.find(session);
@@ -70,7 +70,7 @@ class DataExporter extends _$DataExporter {
     final files = <ExportFile>[];
     final missing = <String>[];
     for (final (index, attachment) in attachments.indexed) {
-      onFile?.call(index, attachments.length);
+      onFile(index, attachments.length);
       final bytes = await writer.load(attachment);
       if (bytes == null) {
         missing.add(attachment.storagePath);
@@ -78,7 +78,7 @@ class DataExporter extends _$DataExporter {
         files.add((path: attachment.storagePath, bytes: bytes));
       }
     }
-    onFile?.call(attachments.length, attachments.length);
+    onFile(attachments.length, attachments.length);
     return buildDataArchive(
       tables: tables,
       files: files,

@@ -69,7 +69,12 @@ class GoogleCalendarApi {
   /// Changes since [syncToken], or everything from [timeMin] on when there is no token. Series come as one event
   /// with `recurrence` plus their changed occurrences; deleted events come with `status: cancelled`.
   /// Throws [GoogleCalendarException.gone] when the token expired (start over without it).
-  Future<GoogleEventsPage> events(String calendarId, {String? syncToken, DateTime? timeMin, String? pageToken}) async {
+  Future<GoogleEventsPage> events(
+    String calendarId, {
+    required DateTime timeMin,
+    String? syncToken,
+    String? pageToken,
+  }) async {
     final json = await _send(
       "GET",
       "/calendars/${_path(calendarId)}/events",
@@ -78,7 +83,7 @@ class GoogleCalendarApi {
         "singleEvents": "false",
         "maxResults": "250",
         "syncToken": ?syncToken,
-        if (syncToken == null && timeMin != null) "timeMin": timeMin.toUtc().toIso8601String(),
+        if (syncToken == null) "timeMin": timeMin.toUtc().toIso8601String(),
         "pageToken": ?pageToken,
       },
     );

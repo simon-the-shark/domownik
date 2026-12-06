@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shown only in the launcher's widget picker; everything inside the widgets is worded by the app (slang). -->
+    <string name="widget_shopping_description">Lista zakupów z odhaczaniem</string>
+    <string name="widget_today_description">Zadania na dziś, sprzęt cukrzycowy i najbliższe terminy</string>
+    <string name="widget_balance_description">Saldo miesiąca i szybki wydatek</string>
+    <string name="widget_loading">Domownik</string>
+    <string name="assistant_add_to_list">Dodaj do listy zakupów</string>
+    <string-array name="assistant_add_to_list_queries">
+        <item>dodaj $add do listy</item>
+        <item>dodaj $add do listy zakupów</item>
+        <item>dopisz $add do listy</item>
+        <item>add $add to my shopping list</item>
+        <item>add $add to the list</item>
+    </string-array>
+</resources>

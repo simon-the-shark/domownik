@@ -18,6 +18,7 @@ import "../providers/settings_provider.dart";
 import "../providers/sync_session_provider.dart";
 import "../routes/router.dart";
 import "app.dart";
+import "incoming.dart";
 
 /// App-wide container; route guards read auth state from it.
 late final ProviderContainer appContainer;
@@ -59,6 +60,7 @@ Future<void> bootstrap() async {
     }
 
     final router = createRouter(appContainer);
+    unawaited(Incoming(appContainer, router).start());
 
     runApp(
       UncontrolledProviderScope(

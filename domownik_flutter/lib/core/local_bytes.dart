@@ -29,6 +29,16 @@ class LocalBytes {
     }
   }
 
+  /// A file outside the app's storage, e.g. one shared from another app; null when it cannot be read.
+  Future<Uint8List?> readExternal(String path) async {
+    try {
+      return await disk.readExternalFile(path);
+    } on Object catch (error, stackTrace) {
+      appLogger.warning("Could not read a shared file", error, stackTrace);
+      return null;
+    }
+  }
+
   Future<void> delete(String relative) async {
     _memory.remove(relative);
     try {

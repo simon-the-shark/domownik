@@ -35,7 +35,7 @@ final class EventsRepositoryProvider extends $StreamNotifierProvider<EventsRepos
   EventsRepository create() => EventsRepository();
 }
 
-String _$eventsRepositoryHash() => r'42d96d0f123574d83473482d67e329ead07bbdcc';
+String _$eventsRepositoryHash() => r'c1bfdf9214813855823f9f5e66c6a140047d23b4';
 
 /// Events of the household calendar ("Dom") and of each person, by start time.
 

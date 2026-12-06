@@ -56,6 +56,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$settings$en settings = _Translations$settings$en._(_root);
 	@override late final _Translations$settlement$en settlement = _Translations$settlement$en._(_root);
 	@override late final _Translations$shopping$en shopping = _Translations$shopping$en._(_root);
+	@override late final _Translations$shortcuts$en shortcuts = _Translations$shortcuts$en._(_root);
 	@override late final _Translations$today$en today = _Translations$today$en._(_root);
 }
 
@@ -517,6 +518,19 @@ class _Translations$shopping$en extends Translations$shopping$pl {
 	@override late final _Translations$shopping$stores$en stores = _Translations$shopping$stores$en._(_root);
 	@override late final _Translations$shopping$item$en item = _Translations$shopping$item$en._(_root);
 	@override late final _Translations$shopping$cookidoo$en cookidoo = _Translations$shopping$cookidoo$en._(_root);
+}
+
+// Path: shortcuts
+class _Translations$shortcuts$en extends Translations$shortcuts$pl {
+	_Translations$shortcuts$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$shortcuts$actions$en actions = _Translations$shortcuts$actions$en._(_root);
+	@override late final _Translations$shortcuts$widgets$en widgets = _Translations$shortcuts$widgets$en._(_root);
+	@override late final _Translations$shortcuts$share$en share = _Translations$shortcuts$share$en._(_root);
+	@override late final _Translations$shortcuts$voice$en voice = _Translations$shortcuts$voice$en._(_root);
 }
 
 // Path: today
@@ -1839,6 +1853,68 @@ class _Translations$shopping$cookidoo$en extends Translations$shopping$cookidoo$
 	@override late final _Translations$shopping$cookidoo$errors$en errors = _Translations$shopping$cookidoo$errors$en._(_root);
 }
 
+// Path: shortcuts.actions
+class _Translations$shortcuts$actions$en extends Translations$shortcuts$actions$pl {
+	_Translations$shortcuts$actions$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get receipt => 'Add a receipt';
+	@override String get shopping => 'Shopping list';
+	@override String get expense => 'New expense';
+}
+
+// Path: shortcuts.widgets
+class _Translations$shortcuts$widgets$en extends Translations$shortcuts$widgets$pl {
+	_Translations$shortcuts$widgets$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get shopping => 'Shopping list';
+	@override String get shoppingEmpty => 'All bought';
+	@override String more({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'and ${n} more item',
+		other: 'and ${n} more items',
+	);
+	@override String get tasks => 'Today\'s tasks';
+	@override String get tasksEmpty => 'Nothing for today';
+	@override String get overdue => 'overdue';
+	@override String get supplies => 'Diabetes supplies';
+	@override String get suppliesEmpty => 'No purchases planned';
+	@override String purchase({required Object when}) => 'buy ${when}';
+	@override String balance({required Object month}) => 'Balance: ${month}';
+	@override String get deadlines => 'Next deadlines';
+	@override String get deadlinesEmpty => 'Nothing in the safe';
+	@override String get newExpense => 'New expense';
+}
+
+// Path: shortcuts.share
+class _Translations$shortcuts$share$en extends Translations$shortcuts$share$pl {
+	_Translations$shortcuts$share$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get sender => 'Shared from the phone';
+	@override String get saved => 'Added to “To review”';
+	@override String get failed => 'Could not keep the shared file';
+}
+
+// Path: shortcuts.voice
+class _Translations$shortcuts$voice$en extends Translations$shortcuts$voice$pl {
+	_Translations$shortcuts$voice$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String added({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Added ${n} item to the list',
+		other: 'Added ${n} items to the list',
+	);
+}
+
 // Path: today.modules
 class _Translations$today$modules$en extends Translations$today$modules$pl {
 	_Translations$today$modules$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -2929,6 +3005,26 @@ extension on TranslationsEn {
 			'shopping.cookidoo.errors.unreachable' => 'Cookidoo isn\'t answering right now. The list keeps working; we\'ll try later.',
 			'shopping.cookidoo.errors.notConnected' => 'No Cookidoo account is connected.',
 			'shopping.cookidoo.errors.notMember' => 'You don\'t have access to this household.',
+			'shortcuts.actions.receipt' => 'Add a receipt',
+			'shortcuts.actions.shopping' => 'Shopping list',
+			'shortcuts.actions.expense' => 'New expense',
+			'shortcuts.widgets.shopping' => 'Shopping list',
+			'shortcuts.widgets.shoppingEmpty' => 'All bought',
+			'shortcuts.widgets.more' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'and ${n} more item', other: 'and ${n} more items', ), 
+			'shortcuts.widgets.tasks' => 'Today\'s tasks',
+			'shortcuts.widgets.tasksEmpty' => 'Nothing for today',
+			'shortcuts.widgets.overdue' => 'overdue',
+			'shortcuts.widgets.supplies' => 'Diabetes supplies',
+			'shortcuts.widgets.suppliesEmpty' => 'No purchases planned',
+			'shortcuts.widgets.purchase' => ({required Object when}) => 'buy ${when}',
+			'shortcuts.widgets.balance' => ({required Object month}) => 'Balance: ${month}',
+			'shortcuts.widgets.deadlines' => 'Next deadlines',
+			'shortcuts.widgets.deadlinesEmpty' => 'Nothing in the safe',
+			'shortcuts.widgets.newExpense' => 'New expense',
+			'shortcuts.share.sender' => 'Shared from the phone',
+			'shortcuts.share.saved' => 'Added to “To review”',
+			'shortcuts.share.failed' => 'Could not keep the shared file',
+			'shortcuts.voice.added' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Added ${n} item to the list', other: 'Added ${n} items to the list', ), 
 			'today.title' => 'Today',
 			'today.modules.recipes' => 'Recipes',
 			'today.modules.recipesStatus' => 'Your recipe base',

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The month's balance and the quick expense button. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_balance_background"
+    android:orientation="vertical"
+    android:padding="@dimen/widget_padding">
+
+    <TextView
+        android:id="@+id/title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_loading"
+        android:textColor="@color/widget_on_cobalt_soft"
+        android:textSize="@dimen/widget_caption" />
+
+    <TextView
+        android:id="@+id/label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textColor="@color/widget_on_cobalt_soft"
+        android:textSize="@dimen/widget_body"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/amount"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/widget_cobalt"
+        android:textSize="@dimen/widget_amount"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/expense"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/widget_gap"
+        android:background="@drawable/widget_button"
+        android:gravity="center"
+        android:paddingTop="@dimen/widget_gap"
+        android:paddingBottom="@dimen/widget_gap"
+        android:textColor="@color/widget_on_cobalt"
+        android:textSize="@dimen/widget_body"
+        android:textStyle="bold" />
+</LinearLayout>

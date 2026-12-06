@@ -125,6 +125,10 @@ Use these; ask before adding anything else.
 | Spacing | `gap` | `Gap(AppSpacing.md)` instead of `SizedBox` spacers |
 | Icons | `phosphor_flutter` | approved 2026-12-02. Fonts only: its Dart classes extend `IconData`, which is `final` since Flutter 3.50, so icons are declared in `theme/app_icons.dart` (`AppIcons.house`). Never import `package:phosphor_flutter` |
 | Local DB path | `path_provider`, `path` | only in `utils/resolve_database_path.dart` |
+| HTTP (third-party APIs) | `dio` | approved 2026-12-06; Google Calendar REST in `core/google_calendar_api.dart`. Serverpod calls stay on the generated client |
+| Google account (Calendar scope) | `google_sign_in` | approved 2026-12-06; only through `core/google_account.dart` |
+| Icon shortcuts, home widgets, share into the app | `quick_actions`, `home_widget`, `receive_sharing_intent` | approved 2026-12-06; wired only in `app/incoming.dart` and `core/home_widgets.dart`. Native setup: `docs/native-setup.md` |
+| Server mail (IMAP), hashing | `enough_mail`, `crypto` (server) | household e-mail poller in `domownik_server/lib/src/inbox/` |
 | Tests | `flutter_test`, `spot`, `mocktail`, `patrol` (E2E) | |
 | Scaffolding (dev tool) | `mason` | bricks in `bricks/`, e.g. `mason make feature` |
 | Agent tooling | Serverpod MCP (`serverpod mcp-server`) + Dart & Flutter MCP (`dart mcp-server`) | migrations, hot reload, logs, analyzer, tests |

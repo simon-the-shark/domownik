@@ -17,6 +17,7 @@ import "../../../providers/shopping_list_writer.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/parse_quantity_line.dart";
+import "../../../utils/quick_command.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_screen.dart";
@@ -39,10 +40,16 @@ import "shopping_screen_fixtures.dart";
 
 /// The shared shopping list: quick add, sections in the order of the selected store, checked items at the bottom.
 class ShoppingScreen extends HookConsumerWidget {
-  const ShoppingScreen({required this.onAddReceipt, super.key});
+  const ShoppingScreen({required this.onAddReceipt, this.addOnOpen, this.onAddedOnOpen, super.key});
 
   /// Opens a new expense; gets the name of the selected store.
   final ValueChanged<String?> onAddReceipt;
+
+  /// Items to add once, as said to Google Assistant ("mleko i chleb"), from a `?add=` link.
+  final String? addOnOpen;
+
+  /// Called once [addOnOpen] is on the list, so the link is not applied again.
+  final VoidCallback? onAddedOnOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -53,6 +60,25 @@ class ShoppingScreen extends HookConsumerWidget {
     final repository = ref.read(shoppingRepositoryProvider.notifier);
     final list = ref.watch(shoppingListProvider);
     final cookidoo = ref.watch(cookidooProvider).value;
+    useEffect(() {
+      final spoken = addOnOpen;
+      if (spoken == null) return null;
+      final items = [for (final line in splitSpokenList(spoken)) ?parseQuantityLine(line)];
+      final writer = ref.read(shoppingListWriterProvider.notifier);
+      unawaited(
+        writer.add(items, source: ShoppingSource.manual).then((added) {
+          if (context.mounted && added.isNotEmpty) {
+            showUndoSnackbar(
+              context,
+              message: t.shortcuts.voice.added(n: added.length),
+              onUndo: () => unawaited(writer.remove(added)),
+            );
+          }
+          onAddedOnOpen?.call();
+        }),
+      );
+      return null;
+    }, [addOnOpen]);
     useEffect(() {
       unawaited(ref.read(cookidooProvider.future).then((_) => ref.read(cookidooProvider.notifier).sync()));
       return null;
