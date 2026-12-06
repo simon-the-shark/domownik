@@ -59,5 +59,24 @@
     "unitLabel": "Unit",
     "sectionLabel": "Section",
     "addedBy": "Added by {name}"
+  },
+  "cookidoo": {
+    "title": "Cookidoo",
+    "hint": "Recipes on your Cookidoo shopping list come to your list, and check-offs go back to Cookidoo. One account per household. The password goes only to Vorwerk; we don't store it. This is an unofficial connection: if Vorwerk changes something, the list keeps working without Cookidoo.",
+    "email": "Cookidoo e-mail",
+    "password": "Password",
+    "connect": "Connect",
+    "connected": "Connected as {email}",
+    "pushAdditional": "Also send items added by hand to \"additional items\"",
+    "syncNow": "Sync now",
+    "disconnect": "Disconnect",
+    "offline": "Cookidoo: no connection",
+    "needsInternet": "Connecting to Cookidoo needs the internet.",
+    "errors": {
+      "signInFailed": "Cookidoo didn't accept the sign-in. Check the e-mail and password, or connect again.",
+      "unreachable": "Cookidoo isn't answering right now. The list keeps working; we'll try later.",
+      "notConnected": "No Cookidoo account is connected.",
+      "notMember": "You don't have access to this household."
+    }
   }
 }

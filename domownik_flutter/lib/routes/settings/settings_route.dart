@@ -3,6 +3,7 @@ import "package:go_router/go_router.dart";
 
 import "../../features/inbox/inbox.dart";
 import "../../features/settings/settings.dart";
+import "../../features/shopping/shopping.dart";
 import "../app_routes.dart";
 import "../expenses/split_rules_route.dart";
 import "../more/more_route.dart";
@@ -15,6 +16,6 @@ class SettingsRoute extends GoRouteData with $SettingsRoute {
     onBack: () => context.canPop() ? context.pop() : const MoreRoute().go(context),
     onOpenRatios: () => const SplitRulesRoute().go(context),
     onOpenBoard: () => const BoardRoute().go(context),
-    connections: const [MailboxSettingsCard()],
+    connections: const [MailboxSettingsCard(), CookidooCard()],
   );
 }

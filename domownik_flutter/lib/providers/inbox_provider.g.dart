@@ -47,7 +47,7 @@ final class PendingInboxProvider
   }
 }
 
-String _$pendingInboxHash() => r'776d747d0e8e1fb230aef0b83037c1c875a67ec4';
+String _$pendingInboxHash() => r'442d4c93c1722bfc623cda5e8658e90a9ebdfe10';
 
 /// One inbox message, for the form it is being saved through.
 

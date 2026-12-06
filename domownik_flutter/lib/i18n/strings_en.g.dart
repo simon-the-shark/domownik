@@ -514,6 +514,7 @@ class _Translations$shopping$en extends Translations$shopping$pl {
 	@override late final _Translations$shopping$sections$en sections = _Translations$shopping$sections$en._(_root);
 	@override late final _Translations$shopping$stores$en stores = _Translations$shopping$stores$en._(_root);
 	@override late final _Translations$shopping$item$en item = _Translations$shopping$item$en._(_root);
+	@override late final _Translations$shopping$cookidoo$en cookidoo = _Translations$shopping$cookidoo$en._(_root);
 }
 
 // Path: today
@@ -1773,6 +1774,27 @@ class _Translations$shopping$item$en extends Translations$shopping$item$pl {
 	@override String addedBy({required Object name}) => 'Added by ${name}';
 }
 
+// Path: shopping.cookidoo
+class _Translations$shopping$cookidoo$en extends Translations$shopping$cookidoo$pl {
+	_Translations$shopping$cookidoo$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Cookidoo';
+	@override String get hint => 'Recipes on your Cookidoo shopping list come to your list, and check-offs go back to Cookidoo. One account per household. The password goes only to Vorwerk; we don\'t store it. This is an unofficial connection: if Vorwerk changes something, the list keeps working without Cookidoo.';
+	@override String get email => 'Cookidoo e-mail';
+	@override String get password => 'Password';
+	@override String get connect => 'Connect';
+	@override String connected({required Object email}) => 'Connected as ${email}';
+	@override String get pushAdditional => 'Also send items added by hand to "additional items"';
+	@override String get syncNow => 'Sync now';
+	@override String get disconnect => 'Disconnect';
+	@override String get offline => 'Cookidoo: no connection';
+	@override String get needsInternet => 'Connecting to Cookidoo needs the internet.';
+	@override late final _Translations$shopping$cookidoo$errors$en errors = _Translations$shopping$cookidoo$errors$en._(_root);
+}
+
 // Path: today.modules
 class _Translations$today$modules$en extends Translations$today$modules$pl {
 	_Translations$today$modules$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -1952,6 +1974,19 @@ class _Translations$recipes$edit$import$en extends Translations$recipes$edit$imp
 	@override String get notFound => 'There\'s no recipe on this page that I can read.';
 	@override String get unreachable => 'Couldn\'t open this page.';
 	@override String get offline => 'Getting a recipe needs the internet.';
+}
+
+// Path: shopping.cookidoo.errors
+class _Translations$shopping$cookidoo$errors$en extends Translations$shopping$cookidoo$errors$pl {
+	_Translations$shopping$cookidoo$errors$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get signInFailed => 'Cookidoo didn\'t accept the sign-in. Check the e-mail and password, or connect again.';
+	@override String get unreachable => 'Cookidoo isn\'t answering right now. The list keeps working; we\'ll try later.';
+	@override String get notConnected => 'No Cookidoo account is connected.';
+	@override String get notMember => 'You don\'t have access to this household.';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -2761,6 +2796,21 @@ extension on TranslationsEn {
 			'shopping.item.unitLabel' => 'Unit',
 			'shopping.item.sectionLabel' => 'Section',
 			'shopping.item.addedBy' => ({required Object name}) => 'Added by ${name}',
+			'shopping.cookidoo.title' => 'Cookidoo',
+			'shopping.cookidoo.hint' => 'Recipes on your Cookidoo shopping list come to your list, and check-offs go back to Cookidoo. One account per household. The password goes only to Vorwerk; we don\'t store it. This is an unofficial connection: if Vorwerk changes something, the list keeps working without Cookidoo.',
+			'shopping.cookidoo.email' => 'Cookidoo e-mail',
+			'shopping.cookidoo.password' => 'Password',
+			'shopping.cookidoo.connect' => 'Connect',
+			'shopping.cookidoo.connected' => ({required Object email}) => 'Connected as ${email}',
+			'shopping.cookidoo.pushAdditional' => 'Also send items added by hand to "additional items"',
+			'shopping.cookidoo.syncNow' => 'Sync now',
+			'shopping.cookidoo.disconnect' => 'Disconnect',
+			'shopping.cookidoo.offline' => 'Cookidoo: no connection',
+			'shopping.cookidoo.needsInternet' => 'Connecting to Cookidoo needs the internet.',
+			'shopping.cookidoo.errors.signInFailed' => 'Cookidoo didn\'t accept the sign-in. Check the e-mail and password, or connect again.',
+			'shopping.cookidoo.errors.unreachable' => 'Cookidoo isn\'t answering right now. The list keeps working; we\'ll try later.',
+			'shopping.cookidoo.errors.notConnected' => 'No Cookidoo account is connected.',
+			'shopping.cookidoo.errors.notMember' => 'You don\'t have access to this household.',
 			'today.title' => 'Today',
 			'today.modules.recipes' => 'Recipes',
 			'today.modules.recipesStatus' => 'Your recipe base',

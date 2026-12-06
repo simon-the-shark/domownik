@@ -942,6 +942,7 @@ class Translations$shopping$pl {
 	late final Translations$shopping$sections$pl sections = Translations$shopping$sections$pl.internal(_root);
 	late final Translations$shopping$stores$pl stores = Translations$shopping$stores$pl.internal(_root);
 	late final Translations$shopping$item$pl item = Translations$shopping$item$pl.internal(_root);
+	late final Translations$shopping$cookidoo$pl cookidoo = Translations$shopping$cookidoo$pl.internal(_root);
 }
 
 // Path: today
@@ -3272,6 +3273,50 @@ class Translations$shopping$item$pl {
 	String addedBy({required Object name}) => 'Dodał(a) ${name}';
 }
 
+// Path: shopping.cookidoo
+class Translations$shopping$cookidoo$pl {
+	Translations$shopping$cookidoo$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Cookidoo'
+	String get title => 'Cookidoo';
+
+	/// pl: 'Przepisy z listy zakupów Cookidoo trafiają na Waszą listę, a odhaczenia wracają do Cookidoo. Jedno konto na dom. Hasło idzie tylko do Vorwerk, nie zapisujemy go. To nieoficjalne połączenie: gdy Vorwerk coś zmieni, lista działa dalej bez Cookidoo.'
+	String get hint => 'Przepisy z listy zakupów Cookidoo trafiają na Waszą listę, a odhaczenia wracają do Cookidoo. Jedno konto na dom. Hasło idzie tylko do Vorwerk, nie zapisujemy go. To nieoficjalne połączenie: gdy Vorwerk coś zmieni, lista działa dalej bez Cookidoo.';
+
+	/// pl: 'E-mail w Cookidoo'
+	String get email => 'E-mail w Cookidoo';
+
+	/// pl: 'Hasło'
+	String get password => 'Hasło';
+
+	/// pl: 'Połącz'
+	String get connect => 'Połącz';
+
+	/// pl: 'Połączono jako {email}'
+	String connected({required Object email}) => 'Połączono jako ${email}';
+
+	/// pl: 'Wysyłaj też ręcznie dopisane rzeczy do „dodatkowych zakupów”'
+	String get pushAdditional => 'Wysyłaj też ręcznie dopisane rzeczy do „dodatkowych zakupów”';
+
+	/// pl: 'Synchronizuj teraz'
+	String get syncNow => 'Synchronizuj teraz';
+
+	/// pl: 'Odłącz'
+	String get disconnect => 'Odłącz';
+
+	/// pl: 'Cookidoo: brak połączenia'
+	String get offline => 'Cookidoo: brak połączenia';
+
+	/// pl: 'Do połączenia z Cookidoo potrzebny jest internet.'
+	String get needsInternet => 'Do połączenia z Cookidoo potrzebny jest internet.';
+
+	late final Translations$shopping$cookidoo$errors$pl errors = Translations$shopping$cookidoo$errors$pl.internal(_root);
+}
+
 // Path: today.modules
 class Translations$today$modules$pl {
 	Translations$today$modules$pl.internal(this._root);
@@ -3585,6 +3630,27 @@ class Translations$recipes$edit$import$pl {
 
 	/// pl: 'Do pobrania przepisu potrzebny jest internet.'
 	String get offline => 'Do pobrania przepisu potrzebny jest internet.';
+}
+
+// Path: shopping.cookidoo.errors
+class Translations$shopping$cookidoo$errors$pl {
+	Translations$shopping$cookidoo$errors$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Cookidoo nie przyjęło logowania. Sprawdź e-mail i hasło albo połącz ponownie.'
+	String get signInFailed => 'Cookidoo nie przyjęło logowania. Sprawdź e-mail i hasło albo połącz ponownie.';
+
+	/// pl: 'Cookidoo teraz nie odpowiada. Lista działa dalej, spróbujemy później.'
+	String get unreachable => 'Cookidoo teraz nie odpowiada. Lista działa dalej, spróbujemy później.';
+
+	/// pl: 'Konto Cookidoo nie jest połączone.'
+	String get notConnected => 'Konto Cookidoo nie jest połączone.';
+
+	/// pl: 'Nie masz dostępu do tego domu.'
+	String get notMember => 'Nie masz dostępu do tego domu.';
 }
 
 /// The flat map containing all translations for locale <pl>.
@@ -4394,6 +4460,21 @@ extension on Translations {
 			'shopping.item.unitLabel' => 'Jednostka',
 			'shopping.item.sectionLabel' => 'Dział',
 			'shopping.item.addedBy' => ({required Object name}) => 'Dodał(a) ${name}',
+			'shopping.cookidoo.title' => 'Cookidoo',
+			'shopping.cookidoo.hint' => 'Przepisy z listy zakupów Cookidoo trafiają na Waszą listę, a odhaczenia wracają do Cookidoo. Jedno konto na dom. Hasło idzie tylko do Vorwerk, nie zapisujemy go. To nieoficjalne połączenie: gdy Vorwerk coś zmieni, lista działa dalej bez Cookidoo.',
+			'shopping.cookidoo.email' => 'E-mail w Cookidoo',
+			'shopping.cookidoo.password' => 'Hasło',
+			'shopping.cookidoo.connect' => 'Połącz',
+			'shopping.cookidoo.connected' => ({required Object email}) => 'Połączono jako ${email}',
+			'shopping.cookidoo.pushAdditional' => 'Wysyłaj też ręcznie dopisane rzeczy do „dodatkowych zakupów”',
+			'shopping.cookidoo.syncNow' => 'Synchronizuj teraz',
+			'shopping.cookidoo.disconnect' => 'Odłącz',
+			'shopping.cookidoo.offline' => 'Cookidoo: brak połączenia',
+			'shopping.cookidoo.needsInternet' => 'Do połączenia z Cookidoo potrzebny jest internet.',
+			'shopping.cookidoo.errors.signInFailed' => 'Cookidoo nie przyjęło logowania. Sprawdź e-mail i hasło albo połącz ponownie.',
+			'shopping.cookidoo.errors.unreachable' => 'Cookidoo teraz nie odpowiada. Lista działa dalej, spróbujemy później.',
+			'shopping.cookidoo.errors.notConnected' => 'Konto Cookidoo nie jest połączone.',
+			'shopping.cookidoo.errors.notMember' => 'Nie masz dostępu do tego domu.',
 			'today.title' => 'Dziś',
 			'today.modules.recipes' => 'Przepisy',
 			'today.modules.recipesStatus' => 'Baza przepisów',

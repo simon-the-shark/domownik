@@ -24,7 +24,9 @@ import "../../../widgets/app_sheet.dart";
 import "../../../widgets/app_text_field.dart";
 import "../../../widgets/empty_state.dart";
 import "../../../widgets/error_view.dart";
+import "../../../widgets/status_badge.dart";
 import "../../../widgets/undo_snackbar.dart";
+import "../api/cookidoo_repository.dart";
 import "../api/shopping_repository.dart";
 import "../models/shopping_group.dart";
 import "../providers/selected_store_provider.dart";
@@ -50,6 +52,11 @@ class ShoppingScreen extends HookConsumerWidget {
     final household = ref.watch(householdStateProvider).value;
     final repository = ref.read(shoppingRepositoryProvider.notifier);
     final list = ref.watch(shoppingListProvider);
+    final cookidoo = ref.watch(cookidooProvider).value;
+    useEffect(() {
+      unawaited(ref.read(cookidooProvider.future).then((_) => ref.read(cookidooProvider.notifier).sync()));
+      return null;
+    }, const []);
 
     void showDeleted(List<ShoppingItem> items) {
       if (items.isEmpty || !context.mounted) return;
@@ -80,6 +87,11 @@ class ShoppingScreen extends HookConsumerWidget {
     return AppScreen(
       title: t.shopping.title,
       subtitle: view == null ? null : t.shopping.summary(toBuy: view.toBuyCount, checked: view.checked.length),
+      onRefresh: (cookidoo?.connected ?? false) ? () => ref.read(cookidooProvider.notifier).sync() : null,
+      trailing: [
+        if (cookidoo case CookidooStatus(connected: true, error: _?))
+          StatusBadge(label: t.shopping.cookidoo.offline, tone: StatusTone.warning),
+      ],
       slivers: [
         SliverToBoxAdapter(
           child: _StoreCard(
@@ -121,7 +133,11 @@ class ShoppingScreen extends HookConsumerWidget {
             context,
             value,
             household,
-            onChecked: (group, checked) => unawaited(repository.setChecked(group.items, checked: checked)),
+            onChecked: (group, checked) => unawaited(
+              repository.setChecked(group.items, checked: checked).then((_) {
+                if (group.items.any((item) => item.cookidooId != null)) ref.read(cookidooProvider.notifier).schedule();
+              }),
+            ),
             onEdit: edit,
             onAddReceipt: () => onAddReceipt(ref.read(selectedStoreProvider)?.name),
             onClearChecked: () => unawaited(repository.clearChecked().then(showDeleted)),
