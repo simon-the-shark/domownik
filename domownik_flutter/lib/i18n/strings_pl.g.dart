@@ -43,6 +43,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	// Translations
 	late final Translations$auth$pl auth = Translations$auth$pl.internal(_root);
 	late final Translations$calendar$pl calendar = Translations$calendar$pl.internal(_root);
+	late final Translations$camera$pl camera = Translations$camera$pl.internal(_root);
 	late final Translations$common$pl common = Translations$common$pl.internal(_root);
 	late final Translations$deadlines$pl deadlines = Translations$deadlines$pl.internal(_root);
 	late final Translations$expenses$pl expenses = Translations$expenses$pl.internal(_root);
@@ -148,6 +149,29 @@ class Translations$calendar$pl {
 	late final Translations$calendar$tasks$pl tasks = Translations$calendar$tasks$pl.internal(_root);
 	late final Translations$calendar$today$pl today = Translations$calendar$today$pl.internal(_root);
 	late final Translations$calendar$medicine$pl medicine = Translations$calendar$medicine$pl.internal(_root);
+}
+
+// Path: camera
+class Translations$camera$pl {
+	Translations$camera$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Zdjęcie'
+	String get title => 'Zdjęcie';
+
+	/// pl: 'Czytam zdjęcie…'
+	String get reading => 'Czytam zdjęcie…';
+
+	/// pl: 'Co jest na zdjęciu?'
+	String get question => 'Co jest na zdjęciu?';
+
+	/// pl: 'Zrób zdjęcie jeszcze raz'
+	String get again => 'Zrób zdjęcie jeszcze raz';
+
+	late final Translations$camera$kinds$pl kinds = Translations$camera$kinds$pl.internal(_root);
 }
 
 // Path: common
@@ -1031,6 +1055,27 @@ class Translations$calendar$medicine$pl {
 
 	/// pl: 'Apteczka · Dom'
 	String get detail => 'Apteczka · Dom';
+}
+
+// Path: camera.kinds
+class Translations$camera$kinds$pl {
+	Translations$camera$kinds$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Paragon'
+	String get receipt => 'Paragon';
+
+	/// pl: 'Opakowanie leku'
+	String get medicine => 'Opakowanie leku';
+
+	/// pl: 'Dokument z terminem (polisa, przegląd, dowód)'
+	String get document => 'Dokument z terminem (polisa, przegląd, dowód)';
+
+	/// pl: 'Przepis'
+	String get recipe => 'Przepis';
 }
 
 // Path: common.tabs
@@ -2351,6 +2396,9 @@ class Translations$recipes$edit$pl {
 	String get deleteRecipe => 'Usuń przepis';
 
 	late final Translations$recipes$edit$import$pl import = Translations$recipes$edit$import$pl.internal(_root);
+
+	/// pl: 'Przepis ze zdjęcia'
+	String get photo => 'Przepis ze zdjęcia';
 }
 
 // Path: recipes.cooking
@@ -3281,6 +3329,14 @@ extension on Translations {
 			'calendar.medicine.purchase' => ({required Object name}) => '${name}: wykup',
 			'calendar.medicine.prescriptionEnds' => ({required Object name}) => '${name}: koniec zlecenia',
 			'calendar.medicine.detail' => 'Apteczka · Dom',
+			'camera.title' => 'Zdjęcie',
+			'camera.reading' => 'Czytam zdjęcie…',
+			'camera.question' => 'Co jest na zdjęciu?',
+			'camera.again' => 'Zrób zdjęcie jeszcze raz',
+			'camera.kinds.receipt' => 'Paragon',
+			'camera.kinds.medicine' => 'Opakowanie leku',
+			'camera.kinds.document' => 'Dokument z terminem (polisa, przegląd, dowód)',
+			'camera.kinds.recipe' => 'Przepis',
 			'common.appName' => 'Domownik',
 			'common.notFound' => 'Nie ma takiej strony',
 			'common.undo' => 'Cofnij',
@@ -3700,6 +3756,8 @@ extension on Translations {
 			'recipes.markMissingHint' => 'Dotknij składnika, którego brakuje w domu.',
 			'recipes.addMissing' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: 'Dodaj ${n} brakujący do listy', few: 'Dodaj ${n} brakujące do listy', many: 'Dodaj ${n} brakujących do listy', other: 'Dodaj ${n} brakującego do listy', ), 
 			'recipes.addedToList' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: 'Dodano ${n} składnik do listy', few: 'Dodano ${n} składniki do listy', many: 'Dodano ${n} składników do listy', other: 'Dodano ${n} składnika do listy', ), 
+			_ => null,
+		} ?? switch (path) {
 			'recipes.cook' => 'Gotuj',
 			'recipes.favorite' => 'Dodaj do ulubionych',
 			'recipes.unfavorite' => 'Usuń z ulubionych',
@@ -3708,8 +3766,6 @@ extension on Translations {
 			'recipes.notFound' => 'Tego przepisu już nie ma.',
 			'recipes.edit.newTitle' => 'Nowy przepis',
 			'recipes.edit.editTitle' => 'Edytuj przepis',
-			_ => null,
-		} ?? switch (path) {
 			'recipes.edit.titleLabel' => 'Nazwa',
 			'recipes.edit.titleHint' => 'np. Żurek z jajkiem',
 			'recipes.edit.servingsLabel' => 'Porcje',
@@ -3733,6 +3789,7 @@ extension on Translations {
 			'recipes.edit.import.notFound' => 'Na tej stronie nie ma przepisu, który umiem odczytać.',
 			'recipes.edit.import.unreachable' => 'Nie udało się otworzyć tej strony.',
 			'recipes.edit.import.offline' => 'Do pobrania przepisu potrzebny jest internet.',
+			'recipes.edit.photo' => 'Przepis ze zdjęcia',
 			'recipes.cooking.stepOf' => ({required Object current, required Object total}) => 'Krok ${current} z ${total}',
 			'recipes.cooking.next' => 'Dalej',
 			'recipes.cooking.previous' => 'Wstecz',

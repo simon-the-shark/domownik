@@ -1,0 +1,12 @@
+{
+  "title": "Zdjęcie",
+  "reading": "Czytam zdjęcie…",
+  "question": "Co jest na zdjęciu?",
+  "again": "Zrób zdjęcie jeszcze raz",
+  "kinds": {
+    "receipt": "Paragon",
+    "medicine": "Opakowanie leku",
+    "document": "Dokument z terminem (polisa, przegląd, dowód)",
+    "recipe": "Przepis"
+  }
+}

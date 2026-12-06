@@ -15,6 +15,7 @@ import "../../../config/household_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../core/text_scanner.dart";
 import "../../../hooks/use_form_group.dart";
+import "../../../hooks/use_photo_on_open.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../models/person_slot.dart";
@@ -308,9 +309,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
     }
 
     final scanner = ref.read(textScannerProvider);
-    Future<void> scanReceipt() async {
-      final text = await scanner.scan(ScanSource.camera);
-      if (text == null || !context.mounted) return;
+    void applyReceipt(String text) {
       final found = parseReceipt(text);
       if (found.total case final total?) form.amountControl.value = formatMoneyInput(total);
       if (found.store case final name?) form.storeControl.value = name;
@@ -319,12 +318,12 @@ class _ExpenseEditForm extends HookConsumerWidget {
       showUndoSnackbar(context, message: nothing ? t.expenses.scan.nothing : t.expenses.scan.check);
     }
 
-    useEffect(() {
-      if (scanOnOpen && scanner.isSupported) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(scanReceipt()));
-      }
-      return null;
-    }, const []);
+    Future<void> scanReceipt() async {
+      final text = await scanner.scan(ScanSource.camera);
+      if (text != null && context.mounted) applyReceipt(text);
+    }
+
+    usePhotoOnOpen(ref, enabled: scanOnOpen, onText: applyReceipt);
 
     void delete(Expense expense) {
       final deleted = writer.delete(expense);

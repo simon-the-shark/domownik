@@ -41,6 +41,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	// Translations
 	@override late final _Translations$auth$en auth = _Translations$auth$en._(_root);
 	@override late final _Translations$calendar$en calendar = _Translations$calendar$en._(_root);
+	@override late final _Translations$camera$en camera = _Translations$camera$en._(_root);
 	@override late final _Translations$common$en common = _Translations$common$en._(_root);
 	@override late final _Translations$deadlines$en deadlines = _Translations$deadlines$en._(_root);
 	@override late final _Translations$expenses$en expenses = _Translations$expenses$en._(_root);
@@ -99,6 +100,20 @@ class _Translations$calendar$en extends Translations$calendar$pl {
 	@override late final _Translations$calendar$tasks$en tasks = _Translations$calendar$tasks$en._(_root);
 	@override late final _Translations$calendar$today$en today = _Translations$calendar$today$en._(_root);
 	@override late final _Translations$calendar$medicine$en medicine = _Translations$calendar$medicine$en._(_root);
+}
+
+// Path: camera
+class _Translations$camera$en extends Translations$camera$pl {
+	_Translations$camera$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Photo';
+	@override String get reading => 'Reading the photo…';
+	@override String get question => 'What\'s in the photo?';
+	@override String get again => 'Take the photo again';
+	@override late final _Translations$camera$kinds$en kinds = _Translations$camera$kinds$en._(_root);
 }
 
 // Path: common
@@ -554,6 +569,19 @@ class _Translations$calendar$medicine$en extends Translations$calendar$medicine$
 	@override String purchase({required Object name}) => '${name}: purchase';
 	@override String prescriptionEnds({required Object name}) => '${name}: prescription ends';
 	@override String get detail => 'Medicine cabinet · Home';
+}
+
+// Path: camera.kinds
+class _Translations$camera$kinds$en extends Translations$camera$kinds$pl {
+	_Translations$camera$kinds$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get receipt => 'Receipt';
+	@override String get medicine => 'Medicine box';
+	@override String get document => 'Document with a deadline (policy, inspection, ID)';
+	@override String get recipe => 'Recipe';
 }
 
 // Path: common.tabs
@@ -1254,6 +1282,7 @@ class _Translations$recipes$edit$en extends Translations$recipes$edit$pl {
 	@override String get notesHint => 'e.g. use less salt';
 	@override String get deleteRecipe => 'Delete recipe';
 	@override late final _Translations$recipes$edit$import$en import = _Translations$recipes$edit$import$en._(_root);
+	@override String get photo => 'Recipe from a photo';
 }
 
 // Path: recipes.cooking
@@ -1806,6 +1835,14 @@ extension on TranslationsEn {
 			'calendar.medicine.purchase' => ({required Object name}) => '${name}: purchase',
 			'calendar.medicine.prescriptionEnds' => ({required Object name}) => '${name}: prescription ends',
 			'calendar.medicine.detail' => 'Medicine cabinet · Home',
+			'camera.title' => 'Photo',
+			'camera.reading' => 'Reading the photo…',
+			'camera.question' => 'What\'s in the photo?',
+			'camera.again' => 'Take the photo again',
+			'camera.kinds.receipt' => 'Receipt',
+			'camera.kinds.medicine' => 'Medicine box',
+			'camera.kinds.document' => 'Document with a deadline (policy, inspection, ID)',
+			'camera.kinds.recipe' => 'Recipe',
 			'common.appName' => 'Domownik',
 			'common.notFound' => 'This page doesn\'t exist',
 			'common.undo' => 'Undo',
@@ -2225,6 +2262,8 @@ extension on TranslationsEn {
 			'recipes.markMissingHint' => 'Tap an ingredient you don\'t have at home.',
 			'recipes.addMissing' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Add ${n} missing item to the list', other: 'Add ${n} missing items to the list', ), 
 			'recipes.addedToList' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Added ${n} ingredient to the list', other: 'Added ${n} ingredients to the list', ), 
+			_ => null,
+		} ?? switch (path) {
 			'recipes.cook' => 'Cook',
 			'recipes.favorite' => 'Add to favourites',
 			'recipes.unfavorite' => 'Remove from favourites',
@@ -2233,8 +2272,6 @@ extension on TranslationsEn {
 			'recipes.notFound' => 'This recipe no longer exists.',
 			'recipes.edit.newTitle' => 'New recipe',
 			'recipes.edit.editTitle' => 'Edit recipe',
-			_ => null,
-		} ?? switch (path) {
 			'recipes.edit.titleLabel' => 'Name',
 			'recipes.edit.titleHint' => 'e.g. Sour rye soup',
 			'recipes.edit.servingsLabel' => 'Servings',
@@ -2258,6 +2295,7 @@ extension on TranslationsEn {
 			'recipes.edit.import.notFound' => 'There\'s no recipe on this page that I can read.',
 			'recipes.edit.import.unreachable' => 'Couldn\'t open this page.',
 			'recipes.edit.import.offline' => 'Getting a recipe needs the internet.',
+			'recipes.edit.photo' => 'Recipe from a photo',
 			'recipes.cooking.stepOf' => ({required Object current, required Object total}) => 'Step ${current} of ${total}',
 			'recipes.cooking.next' => 'Next',
 			'recipes.cooking.previous' => 'Back',

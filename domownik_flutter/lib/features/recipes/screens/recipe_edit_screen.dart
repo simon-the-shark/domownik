@@ -9,8 +9,10 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:reactive_forms/reactive_forms.dart";
 
 import "../../../config/spacing_config.dart";
+import "../../../core/text_scanner.dart";
 import "../../../hooks/use_async_action.dart";
 import "../../../hooks/use_form_group.dart";
+import "../../../hooks/use_photo_on_open.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
@@ -30,6 +32,7 @@ import "../api/recipes_repository.dart";
 import "../models/recipe_detail.dart";
 import "../models/recipe_form.dart";
 import "../utils/parse_recipe_text.dart";
+import "../utils/recipe_photo_text.dart";
 import "../utils/split_tags.dart";
 import "../utils/web_recipe_form.dart";
 
@@ -41,10 +44,14 @@ class RecipeEditScreen extends ConsumerWidget {
     required this.onCancel,
     required this.onDeleted,
     this.importUrl,
+    this.scanOnOpen = false,
     super.key,
   });
 
   final UuidValue? id;
+
+  /// A new recipe read from a photo (the camera button).
+  final bool scanOnOpen;
 
   /// A new recipe read from this web page right away (a link shared to the app).
   final String? importUrl;
@@ -59,6 +66,7 @@ class RecipeEditScreen extends ConsumerWidget {
       return _RecipeEditForm(
         detail: null,
         importUrl: importUrl,
+        scanOnOpen: scanOnOpen,
         onSaved: onSaved,
         onCancel: onCancel,
         onDeleted: onDeleted,
@@ -71,6 +79,7 @@ class RecipeEditScreen extends ConsumerWidget {
         key: ValueKey(id),
         detail: detail,
         importUrl: null,
+        scanOnOpen: false,
         onSaved: onSaved,
         onCancel: onCancel,
         onDeleted: onDeleted,
@@ -98,6 +107,7 @@ class _RecipeEditForm extends HookConsumerWidget {
   const _RecipeEditForm({
     required this.detail,
     required this.importUrl,
+    required this.scanOnOpen,
     required this.onSaved,
     required this.onCancel,
     required this.onDeleted,
@@ -106,6 +116,7 @@ class _RecipeEditForm extends HookConsumerWidget {
 
   final RecipeDetail? detail;
   final String? importUrl;
+  final bool scanOnOpen;
   final ValueChanged<UuidValue> onSaved;
   final VoidCallback onCancel;
   final VoidCallback onDeleted;
@@ -124,6 +135,27 @@ class _RecipeEditForm extends HookConsumerWidget {
       final recipe = await ref.read(recipeImporterProvider.notifier).fromUrl(link.text);
       form.updateValue(webRecipeForm(recipe, form.model));
     });
+
+    final scanner = ref.read(textScannerProvider);
+    void applyPhoto(String text) {
+      final photo = parseRecipePhoto(text);
+      form.updateValue(
+        form.model.copyWith(
+          title: photo.title ?? form.model.title,
+          servings: photo.servings?.toString() ?? form.model.servings,
+          minutes: photo.minutes?.toString() ?? form.model.minutes,
+          ingredients: photo.ingredients,
+          steps: photo.steps,
+        ),
+      );
+    }
+
+    Future<void> scanPhoto() async {
+      final text = await scanner.scan(ScanSource.camera);
+      if (text != null && context.mounted) applyPhoto(text);
+    }
+
+    usePhotoOnOpen(ref, enabled: scanOnOpen, onText: applyPhoto);
 
     useEffect(() {
       // After the first frame: starting the action marks the screen busy.
@@ -183,6 +215,10 @@ class _RecipeEditForm extends HookConsumerWidget {
     return AppScreen(
       title: detail == null ? t.newTitle : t.editTitle,
       leading: AppIconButton(icon: AppIcons.x, tooltip: context.t.common.cancel, onPressed: onCancel),
+      trailing: [
+        if (detail == null && scanner.isSupported)
+          AppIconButton(icon: AppIcons.camera, tooltip: t.photo, onPressed: () => unawaited(scanPhoto())),
+      ],
       slivers: [
         SliverToBoxAdapter(
           child: ReactiveForm(

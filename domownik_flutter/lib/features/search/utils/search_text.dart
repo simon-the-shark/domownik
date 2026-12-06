@@ -1,8 +1,7 @@
-const _folded = {"ą": "a", "ć": "c", "ę": "e", "ł": "l", "ń": "n", "ó": "o", "ś": "s", "ź": "z", "ż": "z"};
+import "../../../utils/fold_text.dart";
 
 /// Lower case without Polish diacritics, so "zolw" finds "Żółw".
-String foldForSearch(String text) =>
-    text.toLowerCase().split("").map((char) => _folded[char] ?? char).join().replaceAll(RegExp(r"\s+"), " ").trim();
+String foldForSearch(String text) => foldText(text).replaceAll(RegExp(r"\s+"), " ");
 
 /// Whether every word of the (folded) [query] occurs in [text].
 bool matchesSearch(String query, String? text) {

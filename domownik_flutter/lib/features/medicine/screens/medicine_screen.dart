@@ -10,6 +10,7 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:skeletonizer/skeletonizer.dart";
 
 import "../../../config/spacing_config.dart";
+import "../../../hooks/use_photo_on_open.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../providers/household_provider.dart";
@@ -45,9 +46,12 @@ import "medicine_screen_fixtures.dart";
 
 /// The medicine cabinet: diabetes supplies with prescriptions and purchases, and the other medicines.
 class MedicineScreen extends HookConsumerWidget {
-  const MedicineScreen({required this.onBack, super.key});
+  const MedicineScreen({required this.onBack, this.scanOnOpen = false, super.key});
 
   final VoidCallback onBack;
+
+  /// Start with a new medicine filled from the box photo (the camera button).
+  final bool scanOnOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -63,7 +67,7 @@ class MedicineScreen extends HookConsumerWidget {
     final all = medicines.value ?? const IListConst<Medicine>([]);
     final supplies = all.where((item) => item.kind == MedicineKind.diabetes).toList();
 
-    void open(Medicine? medicine) => unawaited(
+    void open(Medicine? medicine, {String? scannedText}) => unawaited(
       showAppSheet<void>(
         context,
         title: medicine != null
@@ -73,6 +77,7 @@ class MedicineScreen extends HookConsumerWidget {
             : t.medicine.sheet.newMedicine,
         builder: (_) => MedicineSheet(
           medicine: medicine,
+          scannedText: scannedText,
           kind: section.value,
           household: household,
           onDeleted: (deleted, history) {
@@ -85,6 +90,15 @@ class MedicineScreen extends HookConsumerWidget {
           },
         ),
       ),
+    );
+
+    usePhotoOnOpen(
+      ref,
+      enabled: scanOnOpen,
+      onText: (text) {
+        section.value = MedicineKind.medicine;
+        open(null, scannedText: text);
+      },
     );
 
     Future<void> record(PurchaseInput input) async {

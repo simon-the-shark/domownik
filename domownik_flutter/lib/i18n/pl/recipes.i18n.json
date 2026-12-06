@@ -79,7 +79,8 @@
       "notFound": "Na tej stronie nie ma przepisu, który umiem odczytać.",
       "unreachable": "Nie udało się otworzyć tej strony.",
       "offline": "Do pobrania przepisu potrzebny jest internet."
-    }
+    },
+    "photo": "Przepis ze zdjęcia"
   },
   "cooking": {
     "stepOf": "Krok {current} z {total}",

@@ -69,7 +69,8 @@
       "notFound": "There's no recipe on this page that I can read.",
       "unreachable": "Couldn't open this page.",
       "offline": "Getting a recipe needs the internet."
-    }
+    },
+    "photo": "Recipe from a photo"
   },
   "cooking": {
     "stepOf": "Step {current} of {total}",

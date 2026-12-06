@@ -10,6 +10,7 @@ rules:
       - recipes
       - medicine
       - calendar
+      - camera
       - tasks
       - deadlines
       - expenses
