@@ -26,7 +26,7 @@ Zrobione (surowe repo, **bez widoków i feature'ów**, zgodnie z prośbą):
 - Serwer: auth e-mail IdP + JWT refresh; jedyny model synchronizowany `Household` (`domownik_server/lib/src/household/household.spy.yaml`).
 - Logo „Dom z oczkiem”: SVG w `docs/design/brand/`, ikony wszystkich platform z `scripts/generate_icons.sh`.
 - Fonty Gabarito + Onest leżą w `domownik_flutter/assets/fonts/`, **ale nie są jeszcze zarejestrowane** w pubspec (krok 1 HANDOFF).
-- Tooling: solvro_config 1.11.0 (lints + `melos metrics` przez dart_code_linter + `melos deps` przez dependency_validator), riverpod_lint, husky + commitlint + lint_staged, mason brick `feature`, CI (`.github/workflows/ci.yaml`), MCP `serverpod` + `dart` (`.mcp.json`, `.cursor/mcp.json`, `scripts/mcp.sh`, `.claude/settings.json`).
+- Tooling: solvro_config 1.11.0 (lints + `melos metrics` przez dart_code_linter + `melos deps` przez dependency_validator), riverpod_lint, husky + commitlint (`melos analyze` on pre-commit), mason brick `feature`, CI (`.github/workflows/ci.yaml`), MCP `serverpod` + `dart` (`.mcp.json`, `.cursor/mcp.json`, `scripts/mcp.sh`, `.claude/settings.json`).
 - Wszystkie checki były zielone: build_runner, format, analyze (4 pakiety), check_imports, metrics, deps, slang, testy (5), build web release. `melos test:server` nie był uruchamiany.
 
 ## 3. Decyzje podjęte z właścicielem (różnice względem pierwotnego AGENTS.md, który wkleił)

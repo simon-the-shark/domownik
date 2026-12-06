@@ -3,4 +3,4 @@
 
 DART=dart
 [ -x .fvm/flutter_sdk/bin/dart ] && DART=.fvm/flutter_sdk/bin/dart
-PATH="$(dirname "$DART"):$PATH" $DART run lint_staged
+PATH="$(dirname "$DART"):$PATH" $DART run melos analyze --no-select

@@ -30,7 +30,6 @@ ignore:
   - envied_generator
   - retrofit_generator
   - husky
-  - lint_staged
   - commitlint_cli
   - flutter_launcher_icons
   - flutter_native_splash

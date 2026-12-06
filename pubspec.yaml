@@ -13,14 +13,8 @@ workspace:
 dev_dependencies:
   commitlint_cli: ^0.8.1
   husky: ^0.1.7
-  lint_staged: ^0.5.1
   melos: ^7.3.0
   solvro_config: ^1.11.0
-
-# Only real packages: dart format can't parse the mustache templates in bricks/.
-lint_staged:
-  "domownik_*/{lib,test,bin}/**.dart": dart format && dart fix --apply
-  "packages/**/lib/**.dart": dart format && dart fix --apply
 
 melos:
   scripts:

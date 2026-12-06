@@ -503,7 +503,7 @@ Run from the repo root unless noted. Use the pinned SDK (`fvm use`, or `.fvm/flu
 ```bash
 scripts/generate_passwords.sh   # once per clone: local server secrets (gitignored)
 cp domownik_flutter/example.env domownik_flutter/.env
-dart run husky install          # once per clone: git hooks (commitlint, lint_staged)
+dart run husky install          # once per clone: git hooks (commitlint, dart analyze)
 mason get                       # once per clone: bricks
 
 serverpod start                 # in domownik_server: server + app + codegen + hot reload; press M for migrations
@@ -537,7 +537,7 @@ These are deliberate; don't "upgrade" them without checking the reason still hol
 - **`analyzer` is capped at 13.0.x** (dev dependency of `domownik_flutter`): that generator commit calls `NodeReplacer`, which analyzer 13.1.0 removed. Lift the cap together with the git dependency. `widgetbook_generator` 3.24 caps analyzer below 14 anyway.
 - **No `new(...)` constructor syntax** (`unnecessary_type_name_in_constructor` is off): on analyzer 13.0.0 the generators reject primary-constructor syntax ("requires the experimental 'primary-constructors' language feature"), so `dart fix` must not introduce it. Re-check when the analyzer cap goes.
 - **`material_ui` is a fork, not a re-export:** its `ThemeData`, `Theme`, `MaterialApp` are different types from the ones in `flutter/material.dart`. Packages still on `flutter/material.dart` don't see our theme (Widgetbook therefore uses a generic `ThemeAddon<ThemeData>`, not `MaterialThemeAddon`). Prefer `flutter/widgets.dart` in our own code; import `material_ui` only where Material types are needed.
-- `flutter_driver` is a regular SDK dependency because `lib/driver.dart` imports it; otherwise `dart fix --apply` (pre-commit) adds a broken hosted `flutter_driver: any`.
+- `flutter_driver` is a regular SDK dependency because `lib/driver.dart` imports it; otherwise `dart fix --apply` adds a broken hosted `flutter_driver: any`.
 - **`empty_container_bodies` is off** in every package: it rewrites `class A extends B {}` to `class A extends B;`, which analyzer-13.0.0 tooling (generators, `dependency_validator`, `dart_code_linter`) can't parse. Same lifetime as the `new()` rule above.
 - `melos build_runner` runs `dart format .` after generating: generators don't follow our 120-column width, and CI checks formatting.
 - Analyzer plugins (`riverpod_lint`, `solvro_config`) are configured in the root `analysis_options.yaml`; Dart only reads plugins at the workspace root.
@@ -547,7 +547,7 @@ These are deliberate; don't "upgrade" them without checking the reason still hol
 
 - Conventional Commits enforced by commitlint (husky `commit-msg`): `feat(notes): add tag filters`, `fix(sync): close session after cancelling subscription`.
 - Scope must be in `commitlint.yaml` → `scope-enum`; scopes = feature folder names plus infrastructure scopes (`app`, `server`, `sync`, `auth`, `theme`, `widgets`, `i18n`, `routes`, `deps`, `ci`, `tooling`, `docs`). New feature → add its scope in the same PR.
-- Pre-commit runs `dart format` + `dart fix --apply` (lint_staged). Don't bypass with `--no-verify`.
+- Pre-commit runs `melos analyze` (`dart analyze --fatal-infos` in every package). Don't bypass with `--no-verify`.
 - One logical change per PR; PR title in the same format.
 - Never commit `.env`, `passwords.yaml`, keystores or git-crypt-protected files.
 

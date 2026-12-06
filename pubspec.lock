@@ -1301,7 +1301,7 @@ packages:
     source: hosted
     version: "3.0.2"
   lint_staged:
-    dependency: "direct dev"
+    dependency: transitive
     description:
       name: lint_staged
       sha256: "969cb1829d5f5ca761dd9029762ab11e73bf83bc270a2ea03297c60eed261e3e"
