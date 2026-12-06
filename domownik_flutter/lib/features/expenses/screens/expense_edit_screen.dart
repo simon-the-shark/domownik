@@ -18,7 +18,9 @@ import "../../../hooks/use_form_group.dart";
 import "../../../hooks/use_photo_on_open.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
+import "../../../models/pending_attachment.dart";
 import "../../../models/person_slot.dart";
+import "../../../providers/attachments_provider.dart";
 import "../../../providers/category_ratios_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/month_expenses_provider.dart";
@@ -31,6 +33,7 @@ import "../../../utils/expense_labels.dart";
 import "../../../utils/expense_split.dart";
 import "../../../utils/money.dart";
 import "../../../utils/month_key.dart";
+import "../../../utils/personal_expense.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_chip.dart";
@@ -41,6 +44,7 @@ import "../../../widgets/app_sheet.dart";
 import "../../../widgets/empty_state.dart";
 import "../../../widgets/error_view.dart";
 import "../../../widgets/reactive_app_text_field.dart";
+import "../../../widgets/record_attachments.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/exchange_rate_provider.dart";
 import "../api/expense_by_id_provider.dart";
@@ -89,6 +93,13 @@ class ExpenseEditScreen extends ConsumerWidget {
     final close = AppIconButton(icon: AppIcons.x, tooltip: t.common.cancel, onPressed: onDone);
     final items = ref.watch(expenseItemsProvider(id));
     return switch (ref.watch(expenseByIdProvider(id))) {
+      AsyncData(value: final expense?)
+          when items.hasValue && isPartnerPersonal(expense, ref.watch(householdStateProvider).value) =>
+        AppScreen(
+          title: t.expenses.edit.editTitle,
+          leading: close,
+          slivers: [SliverToBoxAdapter(child: Text(t.expenses.personal.hidden, style: context.typo.body))],
+        ),
       AsyncData(value: final expense?) when items.hasValue => _ExpenseEditForm(
         key: ValueKey(id),
         expense: expense,
@@ -169,6 +180,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
     final suggested = useState(false);
     final appliedScheme = useState<String?>(null);
     final lines = useState<List<ReceiptLine>>([for (final item in items) receiptLineOf(item)]);
+    final pending = useState<List<PendingAttachment>>([]);
     final lineRules = useRef<String?>(null);
     final categoryTouched = useRef(expense != null);
     final amountText = useStream(form.amountControl.valueChanges, initialData: form.amountControl.value).data ?? "";
@@ -230,7 +242,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
       expenses: monthExpenses,
     );
 
-    void save() {
+    Future<void> save() async {
       if (!form.form.valid) {
         form.form.markAllAsTouched();
         return;
@@ -267,15 +279,19 @@ class _ExpenseEditForm extends HookConsumerWidget {
                 shareB: shares.b,
                 notes: notes.isEmpty ? null : notes,
               );
-      unawaited(
-        writer.save(
-          row,
-          items: [
-            if (byLines)
-              for (final line in lines.value) _itemOf(line, ratioA: householdRatioA, payer: payerSlot),
-          ],
-        ),
+      final saved = await writer.save(
+        row,
+        items: [
+          if (byLines)
+            for (final line in lines.value) _itemOf(line, ratioA: householdRatioA, payer: payerSlot),
+        ],
       );
+      final id = saved.id;
+      if (id != null) {
+        await ref
+            .read(attachmentWriterProvider.notifier)
+            .addPending(kind: AttachmentOwner.expense, ownerId: id, pending: pending.value);
+      }
       onDone();
     }
 
@@ -536,6 +552,14 @@ class _ExpenseEditForm extends HookConsumerWidget {
                 const Gap(AppSpacing.sm),
                 _Summary(household: household, payer: payer.value, shares: shares),
                 const Gap(AppSpacing.md),
+                RecordAttachments(
+                  kind: AttachmentOwner.expense,
+                  ownerId: expense?.id,
+                  pending: pending.value,
+                  onAddPending: (file) => pending.value = [...pending.value, file],
+                  onRemovePending: (file) => pending.value = [...pending.value]..remove(file),
+                ),
+                const Gap(AppSpacing.md),
                 ReactiveAppTextField<String>(
                   formControl: form.notesControl,
                   label: t.expenses.edit.notesLabel,
@@ -543,7 +567,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
                   minLines: 1,
                 ),
                 const Gap(AppSpacing.lg),
-                AppButton(label: t.expenses.edit.save, expand: true, onPressed: save),
+                AppButton(label: t.expenses.edit.save, expand: true, onPressed: () => unawaited(save())),
                 if (expense != null) ...[
                   const Gap(AppSpacing.sm),
                   AppButton(

@@ -12,6 +12,8 @@ import "../../../config/spacing_config.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
+import "../../../models/pending_attachment.dart";
+import "../../../providers/attachments_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
@@ -20,6 +22,7 @@ import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_date_picker.dart";
 import "../../../widgets/reactive_app_text_field.dart";
+import "../../../widgets/record_attachments.dart";
 import "../api/deadlines_repository.dart";
 import "../models/deadline_form.dart";
 import "../utils/deadline_repeat_name.dart";
@@ -61,6 +64,7 @@ class DeadlineSheet extends HookConsumerWidget {
     final due = useState(deadline == null ? scan?.due ?? today() : readDay(deadline.dueOn));
     final whose = useState<UuidValue?>(deadline?.memberId);
     final repeat = useState(deadline?.repeat ?? DeadlineRepeat.yearly);
+    final pending = useState<List<PendingAttachment>>([]);
     final repository = ref.read(deadlinesRepositoryProvider.notifier);
 
     void pickType(DeadlineType value) {
@@ -71,7 +75,7 @@ class DeadlineSheet extends HookConsumerWidget {
       type.value = value;
     }
 
-    void save() {
+    Future<void> save() async {
       if (!form.form.valid) {
         form.form.markAllAsTouched();
         return;
@@ -94,8 +98,14 @@ class DeadlineSheet extends HookConsumerWidget {
                 repeat: repeat.value,
                 notes: notes.isEmpty ? null : notes,
               );
-      unawaited(repository.save(row));
-      Navigator.of(context).pop();
+      final saved = await repository.save(row);
+      final id = saved.id;
+      if (id != null) {
+        await ref
+            .read(attachmentWriterProvider.notifier)
+            .addPending(kind: AttachmentOwner.deadline, ownerId: id, pending: pending.value);
+      }
+      if (context.mounted) Navigator.of(context).pop();
     }
 
     final me = household?.me;
@@ -185,8 +195,16 @@ class DeadlineSheet extends HookConsumerWidget {
               maxLines: 3,
               minLines: 1,
             ),
+            const Gap(AppSpacing.md),
+            RecordAttachments(
+              kind: AttachmentOwner.deadline,
+              ownerId: deadline?.id,
+              pending: pending.value,
+              onAddPending: (file) => pending.value = [...pending.value, file],
+              onRemovePending: (file) => pending.value = [...pending.value]..remove(file),
+            ),
             const Gap(AppSpacing.lg),
-            AppButton(label: context.t.common.save, expand: true, onPressed: save),
+            AppButton(label: context.t.common.save, expand: true, onPressed: () => unawaited(save())),
             if (deadline != null) ...[
               const Gap(AppSpacing.sm),
               AppButton(

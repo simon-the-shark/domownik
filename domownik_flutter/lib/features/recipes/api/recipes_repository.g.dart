@@ -38,7 +38,7 @@ final class RecipesRepositoryProvider extends $StreamNotifierProvider<RecipesRep
   RecipesRepository create() => RecipesRepository();
 }
 
-String _$recipesRepositoryHash() => r'e1973e229a494a0e194ccde9f1e4d6ee7f8ea258';
+String _$recipesRepositoryHash() => r'7939e698263c4c9dfdbf9559a872b060d4c6bf79';
 
 /// All recipes from the local database, by title. Ingredients and steps are written with their recipe in one
 /// transaction.

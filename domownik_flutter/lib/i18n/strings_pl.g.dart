@@ -102,6 +102,9 @@ class Translations$auth$pl {
 
 	/// pl: 'Nie udało się. Sprawdź połączenie i spróbuj jeszcze raz.'
 	String get error => 'Nie udało się. Sprawdź połączenie i spróbuj jeszcze raz.';
+
+	/// pl: 'Kontynuuj z Google'
+	String get google => 'Kontynuuj z Google';
 }
 
 // Path: calendar
@@ -245,6 +248,8 @@ class Translations$common$pl {
 		other: '${n} dnia temu',
 	);
 
+	late final Translations$common$attachments$pl attachments = Translations$common$attachments$pl.internal(_root);
+
 	/// pl: 'wspólne'
 	String get shared => 'wspólne';
 
@@ -317,6 +322,7 @@ class Translations$expenses$pl {
 	/// pl: 'W tym miesiącu nic jeszcze nie ma. Dodaj paragon albo szybki wpis.'
 	String get empty => 'W tym miesiącu nic jeszcze nie ma. Dodaj paragon albo szybki wpis.';
 
+	late final Translations$expenses$personal$pl personal = Translations$expenses$personal$pl.internal(_root);
 	late final Translations$expenses$balance$pl balance = Translations$expenses$balance$pl.internal(_root);
 	late final Translations$expenses$due$pl due = Translations$expenses$due$pl.internal(_root);
 	late final Translations$expenses$row$pl row = Translations$expenses$row$pl.internal(_root);
@@ -788,6 +794,7 @@ class Translations$settlement$pl {
 	String expensesOf({required Object label, required Object name}) => '${label}: ${name}';
 
 	late final Translations$settlement$export$pl export = Translations$settlement$export$pl.internal(_root);
+	late final Translations$settlement$qr$pl qr = Translations$settlement$qr$pl.internal(_root);
 	late final Translations$settlement$request$pl request = Translations$settlement$request$pl.internal(_root);
 
 	/// pl: 'Zatwierdzam saldo'
@@ -1275,6 +1282,30 @@ class Translations$common$deadlineTypes$pl {
 	String get other => 'Inne';
 }
 
+// Path: common.attachments
+class Translations$common$attachments$pl {
+	Translations$common$attachments$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Załączniki'
+	String get title => 'Załączniki';
+
+	/// pl: 'Zdjęcie'
+	String get addPhoto => 'Zdjęcie';
+
+	/// pl: 'Plik PDF'
+	String get addFile => 'Plik PDF';
+
+	/// pl: 'Usuń załącznik'
+	String get remove => 'Usuń załącznik';
+
+	/// pl: 'Plik jest za duży. Limit to 15 MB.'
+	String get tooBig => 'Plik jest za duży. Limit to 15 MB.';
+}
+
 // Path: common.expenseCategories
 class Translations$common$expenseCategories$pl {
 	Translations$common$expenseCategories$pl.internal(this._root);
@@ -1455,6 +1486,24 @@ class Translations$deadlines$reminders$pl {
 		many: '${n} dni przed',
 		other: '${n} dnia przed',
 	);
+}
+
+// Path: expenses.personal
+class Translations$expenses$personal$pl {
+	Translations$expenses$personal$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Osobiste: {name}'
+	String title({required Object name}) => 'Osobiste: ${name}';
+
+	/// pl: 'Widać tylko sumę miesiąca'
+	String get detail => 'Widać tylko sumę miesiąca';
+
+	/// pl: 'To wydatek osobisty drugiej osoby. Widać tylko sumę miesiąca.'
+	String get hidden => 'To wydatek osobisty drugiej osoby. Widać tylko sumę miesiąca.';
 }
 
 // Path: expenses.balance
@@ -2734,8 +2783,8 @@ class Translations$settlement$export$pl {
 	/// pl: 'Eksportuj do arkusza'
 	String get button => 'Eksportuj do arkusza';
 
-	/// pl: 'domownik-rozliczenie-{month}.csv'
-	String fileName({required Object month}) => 'domownik-rozliczenie-${month}.csv';
+	/// pl: 'domownik-rozliczenie-{month}.xlsx'
+	String fileName({required Object month}) => 'domownik-rozliczenie-${month}.xlsx';
 
 	/// pl: 'Eksportuj kilka miesięcy'
 	String get range => 'Eksportuj kilka miesięcy';
@@ -2767,11 +2816,50 @@ class Translations$settlement$export$pl {
 	/// pl: 'otwarte'
 	String get statusOpen => 'otwarte';
 
-	/// pl: 'domownik-rozliczenie-{from}-{to}.csv'
-	String rangeFileName({required Object from, required Object to}) => 'domownik-rozliczenie-${from}-${to}.csv';
+	/// pl: 'domownik-rozliczenie-{from}-{to}.xlsx'
+	String rangeFileName({required Object from, required Object to}) => 'domownik-rozliczenie-${from}-${to}.xlsx';
 
 	/// pl: 'Eksportuj'
 	String get create => 'Eksportuj';
+}
+
+// Path: settlement.qr
+class Translations$settlement$qr$pl {
+	Translations$settlement$qr$pl.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// pl: 'Kod przelewu'
+	String get button => 'Kod przelewu';
+
+	/// pl: 'Numer konta'
+	String get account => 'Numer konta';
+
+	/// pl: '26 cyfr'
+	String get accountHint => '26 cyfr';
+
+	/// pl: 'Odbiorca'
+	String get name => 'Odbiorca';
+
+	/// pl: 'Telefon do BLIK-a'
+	String get blik => 'Telefon do BLIK-a';
+
+	/// pl: 'opcjonalnie'
+	String get blikHint => 'opcjonalnie';
+
+	/// pl: 'Wpisz 26 cyfr numeru konta i imię odbiorcy, a pojawi się kod do zeskanowania w banku.'
+	String get missing => 'Wpisz 26 cyfr numeru konta i imię odbiorcy, a pojawi się kod do zeskanowania w banku.';
+
+	/// pl: 'Zapamiętaj na tym telefonie'
+	String get save => 'Zapamiętaj na tym telefonie';
+
+	/// pl: 'Zapisano dane do przelewu'
+	String get saved => 'Zapisano dane do przelewu';
+
+	/// pl: 'Kopiuj numer BLIK'
+	String get copyBlik => 'Kopiuj numer BLIK';
 }
 
 // Path: settlement.request
@@ -3256,6 +3344,7 @@ extension on Translations {
 			'auth.createAccount' => 'Załóż konto',
 			'auth.changeEmail' => 'Zmień adres',
 			'auth.error' => 'Nie udało się. Sprawdź połączenie i spróbuj jeszcze raz.',
+			'auth.google' => 'Kontynuuj z Google',
 			'calendar.title' => 'Kalendarz i zadania',
 			'calendar.subtitle' => ({required Object monthYear, required Object week}) => '${monthYear} · ${week}',
 			'calendar.previousWeek' => 'Poprzedni tydzień',
@@ -3432,6 +3521,11 @@ extension on Translations {
 			'common.deadlineTypes.other' => 'Inne',
 			'common.inDays' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, zero: 'dziś', one: 'jutro', few: 'za ${n} dni', many: 'za ${n} dni', other: 'za ${n} dnia', ), 
 			'common.daysAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: '${n} dzień temu', few: '${n} dni temu', many: '${n} dni temu', other: '${n} dnia temu', ), 
+			'common.attachments.title' => 'Załączniki',
+			'common.attachments.addPhoto' => 'Zdjęcie',
+			'common.attachments.addFile' => 'Plik PDF',
+			'common.attachments.remove' => 'Usuń załącznik',
+			'common.attachments.tooBig' => 'Plik jest za duży. Limit to 15 MB.',
 			'common.shared' => 'wspólne',
 			'common.money' => ({required Object amount}) => '${amount} zł',
 			'common.expenseCategories.groceries' => 'Spożywcze',
@@ -3486,6 +3580,9 @@ extension on Translations {
 			'expenses.monthTotal' => ({required Object month, required Object amount}) => '${month} · razem ${amount}',
 			'expenses.add' => 'Dodaj wydatek',
 			'expenses.empty' => 'W tym miesiącu nic jeszcze nie ma. Dodaj paragon albo szybki wpis.',
+			'expenses.personal.title' => ({required Object name}) => 'Osobiste: ${name}',
+			'expenses.personal.detail' => 'Widać tylko sumę miesiąca',
+			'expenses.personal.hidden' => 'To wydatek osobisty drugiej osoby. Widać tylko sumę miesiąca.',
 			'expenses.balance.title' => 'Saldo miesiąca',
 			'expenses.balance.settled' => 'Jesteście rozliczeni',
 			'expenses.balance.transfer' => ({required Object from, required Object to}) => 'Przelew: ${from} → ${to}',
@@ -3747,6 +3844,8 @@ extension on Translations {
 			'recipes.lastCooked' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, zero: 'ostatnio dziś', one: 'ostatnio wczoraj', few: 'ostatnio ${n} dni temu', many: 'ostatnio ${n} dni temu', other: 'ostatnio ${n} dnia temu', ), 
 			'recipes.neverCooked' => 'jeszcze nie robiony',
 			'recipes.ingredients' => 'Składniki',
+			_ => null,
+		} ?? switch (path) {
 			'recipes.steps' => 'Kroki',
 			'recipes.notes' => 'Notatka',
 			'recipes.ratings' => 'Oceny',
@@ -3756,8 +3855,6 @@ extension on Translations {
 			'recipes.markMissingHint' => 'Dotknij składnika, którego brakuje w domu.',
 			'recipes.addMissing' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: 'Dodaj ${n} brakujący do listy', few: 'Dodaj ${n} brakujące do listy', many: 'Dodaj ${n} brakujących do listy', other: 'Dodaj ${n} brakującego do listy', ), 
 			'recipes.addedToList' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pl'))(n, one: 'Dodano ${n} składnik do listy', few: 'Dodano ${n} składniki do listy', many: 'Dodano ${n} składników do listy', other: 'Dodano ${n} składnika do listy', ), 
-			_ => null,
-		} ?? switch (path) {
 			'recipes.cook' => 'Gotuj',
 			'recipes.favorite' => 'Dodaj do ulubionych',
 			'recipes.unfavorite' => 'Usuń z ulubionych',
@@ -3913,7 +4010,7 @@ extension on Translations {
 			'settlement.export.forOther' => 'Za drugą osobę (Z)',
 			'settlement.export.balance' => 'Saldo',
 			'settlement.export.button' => 'Eksportuj do arkusza',
-			'settlement.export.fileName' => ({required Object month}) => 'domownik-rozliczenie-${month}.csv',
+			'settlement.export.fileName' => ({required Object month}) => 'domownik-rozliczenie-${month}.xlsx',
 			'settlement.export.range' => 'Eksportuj kilka miesięcy',
 			'settlement.export.rangeTitle' => 'Eksport do arkusza',
 			'settlement.export.from' => 'Od',
@@ -3924,8 +4021,18 @@ extension on Translations {
 			'settlement.export.status' => 'Status',
 			'settlement.export.statusClosed' => 'zamknięte',
 			'settlement.export.statusOpen' => 'otwarte',
-			'settlement.export.rangeFileName' => ({required Object from, required Object to}) => 'domownik-rozliczenie-${from}-${to}.csv',
+			'settlement.export.rangeFileName' => ({required Object from, required Object to}) => 'domownik-rozliczenie-${from}-${to}.xlsx',
 			'settlement.export.create' => 'Eksportuj',
+			'settlement.qr.button' => 'Kod przelewu',
+			'settlement.qr.account' => 'Numer konta',
+			'settlement.qr.accountHint' => '26 cyfr',
+			'settlement.qr.name' => 'Odbiorca',
+			'settlement.qr.blik' => 'Telefon do BLIK-a',
+			'settlement.qr.blikHint' => 'opcjonalnie',
+			'settlement.qr.missing' => 'Wpisz 26 cyfr numeru konta i imię odbiorcy, a pojawi się kod do zeskanowania w banku.',
+			'settlement.qr.save' => 'Zapamiętaj na tym telefonie',
+			'settlement.qr.saved' => 'Zapisano dane do przelewu',
+			'settlement.qr.copyBlik' => 'Kopiuj numer BLIK',
 			'settlement.request.button' => 'Wyślij prośbę o przelew',
 			'settlement.request.message' => ({required Object month, required Object from, required Object to, required Object amount}) => '${month}: przelew ${from} → ${to}, ${amount}. Rozliczenie jest w Domowniku.',
 			'settlement.approve' => 'Zatwierdzam saldo',

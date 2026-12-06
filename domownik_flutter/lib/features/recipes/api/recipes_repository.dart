@@ -3,6 +3,7 @@ import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 
+import "../../../providers/attachments_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/sync_session_provider.dart";
 import "../models/recipe_detail.dart";
@@ -95,13 +96,17 @@ class RecipesRepository extends _$RecipesRepository {
   );
 
   /// Deletes the recipe with its ingredients, steps and history; [restore] puts it back (under a new id).
-  Future<void> delete(RecipeDetail detail) => writeInHousehold(ref, (session, transaction) async {
-    final id = detail.recipe.id!;
-    await Ingredient.db.deleteWhere(session, where: (t) => t.recipeId.equals(id), transaction: transaction);
-    await RecipeStep.db.deleteWhere(session, where: (t) => t.recipeId.equals(id), transaction: transaction);
-    await CookLog.db.deleteWhere(session, where: (t) => t.recipeId.equals(id), transaction: transaction);
-    await Recipe.db.deleteRow(session, detail.recipe, transaction: transaction);
-  });
+  Future<void> delete(RecipeDetail detail) async {
+    final owned = detail.recipe.id;
+    if (owned != null) await ref.read(attachmentWriterProvider.notifier).deleteOwned(owned);
+    await writeInHousehold(ref, (session, transaction) async {
+      final id = detail.recipe.id!;
+      await Ingredient.db.deleteWhere(session, where: (t) => t.recipeId.equals(id), transaction: transaction);
+      await RecipeStep.db.deleteWhere(session, where: (t) => t.recipeId.equals(id), transaction: transaction);
+      await CookLog.db.deleteWhere(session, where: (t) => t.recipeId.equals(id), transaction: transaction);
+      await Recipe.db.deleteRow(session, detail.recipe, transaction: transaction);
+    });
+  }
 
   Future<void> restore(RecipeDetail detail) => writeInHousehold(ref, (session, transaction) async {
     final recipe = await Recipe.db.insertRow(session, detail.recipe.copyWith(id: null), transaction: transaction);

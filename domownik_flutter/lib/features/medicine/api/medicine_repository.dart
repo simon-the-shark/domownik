@@ -4,6 +4,7 @@ import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 
+import "../../../providers/attachments_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../utils/dates.dart";
 
@@ -25,7 +26,7 @@ class MedicineRepository extends _$MedicineRepository {
   void build() {}
 
   /// Inserts a new item (no id) or updates an existing one.
-  Future<void> save(Medicine medicine) => writeInHousehold(
+  Future<Medicine> save(Medicine medicine) => writeInHousehold(
     ref,
     (session, transaction) => medicine.id == null
         ? Medicine.db.insertRow(session, medicine.copyWith(createdAt: clock.now().toUtc()), transaction: transaction)
@@ -33,22 +34,26 @@ class MedicineRepository extends _$MedicineRepository {
   );
 
   /// Deletes the item with its purchases and uses; [restore] puts everything back.
-  Future<MedicineHistory> delete(Medicine medicine) => writeInHousehold(ref, (session, transaction) async {
-    final purchases = await MedicinePurchase.db.find(
-      session,
-      where: (t) => t.medicineId.equals(medicine.id),
-      transaction: transaction,
-    );
-    final usages = await MedicineUsage.db.find(
-      session,
-      where: (t) => t.medicineId.equals(medicine.id),
-      transaction: transaction,
-    );
-    await MedicinePurchase.db.delete(session, purchases, transaction: transaction);
-    await MedicineUsage.db.delete(session, usages, transaction: transaction);
-    await Medicine.db.deleteRow(session, medicine, transaction: transaction);
-    return (purchases: purchases, usages: usages);
-  });
+  Future<MedicineHistory> delete(Medicine medicine) async {
+    final id = medicine.id;
+    if (id != null) await ref.read(attachmentWriterProvider.notifier).deleteOwned(id);
+    return writeInHousehold(ref, (session, transaction) async {
+      final purchases = await MedicinePurchase.db.find(
+        session,
+        where: (t) => t.medicineId.equals(medicine.id),
+        transaction: transaction,
+      );
+      final usages = await MedicineUsage.db.find(
+        session,
+        where: (t) => t.medicineId.equals(medicine.id),
+        transaction: transaction,
+      );
+      await MedicinePurchase.db.delete(session, purchases, transaction: transaction);
+      await MedicineUsage.db.delete(session, usages, transaction: transaction);
+      await Medicine.db.deleteRow(session, medicine, transaction: transaction);
+      return (purchases: purchases, usages: usages);
+    });
+  }
 
   Future<void> restore(Medicine medicine, MedicineHistory history) =>
       writeInHousehold(ref, (session, transaction) async {

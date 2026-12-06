@@ -17,6 +17,7 @@ import 'package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart
 
 import '../attachments/attachment_endpoint.dart' as _iq7hrylv;
 import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
+import '../auth/google_idp_endpoint.dart' as _i71axiz0;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
 import '../household/household_endpoint.dart' as _ibrq9pgn;
 import '../web/exchange_rate_endpoint.dart' as _i6li5ckf;
@@ -36,6 +37,7 @@ class Endpoints extends _is.EndpointDispatch {
     var endpoints = <String, _is.Endpoint>{
       'attachment': _iq7hrylv.AttachmentEndpoint()..initialize(server, 'attachment', null),
       'emailIdp': _iuc1hd5t.EmailIdpEndpoint()..initialize(server, 'emailIdp', null),
+      'googleIdp': _i71axiz0.GoogleIdpEndpoint()..initialize(server, 'googleIdp', null),
       'jwtRefresh': _inwq3ztq.JwtRefreshEndpoint()..initialize(server, 'jwtRefresh', null),
       'household': _ibrq9pgn.HouseholdEndpoint()..initialize(server, 'household', null),
       'exchangeRate': _i6li5ckf.ExchangeRateEndpoint()..initialize(server, 'exchangeRate', null),
@@ -268,6 +270,50 @@ class Endpoints extends _is.EndpointDispatch {
           params: {},
           call: (_is.Session session, Map<String, dynamic> params) async =>
               (endpoints['emailIdp'] as _iuc1hd5t.EmailIdpEndpoint).hasAccount(session),
+        ),
+      },
+    );
+    connectors['googleIdp'] = _is.EndpointConnector(
+      name: 'googleIdp',
+      endpoint: endpoints['googleIdp']!,
+      methodConnectors: {
+        'login': _is.MethodConnector(
+          name: 'login',
+          params: {
+            'idToken': _is.ParameterDescription(name: 'idToken', type: _is.getType<String>(), nullable: false),
+            'accessToken': _is.ParameterDescription(name: 'accessToken', type: _is.getType<String?>(), nullable: true),
+          },
+          call: (_is.Session session, Map<String, dynamic> params) async =>
+              (endpoints['googleIdp'] as _i71axiz0.GoogleIdpEndpoint).login(
+                session,
+                idToken: params['idToken'],
+                accessToken: params['accessToken'],
+              ),
+        ),
+        'loginWithCode': _is.MethodConnector(
+          name: 'loginWithCode',
+          params: {
+            'code': _is.ParameterDescription(name: 'code', type: _is.getType<String>(), nullable: false),
+            'codeVerifier': _is.ParameterDescription(
+              name: 'codeVerifier',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'redirectUri': _is.ParameterDescription(name: 'redirectUri', type: _is.getType<String>(), nullable: false),
+          },
+          call: (_is.Session session, Map<String, dynamic> params) async =>
+              (endpoints['googleIdp'] as _i71axiz0.GoogleIdpEndpoint).loginWithCode(
+                session,
+                code: params['code'],
+                codeVerifier: params['codeVerifier'],
+                redirectUri: params['redirectUri'],
+              ),
+        ),
+        'hasAccount': _is.MethodConnector(
+          name: 'hasAccount',
+          params: {},
+          call: (_is.Session session, Map<String, dynamic> params) async =>
+              (endpoints['googleIdp'] as _i71axiz0.GoogleIdpEndpoint).hasAccount(session),
         ),
       },
     );

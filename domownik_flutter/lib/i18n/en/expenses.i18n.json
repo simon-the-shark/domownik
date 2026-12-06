@@ -3,6 +3,11 @@
   "monthTotal": "{month} · total {amount}",
   "add": "Add expense",
   "empty": "Nothing this month yet. Add a receipt or a quick entry.",
+  "personal": {
+    "title": "Personal: {name}",
+    "detail": "Only the month's sum is visible",
+    "hidden": "This is the other person's personal expense. Only the month's sum is visible."
+  },
   "balance": {
     "title": "Month balance",
     "settled": "You are settled",

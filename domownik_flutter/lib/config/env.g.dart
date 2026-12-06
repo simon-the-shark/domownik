@@ -25,4 +25,10 @@ final class _Env {
   );
 
   static const String sentryEnvironment = 'development';
+
+  static const String googleClientId = '';
+
+  static const String googleServerClientId = '';
+
+  static const String googleRedirectUri = '';
 }

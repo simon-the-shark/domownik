@@ -76,6 +76,7 @@ class _Translations$auth$en extends Translations$auth$pl {
 	@override String get createAccount => 'Create account';
 	@override String get changeEmail => 'Change address';
 	@override String get error => 'That didn\'t work. Check your connection and try again.';
+	@override String get google => 'Continue with Google';
 }
 
 // Path: calendar
@@ -149,6 +150,7 @@ class _Translations$common$en extends Translations$common$pl {
 		one: '${n} day ago',
 		other: '${n} days ago',
 	);
+	@override late final _Translations$common$attachments$en attachments = _Translations$common$attachments$en._(_root);
 	@override String get shared => 'shared';
 	@override String money({required Object amount}) => 'PLN ${amount}';
 	@override late final _Translations$common$expenseCategories$en expenseCategories = _Translations$common$expenseCategories$en._(_root);
@@ -190,6 +192,7 @@ class _Translations$expenses$en extends Translations$expenses$pl {
 	@override String monthTotal({required Object month, required Object amount}) => '${month} · total ${amount}';
 	@override String get add => 'Add expense';
 	@override String get empty => 'Nothing this month yet. Add a receipt or a quick entry.';
+	@override late final _Translations$expenses$personal$en personal = _Translations$expenses$personal$en._(_root);
 	@override late final _Translations$expenses$balance$en balance = _Translations$expenses$balance$en._(_root);
 	@override late final _Translations$expenses$due$en due = _Translations$expenses$due$en._(_root);
 	@override late final _Translations$expenses$row$en row = _Translations$expenses$row$en._(_root);
@@ -427,6 +430,7 @@ class _Translations$settlement$en extends Translations$settlement$pl {
 	@override String reopenedMessage({required Object month}) => 'Reopened: ${month}';
 	@override String expensesOf({required Object label, required Object name}) => '${label}: ${name}';
 	@override late final _Translations$settlement$export$en export = _Translations$settlement$export$en._(_root);
+	@override late final _Translations$settlement$qr$en qr = _Translations$settlement$qr$en._(_root);
 	@override late final _Translations$settlement$request$en request = _Translations$settlement$request$en._(_root);
 	@override String get approve => 'Approve the balance';
 	@override String get withdraw => 'Withdraw approval';
@@ -710,6 +714,20 @@ class _Translations$common$deadlineTypes$en extends Translations$common$deadline
 	@override String get other => 'Other';
 }
 
+// Path: common.attachments
+class _Translations$common$attachments$en extends Translations$common$attachments$pl {
+	_Translations$common$attachments$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Attachments';
+	@override String get addPhoto => 'Photo';
+	@override String get addFile => 'PDF file';
+	@override String get remove => 'Remove attachment';
+	@override String get tooBig => 'That file is too big. The limit is 15 MB.';
+}
+
 // Path: common.expenseCategories
 class _Translations$common$expenseCategories$en extends Translations$common$expenseCategories$pl {
 	_Translations$common$expenseCategories$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -806,6 +824,18 @@ class _Translations$deadlines$reminders$en extends Translations$deadlines$remind
 		one: '${n} day before',
 		other: '${n} days before',
 	);
+}
+
+// Path: expenses.personal
+class _Translations$expenses$personal$en extends Translations$expenses$personal$pl {
+	_Translations$expenses$personal$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String title({required Object name}) => 'Personal: ${name}';
+	@override String get detail => 'Only the month\'s sum is visible';
+	@override String get hidden => 'This is the other person\'s personal expense. Only the month\'s sum is visible.';
 }
 
 // Path: expenses.balance
@@ -1467,7 +1497,7 @@ class _Translations$settlement$export$en extends Translations$settlement$export$
 	@override String get forOther => 'For the other one (Z)';
 	@override String get balance => 'Balance';
 	@override String get button => 'Export to a spreadsheet';
-	@override String fileName({required Object month}) => 'domownik-settlement-${month}.csv';
+	@override String fileName({required Object month}) => 'domownik-settlement-${month}.xlsx';
 	@override String get range => 'Export several months';
 	@override String get rangeTitle => 'Export to a spreadsheet';
 	@override String get from => 'From';
@@ -1478,8 +1508,27 @@ class _Translations$settlement$export$en extends Translations$settlement$export$
 	@override String get status => 'Status';
 	@override String get statusClosed => 'closed';
 	@override String get statusOpen => 'open';
-	@override String rangeFileName({required Object from, required Object to}) => 'domownik-settlement-${from}-${to}.csv';
+	@override String rangeFileName({required Object from, required Object to}) => 'domownik-settlement-${from}-${to}.xlsx';
 	@override String get create => 'Export';
+}
+
+// Path: settlement.qr
+class _Translations$settlement$qr$en extends Translations$settlement$qr$pl {
+	_Translations$settlement$qr$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get button => 'Transfer QR';
+	@override String get account => 'Account number';
+	@override String get accountHint => '26 digits';
+	@override String get name => 'Recipient';
+	@override String get blik => 'BLIK phone';
+	@override String get blikHint => 'optional';
+	@override String get missing => 'Enter the 26-digit account number and the recipient\'s name to show a code the bank app can scan.';
+	@override String get save => 'Remember on this phone';
+	@override String get saved => 'Transfer details saved';
+	@override String get copyBlik => 'Copy BLIK number';
 }
 
 // Path: settlement.request
@@ -1762,6 +1811,7 @@ extension on TranslationsEn {
 			'auth.createAccount' => 'Create account',
 			'auth.changeEmail' => 'Change address',
 			'auth.error' => 'That didn\'t work. Check your connection and try again.',
+			'auth.google' => 'Continue with Google',
 			'calendar.title' => 'Calendar & tasks',
 			'calendar.subtitle' => ({required Object monthYear, required Object week}) => '${monthYear} · ${week}',
 			'calendar.previousWeek' => 'Previous week',
@@ -1938,6 +1988,11 @@ extension on TranslationsEn {
 			'common.deadlineTypes.other' => 'Other',
 			'common.inDays' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'today', one: 'tomorrow', other: 'in ${n} days', ), 
 			'common.daysAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} day ago', other: '${n} days ago', ), 
+			'common.attachments.title' => 'Attachments',
+			'common.attachments.addPhoto' => 'Photo',
+			'common.attachments.addFile' => 'PDF file',
+			'common.attachments.remove' => 'Remove attachment',
+			'common.attachments.tooBig' => 'That file is too big. The limit is 15 MB.',
 			'common.shared' => 'shared',
 			'common.money' => ({required Object amount}) => 'PLN ${amount}',
 			'common.expenseCategories.groceries' => 'Groceries',
@@ -1992,6 +2047,9 @@ extension on TranslationsEn {
 			'expenses.monthTotal' => ({required Object month, required Object amount}) => '${month} · total ${amount}',
 			'expenses.add' => 'Add expense',
 			'expenses.empty' => 'Nothing this month yet. Add a receipt or a quick entry.',
+			'expenses.personal.title' => ({required Object name}) => 'Personal: ${name}',
+			'expenses.personal.detail' => 'Only the month\'s sum is visible',
+			'expenses.personal.hidden' => 'This is the other person\'s personal expense. Only the month\'s sum is visible.',
 			'expenses.balance.title' => 'Month balance',
 			'expenses.balance.settled' => 'You are settled',
 			'expenses.balance.transfer' => ({required Object from, required Object to}) => 'Transfer: ${from} → ${to}',
@@ -2253,6 +2311,8 @@ extension on TranslationsEn {
 			'recipes.lastCooked' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'last today', one: 'last yesterday', other: 'last ${n} days ago', ), 
 			'recipes.neverCooked' => 'not cooked yet',
 			'recipes.ingredients' => 'Ingredients',
+			_ => null,
+		} ?? switch (path) {
 			'recipes.steps' => 'Steps',
 			'recipes.notes' => 'Note',
 			'recipes.ratings' => 'Ratings',
@@ -2262,8 +2322,6 @@ extension on TranslationsEn {
 			'recipes.markMissingHint' => 'Tap an ingredient you don\'t have at home.',
 			'recipes.addMissing' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Add ${n} missing item to the list', other: 'Add ${n} missing items to the list', ), 
 			'recipes.addedToList' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Added ${n} ingredient to the list', other: 'Added ${n} ingredients to the list', ), 
-			_ => null,
-		} ?? switch (path) {
 			'recipes.cook' => 'Cook',
 			'recipes.favorite' => 'Add to favourites',
 			'recipes.unfavorite' => 'Remove from favourites',
@@ -2419,7 +2477,7 @@ extension on TranslationsEn {
 			'settlement.export.forOther' => 'For the other one (Z)',
 			'settlement.export.balance' => 'Balance',
 			'settlement.export.button' => 'Export to a spreadsheet',
-			'settlement.export.fileName' => ({required Object month}) => 'domownik-settlement-${month}.csv',
+			'settlement.export.fileName' => ({required Object month}) => 'domownik-settlement-${month}.xlsx',
 			'settlement.export.range' => 'Export several months',
 			'settlement.export.rangeTitle' => 'Export to a spreadsheet',
 			'settlement.export.from' => 'From',
@@ -2430,8 +2488,18 @@ extension on TranslationsEn {
 			'settlement.export.status' => 'Status',
 			'settlement.export.statusClosed' => 'closed',
 			'settlement.export.statusOpen' => 'open',
-			'settlement.export.rangeFileName' => ({required Object from, required Object to}) => 'domownik-settlement-${from}-${to}.csv',
+			'settlement.export.rangeFileName' => ({required Object from, required Object to}) => 'domownik-settlement-${from}-${to}.xlsx',
 			'settlement.export.create' => 'Export',
+			'settlement.qr.button' => 'Transfer QR',
+			'settlement.qr.account' => 'Account number',
+			'settlement.qr.accountHint' => '26 digits',
+			'settlement.qr.name' => 'Recipient',
+			'settlement.qr.blik' => 'BLIK phone',
+			'settlement.qr.blikHint' => 'optional',
+			'settlement.qr.missing' => 'Enter the 26-digit account number and the recipient\'s name to show a code the bank app can scan.',
+			'settlement.qr.save' => 'Remember on this phone',
+			'settlement.qr.saved' => 'Transfer details saved',
+			'settlement.qr.copyBlik' => 'Copy BLIK number',
 			'settlement.request.button' => 'Send a transfer request',
 			'settlement.request.message' => ({required Object month, required Object from, required Object to, required Object amount}) => '${month}: transfer ${from} → ${to}, ${amount}. The settlement is in Domownik.',
 			'settlement.approve' => 'Approve the balance',

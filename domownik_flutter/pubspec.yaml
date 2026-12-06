@@ -73,6 +73,15 @@ dependencies:
   share_plus: ^13.3.1
   image_picker: ^1.2.4
   google_mlkit_text_recognition: ^1.0.3
+  # Photos and PDFs kept with an expense, deadline, medicine or recipe.
+  file_picker: ^13.5.0
+  # Zip container for the settlement workbook. The `excel` package cannot sit next to Serverpod: it
+  # pins archive 3, and serverpod_embedded_postgres pins archive 4.
+  archive: ^4.0.0
+  # Polish bank-transfer QR (ZBP) on the settlement screen.
+  qr_flutter: ^4.1.0
+  # This phone's account number and BLIK phone, for the transfer QR.
+  shared_preferences: ^2.5.4
 
 dev_dependencies:
   flutter_test:

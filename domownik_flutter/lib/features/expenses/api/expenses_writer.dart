@@ -2,6 +2,7 @@ import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 
+import "../../../providers/attachments_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/month_key.dart";
@@ -41,16 +42,20 @@ class ExpensesWriter extends _$ExpensesWriter {
       });
 
   /// Deletes the expense with its receipt lines; returns the lines for [restore].
-  Future<List<ExpenseItem>> delete(Expense expense) => writeInHousehold(ref, (session, transaction) async {
-    final items = await ExpenseItem.db.find(
-      session,
-      where: (t) => t.expenseId.equals(expense.id),
-      transaction: transaction,
-    );
-    await ExpenseItem.db.delete(session, items, transaction: transaction);
-    await Expense.db.deleteRow(session, expense, transaction: transaction);
-    return items;
-  });
+  Future<List<ExpenseItem>> delete(Expense expense) async {
+    final id = expense.id;
+    if (id != null) await ref.read(attachmentWriterProvider.notifier).deleteOwned(id);
+    return writeInHousehold(ref, (session, transaction) async {
+      final items = await ExpenseItem.db.find(
+        session,
+        where: (t) => t.expenseId.equals(expense.id),
+        transaction: transaction,
+      );
+      await ExpenseItem.db.delete(session, items, transaction: transaction);
+      await Expense.db.deleteRow(session, expense, transaction: transaction);
+      return items;
+    });
+  }
 
   Future<void> restore(Expense expense, [List<ExpenseItem> items = const []]) =>
       writeInHousehold(ref, (session, transaction) async {

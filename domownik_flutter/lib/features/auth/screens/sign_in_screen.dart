@@ -1,12 +1,17 @@
+import "dart:async";
+
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
+import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart";
 
+import "../../../config/env.dart";
 import "../../../config/spacing_config.dart";
 import "../../../core/serverpod_client.dart";
 import "../../../i18n/strings.g.dart";
+import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_screen.dart";
@@ -14,14 +19,20 @@ import "../../../widgets/app_text_field.dart";
 import "../../../widgets/oczko.dart";
 import "../hooks/use_email_sign_in.dart";
 
-/// Sign-in with a one-time code sent by e-mail. Google sign-in replaces it once its client IDs are configured.
+/// Sign-in with a one-time e-mail code. Google appears once its client ids are in `.env`.
 class SignInScreen extends HookConsumerWidget {
   const SignInScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.auth;
-    final auth = useEmailSignIn(ref.watch(serverpodClientProvider));
+    final client = ref.watch(serverpodClientProvider);
+    final auth = useEmailSignIn(client);
+    final google = useMemoized(() => Env.googleClientId.isEmpty ? null : GoogleAuthController(client: client), [
+      client,
+    ]);
+    useEffect(() => google?.dispose, [google]);
+    useListenable(google);
     final loading = auth.isLoading;
     final error = auth.error;
     final (field, action, onAction) = switch (auth.currentScreen) {
@@ -81,6 +92,16 @@ class SignInScreen extends HookConsumerWidget {
                 ],
                 const Gap(AppSpacing.xl),
                 AppButton(label: action, onPressed: loading ? null : onAction, expand: true),
+                if (google != null) ...[
+                  const Gap(AppSpacing.sm),
+                  AppButton(
+                    label: t.google,
+                    icon: AppIcons.googleLogo,
+                    variant: AppButtonVariant.outlined,
+                    expand: true,
+                    onPressed: google.isLoading ? null : () => unawaited(google.signIn()),
+                  ),
+                ],
                 if (auth.canNavigateBack) ...[
                   const Gap(AppSpacing.sm),
                   AppButton(

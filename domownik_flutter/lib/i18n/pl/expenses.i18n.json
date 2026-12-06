@@ -3,6 +3,11 @@
   "monthTotal": "{month} · razem {amount}",
   "add": "Dodaj wydatek",
   "empty": "W tym miesiącu nic jeszcze nie ma. Dodaj paragon albo szybki wpis.",
+  "personal": {
+    "title": "Osobiste: {name}",
+    "detail": "Widać tylko sumę miesiąca",
+    "hidden": "To wydatek osobisty drugiej osoby. Widać tylko sumę miesiąca."
+  },
   "balance": {
     "title": "Saldo miesiąca",
     "settled": "Jesteście rozliczeni",

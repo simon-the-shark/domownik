@@ -55,7 +55,7 @@
     "forOther": "For the other one (Z)",
     "balance": "Balance",
     "button": "Export to a spreadsheet",
-    "fileName": "domownik-settlement-{month}.csv",
+    "fileName": "domownik-settlement-{month}.xlsx",
     "range": "Export several months",
     "rangeTitle": "Export to a spreadsheet",
     "from": "From",
@@ -66,8 +66,20 @@
     "status": "Status",
     "statusClosed": "closed",
     "statusOpen": "open",
-    "rangeFileName": "domownik-settlement-{from}-{to}.csv",
+    "rangeFileName": "domownik-settlement-{from}-{to}.xlsx",
     "create": "Export"
+  },
+  "qr": {
+    "button": "Transfer QR",
+    "account": "Account number",
+    "accountHint": "26 digits",
+    "name": "Recipient",
+    "blik": "BLIK phone",
+    "blikHint": "optional",
+    "missing": "Enter the 26-digit account number and the recipient's name to show a code the bank app can scan.",
+    "save": "Remember on this phone",
+    "saved": "Transfer details saved",
+    "copyBlik": "Copy BLIK number"
   },
   "request": {
     "button": "Send a transfer request",

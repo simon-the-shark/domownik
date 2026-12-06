@@ -25,6 +25,7 @@ import "../../../utils/expense_labels.dart";
 import "../../../utils/expense_split.dart";
 import "../../../utils/money.dart";
 import "../../../utils/month_key.dart";
+import "../../../utils/personal_expense.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
@@ -112,6 +113,7 @@ class ExpensesScreen extends HookConsumerWidget {
     }
 
     final values = expenses.value;
+    final personal = partnerPersonalTotal(values ?? const [], household);
     final total = values?.fold(0, (sum, expense) => sum + expense.amount);
     final monthName = formatMonthYear(monthStart(month.value));
     return AppScreen(
@@ -177,7 +179,26 @@ class ExpensesScreen extends HookConsumerWidget {
               ),
             ),
           ],
-          AsyncData(:final value) => _days(context, value, household, onOpen),
+          AsyncData(:final value) => [
+            if (personal.sum > 0)
+              SliverToBoxAdapter(
+                child: AppCard(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+                  child: MoneyRow(
+                    icon: AppIcons.user,
+                    title: t.expenses.personal.title(name: personal.name ?? ""),
+                    detail: t.expenses.personal.detail,
+                    amount: formatMoney(personal.sum),
+                  ),
+                ),
+              ),
+            ..._days(
+              context,
+              value.where((expense) => !isPartnerPersonal(expense, household)).toIList(),
+              household,
+              onOpen,
+            ),
+          ],
           _ => [
             Skeletonizer.sliver(
               child: SliverMainAxisGroup(slivers: _days(context, expensesScreenFixture, household, (_) {})),

@@ -10,6 +10,14 @@ import "sentry.dart";
 abstract class AppShare {
   static Future<void> text(String text, {String? subject}) => _share(ShareParams(text: text, subject: subject));
 
+  /// Shares raw bytes, e.g. an .xlsx workbook or a stored photo.
+  static Future<void> bytesFile(Uint8List bytes, {required String name, required String mimeType}) => _share(
+    ShareParams(
+      files: [XFile.fromData(bytes, mimeType: mimeType, name: name)],
+      fileNameOverrides: [name],
+    ),
+  );
+
   /// Shares a UTF-8 text file, e.g. a CSV export.
   static Future<void> textFile(String content, {required String name, required String mimeType}) => _share(
     ShareParams(

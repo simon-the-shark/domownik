@@ -13,12 +13,15 @@ import "../../../core/text_scanner.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
+import "../../../models/pending_attachment.dart";
+import "../../../providers/attachments_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/reactive_app_text_field.dart";
+import "../../../widgets/record_attachments.dart";
 import "../api/medicine_repository.dart";
 import "../models/count_validator.dart";
 import "../models/medicine_form.dart";
@@ -99,7 +102,9 @@ class MedicineSheet extends HookConsumerWidget {
       return null;
     }, const <Object?>[]);
 
-    void save() {
+    final pending = useState<List<PendingAttachment>>([]);
+
+    Future<void> save() async {
       if (!form.form.valid) {
         form.form.markAllAsTouched();
         return;
@@ -121,8 +126,14 @@ class MedicineSheet extends HookConsumerWidget {
         wearDays: diabetes ? parseCount(model.wearDays) : null,
         inUseSince: diabetes ? medicine?.inUseSince : null,
       );
-      unawaited(repository.save(row));
-      Navigator.of(context).pop();
+      final saved = await repository.save(row);
+      final id = saved.id;
+      if (id != null) {
+        await ref
+            .read(attachmentWriterProvider.notifier)
+            .addPending(kind: AttachmentOwner.medicine, ownerId: id, pending: pending.value);
+      }
+      if (context.mounted) Navigator.of(context).pop();
     }
 
     final presets = context.t.medicine.supplies.presets;
@@ -294,8 +305,16 @@ class MedicineSheet extends HookConsumerWidget {
             ),
             const Gap(AppSpacing.sm),
             Text(t.noDosage, style: context.typo.caption.copyWith(color: context.appColors.inkMuted)),
+            const Gap(AppSpacing.md),
+            RecordAttachments(
+              kind: AttachmentOwner.medicine,
+              ownerId: medicine?.id,
+              pending: pending.value,
+              onAddPending: (file) => pending.value = [...pending.value, file],
+              onRemovePending: (file) => pending.value = [...pending.value]..remove(file),
+            ),
             const Gap(AppSpacing.lg),
-            AppButton(label: context.t.common.save, expand: true, onPressed: save),
+            AppButton(label: context.t.common.save, expand: true, onPressed: () => unawaited(save())),
             if (medicine != null) ...[
               const Gap(AppSpacing.sm),
               AppButton(

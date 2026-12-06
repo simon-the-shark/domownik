@@ -1,11 +1,13 @@
 import "dart:async";
 
+import "package:domownik_client/domownik_client.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/widgets.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart";
 import "package:talker_riverpod_logger/talker_riverpod_logger.dart";
 
+import "../config/env.dart";
 import "../core/logger.dart";
 import "../core/sentry.dart";
 import "../core/serverpod_client.dart";
@@ -25,6 +27,7 @@ Future<void> bootstrap() async {
 
   await initSentry(() async {
     final client = createServerpodClient();
+    await _google(client);
     // Restores the stored session from disk only; validating it needs the network, so it runs in the background.
     await client.auth.restore();
     unawaited(
@@ -56,4 +59,22 @@ Future<void> bootstrap() async {
       ),
     );
   });
+}
+
+/// Google stays off until the client ids are filled in `.env`. A bad id must not block e-mail sign-in.
+Future<void> _google(Client client) async {
+  const clientId = Env.googleClientId;
+  if (clientId.isEmpty) return;
+  try {
+    if (kIsWeb) {
+      const redirect = Env.googleRedirectUri;
+      if (redirect.isEmpty) return;
+      await client.auth.initializeGoogleSignIn(clientId: clientId, redirectUri: redirect);
+      return;
+    }
+    const serverId = Env.googleServerClientId;
+    await client.auth.initializeGoogleSignIn(clientId: clientId, serverClientId: serverId.isEmpty ? null : serverId);
+  } on Object catch (error, stackTrace) {
+    appLogger.warning("Google sign-in is not configured", error, stackTrace);
+  }
 }

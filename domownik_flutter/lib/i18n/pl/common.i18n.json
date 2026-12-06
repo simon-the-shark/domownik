@@ -123,6 +123,13 @@
     "many": "{n} dni temu",
     "other": "{n} dnia temu"
   },
+  "attachments": {
+    "title": "Załączniki",
+    "addPhoto": "Zdjęcie",
+    "addFile": "Plik PDF",
+    "remove": "Usuń załącznik",
+    "tooBig": "Plik jest za duży. Limit to 15 MB."
+  },
   "shared": "wspólne",
   "money": "{amount} zł",
   "expenseCategories": {

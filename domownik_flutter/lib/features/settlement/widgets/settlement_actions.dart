@@ -19,9 +19,10 @@ import "../../../widgets/app_sheet.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/settlement_exporter.dart";
 import "../api/settlement_writer.dart";
-import "../utils/settlement_csv.dart";
 import "../utils/settlement_math.dart";
+import "../utils/settlement_xlsx.dart";
 import "month_range_sheet.dart";
+import "transfer_sheet.dart";
 
 /// What can be done with the month: approve and close it (both persons), mark the transfer, reopen, export.
 class SettlementActions extends ConsumerWidget {
@@ -91,26 +92,35 @@ class SettlementActions extends ConsumerWidget {
         builder: (_) => MonthRangeSheet(initial: month),
       );
       if (range == null) return;
-      final csv = await ref.read(settlementExporterProvider.notifier).rangeCsv(range.from, range.to);
-      await AppShare.textFile(
-        csv,
+      final bytes = await ref.read(settlementExporterProvider.notifier).rangeXlsx(range.from, range.to);
+      await AppShare.bytesFile(
+        bytes,
         name: t.export.rangeFileName(from: range.from, to: range.to),
-        mimeType: _csv,
+        mimeType: settlementXlsxMime,
       );
     }
 
     void export() => unawaited(
-      AppShare.textFile(
-        settlementCsv(
-          monthName: monthName,
+      AppShare.bytesFile(
+        settlementXlsx(
+          title: t.export.title(month: monthName),
           expenses: expenses,
-          breakdown: breakdown,
           correctionA: correctionA,
-          balanceA: balanceA,
           household: household,
         ),
         name: t.export.fileName(month: month),
-        mimeType: _csv,
+        mimeType: settlementXlsxMime,
+      ),
+    );
+
+    void showQr() => unawaited(
+      showAppSheet<void>(
+        context,
+        title: t.qr.button,
+        builder: (_) => TransferSheet(
+          grosze: balanceA.abs(),
+          title: t.export.title(month: monthName),
+        ),
       ),
     );
 
@@ -138,6 +148,8 @@ class SettlementActions extends ConsumerWidget {
             onClose: () => unawaited(close()),
           )
         else ...[
+          if (balanceA != 0)
+            AppButton(label: t.qr.button, icon: AppIcons.qrCode, variant: AppButtonVariant.soft, onPressed: showQr),
           if (balanceA != 0 && settlement.transferredAt == null)
             AppButton(
               label: t.request.button,
@@ -235,5 +247,3 @@ class _Approval extends StatelessWidget {
     );
   }
 }
-
-const _csv = "text/csv";

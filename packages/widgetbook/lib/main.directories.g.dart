@@ -21,6 +21,8 @@ import 'package:domownik_widgetbook/widgets/app_sheet_use_case.dart'
     as _domownik_widgetbook_widgets_app_sheet_use_case;
 import 'package:domownik_widgetbook/widgets/app_tab_bar_use_case.dart'
     as _domownik_widgetbook_widgets_app_tab_bar_use_case;
+import 'package:domownik_widgetbook/widgets/attachment_list_use_case.dart'
+    as _domownik_widgetbook_widgets_attachment_list_use_case;
 import 'package:domownik_widgetbook/widgets/controls_use_cases.dart'
     as _domownik_widgetbook_widgets_controls_use_cases;
 import 'package:domownik_widgetbook/widgets/layout_use_cases.dart'
@@ -138,6 +140,16 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'Default',
             builder: _domownik_widgetbook_widgets_app_tab_bar_use_case
                 .buildAppTabBarUseCase,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'AttachmentList',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Default',
+            builder: _domownik_widgetbook_widgets_attachment_list_use_case
+                .buildAttachmentListUseCase,
           ),
         ],
       ),

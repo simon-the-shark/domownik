@@ -2,6 +2,7 @@ import "dart:io";
 
 import "package:serverpod_auth_idp_server/core.dart";
 import "package:serverpod_auth_idp_server/providers/email.dart";
+import "package:serverpod_auth_idp_server/providers/google.dart";
 
 import "src/attachments/attachment_storage.dart";
 import "src/cache_busting.dart";
@@ -29,6 +30,9 @@ Future<void> run(List<String> args) async {
       // service. If you want to use a custom provider for sending emails, use
       // `EmailIdpConfigFromPasswords`.
       ServerpodCloudEmailIdpConfig(appDisplayName: "Domownik"),
+      // Google is optional: without `googleClientSecret` in passwords.yaml the server still starts
+      // and the app keeps the e-mail code. See config/passwords.example.yaml.
+      if (pod.getPassword("googleClientSecret") != null) GoogleIdpConfigFromPasswords(),
     ],
   );
 

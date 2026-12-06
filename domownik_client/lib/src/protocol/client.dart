@@ -275,6 +275,46 @@ class EndpointEmailIdp extends _iaic.EndpointEmailOtpIdpBase {
   _ida.Future<bool> hasAccount() => caller.callServerEndpoint<bool>('emailIdp', 'hasAccount', {});
 }
 
+/// Google sign-in. Active once `googleClientSecret` is set in `config/passwords.yaml`
+/// (see `GoogleIdpConfigFromPasswords` in `lib/server.dart`). Without that password the
+/// endpoint exists but login fails, and the app hides the button.
+/// {@category Endpoint}
+class EndpointGoogleIdp extends _iaic.EndpointGoogleIdpBase {
+  EndpointGoogleIdp(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'googleIdp';
+
+  /// Validates a Google ID token and either logs in the associated user or
+  /// creates a new user account if the Google account ID is not yet known.
+  ///
+  /// If a new user is created an associated [UserProfile] is also created.
+  @override
+  _ida.Future<_iacc.AuthSuccess> login({required String idToken, required String? accessToken}) => caller
+      .callServerEndpoint<_iacc.AuthSuccess>('googleIdp', 'login', {'idToken': idToken, 'accessToken': accessToken});
+
+  /// Validates a Google authorization code from the web OAuth2 PKCE flow and
+  /// either logs in the associated user or creates a new account.
+  ///
+  /// This is the web counterpart of [login], which accepts an ID token directly
+  /// (used on native platforms via the `google_sign_in` package).
+  ///
+  /// If a new user is created an associated [UserProfile] is also created.
+  @override
+  _ida.Future<_iacc.AuthSuccess> loginWithCode({
+    required String code,
+    required String codeVerifier,
+    required String redirectUri,
+  }) => caller.callServerEndpoint<_iacc.AuthSuccess>('googleIdp', 'loginWithCode', {
+    'code': code,
+    'codeVerifier': codeVerifier,
+    'redirectUri': redirectUri,
+  });
+
+  @override
+  _ida.Future<bool> hasAccount() => caller.callServerEndpoint<bool>('googleIdp', 'hasAccount', {});
+}
+
 /// By extending [RefreshJwtTokensEndpoint], the JWT token refresh endpoint
 /// is made available on the server and enables automatic token refresh on the client.
 /// {@category Endpoint}
@@ -400,6 +440,7 @@ class Client extends _isc.ServerpodClientShared {
        ) {
     attachment = EndpointAttachment(this);
     emailIdp = EndpointEmailIdp(this);
+    googleIdp = EndpointGoogleIdp(this);
     jwtRefresh = EndpointJwtRefresh(this);
     household = EndpointHousehold(this);
     exchangeRate = EndpointExchangeRate(this);
@@ -410,6 +451,8 @@ class Client extends _isc.ServerpodClientShared {
   late final EndpointAttachment attachment;
 
   late final EndpointEmailIdp emailIdp;
+
+  late final EndpointGoogleIdp googleIdp;
 
   late final EndpointJwtRefresh jwtRefresh;
 
@@ -425,6 +468,7 @@ class Client extends _isc.ServerpodClientShared {
   Map<String, _isc.EndpointRef> get endpointRefLookup => {
     'attachment': attachment,
     'emailIdp': emailIdp,
+    'googleIdp': googleIdp,
     'jwtRefresh': jwtRefresh,
     'household': household,
     'exchangeRate': exchangeRate,

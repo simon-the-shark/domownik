@@ -40,7 +40,7 @@ final class SettlementExporterProvider extends $NotifierProvider<SettlementExpor
   }
 }
 
-String _$settlementExporterHash() => r'cdeb99852b3dba94703125c50ab90f0b1f761d2b';
+String _$settlementExporterHash() => r'5d7d95c805cfcd01cc7f392f2202005e9a31ae1c';
 
 /// Builds the spreadsheet of a range of months, open or closed.
 

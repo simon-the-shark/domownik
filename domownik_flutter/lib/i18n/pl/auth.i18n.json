@@ -10,5 +10,6 @@
   "newAccount": "Nie masz jeszcze konta. Założymy je dla tego adresu.",
   "createAccount": "Załóż konto",
   "changeEmail": "Zmień adres",
-  "error": "Nie udało się. Sprawdź połączenie i spróbuj jeszcze raz."
+  "error": "Nie udało się. Sprawdź połączenie i spróbuj jeszcze raz.",
+  "google": "Kontynuuj z Google"
 }

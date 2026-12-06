@@ -2,6 +2,7 @@ import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 
+import "../../../providers/attachments_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/sync_session_provider.dart";
 import "../utils/deadline_rules.dart";
@@ -16,7 +17,7 @@ class DeadlinesRepository extends _$DeadlinesRepository {
   void build() {}
 
   /// Inserts a new deadline (no id) or updates an existing one.
-  Future<void> save(Deadline deadline) => writeInHousehold(
+  Future<Deadline> save(Deadline deadline) => writeInHousehold(
     ref,
     (session, transaction) => deadline.id == null
         ? Deadline.db.insertRow(session, deadline.copyWith(createdAt: clock.now().toUtc()), transaction: transaction)
@@ -42,10 +43,14 @@ class DeadlinesRepository extends _$DeadlinesRepository {
     if (next != null) await Deadline.db.deleteRow(session, next, transaction: transaction);
   });
 
-  Future<void> delete(Deadline deadline) => writeInHousehold(
-    ref,
-    (session, transaction) => Deadline.db.deleteRow(session, deadline, transaction: transaction),
-  );
+  Future<void> delete(Deadline deadline) async {
+    final id = deadline.id;
+    if (id != null) await ref.read(attachmentWriterProvider.notifier).deleteOwned(id);
+    await writeInHousehold(
+      ref,
+      (session, transaction) => Deadline.db.deleteRow(session, deadline, transaction: transaction),
+    );
+  }
 
   Future<void> restore(Deadline deadline) => writeInHousehold(
     ref,

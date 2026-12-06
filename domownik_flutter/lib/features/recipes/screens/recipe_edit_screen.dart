@@ -14,6 +14,8 @@ import "../../../hooks/use_async_action.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../hooks/use_photo_on_open.dart";
 import "../../../i18n/strings.g.dart";
+import "../../../models/pending_attachment.dart";
+import "../../../providers/attachments_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/format_quantity.dart";
@@ -25,6 +27,7 @@ import "../../../widgets/app_text_field.dart";
 import "../../../widgets/empty_state.dart";
 import "../../../widgets/error_view.dart";
 import "../../../widgets/reactive_app_text_field.dart";
+import "../../../widgets/record_attachments.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/recipe_detail_provider.dart";
 import "../api/recipe_importer.dart";
@@ -126,6 +129,7 @@ class _RecipeEditForm extends HookConsumerWidget {
     final t = context.t.recipes.edit;
     final detail = this.detail;
     final form = RecipeFormForm(useFormGroup(() => RecipeFormForm.formElements(_initial(detail))), null, null);
+    final pending = useState<List<PendingAttachment>>([]);
     final action = useAsyncAction();
     final repository = ref.read(recipesRepositoryProvider.notifier);
     final link = useTextEditingController(text: importUrl);
@@ -183,6 +187,12 @@ class _RecipeEditForm extends HookConsumerWidget {
           ingredients: parseIngredients(model.ingredients),
           steps: parseSteps(model.steps),
         ), existing: detail?.recipe);
+        final savedId = id;
+        if (savedId != null) {
+          await ref
+              .read(attachmentWriterProvider.notifier)
+              .addPending(kind: AttachmentOwner.recipe, ownerId: savedId, pending: pending.value);
+        }
       });
       if (ok && id != null) onSaved(id!);
     }
@@ -248,6 +258,13 @@ class _RecipeEditForm extends HookConsumerWidget {
                 field(form.sourceControl, t.sourceLabel, hint: t.sourceHint),
                 field(form.sourceUrlControl, t.sourceUrlLabel, keyboard: TextInputType.url),
                 field(form.notesControl, t.notesLabel, hint: t.notesHint, lines: 4),
+                RecordAttachments(
+                  kind: AttachmentOwner.recipe,
+                  ownerId: detail?.recipe.id,
+                  pending: pending.value,
+                  onAddPending: (file) => pending.value = [...pending.value, file],
+                  onRemovePending: (file) => pending.value = [...pending.value]..remove(file),
+                ),
                 const Gap(AppSpacing.sm),
                 AppButton(
                   label: context.t.common.save,

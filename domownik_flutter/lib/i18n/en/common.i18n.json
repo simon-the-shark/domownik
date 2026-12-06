@@ -119,6 +119,13 @@
     "one": "{n} day ago",
     "other": "{n} days ago"
   },
+  "attachments": {
+    "title": "Attachments",
+    "addPhoto": "Photo",
+    "addFile": "PDF file",
+    "remove": "Remove attachment",
+    "tooBig": "That file is too big. The limit is 15 MB."
+  },
   "shared": "shared",
   "money": "PLN {amount}",
   "expenseCategories": {

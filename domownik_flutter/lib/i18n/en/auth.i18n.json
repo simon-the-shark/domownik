@@ -10,5 +10,6 @@
   "newAccount": "You don't have an account yet. We'll create one for this address.",
   "createAccount": "Create account",
   "changeEmail": "Change address",
-  "error": "That didn't work. Check your connection and try again."
+  "error": "That didn't work. Check your connection and try again.",
+  "google": "Continue with Google"
 }

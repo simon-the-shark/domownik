@@ -57,7 +57,7 @@
     "forOther": "Za drugą osobę (Z)",
     "balance": "Saldo",
     "button": "Eksportuj do arkusza",
-    "fileName": "domownik-rozliczenie-{month}.csv",
+    "fileName": "domownik-rozliczenie-{month}.xlsx",
     "range": "Eksportuj kilka miesięcy",
     "rangeTitle": "Eksport do arkusza",
     "from": "Od",
@@ -68,8 +68,20 @@
     "status": "Status",
     "statusClosed": "zamknięte",
     "statusOpen": "otwarte",
-    "rangeFileName": "domownik-rozliczenie-{from}-{to}.csv",
+    "rangeFileName": "domownik-rozliczenie-{from}-{to}.xlsx",
     "create": "Eksportuj"
+  },
+  "qr": {
+    "button": "Kod przelewu",
+    "account": "Numer konta",
+    "accountHint": "26 cyfr",
+    "name": "Odbiorca",
+    "blik": "Telefon do BLIK-a",
+    "blikHint": "opcjonalnie",
+    "missing": "Wpisz 26 cyfr numeru konta i imię odbiorcy, a pojawi się kod do zeskanowania w banku.",
+    "save": "Zapamiętaj na tym telefonie",
+    "saved": "Zapisano dane do przelewu",
+    "copyBlik": "Kopiuj numer BLIK"
   },
   "request": {
     "button": "Wyślij prośbę o przelew",

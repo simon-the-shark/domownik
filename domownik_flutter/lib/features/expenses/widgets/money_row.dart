@@ -20,7 +20,7 @@ class MoneyRow extends StatelessWidget {
     required this.title,
     required this.detail,
     required this.amount,
-    required this.onTap,
+    this.onTap,
     this.muted = false,
     super.key,
   });
@@ -31,7 +31,9 @@ class MoneyRow extends StatelessWidget {
 
   /// Already formatted ("86,47 zł").
   final String amount;
-  final VoidCallback onTap;
+
+  /// Null leaves the row inert (a sum the partner is not allowed to open).
+  final VoidCallback? onTap;
 
   /// Dimmed (a paused charge).
   final bool muted;
@@ -40,30 +42,33 @@ class MoneyRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.appColors;
     final titleStyle = context.typo.bodyStrong.copyWith(color: muted ? c.inkMuted : null);
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      child: Row(
+        children: [
+          Icon(icon, size: AppSizes.icon, color: c.inkMuted),
+          const Gap(AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: titleStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(detail, style: context.typo.secondary, maxLines: 2, overflow: TextOverflow.ellipsis),
+              ],
+            ),
+          ),
+          const Gap(AppSpacing.sm),
+          Text(amount, style: titleStyle),
+        ],
+      ),
+    );
+    final onTap = this.onTap;
+    if (onTap == null) return row;
     return Pressable(
       onTap: onTap,
       shape: AppShapes.rounded(AppRadius.sm),
       semanticLabel: "$title, $amount, $detail",
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-        child: Row(
-          children: [
-            Icon(icon, size: AppSizes.icon, color: c.inkMuted),
-            const Gap(AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: titleStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  Text(detail, style: context.typo.secondary, maxLines: 2, overflow: TextOverflow.ellipsis),
-                ],
-              ),
-            ),
-            const Gap(AppSpacing.sm),
-            Text(amount, style: titleStyle),
-          ],
-        ),
-      ),
+      child: row,
     );
   }
 }
