@@ -21,6 +21,7 @@ part "cookidoo_repository.g.dart";
 @Riverpod(keepAlive: true)
 class Cookidoo extends _$Cookidoo {
   Timer? _pending;
+  Future<void>? _running;
 
   @override
   Future<CookidooStatus?> build() async {
@@ -69,6 +70,29 @@ class Cookidoo extends _$Cookidoo {
   /// shows as the "no connection" badge, the local list stays as it is.
   Future<void> sync() async {
     _pending?.cancel();
+    // One exchange at a time: two at once would send the same check-offs twice.
+    for (var running = _running; running != null; running = _running) {
+      await running;
+    }
+    final run = _syncSafely();
+    _running = run;
+    try {
+      await run;
+    } finally {
+      _running = null;
+    }
+  }
+
+  Future<void> _syncSafely() async {
+    try {
+      await _sync();
+    } on Exception catch (e, stackTrace) {
+      // The local side failed (signed out, database closed): the next sync tries again.
+      appLogger.warning("Cookidoo sync could not update the local list", e, stackTrace);
+    }
+  }
+
+  Future<void> _sync() async {
     final status = state.value;
     if (status == null || !status.connected) return;
     final space = await _space();
