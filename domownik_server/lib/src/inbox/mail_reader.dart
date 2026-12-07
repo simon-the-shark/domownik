@@ -2,6 +2,8 @@ import "dart:typed_data";
 
 import "package:enough_mail/enough_mail.dart";
 
+import "sender_authentication.dart";
+
 /// A file attached to an e-mail that the household keeps (PDF or photo).
 typedef MailFile = ({String name, String mimeType, Uint8List bytes});
 
@@ -10,6 +12,7 @@ typedef MailParts = ({
   String messageId,
   String senderName,
   String senderAddress,
+  bool senderAuthenticated,
   List<String> recipients,
   String subject,
   String text,
@@ -27,7 +30,8 @@ const _keptTypes = {"application/pdf", "image/jpeg", "image/png", "image/heic", 
 
 /// Reads [message]: sender, every recipient header (forwarding puts the household alias in Delivered-To or
 /// X-Original-To), plain text (from HTML when there is no text part) and the PDF and image attachments.
-MailParts readMail(MimeMessage message) {
+/// [authServId] names the mailbox host in its `Authentication-Results` headers (see [isSenderAuthenticated]).
+MailParts readMail(MimeMessage message, {String? authServId}) {
   final from = message.from?.firstOrNull;
   final recipients = <String>{
     for (final address in [...?message.to, ...?message.cc, ...?message.bcc]) address.email.toLowerCase(),
@@ -55,10 +59,12 @@ MailParts readMail(MimeMessage message) {
   }
 
   final id = message.getHeaderValue("message-id")?.trim();
+  final senderAddress = from?.email.toLowerCase() ?? "";
   return (
     messageId: id == null || id.isEmpty ? "${from?.email}-${message.decodeDate()?.toIso8601String()}" : id,
     senderName: from?.personalName?.trim() ?? "",
-    senderAddress: from?.email.toLowerCase() ?? "",
+    senderAddress: senderAddress,
+    senderAuthenticated: isSenderAuthenticated(message, senderAddress, authServId: authServId),
     recipients: recipients.toList(),
     subject: message.decodeSubject()?.trim() ?? "",
     text: text,

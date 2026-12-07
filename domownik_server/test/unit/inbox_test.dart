@@ -6,6 +6,7 @@ import "package:domownik_server/src/inbox/inbox_endpoint.dart";
 import "package:domownik_server/src/inbox/mail_classifier.dart";
 import "package:domownik_server/src/inbox/mail_config.dart";
 import "package:domownik_server/src/inbox/mail_reader.dart";
+import "package:domownik_server/src/inbox/sender_authentication.dart";
 import "package:enough_mail/enough_mail.dart";
 import "package:test/test.dart";
 
@@ -155,6 +156,7 @@ void main() {
       expect(mail.messageId, "<abc@gkpge.pl>");
       expect(mail.senderName, "PGE Obrót");
       expect(mail.senderAddress, "efaktura@gkpge.pl");
+      expect(mail.senderAuthenticated, isFalse);
       expect(mail.recipients, containsAll(["someone@example.com", "dom+ab12cd34@example.com"]));
       expect(mail.text, contains("Do zapłaty 10,00 zł"));
       expect(mail.files.single.name, "faktura.pdf");
@@ -165,6 +167,75 @@ void main() {
     test("htmlToText decodes entities and drops styles", () {
       expect(htmlToText("<style>p{}</style><p>A&amp;B</p><p>C</p>"), "A&B\nC");
       expect(htmlToText("Op&#322;ata &#x142;&#X141; &#9999999;"), "Opłata łŁ");
+    });
+  });
+  group("isSenderAuthenticated", () {
+    MimeMessage mail(List<String> results) => MimeMessage.parseFromText(
+      [
+        ...results.map((r) => "Authentication-Results: $r"),
+        "From: PGE <efaktura@gkpge.pl>",
+        "To: dom+ab12cd34@example.com",
+        "Subject: Faktura",
+        "",
+        "Treść",
+        "",
+      ].join("\r\n"),
+    );
+
+    test("DMARC pass for the From domain is enough", () {
+      final message = mail([
+        "mx.google.com; dkim=pass header.i=@mailer.net; spf=softfail smtp.mailfrom=bounce@mailer.net; dmarc=pass "
+                "(p=REJECT sp=REJECT dis=NONE) header.from=gkpge.pl"
+            .trim(),
+      ]);
+      expect(isSenderAuthenticated(message, "efaktura@gkpge.pl"), isTrue);
+      expect(isSenderAuthenticated(message, "efaktura@gkpge.pl", authServId: "mx.google.com"), isTrue);
+    });
+
+    test("an aligned DKIM signature or SPF domain passes without DMARC", () {
+      expect(
+        isSenderAuthenticated(mail(["mx.example.com; dkim=pass header.d=pge.pl; dmarc=none"]), "efaktura@gkpge.pl"),
+        isFalse,
+      );
+      expect(
+        isSenderAuthenticated(mail(["mx.example.com; dkim=pass header.d=gkpge.pl; dmarc=none"]), "efaktura@gkpge.pl"),
+        isTrue,
+      );
+      expect(
+        isSenderAuthenticated(
+          mail(["mx.example.com;\r\n spf=pass (sender ok) smtp.mailfrom=bounce@mail.gkpge.pl"]),
+          "efaktura@gkpge.pl",
+        ),
+        isTrue,
+      );
+    });
+
+    test("a forged From fails, and headers below the host's own are ignored", () {
+      expect(
+        isSenderAuthenticated(
+          mail([
+            "mx.google.com; dkim=pass header.i=@evil.example; spf=pass smtp.mailfrom=x@evil.example; dmarc=fail "
+                    "header.from=gkpge.pl"
+                .trim(),
+            "mx.google.com; dmarc=pass header.from=gkpge.pl",
+          ]),
+          "efaktura@gkpge.pl",
+        ),
+        isFalse,
+      );
+      expect(isSenderAuthenticated(mail(const []), "efaktura@gkpge.pl"), isFalse);
+    });
+
+    test("with authServId only that host's header counts", () {
+      final message = mail(["attacker.example; dmarc=pass header.from=gkpge.pl", "mx.google.com; dmarc=fail"]);
+      expect(isSenderAuthenticated(message, "efaktura@gkpge.pl", authServId: "mx.google.com"), isFalse);
+    });
+
+    test("parseAuthenticationResults reads the id, methods and properties", () {
+      final parsed = parseAuthenticationResults('mx.google.com 1; dkim=pass (ok) header.d="pge.pl"; spf=neutral');
+      expect(parsed.authServId, "mx.google.com");
+      expect(parsed.checks.map((c) => (c.method, c.result)), [("dkim", "pass"), ("spf", "neutral")]);
+      expect(parsed.checks.first.properties, {"header.d": "pge.pl"});
     });
   });
 }

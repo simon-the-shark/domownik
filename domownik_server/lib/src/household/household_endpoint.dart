@@ -42,7 +42,8 @@ class HouseholdEndpoint extends Endpoint {
     return code;
   }
 
-  /// Joins the household of [code] with read-write access and returns its space id.
+  /// Joins the household of [code] with read-write access and returns its space id. Joining again with the same code
+  /// (a retry after a lost answer) returns the same space.
   Future<UuidValue> joinWithCode(Session session, String code) {
     final user = session.authenticated!.authUserId;
     return session.db.transaction((transaction) async {
@@ -56,6 +57,9 @@ class HouseholdEndpoint extends Endpoint {
       if (invite.expiresAt.isBefore(DateTime.now().toUtc())) {
         throw HouseholdException(reason: HouseholdError.codeExpired);
       }
+
+      final members = await session.offlineSync.spaces.members(invite.spaceUuid, transaction: transaction);
+      if (members.containsKey(user)) return invite.spaceUuid;
 
       await session.offlineSync.spaces.grant(
         space: invite.spaceUuid,

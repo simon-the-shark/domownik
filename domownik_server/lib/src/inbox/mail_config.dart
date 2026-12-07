@@ -11,6 +11,8 @@ class MailConfig {
     required this.password,
     required this.address,
     this.secure = true,
+    this.requireSenderAuth = true,
+    this.authServId,
   });
 
   final String host;
@@ -21,6 +23,13 @@ class MailConfig {
   /// The mailbox's own address; household aliases are made from it.
   final String address;
   final bool secure;
+
+  /// Whether a sender must pass the mailbox host's DMARC / DKIM / SPF check (see `isSenderAuthenticated`). Turn it
+  /// off only for a host that writes no `Authentication-Results` header.
+  final bool requireSenderAuth;
+
+  /// The host's name in its `Authentication-Results` headers (`mx.google.com` for Gmail); null takes the top one.
+  final String? authServId;
 
   /// Null when the household e-mail is not configured.
   static MailConfig? fromPasswords(Serverpod pod) {
@@ -37,6 +46,8 @@ class MailConfig {
       password: password,
       address: address.toLowerCase(),
       secure: pod.getPassword("inboxImapSecure") != "false",
+      requireSenderAuth: pod.getPassword("inboxRequireSenderAuth") != "false",
+      authServId: pod.getPassword("inboxAuthServId"),
     );
   }
 

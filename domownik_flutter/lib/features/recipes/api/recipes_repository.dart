@@ -6,6 +6,7 @@ import "package:riverpod_annotation/riverpod_annotation.dart";
 import "../../../providers/attachments_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/sync_session_provider.dart";
+import "../../../utils/dates.dart";
 import "../models/recipe_detail.dart";
 import "../models/recipe_draft.dart";
 
@@ -135,7 +136,7 @@ class RecipesRepository extends _$RecipesRepository {
     final me = await myMemberId(ref, session, transaction: transaction);
     await CookLog.db.insertRow(
       session,
-      CookLog(recipeId: recipeId, cookedOn: clock.now().toUtc(), cookedBy: me, rating: rating),
+      CookLog(recipeId: recipeId, cookedOn: storeDay(today()), cookedBy: me, rating: rating),
       transaction: transaction,
     );
   });

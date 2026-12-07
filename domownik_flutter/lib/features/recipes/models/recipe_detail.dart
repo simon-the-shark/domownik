@@ -32,9 +32,15 @@ abstract class RecipeDetail with _$RecipeDetail {
     ).difference(DateTime.utc(last.year, last.month, last.day)).inDays;
   }
 
-  /// Each person's latest rating.
+  /// Each person's latest rating (ids are UUIDv7, so they order logs of the same day).
   IMap<UuidValue, int> get ratings {
-    final sorted = [...cookLogs]..sort((a, b) => a.cookedOn.compareTo(b.cookedOn));
+    final sorted = [...cookLogs]
+      ..sort(
+        (a, b) => switch (a.cookedOn.compareTo(b.cookedOn)) {
+          0 => "${a.id}".compareTo("${b.id}"),
+          final order => order,
+        },
+      );
     return {
       for (final log in sorted)
         if ((log.cookedBy, log.rating) case (final by?, final rating?)) by: rating,

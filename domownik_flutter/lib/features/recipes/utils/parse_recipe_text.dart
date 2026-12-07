@@ -38,14 +38,15 @@ String ingredientsToText(Iterable<IngredientLine> ingredients, String Function(d
   return lines.join("\n");
 }
 
-/// Minutes mentioned in a step ("gotuj 20 minut", "piecz 1 h"), for the cooking timer.
+/// Time mentioned in a step ("gotuj 20 minut", "piecz 1,5 h"), for the cooking timer.
 Duration? findTimer(String step) {
   final match = RegExp(
-    r"(\d+)\s*(min(?:utes?|ut[ay]?|\.)?|godzin[ayę]?|godz\.?|hours?|h)(?!\w)",
+    r"(\d+(?:[.,]\d+)?)\s*(min(?:utes?|ut[ay]?|\.)?|godzin[ayę]?|godz\.?|hours?|h)(?!\w)",
     caseSensitive: false,
     unicode: true,
   ).firstMatch(step);
   if (match == null) return null;
-  final value = int.parse(match.group(1)!);
-  return match.group(2)!.toLowerCase().startsWith("m") ? Duration(minutes: value) : Duration(hours: value);
+  final value = double.parse(match.group(1)!.replaceAll(",", "."));
+  final perUnit = match.group(2)!.toLowerCase().startsWith("m") ? Duration.secondsPerMinute : Duration.secondsPerHour;
+  return Duration(seconds: (value * perUnit).round());
 }

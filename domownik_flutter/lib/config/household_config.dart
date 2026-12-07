@@ -12,4 +12,7 @@ abstract class HouseholdConfig {
   static const ratioStep = 500;
 
   static const onboardingSteps = 5;
+
+  /// Shared preferences key (+ auth user id) of a space created during onboarding whose household is not written yet.
+  static const pendingSpaceKey = "onboarding.pendingSpace.";
 }

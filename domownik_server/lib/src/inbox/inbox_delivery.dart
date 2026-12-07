@@ -16,7 +16,8 @@ enum DeliveryResult { delivered, duplicate, noMailbox, senderRejected, unreadabl
 /// Puts one e-mail into "Do przejrzenia" of the household it was addressed to.
 ///
 /// Only your own account addresses and the trusted senders get through (an entry like `@pge.pl` trusts a whole
-/// domain). Files go to private storage first, then the [InboxDocument] and its [Attachment] rows are written into
+/// domain), and only when the mailbox host confirmed the From address (DMARC / DKIM / SPF), so a forged From does
+/// not. Files go to private storage first, then the [InboxDocument] and its [Attachment] rows are written into
 /// the household space as one of its members, so both phones get them on their next sync.
 Future<DeliveryResult> deliverMail(Session session, MailParts mail, MailConfig config) async {
   final codes = mail.recipients.map(config.codeOf).nonNulls.toSet();
@@ -32,6 +33,7 @@ Future<DeliveryResult> deliverMail(Session session, MailParts mail, MailConfig c
   if (writers.isEmpty) return DeliveryResult.noMailbox;
   final allowed = {...await memberAddresses(session, members.keys.toSet()), ...mailbox.trustedSenders};
   if (!isAllowedSender(mail.senderAddress, allowed)) return DeliveryResult.senderRejected;
+  if (config.requireSenderAuth && !mail.senderAuthenticated) return DeliveryResult.senderRejected;
 
   final writer = writers.contains(mailbox.ownerUserId) ? mailbox.ownerUserId : writers.first;
   final db = session.db as OfflineSyncDatabase;

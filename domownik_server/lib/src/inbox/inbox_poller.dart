@@ -76,7 +76,7 @@ class InboxPoller {
 
   Future<DeliveryResult?> _deliver(Session session, MimeMessage message) async {
     try {
-      final result = await deliverMail(session, readMail(message), _config);
+      final result = await deliverMail(session, readMail(message, authServId: _config.authServId), _config);
       if (result != DeliveryResult.delivered) session.log("Household e-mail: message ${result.name}");
       return result;
     } on Exception catch (error, stackTrace) {

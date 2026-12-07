@@ -2,6 +2,7 @@ import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 import "package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart" show OfflineSyncClientExtension;
+import "package:shared_preferences/shared_preferences.dart";
 
 import "../../../config/household_config.dart";
 import "../../../core/serverpod_client.dart";
@@ -17,13 +18,20 @@ class OnboardingRepository extends _$OnboardingRepository {
   @override
   void build() {}
 
-  /// Creates the shared space, then the household and you as person A inside it.
+  /// Creates the shared space, then the household and you as person A inside it. A retry after a failure reuses the
+  /// space the first attempt created (kept on this phone until the household is written).
   Future<void> createHousehold({required String name, required String myName}) async {
     final client = ref.read(serverpodClientProvider);
     final session = await ref.read(syncSessionProvider.future);
     final userId = ref.read(authProvider)!.authUserId;
+    final prefs = await SharedPreferences.getInstance();
+    final pendingKey = "${HouseholdConfig.pendingSpaceKey}${userId.uuid}";
 
-    final space = await client.household.createSpace();
+    final existing = await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt);
+    if (existing?.spaceUuid != null) return;
+    final kept = prefs.getString(pendingKey);
+    final space = kept == null ? await client.household.createSpace() : UuidValue.fromString(kept);
+    await prefs.setString(pendingKey, space.uuid);
     // The local database learns about the new space on the next sync round.
     await client.offlineSync.syncOnce(session);
     final now = clock.now().toUtc();
@@ -39,6 +47,7 @@ class OnboardingRepository extends _$OnboardingRepository {
         transaction: transaction,
       );
     });
+    await prefs.remove(pendingKey);
   }
 
   /// Joins with the code from the other person and adds you as person B.
@@ -49,6 +58,8 @@ class OnboardingRepository extends _$OnboardingRepository {
 
     final space = await client.household.joinWithCode(code);
     await client.offlineSync.syncOnce(session);
+    // A retry after the member was written already.
+    if (await Member.db.findFirstRow(session, where: (t) => t.userId.equals(userId)) != null) return;
     await session.db.transactionForUser(userId, spaceId: space, (transaction) async {
       await Member.db.insertRow(
         session,

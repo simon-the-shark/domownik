@@ -536,7 +536,7 @@ Done means: codegen up to date, analyze clean, formatting clean, import check pa
 
 These are deliberate; don't "upgrade" them without checking the reason still holds.
 
-- **Flutter 3.50.1 (Dart 3.14), pinned in `.fvmrc` and `domownik_flutter/pubspec.yaml`.**
+- **Flutter 3.50.2 (Dart 3.14), pinned in `.fvmrc` and `domownik_flutter/pubspec.yaml`.**
 - **`reactive_forms_generator` comes from git** (master, pinned to a commit in `domownik_flutter/pubspec.yaml`): the analyzer-13 version (8.6.0) isn't published yet ([#220](https://github.com/artflutter/reactive_forms_generator/issues/220)). Switch back to the hosted package once it is.
 - **`analyzer` is capped at 13.0.x** (dev dependency of `domownik_flutter`): that generator commit calls `NodeReplacer`, which analyzer 13.1.0 removed. Lift the cap together with the git dependency. `widgetbook_generator` 3.24 caps analyzer below 14 anyway.
 - **No `new(...)` constructor syntax** (`unnecessary_type_name_in_constructor` is off): on analyzer 13.0.0 the generators reject primary-constructor syntax ("requires the experimental 'primary-constructors' language feature"), so `dart fix` must not introduce it. Re-check when the analyzer cap goes.

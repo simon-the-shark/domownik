@@ -54,7 +54,8 @@ class SettlementWriter extends _$SettlementWriter {
         _close(session, transaction, month: month, balanceA: balanceA, ratioA: ratioA, correctionA: correctionA),
   );
 
-  /// Closes [month] unless it is closed already (the other phone may have closed it too).
+  /// Closes [month] unless the other phone's settlement of it synced in already. If both close it offline, the unique
+  /// index on month makes sync keep one (see `closedMonths`).
   Future<Settlement> _close(
     OfflineSyncDatabaseSession session,
     Transaction transaction, {
@@ -93,8 +94,7 @@ class SettlementWriter extends _$SettlementWriter {
     );
   });
 
-  /// Opens a closed month again; its approvals go too. Returns them for [restore]. Both phones may have closed the
-  /// month while offline, so every settlement row of the month is removed.
+  /// Opens a closed month again; its approvals go too. Returns them for [restore].
   Future<List<SettlementApproval>> reopen(Settlement settlement) => writeInHousehold(ref, (session, transaction) async {
     final approvals = await SettlementApproval.db.find(
       session,
