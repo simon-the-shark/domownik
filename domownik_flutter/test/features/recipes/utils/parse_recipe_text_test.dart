@@ -30,6 +30,7 @@ void main() {
     expect(findTimer("Piecz 45 min."), const Duration(minutes: 45));
     expect(findTimer("Simmer for 10 minutes"), const Duration(minutes: 10));
     expect(findTimer("Odstaw na 2 godziny"), const Duration(hours: 2));
+    expect(findTimer("Piecz 1,5 h"), const Duration(minutes: 90));
     expect(findTimer("Dodaj 2 jajka"), isNull);
   });
 

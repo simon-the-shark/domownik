@@ -63,7 +63,7 @@ void main() {
       overrides: [
         ...widgetTestOverrides(),
         recipesRepositoryProvider.overrideWith(_FakeRecipes.new),
-        ingredientIndexProvider.overrideWith((ref) => Stream.value({_zurekId: "biała kiełbasa zakwas"}.lock)),
+        ingredientIndexProvider.overrideWith((ref) => Stream.value({_zurekId: "biala kielbasa zakwas"}.lock)),
       ],
     );
     await tester.pump();
