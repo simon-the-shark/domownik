@@ -21,7 +21,7 @@ Wszystko jest zacommitowane (`ef69fb9 chore: init project`, branch `main`). Jedy
 
 Zrobione (surowe repo, **bez widoków i feature'ów**, zgodnie z prośbą):
 - Monorepo, pub workspace + melos 7: `domownik_server`, `domownik_client`, `domownik_flutter` (pakiet `domownik`), `packages/widgetbook`.
-- Flutter **3.50.1 / Dart 3.14** przez FVM (`.fvmrc`; globalny FVM też 3.50.1). Serverpod **4.1.2**, `serverpod_offline_sync` 0.0.13, `serverpod_cli` 4.1.2 aktywowany pinned Dartem.
+- Flutter **3.50.2 / Dart 3.14** przez FVM (`.fvmrc`). Serverpod **4.2.0**, `serverpod_offline_sync` 4.2.0, `serverpod_cli` 4.2.0 aktywowany pinned Dartem.
 - `domownik_flutter/lib`: `app/` (app.dart, bootstrap.dart), `core/` (logger, sentry `reportError`, serverpod_client, haptics), `providers/` (auth, settings, sync_session, sync_status), `config/` (env, sync_config), `hooks/use_form_group.dart`, `routes/` (app_routes.dart z jednym `IndexRoute` → `SizedBox.shrink()`, router.dart, not_found.dart), `theme/app_theme.dart` (placeholder), `utils/resolve_database_path.dart`, i18n `common` (pl/en).
 - Serwer: auth e-mail IdP + JWT refresh; jedyny model synchronizowany `Household` (`domownik_server/lib/src/household/household.spy.yaml`).
 - Logo „Dom z oczkiem”: SVG w `docs/design/brand/`, ikony wszystkich platform z `scripts/generate_icons.sh`.
@@ -80,6 +80,6 @@ Infrastruktura do dorobienia przy okazji:
 
 ## 6. Praktyczne
 
-- Komendy: sekcja „Commands” w `AGENTS.md`. Pinned SDK: `.fvm/flutter_sdk/bin` (globalny FVM też jest 3.50.1).
+- Komendy: sekcja „Commands” w `AGENTS.md`. Pinned SDK: `.fvm/flutter_sdk/bin` (globalny FVM ustaw na tę samą wersję).
 - Serwer + apka: `serverpod runner start --directory domownik_server`; MCP `serverpod` do migracji, hot reload i logów; MCP `dart` do analizy i inspekcji.
 - Po zmianie wersji Serverpoda: `.fvm/flutter_sdk/bin/dart pub global activate serverpod_cli <wersja>`.

@@ -6,7 +6,7 @@ version: 0.1.0+1
 
 environment:
   sdk: ^3.14.0
-  flutter: 3.50.1
+  flutter: 3.50.2
 
 resolution: workspace
 
@@ -20,11 +20,11 @@ dependencies:
   # Backend & sync
   domownik_client:
     path: ../domownik_client
-  serverpod_flutter: 4.1.2
-  serverpod_auth_idp_flutter: 4.1.2
-  serverpod_offline_sync_client: 0.0.13
+  serverpod_flutter: 4.2.0
+  serverpod_auth_idp_flutter: 4.2.0
+  serverpod_offline_sync_client: 4.2.0
   # Transaction and query types used by the repositories (same pin as domownik_client).
-  serverpod_database: 4.1.2
+  serverpod_database: 4.2.0
   path: ^1.9.1
   path_provider: ^2.1.5
 
