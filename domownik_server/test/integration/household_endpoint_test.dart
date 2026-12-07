@@ -40,6 +40,25 @@ void main() {
       );
     });
 
+    test("joining again with the same code returns the same space", () async {
+      final space = await endpoints.household.createSpace(as(founder));
+      final code = await endpoints.household.createInvite(as(founder), space);
+      await endpoints.household.joinWithCode(as(partner), code);
+
+      expect(await endpoints.household.joinWithCode(as(partner), code), space);
+    });
+
+    test("a third person cannot join a household of two", () async {
+      final space = await endpoints.household.createSpace(as(founder));
+      await endpoints.household.joinWithCode(as(partner), await endpoints.household.createInvite(as(founder), space));
+      final code = await endpoints.household.createInvite(as(partner), space);
+
+      expect(
+        () => endpoints.household.joinWithCode(as(stranger), code),
+        throwsA(isA<HouseholdException>().having((e) => e.reason, "reason", HouseholdError.householdFull)),
+      );
+    });
+
     test("only members can invite", () async {
       final space = await endpoints.household.createSpace(as(founder));
       expect(
