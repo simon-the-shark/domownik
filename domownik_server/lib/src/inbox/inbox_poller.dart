@@ -34,9 +34,10 @@ class InboxPoller {
   Future<void> pollOnce() async {
     if (_running) return;
     _running = true;
-    final session = await _pod.createSession(enableLogging: false);
+    Session? session;
     final client = ImapClient(defaultResponseTimeout: const Duration(seconds: 30));
     try {
+      session = await _pod.createSession(enableLogging: false);
       await client.connectToServer(_config.host, _config.port, isSecure: _config.secure);
       await client.login(_config.user, _config.password);
       await client.selectInbox();
@@ -54,16 +55,22 @@ class InboxPoller {
       }
       await client.logout();
     } on Exception catch (error, stackTrace) {
-      session.log(
+      session?.log(
         "Household e-mail: IMAP pass failed",
         level: LogLevel.warning,
         exception: error,
         stackTrace: stackTrace,
       );
     } finally {
-      await client.disconnect();
-      await session.close();
       _running = false;
+      if (client.isConnected) {
+        try {
+          await client.disconnect();
+        } on Exception {
+          // The connection is gone already.
+        }
+      }
+      await session?.close();
     }
   }
 
@@ -73,8 +80,19 @@ class InboxPoller {
       if (result != DeliveryResult.delivered) session.log("Household e-mail: message ${result.name}");
       return result;
     } on Exception catch (error, stackTrace) {
+      // Storage or database trouble: worth another try on the next pass.
       session.log("Household e-mail: delivery failed", level: LogLevel.error, exception: error, stackTrace: stackTrace);
       return null;
+    } on Object catch (error, stackTrace) {
+      // A message the reader cannot handle fails the same way every time: mark it seen so it does not block the
+      // messages after it.
+      session.log(
+        "Household e-mail: unreadable message",
+        level: LogLevel.error,
+        exception: error,
+        stackTrace: stackTrace,
+      );
+      return DeliveryResult.unreadable;
     }
   }
 }

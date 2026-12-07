@@ -366,7 +366,10 @@ Future<CookidooResponse> ioTransport(
     headers.forEach(request.headers.set);
     if (body != null) request.add(utf8.encode(body));
     final response = await request.close().timeout(const Duration(seconds: 30));
-    final text = await response.transform(utf8.decoder).join().timeout(const Duration(seconds: 30));
+    final text = await response
+        .transform(const Utf8Decoder(allowMalformed: true))
+        .join()
+        .timeout(const Duration(seconds: 30));
     return (
       status: response.statusCode,
       body: text,
@@ -378,6 +381,8 @@ Future<CookidooResponse> ioTransport(
   } on TimeoutException {
     throw const CookidooApiException(CookidooError.unreachable, "timeout");
   } on HttpException catch (error) {
+    throw CookidooApiException(CookidooError.unreachable, error.message);
+  } on TlsException catch (error) {
     throw CookidooApiException(CookidooError.unreachable, error.message);
   } finally {
     client.close(force: true);

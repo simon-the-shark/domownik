@@ -9,9 +9,11 @@ import "package:material_ui/material_ui.dart";
 import "../core/notifications.dart";
 import "../features/deadlines/deadlines.dart";
 import "../i18n/strings.g.dart";
+import "../providers/attachments_provider.dart";
 import "../providers/partner_notices_provider.dart";
 import "../providers/reminders_provider.dart";
 import "../providers/settings_provider.dart";
+import "../providers/sync_status_provider.dart";
 import "../theme/app_scroll_behavior.dart";
 import "../theme/app_theme.dart";
 
@@ -26,7 +28,13 @@ class App extends HookConsumerWidget {
     // Reminders follow the local data; signed out they just fail quietly until a session opens.
     ref
       ..listen(remindersProvider, (_, _) {})
-      ..listen(partnerNoticesProvider, (_, _) {});
+      ..listen(partnerNoticesProvider, (_, _) {})
+      // Files saved offline go up once sync gets through again.
+      ..listen(syncStatusProvider, (previous, next) {
+        if (next == SyncStatus.synced && previous != SyncStatus.synced) {
+          unawaited(ref.read(attachmentWriterProvider.notifier).uploadPending());
+        }
+      });
     // "Załatwione" / "Przypomnij jutro" pressed on a deadline reminder.
     useEffect(() {
       final notifications = ref.read(appNotificationsProvider);

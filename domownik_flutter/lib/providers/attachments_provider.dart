@@ -27,10 +27,12 @@ Stream<IList<Attachment>> recordAttachments(Ref ref, String ownerId) async* {
       .map((rows) => rows.toIList());
 }
 
-/// Saves attachment rows locally and uploads the bytes when the server answers.
+/// Saves attachment rows locally and uploads the bytes when the server answers; [uploadPending] retries the ones
+/// saved while it did not.
 @Riverpod(keepAlive: true)
 class AttachmentWriter extends _$AttachmentWriter {
   final _files = LocalBytes();
+  var _uploadingPending = false;
 
   @override
   void build() {}
@@ -104,41 +106,76 @@ class AttachmentWriter extends _$AttachmentWriter {
     }
   }
 
-  /// Removes the row and the local file. Returns the bytes so the caller can undo.
-  Future<Uint8List?> remove(Attachment row) async {
-    final bytes = await _files.read(row.storagePath);
+  /// Removes the row; [restore] puts it back. The file itself goes after [AttachmentConfig.deletedFilesGrace].
+  Future<void> remove(Attachment row) async {
     await writeInHousehold(
       ref,
       (session, transaction) => Attachment.db.deleteRow(session, row, transaction: transaction),
     );
-    await _files.delete(row.storagePath);
-    unawaited(_deleteRemote(row));
-    return bytes;
+    unawaited(_dropFilesLater([row]));
   }
 
-  Future<void> restore(Attachment row, Uint8List bytes) async {
-    await _files.write(row.storagePath, bytes);
-    await writeInHousehold(
-      ref,
-      (session, transaction) => Attachment.db.insertRow(session, row, transaction: transaction),
-    );
-    final session = await ref.read(syncSessionProvider.future);
-    final space = (await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt))?.spaceUuid;
-    if (space != null) unawaited(_upload(row, bytes, space));
-  }
+  Future<void> restore(Attachment row) => restoreOwned([row]);
 
-  /// Drops every file of a record that is itself being deleted.
-  Future<void> deleteOwned(UuidValue ownerId) async {
+  /// Removes the files of a record that is itself being deleted and returns them for [restoreOwned]. The files
+  /// themselves go after [AttachmentConfig.deletedFilesGrace], unless the rows came back by then.
+  Future<List<Attachment>> deleteOwned(UuidValue ownerId) async {
     final session = await ref.read(syncSessionProvider.future);
     final rows = await Attachment.db.find(session, where: (t) => t.ownerId.equals(ownerId));
-    if (rows.isEmpty) return;
+    if (rows.isEmpty) return const [];
     await writeInHousehold(
       ref,
       (session, transaction) => Attachment.db.delete(session, rows, transaction: transaction),
     );
-    for (final row in rows) {
-      await _files.delete(row.storagePath);
-      unawaited(_deleteRemote(row));
+    unawaited(_dropFilesLater(rows));
+    return rows;
+  }
+
+  /// Puts back rows removed by [deleteOwned] or [remove]; [ownerId] when the restored record got a new id.
+  Future<void> restoreOwned(List<Attachment> rows, {UuidValue? ownerId}) async {
+    if (rows.isEmpty) return;
+    await writeInHousehold(
+      ref,
+      (session, transaction) => Attachment.db.insert(session, [
+        for (final row in rows)
+          if (ownerId == null) row else row.copyWith(ownerId: ownerId),
+      ], transaction: transaction),
+    );
+  }
+
+  /// Deletes the local and stored files of [rows] once undo is no longer possible, unless the rows are back.
+  Future<void> _dropFilesLater(List<Attachment> rows) async {
+    await Future<void>.delayed(AttachmentConfig.deletedFilesGrace);
+    try {
+      final session = await ref.read(syncSessionProvider.future);
+      for (final row in rows) {
+        if (await Attachment.db.findById(session, row.id!) != null) continue;
+        await _files.delete(row.storagePath);
+        await _deleteRemote(row);
+      }
+    } on Exception catch (error, stackTrace) {
+      appLogger.warning("Could not delete the files of removed attachments", error, stackTrace);
+    }
+  }
+
+  /// Uploads the files this phone saved while the server was out of reach (rows not marked uploaded whose bytes are
+  /// here). Called whenever sync gets through again; one run at a time.
+  Future<void> uploadPending() async {
+    if (_uploadingPending) return;
+    _uploadingPending = true;
+    try {
+      final session = await ref.read(syncSessionProvider.future);
+      final space = (await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt))?.spaceUuid;
+      if (space == null) return;
+      final rows = await Attachment.db.find(session, where: (t) => t.uploadedAt.equals(null));
+      for (final row in rows) {
+        final bytes = await _files.read(row.storagePath);
+        if (bytes != null) await _upload(row, bytes, space);
+      }
+    } on Exception catch (error, stackTrace) {
+      appLogger.warning("Could not upload the waiting attachments", error, stackTrace);
+    } finally {
+      _uploadingPending = false;
     }
   }
 

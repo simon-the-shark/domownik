@@ -1,3 +1,5 @@
+import "dates.dart";
+
 /// Polish trading Sundays (ustawa o ograniczeniu handlu w niedziele, as amended for 2025): the last Sunday of
 /// January, April, June and August, Palm Sunday, and the three Sundays before Christmas Eve. On every other Sunday
 /// most shops are closed.
@@ -7,7 +9,7 @@ bool isTradingSunday(DateTime day) {
   final easter = easterSunday(day.year);
   if (date == DateTime(easter.year, easter.month, easter.day - 7)) return true;
   if (const [DateTime.january, DateTime.april, DateTime.june, DateTime.august].contains(day.month) &&
-      date.add(const Duration(days: 7)).month != day.month) {
+      addDays(date, DateTime.daysPerWeek).month != day.month) {
     return true;
   }
   if (day.month == DateTime.december) {

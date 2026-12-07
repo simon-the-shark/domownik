@@ -40,3 +40,37 @@ int pendingCorrection({
 /// The change in a closed month's own expenses since it was closed (it goes to the next open month).
 int lateChange(Settlement settlement, Iterable<Expense> expenses, PersonSlot? Function(UuidValue? memberId) slotOf) =>
     balanceA(expenses, slotOf) - (settlement.balanceA - (settlement.correctionA ?? 0));
+
+/// The correction for a workbook of the months [first]..[last] that recomputes every month from its current
+/// [expenses] (all expenses up to [last]; earlier ones are needed for the pending changes).
+///
+/// It makes the total match what was or will be transferred: a closed month settled its frozen balance (its own
+/// expenses back then plus what it carried), an open month settles its expenses plus the late changes still pending.
+/// A late change of a month inside the range is in the expense rows already, so it cancels out instead of counting
+/// twice; one from before the range stays.
+int rangeCorrection({
+  required String first,
+  required String last,
+  required Iterable<Settlement> settlements,
+  required Iterable<Expense> expenses,
+  required PersonSlot? Function(UuidValue? memberId) slotOf,
+}) {
+  final closed = {for (final settlement in settlements) settlement.month: settlement};
+  var correction = 0;
+  for (var month = first; month.compareTo(last) <= 0; month = shiftMonth(month, 1)) {
+    final settlement = closed[month];
+    if (settlement == null) {
+      final start = storeDay(monthStart(month));
+      correction += pendingCorrection(
+        month: month,
+        settlements: settlements,
+        earlierExpenses: expenses.where((expense) => expense.spentOn.isBefore(start)),
+        slotOf: slotOf,
+      );
+    } else {
+      final own = expenses.where((expense) => monthKey(readDay(expense.spentOn)) == month);
+      correction += (settlement.correctionA ?? 0) - lateChange(settlement, own, slotOf);
+    }
+  }
+  return correction;
+}

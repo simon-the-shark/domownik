@@ -61,12 +61,12 @@ class RecordAttachments extends ConsumerWidget {
     Future<void> removeAt(int index) async {
       if (index < saved.length) {
         final row = saved[index];
-        final bytes = await ref.read(attachmentWriterProvider.notifier).remove(row);
-        if (!context.mounted || bytes == null) return;
+        await ref.read(attachmentWriterProvider.notifier).remove(row);
+        if (!context.mounted) return;
         showUndoSnackbar(
           context,
           message: context.t.common.deleted(name: row.fileName),
-          onUndo: () => unawaited(ref.read(attachmentWriterProvider.notifier).restore(row, bytes)),
+          onUndo: () => unawaited(ref.read(attachmentWriterProvider.notifier).restore(row)),
         );
         return;
       }

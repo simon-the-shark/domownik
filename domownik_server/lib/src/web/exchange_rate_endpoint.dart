@@ -33,7 +33,9 @@ class ExchangeRateEndpoint extends Endpoint {
     final body = await WebFetch.text(url, accept: "application/json");
     final rate = parseNbpRates(code, body);
     if (rate == null) throw WebFetchException(reason: WebFetchError.notFound);
-    _cache[key] = rate;
+    // A table for an earlier day can still be followed by the one for [end] (NBP publishes around noon), so only
+    // a rate for [end] itself is final.
+    if (rate.effectiveOn == end) _cache[key] = rate;
     return rate;
   }
 

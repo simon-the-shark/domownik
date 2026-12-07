@@ -11,6 +11,9 @@ class FakeGoogleCalendar extends GoogleCalendarApi {
   final _changed = <String, Set<String>>{};
   var _created = 0;
 
+  /// The next `events` call with a sync token answers 410 Gone, as Google does when a token expires.
+  var expireToken = false;
+
   /// An edit made in Google (by a person, on the web).
   void put(String calendarId, Map<String, Object?> event) {
     calendars[calendarId]![event["id"]! as String] = event;
@@ -45,6 +48,10 @@ class FakeGoogleCalendar extends GoogleCalendarApi {
     String? syncToken,
     String? pageToken,
   }) async {
+    if (syncToken != null && expireToken) {
+      expireToken = false;
+      throw const GoogleCalendarException(410);
+    }
     final ids = syncToken == null ? calendars[calendarId]!.keys.toSet() : (_changed[calendarId] ?? {});
     final items = [for (final id in ids) ?calendars[calendarId]![id]];
     _changed.remove(calendarId);

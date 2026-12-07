@@ -96,9 +96,12 @@ class RecipesRepository extends _$RecipesRepository {
   );
 
   /// Deletes the recipe with its ingredients, steps and history; [restore] puts it back (under a new id).
-  Future<void> delete(RecipeDetail detail) async {
+  /// Returns the recipe's files for [restore].
+  Future<List<Attachment>> delete(RecipeDetail detail) async {
     final owned = detail.recipe.id;
-    if (owned != null) await ref.read(attachmentWriterProvider.notifier).deleteOwned(owned);
+    final files = owned == null
+        ? const <Attachment>[]
+        : await ref.read(attachmentWriterProvider.notifier).deleteOwned(owned);
     await writeInHousehold(ref, (session, transaction) async {
       final id = detail.recipe.id!;
       await Ingredient.db.deleteWhere(session, where: (t) => t.recipeId.equals(id), transaction: transaction);
@@ -106,21 +109,26 @@ class RecipesRepository extends _$RecipesRepository {
       await CookLog.db.deleteWhere(session, where: (t) => t.recipeId.equals(id), transaction: transaction);
       await Recipe.db.deleteRow(session, detail.recipe, transaction: transaction);
     });
+    return files;
   }
 
-  Future<void> restore(RecipeDetail detail) => writeInHousehold(ref, (session, transaction) async {
-    final recipe = await Recipe.db.insertRow(session, detail.recipe.copyWith(id: null), transaction: transaction);
-    final id = recipe.id!;
-    await Ingredient.db.insert(session, [
-      for (final item in detail.ingredients) item.copyWith(id: null, recipeId: id),
-    ], transaction: transaction);
-    await RecipeStep.db.insert(session, [
-      for (final step in detail.steps) step.copyWith(id: null, recipeId: id),
-    ], transaction: transaction);
-    await CookLog.db.insert(session, [
-      for (final log in detail.cookLogs) log.copyWith(id: null, recipeId: id),
-    ], transaction: transaction);
-  });
+  Future<void> restore(RecipeDetail detail, [List<Attachment> files = const []]) async {
+    final id = await writeInHousehold(ref, (session, transaction) async {
+      final recipe = await Recipe.db.insertRow(session, detail.recipe.copyWith(id: null), transaction: transaction);
+      final id = recipe.id!;
+      await Ingredient.db.insert(session, [
+        for (final item in detail.ingredients) item.copyWith(id: null, recipeId: id),
+      ], transaction: transaction);
+      await RecipeStep.db.insert(session, [
+        for (final step in detail.steps) step.copyWith(id: null, recipeId: id),
+      ], transaction: transaction);
+      await CookLog.db.insert(session, [
+        for (final log in detail.cookLogs) log.copyWith(id: null, recipeId: id),
+      ], transaction: transaction);
+      return id;
+    });
+    await ref.read(attachmentWriterProvider.notifier).restoreOwned(files, ownerId: id);
+  }
 
   /// "Cooked it today", with the cook's optional 1–5 rating.
   Future<void> logCooked(UuidValue recipeId, {int? rating}) => writeInHousehold(ref, (session, transaction) async {

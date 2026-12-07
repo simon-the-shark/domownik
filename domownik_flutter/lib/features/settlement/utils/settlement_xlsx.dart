@@ -5,6 +5,7 @@ import "package:archive/archive.dart";
 import "package:domownik_client/domownik_client.dart";
 
 import "../../../config/household_config.dart";
+import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../models/person_slot.dart";
 import "../../../utils/dates.dart";
@@ -16,57 +17,66 @@ const _xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 const settlementXlsxMime = _xlsx;
 
 /// Workbook whose summary is formulas over the expense rows, so editing one amount
-/// recalculates the balance. Amounts on Wydatki are grosze (integers), matching the app.
+/// recalculates the balance. Amounts are grosze (integers), matching the app.
+///
+/// The split and payer columns hold codes (`household`, `A`, `joint`, …) because the formulas compare against them.
 Uint8List settlementXlsx({
   required String title,
   required List<Expense> expenses,
   required int correctionA,
   required HouseholdState? household,
 }) {
+  final labels = t.settlement.export;
+  final names = labels.sheets;
   final last = expenses.length + 1;
-  final sheets = {
-    "Podsumowanie": _summary(title, last, household),
-    "Wydatki": _expenses(expenses, household),
-    "Podziały": _splits(last),
-    "Korekty": _sheet([
-      _row(1, [_text("A1", "Korekta A (gr)"), _number("B1", correctionA)]),
+  return _workbook({
+    names.summary: _summary(title, last, household),
+    names.expenses: _expenses(expenses, household),
+    names.splits: _splits(last),
+    names.corrections: _sheet([
+      _row(1, [_text("A1", labels.correctionA), _number("B1", correctionA)]),
     ]),
-  };
-  return _workbook(sheets);
+  });
 }
 
+/// A reference to [cell] on another sheet; the name is always quoted because translated names contain spaces.
+String _on(String sheet, String cell) => "'${sheet.replaceAll("'", "''")}'!$cell";
+
 String _summary(String title, int last, HouseholdState? household) {
+  final labels = t.settlement.export;
   final a = household?.memberBySlot(MemberSlot.a)?.name ?? "A";
   final b = household?.memberBySlot(MemberSlot.b)?.name ?? "B";
-  final range = last < 2;
-  String sum(String column) => range ? "0" : "SUM('Podziały'!$column${2}:$column$last)";
+  final empty = last < 2;
+  String sum(String column) => empty ? "0" : "SUM(${_on(labels.sheets.splits, "$column${2}")}:$column$last)";
+  final correction = _on(labels.sheets.corrections, "B1");
   // S_A = P_A − U_A + Z_A→B − Z_B→A + correction.
-  final balance = range ? "Korekty!B1" : "${sum("B")}-${sum("D")}+${sum("F")}-${sum("G")}+Korekty!B1";
+  final balance = empty ? correction : "${sum("B")}-${sum("D")}+${sum("F")}-${sum("G")}+$correction";
   return _sheet([
     _row(1, [_text("A1", title)]),
-    _row(2, [_text("A2", ""), _text("B2", a), _text("C2", b)]),
-    _row(3, [_text("A3", "Zapłacone wspólne (P, gr)"), _formula("B3", sum("B")), _formula("C3", sum("C"))]),
-    _row(4, [_text("A4", "Udział (U, gr)"), _formula("B4", sum("D")), _formula("C4", sum("E"))]),
-    _row(5, [_text("A5", "Za drugą osobę (Z, gr)"), _formula("B5", sum("F")), _formula("C5", sum("G"))]),
-    _row(6, [_text("A6", "Korekta (gr)"), _formula("B6", "Korekty!B1"), _formula("C6", "-Korekty!B1")]),
-    _row(7, [_text("A7", "Saldo (gr)"), _formula("B7", balance), _formula("C7", "-B7")]),
-    _row(8, [_text("A8", "Saldo (zł)"), _formula("B8", "B7/100"), _formula("C8", "C7/100")]),
-    _row(9, [_text("A9", "Wspólne konto (gr)"), _formula("B9", sum("H"))]),
+    _row(2, [_text("A2", labels.inGrosze), _text("B2", a), _text("C2", b)]),
+    _row(3, [_text("A3", labels.paid), _formula("B3", sum("B")), _formula("C3", sum("C"))]),
+    _row(4, [_text("A4", labels.shareOfShared), _formula("B4", sum("D")), _formula("C4", sum("E"))]),
+    _row(5, [_text("A5", labels.forOther), _formula("B5", sum("F")), _formula("C5", sum("G"))]),
+    _row(6, [_text("A6", labels.correction), _formula("B6", correction), _formula("C6", "-$correction")]),
+    _row(7, [_text("A7", labels.balance), _formula("B7", balance), _formula("C7", "-B7")]),
+    _row(8, [_text("A8", labels.balanceInZloty), _formula("B8", "B7/100"), _formula("C8", "C7/100")]),
+    _row(9, [_text("A9", labels.joint), _formula("B9", sum("H"))]),
   ]);
 }
 
 String _expenses(List<Expense> expenses, HouseholdState? household) {
+  final labels = t.settlement.export;
   final rows = <String>[
     _row(1, [
-      _text("A1", "Miesiąc"),
-      _text("B1", "Data"),
-      _text("C1", "Co"),
-      _text("D1", "Kwota (gr)"),
-      _text("E1", "Podział"),
-      _text("F1", "Płatnik"),
-      _text("G1", "Proporcja A"),
-      _text("H1", "Udział A przy pozycjach (gr)"),
-      _text("I1", "Udział B przy pozycjach (gr)"),
+      _text("A1", labels.month),
+      _text("B1", labels.date),
+      _text("C1", labels.what),
+      _text("D1", labels.amount),
+      _text("E1", labels.split),
+      _text("F1", labels.payer),
+      _text("G1", labels.ratioA(scale: HouseholdConfig.ratioScale)),
+      _text("H1", labels.itemsShare(slot: "A")),
+      _text("I1", labels.itemsShare(slot: "B")),
     ]),
   ];
   for (final (index, expense) in expenses.indexed) {
@@ -101,37 +111,40 @@ int _ratio(Expense expense) {
   return HouseholdConfig.defaultRatioA;
 }
 
-/// One formula row per expense. Editing Wydatki!D (the amount) flows through here into the summary.
+/// One formula row per expense. Editing an amount on the expenses sheet flows through here into the summary.
 String _splits(int last) {
+  final labels = t.settlement.export;
   final rows = <String>[
     _row(1, [
-      _text("A1", "Co"),
+      _text("A1", labels.what),
       _text("B1", "P A"),
       _text("C1", "P B"),
       _text("D1", "U A"),
       _text("E1", "U B"),
       _text("F1", "Z A"),
       _text("G1", "Z B"),
-      _text("H1", "Wspólne konto"),
+      _text("H1", labels.joint),
     ]),
   ];
+  const scale = HouseholdConfig.ratioScale;
   for (var row = 2; row <= last; row++) {
-    final shared =
-        'AND(OR(Wydatki!E$row="household",Wydatki!E$row="custom",Wydatki!E$row="items"),OR(Wydatki!F$row="A",Wydatki!F$row="B"))';
-    final paid = 'OR(Wydatki!E$row="household",Wydatki!E$row="custom",Wydatki!E$row="items")';
+    String cell(String column) => _on(labels.sheets.expenses, "$column$row");
+    final (amount, split, payer, ratio) = (cell("D"), cell("E"), cell("F"), cell("G"));
+    final paid = 'OR($split="household",$split="custom",$split="items")';
+    final shared = 'AND($paid,OR($payer="A",$payer="B"))';
     // Integer division, the grosz left over goes to whoever paid (A unless the payer is B). Same as splitAmount.
     final shareA =
-        'IF($shared,IF(Wydatki!E$row="items",Wydatki!H$row,IF(Wydatki!F$row="B",INT(Wydatki!D$row*Wydatki!G$row/${HouseholdConfig.ratioScale}),Wydatki!D$row-INT(Wydatki!D$row*(${HouseholdConfig.ratioScale}-Wydatki!G$row)/${HouseholdConfig.ratioScale}))),0)';
+        'IF($shared,IF($split="items",${cell("H")},IF($payer="B",INT($amount*$ratio/$scale),$amount-INT($amount*($scale-$ratio)/$scale))),0)';
     rows.add(
       _row(row, [
-        _formula("A$row", "Wydatki!C$row"),
-        _formula("B$row", 'IF(AND(Wydatki!F$row="A",$paid),Wydatki!D$row,0)'),
-        _formula("C$row", 'IF(AND(Wydatki!F$row="B",$paid),Wydatki!D$row,0)'),
+        _formula("A$row", cell("C")),
+        _formula("B$row", 'IF(AND($payer="A",$paid),$amount,0)'),
+        _formula("C$row", 'IF(AND($payer="B",$paid),$amount,0)'),
         _formula("D$row", shareA),
-        _formula("E$row", 'IF($shared,IF(Wydatki!E$row="items",Wydatki!I$row,Wydatki!D$row-D$row),0)'),
-        _formula("F$row", 'IF(AND(Wydatki!F$row="A",Wydatki!E$row="onlyB"),Wydatki!D$row,0)'),
-        _formula("G$row", 'IF(AND(Wydatki!F$row="B",Wydatki!E$row="onlyA"),Wydatki!D$row,0)'),
-        _formula("H$row", 'IF(Wydatki!F$row="joint",Wydatki!D$row,0)'),
+        _formula("E$row", 'IF($shared,IF($split="items",${cell("I")},$amount-D$row),0)'),
+        _formula("F$row", 'IF(AND($payer="A",$split="onlyB"),$amount,0)'),
+        _formula("G$row", 'IF(AND($payer="B",$split="onlyA"),$amount,0)'),
+        _formula("H$row", 'IF($payer="joint",$amount,0)'),
       ]),
     );
   }

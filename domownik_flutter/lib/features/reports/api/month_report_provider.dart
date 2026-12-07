@@ -38,7 +38,7 @@ Future<MonthReport> monthReport(Ref ref, String month) async {
   );
   final recipe = top == null ? null : await Recipe.db.findById(session, top.key);
 
-  final limit = readDay(end).add(const Duration(days: ReportConfig.expiringWithinDays));
+  final limit = addDays(readDay(end), ReportConfig.expiringWithinDays);
   final expiring = medicines
       .where((medicine) => medicine.expiresOn != null)
       .where((medicine) => !readDay(medicine.expiresOn!).isBefore(readDay(start)))

@@ -164,6 +164,7 @@ void main() {
 
     test("htmlToText decodes entities and drops styles", () {
       expect(htmlToText("<style>p{}</style><p>A&amp;B</p><p>C</p>"), "A&B\nC");
+      expect(htmlToText("Op&#322;ata &#x142;&#X141; &#9999999;"), "Opłata łŁ");
     });
   });
 }

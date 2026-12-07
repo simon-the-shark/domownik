@@ -112,7 +112,7 @@ class MedicineScreen extends HookConsumerWidget {
       if (!context.mounted) return;
       showUndoSnackbar(
         context,
-        message: t.medicine.purchase.saved(day: formatDay(input.purchasedOn.add(Duration(days: input.coverageDays)))),
+        message: t.medicine.purchase.saved(day: formatDay(addDays(input.purchasedOn, input.coverageDays))),
         onUndo: () => unawaited(repository.undoPurchase(recorded)),
       );
     }

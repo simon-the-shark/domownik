@@ -11,6 +11,7 @@ import "package:reactive_forms/reactive_forms.dart";
 import "../../../config/spacing_config.dart";
 import "../../../core/text_scanner.dart";
 import "../../../hooks/use_form_group.dart";
+import "../../../hooks/use_single_run.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../models/pending_attachment.dart";
@@ -135,6 +136,8 @@ class MedicineSheet extends HookConsumerWidget {
       }
       if (context.mounted) Navigator.of(context).pop();
     }
+
+    final saveOnce = useSingleRun(save);
 
     final presets = context.t.medicine.supplies.presets;
     final me = household?.me;
@@ -314,7 +317,7 @@ class MedicineSheet extends HookConsumerWidget {
               onRemovePending: (file) => pending.value = [...pending.value]..remove(file),
             ),
             const Gap(AppSpacing.lg),
-            AppButton(label: context.t.common.save, expand: true, onPressed: () => unawaited(save())),
+            AppButton(label: context.t.common.save, expand: true, onPressed: () => unawaited(saveOnce())),
             if (medicine != null) ...[
               const Gap(AppSpacing.sm),
               AppButton(

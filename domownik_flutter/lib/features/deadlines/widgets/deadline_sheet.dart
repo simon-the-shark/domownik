@@ -10,6 +10,7 @@ import "package:reactive_forms/reactive_forms.dart";
 
 import "../../../config/spacing_config.dart";
 import "../../../hooks/use_form_group.dart";
+import "../../../hooks/use_single_run.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../models/pending_attachment.dart";
@@ -48,7 +49,7 @@ class DeadlineSheet extends HookConsumerWidget {
   /// The household e-mail message a new deadline is made from; its files move to the deadline on save.
   final InboxDocument? inbox;
   final HouseholdState? household;
-  final ValueChanged<Deadline> onDeleted;
+  final void Function(Deadline deadline, List<Attachment> files) onDeleted;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -122,6 +123,8 @@ class DeadlineSheet extends HookConsumerWidget {
       }
       if (context.mounted) Navigator.of(context).pop();
     }
+
+    final saveOnce = useSingleRun(save);
 
     final me = household?.me;
     final partner = household?.partner;
@@ -219,7 +222,7 @@ class DeadlineSheet extends HookConsumerWidget {
               onRemovePending: (file) => pending.value = [...pending.value]..remove(file),
             ),
             const Gap(AppSpacing.lg),
-            AppButton(label: context.t.common.save, expand: true, onPressed: () => unawaited(save())),
+            AppButton(label: context.t.common.save, expand: true, onPressed: () => unawaited(saveOnce())),
             if (deadline != null) ...[
               const Gap(AppSpacing.sm),
               AppButton(
@@ -229,7 +232,7 @@ class DeadlineSheet extends HookConsumerWidget {
                 expand: true,
                 onPressed: () {
                   Navigator.of(context).pop();
-                  unawaited(repository.delete(deadline).then((_) => onDeleted(deadline)));
+                  unawaited(repository.delete(deadline).then((files) => onDeleted(deadline, files)));
                 },
               ),
             ],

@@ -24,7 +24,12 @@ abstract class RecipeDetail with _$RecipeDetail {
     if (cookLogs.isEmpty) return null;
     final last = cookLogs.map((log) => log.cookedOn).reduce((a, b) => a.isAfter(b) ? a : b);
     final today = clock.now();
-    return DateTime(today.year, today.month, today.day).difference(DateTime(last.year, last.month, last.day)).inDays;
+    // UTC days: a span of local days over a DST change is an hour short of whole days.
+    return DateTime.utc(
+      today.year,
+      today.month,
+      today.day,
+    ).difference(DateTime.utc(last.year, last.month, last.day)).inDays;
   }
 
   /// Each person's latest rating.

@@ -127,6 +127,7 @@ class TasksRepository extends _$TasksRepository {
     final owner = task.ownerId;
     if (owner == null || owner == me || me == null) {
       await own(session, transaction, me);
+      await _closeRequests(session, transaction, task, done: kind);
       return false;
     }
     final open = await TaskSuggestion.db.findFirstRow(
@@ -143,6 +144,26 @@ class TasksRepository extends _$TasksRepository {
     }
     return true;
   });
+
+  /// The owner did [done] to [task] directly: requests about it that are still open are answered (the same request
+  /// as accepted, others as declined), so they don't come back with the task after an undo or a reopen.
+  Future<void> _closeRequests(
+    OfflineSyncDatabaseSession session,
+    Transaction transaction,
+    Task task, {
+    required TaskSuggestionKind done,
+  }) async {
+    final open = await TaskSuggestion.db.find(
+      session,
+      where: (t) => t.taskId.equals(task.id) & t.resolvedAt.equals(null),
+      transaction: transaction,
+    );
+    if (open.isEmpty) return;
+    final now = clock.now().toUtc();
+    await TaskSuggestion.db.update(session, [
+      for (final request in open) request.copyWith(resolvedAt: now, accepted: request.kind == done),
+    ], transaction: transaction);
+  }
 
   /// Marks [task] done; a repeating one also gets its next occurrence.
   Future<void> _complete(

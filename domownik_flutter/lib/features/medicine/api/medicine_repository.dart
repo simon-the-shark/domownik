@@ -17,7 +17,7 @@ typedef RecordedPurchase = ({MedicinePurchase purchase, Medicine before});
 typedef RecordedUsage = ({MedicineUsage usage, Medicine before});
 
 /// What deleting an item takes with it, so [MedicineRepository.restore] can put it back.
-typedef MedicineHistory = ({List<MedicinePurchase> purchases, List<MedicineUsage> usages});
+typedef MedicineHistory = ({List<MedicinePurchase> purchases, List<MedicineUsage> usages, List<Attachment> files});
 
 /// Writes to the medicine cabinet. Reading goes through the shared `medicinesProvider`.
 @riverpod
@@ -33,10 +33,10 @@ class MedicineRepository extends _$MedicineRepository {
         : Medicine.db.updateRow(session, medicine, transaction: transaction),
   );
 
-  /// Deletes the item with its purchases and uses; [restore] puts everything back.
+  /// Deletes the item with its purchases, uses and files; [restore] puts everything back.
   Future<MedicineHistory> delete(Medicine medicine) async {
     final id = medicine.id;
-    if (id != null) await ref.read(attachmentWriterProvider.notifier).deleteOwned(id);
+    final files = id == null ? const <Attachment>[] : await ref.read(attachmentWriterProvider.notifier).deleteOwned(id);
     return writeInHousehold(ref, (session, transaction) async {
       final purchases = await MedicinePurchase.db.find(
         session,
@@ -51,16 +51,18 @@ class MedicineRepository extends _$MedicineRepository {
       await MedicinePurchase.db.delete(session, purchases, transaction: transaction);
       await MedicineUsage.db.delete(session, usages, transaction: transaction);
       await Medicine.db.deleteRow(session, medicine, transaction: transaction);
-      return (purchases: purchases, usages: usages);
+      return (purchases: purchases, usages: usages, files: files);
     });
   }
 
-  Future<void> restore(Medicine medicine, MedicineHistory history) =>
-      writeInHousehold(ref, (session, transaction) async {
-        await Medicine.db.insertRow(session, medicine, transaction: transaction);
-        await MedicinePurchase.db.insert(session, history.purchases, transaction: transaction);
-        await MedicineUsage.db.insert(session, history.usages, transaction: transaction);
-      });
+  Future<void> restore(Medicine medicine, MedicineHistory history) async {
+    await writeInHousehold(ref, (session, transaction) async {
+      await Medicine.db.insertRow(session, medicine, transaction: transaction);
+      await MedicinePurchase.db.insert(session, history.purchases, transaction: transaction);
+      await MedicineUsage.db.insert(session, history.usages, transaction: transaction);
+    });
+    await ref.read(attachmentWriterProvider.notifier).restoreOwned(history.files);
+  }
 
   /// Records a purchase of a diabetes supply; the next purchase falls [coverageDays] after [purchasedOn].
   /// [units] (sensors, pens, boxes) are added to the stock.
@@ -87,7 +89,7 @@ class MedicineRepository extends _$MedicineRepository {
     await Medicine.db.updateRow(
       session,
       medicine.copyWith(
-        nextPurchaseOn: storeDay(purchasedOn.add(Duration(days: coverageDays))),
+        nextPurchaseOn: storeDay(addDays(purchasedOn, coverageDays)),
         quantity: quantity ?? medicine.quantity,
         stock: units == null ? medicine.stock : (medicine.stock ?? 0) + units,
       ),

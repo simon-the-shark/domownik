@@ -50,4 +50,29 @@ void main() {
     expect(rows.where((row) => row.doneAt == null).single.dueOn, DateTime.utc(2026, 12, 10));
     expect(await TaskSuggestion.db.count(fake.session), 0);
   });
+
+  test("acting on my own task answers the other person's open requests about it", () async {
+    final fake = await FakeHousehold.create();
+    final container = fake.container();
+    container.listen(tasksRepositoryProvider, (_, _) {});
+    final repository = container.read(tasksRepositoryProvider.notifier);
+
+    await repository.add(title: "Wymienić filtr", ownerId: fake.me.id);
+    final task = (await Task.db.find(fake.session)).single;
+    final now = DateTime.now().toUtc();
+    for (final kind in [TaskSuggestionKind.complete, TaskSuggestionKind.delete]) {
+      await TaskSuggestion.db.insertRow(
+        fake.session,
+        TaskSuggestion(taskId: task.id!, kind: kind, requestedBy: fake.partner.id!, createdAt: now),
+      );
+    }
+
+    expect(await repository.complete(task), isFalse);
+    final answered = await TaskSuggestion.db.find(fake.session, orderBy: (t) => t.createdAt);
+    expect(answered.every((request) => request.resolvedAt != null), isTrue);
+    expect(
+      {for (final request in answered) request.kind: request.accepted},
+      {TaskSuggestionKind.complete: true, TaskSuggestionKind.delete: false},
+    );
+  });
 }

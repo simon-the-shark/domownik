@@ -11,7 +11,7 @@ import "mail_classifier.dart";
 import "mail_config.dart";
 import "mail_reader.dart";
 
-enum DeliveryResult { delivered, duplicate, noMailbox, senderRejected }
+enum DeliveryResult { delivered, duplicate, noMailbox, senderRejected, unreadable }
 
 /// Puts one e-mail into "Do przejrzenia" of the household it was addressed to.
 ///
