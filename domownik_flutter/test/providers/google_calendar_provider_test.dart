@@ -133,4 +133,25 @@ void main() {
     final home = (await Household.db.findFirstRow(fake.session))!.googleCalendarId!;
     expect(google.acl[home], {"ola@example.com"});
   });
+
+  test("an expired sync token reads the calendar again", () async {
+    final fake = await FakeHousehold.create();
+    final google = FakeGoogleCalendar();
+    final ref = fake.container().read(_ref);
+    Future<void> sync() => GoogleCalendarSync(ref, google, email: "ja@example.com").run();
+
+    await sync();
+    google
+      ..put("primary", {
+        "id": "fromgoogle1",
+        "summary": "Fryzjer",
+        "start": {"dateTime": "2026-12-10T10:00:00Z"},
+        "end": {"dateTime": "2026-12-10T11:00:00Z"},
+      })
+      ..expireToken = true;
+    await sync();
+
+    final pulled = await CalendarEvent.db.findFirstRow(fake.session, where: (t) => t.googleEventId.equals("fromgoogle1"));
+    expect(pulled?.title, "Fryzjer");
+  });
 }

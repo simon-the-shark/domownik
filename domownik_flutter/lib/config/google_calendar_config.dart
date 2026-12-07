@@ -25,11 +25,15 @@ abstract class GoogleCalendarConfig {
   /// UUID v5 namespace for rows made from events created in Google (the URL namespace of RFC 4122).
   static const idNamespace = "6ba7b811-9dad-11d1-80b4-00c04fd430c8";
 
-  /// Shared preferences keys.
-  static const enabledKey = "google.calendar.enabled";
-  static const emailKey = "google.calendar.email";
-  static const syncTokenKey = "google.calendar.syncToken.";
+  /// Shared preferences keys, all starting with [keyPrefix] (disconnecting removes them together).
+  static const keyPrefix = "google.calendar.";
+  static const enabledKey = "${keyPrefix}enabled";
+  static const emailKey = "${keyPrefix}email";
+  static const syncTokenKey = "${keyPrefix}syncToken.";
+
+  /// The app user (auth user id) who connected Google on this phone.
+  static const userKey = "${keyPrefix}user";
 
   /// Rows this phone has in Google ({row id: [calendar, event]}), to notice rows deleted in the app.
-  static const knownKey = "google.calendar.known";
+  static const knownKey = "${keyPrefix}known";
 }

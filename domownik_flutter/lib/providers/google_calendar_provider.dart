@@ -4,6 +4,7 @@ import "dart:convert";
 import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter/widgets.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 import "package:serverpod_database/serverpod_database.dart" show Transaction;
 import "package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart" show OfflineSyncDatabaseSession;
@@ -45,26 +46,43 @@ class GoogleCalendar extends _$GoogleCalendar {
 
   @override
   Future<GoogleCalendarStatus> build() async {
+    final userId = ref.watch(authProvider.select((auth) => auth?.authUserId))?.uuid;
     ref.onDispose(() {
       _pushTimer?.cancel();
       _pullTimer?.cancel();
       _lifecycle?.dispose();
+      _lifecycle = null;
     });
     final prefs = await SharedPreferences.getInstance();
-    final enabled = GoogleAccount.available && (prefs.getBool(GoogleCalendarConfig.enabledKey) ?? false);
+    var enabled = GoogleAccount.available && (prefs.getBool(GoogleCalendarConfig.enabledKey) ?? false);
+    // The connection belongs to the person who made it. Someone else signing in on this phone starts without it:
+    // the remembered events would otherwise be deleted from the first person's Google as "gone locally".
+    final owner = prefs.getString(GoogleCalendarConfig.userKey);
+    if (enabled && userId != null && owner != userId) {
+      if (owner == null) {
+        await prefs.setString(GoogleCalendarConfig.userKey, userId);
+      } else {
+        await _forget(prefs);
+        enabled = false;
+      }
+    }
+    enabled = enabled && userId != null;
     if (enabled) _startTimers();
     return GoogleCalendarStatus(
       available: GoogleAccount.available,
       enabled: enabled,
-      email: prefs.getString(GoogleCalendarConfig.emailKey),
+      email: enabled ? prefs.getString(GoogleCalendarConfig.emailKey) : null,
     );
   }
 
   /// Connects this phone's person to Google (asks for the account and calendar access) and runs the first sync.
   Future<void> connect() async {
+    final userId = ref.read(authProvider)?.authUserId;
+    if (userId == null) return;
     final email = await GoogleAccount.connect();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(GoogleCalendarConfig.enabledKey, true);
+    await prefs.setString(GoogleCalendarConfig.userKey, userId.uuid);
     if (email != null) await prefs.setString(GoogleCalendarConfig.emailKey, email);
     state = AsyncData((state.value ?? const GoogleCalendarStatus()).copyWith(enabled: true, email: email, error: null));
     _startTimers();
@@ -75,12 +93,20 @@ class GoogleCalendar extends _$GoogleCalendar {
   Future<void> disconnect() async {
     _pushTimer?.cancel();
     _pullTimer?.cancel();
-    final prefs = await SharedPreferences.getInstance();
-    for (final key in prefs.getKeys().where((key) => key.startsWith("google.calendar."))) {
+    await _forget(await SharedPreferences.getInstance());
+    state = AsyncData((state.value ?? const GoogleCalendarStatus()).copyWith(enabled: false, email: null, error: null));
+  }
+
+  /// Drops everything this phone remembers about the connection and signs out of Google.
+  Future<void> _forget(SharedPreferences prefs) async {
+    for (final key in prefs.getKeys().where((key) => key.startsWith(GoogleCalendarConfig.keyPrefix))) {
       await prefs.remove(key);
     }
-    await GoogleAccount.disconnect();
-    state = AsyncData((state.value ?? const GoogleCalendarStatus()).copyWith(enabled: false, email: null, error: null));
+    try {
+      await GoogleAccount.disconnect();
+    } on Exception catch (error, stackTrace) {
+      appLogger.warning("Could not sign out of Google", error, stackTrace);
+    }
   }
 
   /// A sync shortly after local edits (several edits in a row become one).
@@ -230,7 +256,7 @@ class GoogleCalendarSync {
     final items = <Map<String, Object?>>[];
     String? nextToken;
     String? page;
-    do {
+    while (true) {
       final GoogleEventsPage result;
       try {
         result = await _api.events(
@@ -241,7 +267,8 @@ class GoogleCalendarSync {
         );
       } on GoogleCalendarException catch (e) {
         if (!e.gone || token == null) rethrow;
-        token = null; // expired: read everything again
+        // The sync token expired: read everything again.
+        token = null;
         items.clear();
         page = null;
         continue;
@@ -249,7 +276,8 @@ class GoogleCalendarSync {
       items.addAll(result.items);
       page = result.nextPageToken;
       nextToken = result.nextSyncToken;
-    } while (page != null);
+      if (page == null) break;
+    }
 
     final now = clock.now().toUtc();
     final home = calendarId == _home;

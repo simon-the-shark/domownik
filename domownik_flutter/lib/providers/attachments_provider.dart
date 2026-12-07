@@ -27,10 +27,12 @@ Stream<IList<Attachment>> recordAttachments(Ref ref, String ownerId) async* {
       .map((rows) => rows.toIList());
 }
 
-/// Saves attachment rows locally and uploads the bytes when the server answers.
+/// Saves attachment rows locally and uploads the bytes when the server answers; [uploadPending] retries the ones
+/// saved while it did not.
 @Riverpod(keepAlive: true)
 class AttachmentWriter extends _$AttachmentWriter {
   final _files = LocalBytes();
+  var _uploadingPending = false;
 
   @override
   void build() {}
@@ -139,6 +141,27 @@ class AttachmentWriter extends _$AttachmentWriter {
     for (final row in rows) {
       await _files.delete(row.storagePath);
       unawaited(_deleteRemote(row));
+    }
+  }
+
+  /// Uploads the files this phone saved while the server was out of reach (rows not marked uploaded whose bytes are
+  /// here). Called whenever sync gets through again; one run at a time.
+  Future<void> uploadPending() async {
+    if (_uploadingPending) return;
+    _uploadingPending = true;
+    try {
+      final session = await ref.read(syncSessionProvider.future);
+      final space = (await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt))?.spaceUuid;
+      if (space == null) return;
+      final rows = await Attachment.db.find(session, where: (t) => t.uploadedAt.equals(null));
+      for (final row in rows) {
+        final bytes = await _files.read(row.storagePath);
+        if (bytes != null) await _upload(row, bytes, space);
+      }
+    } on Exception catch (error, stackTrace) {
+      appLogger.warning("Could not upload the waiting attachments", error, stackTrace);
+    } finally {
+      _uploadingPending = false;
     }
   }
 

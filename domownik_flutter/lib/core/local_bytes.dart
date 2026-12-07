@@ -1,28 +1,32 @@
-import "dart:typed_data";
+import "package:flutter/foundation.dart";
 
 import "local_bytes_stub.dart" if (dart.library.io) "local_bytes_io.dart" as disk;
 import "logger.dart";
 
-/// Bytes of an attachment on this device. Memory first, then the app-support directory (not on web).
+/// Bytes of an attachment on this device, in the app-support directory. Web has no such directory, so there (and
+/// when the disk fails) they are kept in memory for the session.
 class LocalBytes {
   final _memory = <String, Uint8List>{};
 
   Future<void> write(String relative, Uint8List bytes) async {
-    _memory[relative] = Uint8List.fromList(bytes);
+    if (kIsWeb) {
+      _memory[relative] = Uint8List.fromList(bytes);
+      return;
+    }
     try {
       await disk.writeLocalFile(relative, bytes);
+      _memory.remove(relative);
     } on Object catch (error, stackTrace) {
       appLogger.warning("Could not store a file on this device", error, stackTrace);
+      _memory[relative] = Uint8List.fromList(bytes);
     }
   }
 
   Future<Uint8List?> read(String relative) async {
-    final cached = _memory[relative];
-    if (cached != null) return cached;
+    final kept = _memory[relative];
+    if (kept != null) return kept;
     try {
-      final bytes = await disk.readLocalFile(relative);
-      if (bytes != null) _memory[relative] = bytes;
-      return bytes;
+      return await disk.readLocalFile(relative);
     } on Object catch (error, stackTrace) {
       appLogger.warning("Could not read a file on this device", error, stackTrace);
       return null;
