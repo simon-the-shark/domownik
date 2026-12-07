@@ -36,7 +36,10 @@ class DeadlinesRepository extends _$DeadlinesRepository {
 
   /// A deadline deleted in Google is kept until confirmed here: [keep] puts it back into Google.
   Future<void> resolveDeletedInGoogle(Deadline deadline, {required bool keep}) async {
-    if (!keep) return delete(deadline);
+    if (!keep) {
+      await delete(deadline);
+      return;
+    }
     await writeInHousehold(
       ref,
       (session, transaction) => Deadline.db.updateRow(
@@ -79,24 +82,31 @@ class DeadlinesRepository extends _$DeadlinesRepository {
     if (next != null) await Deadline.db.deleteRow(session, next, transaction: transaction);
   });
 
-  Future<void> delete(Deadline deadline) async {
+  /// Deletes the deadline and its files; returns the files for [restore].
+  Future<List<Attachment>> delete(Deadline deadline) async {
     final id = deadline.id;
-    if (id != null) await ref.read(attachmentWriterProvider.notifier).deleteOwned(id);
+    final files = id == null ? const <Attachment>[] : await ref.read(attachmentWriterProvider.notifier).deleteOwned(id);
     await writeInHousehold(
       ref,
       (session, transaction) => Deadline.db.deleteRow(session, deadline, transaction: transaction),
     );
     _schedule();
+    return files;
   }
 
-  Future<void> restore(Deadline deadline) => writeInHousehold(
-    ref,
-    (session, transaction) => Deadline.db.insertRow(
-      session,
-      deadline.copyWith(id: null, googleSyncedAt: null, updatedAt: clock.now().toUtc())..googleEventId = null,
-      transaction: transaction,
-    ),
-  );
+  /// Puts a deleted deadline back under a new id (its Google event is gone) with its [files].
+  Future<void> restore(Deadline deadline, [List<Attachment> files = const []]) async {
+    final restored = await writeInHousehold(
+      ref,
+      (session, transaction) => Deadline.db.insertRow(
+        session,
+        deadline.copyWith(id: null, googleSyncedAt: null, updatedAt: clock.now().toUtc())..googleEventId = null,
+        transaction: transaction,
+      ),
+    );
+    await ref.read(attachmentWriterProvider.notifier).restoreOwned(files, ownerId: restored.id);
+    _schedule();
+  }
 
   /// Marks the deadline with [id] dealt with (from a notification); null when it is gone or already done.
   Future<Deadline?> markDoneById(UuidValue id) async {

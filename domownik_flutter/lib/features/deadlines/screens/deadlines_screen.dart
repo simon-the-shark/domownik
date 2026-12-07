@@ -62,12 +62,12 @@ class DeadlinesScreen extends HookConsumerWidget {
           scan: scan,
           inbox: inbox,
           household: household,
-          onDeleted: (deleted) {
+          onDeleted: (deleted, files) {
             if (!context.mounted) return;
             showUndoSnackbar(
               context,
               message: t.common.deleted(name: deleted.title),
-              onUndo: () => unawaited(repository.restore(deleted)),
+              onUndo: () => unawaited(repository.restore(deleted, files)),
             );
           },
         ),

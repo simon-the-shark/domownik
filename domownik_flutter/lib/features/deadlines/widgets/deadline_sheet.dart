@@ -48,7 +48,7 @@ class DeadlineSheet extends HookConsumerWidget {
   /// The household e-mail message a new deadline is made from; its files move to the deadline on save.
   final InboxDocument? inbox;
   final HouseholdState? household;
-  final ValueChanged<Deadline> onDeleted;
+  final void Function(Deadline deadline, List<Attachment> files) onDeleted;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -229,7 +229,7 @@ class DeadlineSheet extends HookConsumerWidget {
                 expand: true,
                 onPressed: () {
                   Navigator.of(context).pop();
-                  unawaited(repository.delete(deadline).then((_) => onDeleted(deadline)));
+                  unawaited(repository.delete(deadline).then((files) => onDeleted(deadline, files)));
                 },
               ),
             ],

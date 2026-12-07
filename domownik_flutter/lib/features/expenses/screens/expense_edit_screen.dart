@@ -392,7 +392,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
       showUndoSnackbar(
         context,
         message: t.common.deleted(name: expense.title),
-        onUndo: () => unawaited(deleted.then((items) => writer.restore(expense, items))),
+        onUndo: () => unawaited(deleted.then((removed) => writer.restore(expense, removed))),
       );
       onDone();
     }

@@ -151,7 +151,10 @@ void main() {
       ..expireToken = true;
     await sync();
 
-    final pulled = await CalendarEvent.db.findFirstRow(fake.session, where: (t) => t.googleEventId.equals("fromgoogle1"));
+    final pulled = await CalendarEvent.db.findFirstRow(
+      fake.session,
+      where: (t) => t.googleEventId.equals("fromgoogle1"),
+    );
     expect(pulled?.title, "Fryzjer");
   });
 }

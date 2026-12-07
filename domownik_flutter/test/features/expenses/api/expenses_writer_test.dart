@@ -113,7 +113,7 @@ void main() {
     await writer.save(expense, items: [line("Krem", 3000, SplitKind.onlyB)]);
 
     final deleted = await writer.delete(expense);
-    expect(deleted, hasLength(1));
+    expect(deleted.items, hasLength(1));
     expect(await ExpenseItem.db.count(fake.session), 0);
     await writer.restore(expense, deleted);
     expect(await ExpenseItem.db.count(fake.session), 1);

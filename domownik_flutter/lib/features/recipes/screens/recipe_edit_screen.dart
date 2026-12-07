@@ -199,13 +199,14 @@ class _RecipeEditForm extends HookConsumerWidget {
 
     Future<void> delete(RecipeDetail detail) async {
       final messages = context.t;
-      if (!await action.run(() => repository.delete(detail))) return;
+      var files = const <Attachment>[];
+      if (!await action.run(() async => files = await repository.delete(detail))) return;
       onDeleted();
       if (!context.mounted) return;
       showUndoSnackbar(
         context,
         message: messages.common.deleted(name: detail.recipe.title),
-        onUndo: () => unawaited(repository.restore(detail)),
+        onUndo: () => unawaited(repository.restore(detail, files)),
       );
     }
 
