@@ -10,3 +10,9 @@ fields:
   transferredAt: DateTime?
   ### Late changes of earlier closed months carried into this one (grosze), already part of balanceA.
   correctionA: int?
+indexes:
+  ### One settlement per month. When both phones close a month offline, sync keeps one and renames the other's month
+  ### with a `__conflict__` suffix, which the app ignores.
+  settlement_month_idx:
+    fields: spaceId, month
+    unique: true

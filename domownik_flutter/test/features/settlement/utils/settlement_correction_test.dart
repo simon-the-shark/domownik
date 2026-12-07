@@ -130,4 +130,10 @@ void main() {
       );
     });
   });
+
+  test("a settlement renamed by a sync conflict is ignored", () {
+    final october = [paidByA(DateTime.utc(2026, 10, 3), 1000)];
+    final settlements = [closed("2026-10", 1000), closed("2026-10__conflict__0190", 1000)];
+    expect(pendingCorrection(month: "2026-11", settlements: settlements, earlierExpenses: october, slotOf: slotOf), 0);
+  });
 }

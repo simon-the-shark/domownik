@@ -5,6 +5,11 @@ import "../../../utils/dates.dart";
 import "../../../utils/expense_split.dart";
 import "../../../utils/month_key.dart";
 
+/// The settlements that close a month. When both phones closed the same month offline, sync keeps one and renames
+/// the other's month (`2026-10__conflict__…`, the unique index on month); those are left out.
+Iterable<Settlement> closedMonths(Iterable<Settlement> settlements) =>
+    settlements.where((settlement) => parseMonthKey(settlement.month) != null);
+
 /// What changed in closed months after closing and has not been carried into a later closed month yet, for the
 /// open [month] right after a closed one (0 for any other month: the change waits for the first open month).
 ///
@@ -19,7 +24,7 @@ int pendingCorrection({
   required PersonSlot? Function(UuidValue? memberId) slotOf,
 }) {
   final closed = {
-    for (final settlement in settlements)
+    for (final settlement in closedMonths(settlements))
       if (settlement.month.compareTo(month) < 0) settlement.month: settlement,
   };
   if (!closed.containsKey(shiftMonth(month, -1))) return 0;
@@ -55,7 +60,7 @@ int rangeCorrection({
   required Iterable<Expense> expenses,
   required PersonSlot? Function(UuidValue? memberId) slotOf,
 }) {
-  final closed = {for (final settlement in settlements) settlement.month: settlement};
+  final closed = {for (final settlement in closedMonths(settlements)) settlement.month: settlement};
   var correction = 0;
   for (var month = first; month.compareTo(last) <= 0; month = shiftMonth(month, 1)) {
     final settlement = closed[month];
