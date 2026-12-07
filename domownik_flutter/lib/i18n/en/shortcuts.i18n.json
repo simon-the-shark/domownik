@@ -1,0 +1,36 @@
+{
+  "actions": {
+    "receipt": "Add a receipt",
+    "shopping": "Shopping list",
+    "expense": "New expense"
+  },
+  "widgets": {
+    "shopping": "Shopping list",
+    "shoppingEmpty": "All bought",
+    "more(param=n)": {
+      "one": "and {n} more item",
+      "other": "and {n} more items"
+    },
+    "tasks": "Today's tasks",
+    "tasksEmpty": "Nothing for today",
+    "overdue": "overdue",
+    "supplies": "Diabetes supplies",
+    "suppliesEmpty": "No purchases planned",
+    "purchase": "buy {when}",
+    "balance": "Balance: {month}",
+    "deadlines": "Next deadlines",
+    "deadlinesEmpty": "Nothing in the safe",
+    "newExpense": "New expense"
+  },
+  "share": {
+    "sender": "Shared from the phone",
+    "saved": "Added to “To review”",
+    "failed": "Could not keep the shared file"
+  },
+  "voice": {
+    "added(param=n)": {
+      "one": "Added {n} item to the list",
+      "other": "Added {n} items to the list"
+    }
+  }
+}

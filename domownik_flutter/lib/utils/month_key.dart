@@ -21,3 +21,6 @@ String? parseMonthKey(String? value) {
   final month = int.parse(match.group(2)!);
   return month >= 1 && month <= DateTime.monthsPerYear ? value : null;
 }
+
+/// A day as in file names: "2026-12-06".
+String dayKey(DateTime day) => "${monthKey(day)}-${day.day.toString().padLeft(2, "0")}";

@@ -1,22 +1,17 @@
 import "package:flutter/widgets.dart";
 import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
-import "package:material_ui/material_ui.dart" show ThemeMode;
 
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
-import "../../../providers/auth_provider.dart";
-import "../../../providers/household_provider.dart";
-import "../../../providers/settings_provider.dart";
+import "../../../providers/inbox_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
-import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_screen.dart";
-import "../../../widgets/app_segmented_control.dart";
 import "../../../widgets/app_shapes.dart";
 import "../../../widgets/pressable.dart";
-import "../widgets/household_card.dart";
+import "../../../widgets/status_badge.dart";
 
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({
@@ -25,6 +20,8 @@ class MoreScreen extends ConsumerWidget {
     required this.onOpenDeadlines,
     required this.onOpenCharges,
     required this.onOpenReport,
+    required this.onOpenInbox,
+    required this.onOpenSettings,
     super.key,
   });
 
@@ -34,10 +31,14 @@ class MoreScreen extends ConsumerWidget {
   final VoidCallback onOpenCharges;
   final VoidCallback onOpenReport;
 
+  /// "Do przejrzenia": what came to the household e-mail.
+  final VoidCallback onOpenInbox;
+  final VoidCallback onOpenSettings;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.more;
-    final themeMode = ref.watch(settingsProvider.select((settings) => settings.themeMode));
+    final pending = ref.watch(pendingInboxProvider).value?.length ?? 0;
     return AppScreen(
       title: t.title,
       slivers: [
@@ -56,36 +57,25 @@ class MoreScreen extends ConsumerWidget {
           ),
         ),
         const SliverGap(AppSpacing.md),
-        if (ref.watch(householdStateProvider).value case final state?) ...[
-          SliverToBoxAdapter(child: HouseholdCard(state: state)),
-          const SliverGap(AppSpacing.md),
-        ],
         SliverToBoxAdapter(
           child: AppCard(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(t.appearance, style: context.typo.section),
-                const Gap(AppSpacing.md),
-                AppSegmentedControl(
-                  segments: [
-                    (ThemeMode.system, t.themeSystem),
-                    (ThemeMode.light, t.themeLight),
-                    (ThemeMode.dark, t.themeDark),
-                  ],
-                  selected: themeMode,
-                  onChanged: ref.read(settingsProvider.notifier).setThemeMode,
+                _ModuleLink(
+                  icon: AppIcons.tray,
+                  label: t.modules.inbox,
+                  onTap: onOpenInbox,
+                  badge: pending == 0
+                      ? null
+                      : StatusBadge(
+                          label: t.inboxBadge(n: pending),
+                          tone: StatusTone.warning,
+                        ),
                 ),
+                _ModuleLink(icon: AppIcons.gear, label: t.modules.settings, onTap: onOpenSettings),
               ],
             ),
-          ),
-        ),
-        const SliverGap(AppSpacing.md),
-        SliverToBoxAdapter(
-          child: AppButton(
-            label: t.signOut,
-            variant: AppButtonVariant.outlined,
-            onPressed: () => ref.read(authProvider.notifier).signOut(),
           ),
         ),
       ],
@@ -94,11 +84,12 @@ class MoreScreen extends ConsumerWidget {
 }
 
 class _ModuleLink extends StatelessWidget {
-  const _ModuleLink({required this.icon, required this.label, required this.onTap});
+  const _ModuleLink({required this.icon, required this.label, required this.onTap, this.badge});
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final Widget? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -114,6 +105,7 @@ class _ModuleLink extends StatelessWidget {
             Icon(icon, size: AppSizes.icon, color: c.inkMuted),
             const Gap(AppSpacing.md),
             Expanded(child: Text(label, style: context.typo.body)),
+            if (badge case final badge?) ...[badge, const Gap(AppSpacing.sm)],
             Icon(AppIcons.caretRight, size: AppSizes.iconSmall, color: c.inkMuted),
           ],
         ),

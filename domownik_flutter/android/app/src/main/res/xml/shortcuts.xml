@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google Assistant (App Actions): "Dodaj mleko do listy w Domowniku" opens domownik://app/shopping?add=mleko,
+     which puts the items on the shared list (ShoppingRoute ?add=). A custom intent: Assistant matches the query
+     patterns only in the languages it supports for custom intents; test with the App Actions test tool. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <capability
+        android:name="custom.actions.intent.ADD_TO_SHOPPING_LIST"
+        android:queryPatterns="@array/assistant_add_to_list_queries">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="space.serverpod.domownik.MainActivity"
+            android:targetPackage="space.serverpod.domownik">
+            <url-template android:value="domownik://app/shopping{?add}" />
+            <parameter
+                android:name="add"
+                android:key="add"
+                android:mimeType="https://schema.org/Text"
+                android:required="true" />
+        </intent>
+    </capability>
+</shortcuts>

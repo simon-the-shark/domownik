@@ -55,5 +55,10 @@
       "many": "{n} dni przed",
       "other": "{n} dnia przed"
     }
+  },
+  "deletedInGoogle": {
+    "message": "„{title}” usunięto w kalendarzu Google. Usunąć też z sejfu?",
+    "keep": "Zostaw i przywróć w Google",
+    "delete": "Usuń z sejfu"
   }
 }

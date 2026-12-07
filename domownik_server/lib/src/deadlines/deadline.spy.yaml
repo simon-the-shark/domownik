@@ -10,4 +10,11 @@ fields:
   repeat: DeadlineRepeat
   notes: String?
   doneAt: DateTime?
+  ### The all-day event in the "Dom" Google calendar.
+  googleEventId: String?
+  ### Last local edit; newer than googleSyncedAt means the change still has to go to Google.
+  updatedAt: DateTime?
+  googleSyncedAt: DateTime?
+  ### The event was deleted in Google: the deadline waits for confirmation instead of disappearing.
+  deletedInGoogleAt: DateTime?
   createdAt: DateTime

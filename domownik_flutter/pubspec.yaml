@@ -82,6 +82,11 @@ dependencies:
   qr_flutter: ^4.1.0
   # This phone's account number and BLIK phone, for the transfer QR.
   shared_preferences: ^2.5.4
+  google_sign_in: ^7.2.0
+  dio: ^5.11.1
+  quick_actions: ^1.1.1
+  home_widget: ^0.10.0
+  receive_sharing_intent: ^1.9.0
 
 dev_dependencies:
   flutter_test:

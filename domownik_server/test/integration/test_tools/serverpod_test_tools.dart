@@ -15,7 +15,11 @@ import 'dart:async' as _ida;
 import 'dart:io' as _idi;
 import 'dart:typed_data' as _idt;
 
+import 'package:domownik_server/src/generated/cookidoo/cookidoo_change.dart' as _ih3me55p;
+import 'package:domownik_server/src/generated/cookidoo/cookidoo_list.dart' as _itrsy25c;
+import 'package:domownik_server/src/generated/cookidoo/cookidoo_status.dart' as _i5pgesex;
 import 'package:domownik_server/src/generated/expenses/exchange_rate.dart' as _ikmscvls;
+import 'package:domownik_server/src/generated/inbox/mailbox_info.dart' as _iwbksn21;
 import 'package:domownik_server/src/generated/recipes/web_recipe.dart' as _i1lx9zar;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart' as _iacs;
@@ -162,7 +166,11 @@ class TestEndpoints {
 
   late final _JwtRefreshEndpoint jwtRefresh;
 
+  late final _CookidooEndpoint cookidoo;
+
   late final _HouseholdEndpoint household;
+
+  late final _InboxEndpoint inbox;
 
   late final _ExchangeRateEndpoint exchangeRate;
 
@@ -176,7 +184,9 @@ class _InternalTestEndpoints extends TestEndpoints implements _ist.InternalTestE
     emailIdp = _EmailIdpEndpoint(endpoints, serializationManager);
     googleIdp = _GoogleIdpEndpoint(endpoints, serializationManager);
     jwtRefresh = _JwtRefreshEndpoint(endpoints, serializationManager);
+    cookidoo = _CookidooEndpoint(endpoints, serializationManager);
     household = _HouseholdEndpoint(endpoints, serializationManager);
+    inbox = _InboxEndpoint(endpoints, serializationManager);
     exchangeRate = _ExchangeRateEndpoint(endpoints, serializationManager);
     recipeImport = _RecipeImportEndpoint(endpoints, serializationManager);
   }
@@ -773,6 +783,154 @@ class _JwtRefreshEndpoint {
   }
 }
 
+class _CookidooEndpoint {
+  _CookidooEndpoint(this._endpointDispatch, this._serializationManager);
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_i5pgesex.CookidooStatus> status(_ist.TestSessionBuilder sessionBuilder, _is.UuidValue space) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'cookidoo',
+        method: 'status',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'cookidoo',
+          methodName: 'status',
+          parameters: _ist.testObjectToJson({'space': space}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i5pgesex.CookidooStatus>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i5pgesex.CookidooStatus> connect(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue space,
+    String email,
+    String password,
+    String locale,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'cookidoo',
+        method: 'connect',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'cookidoo',
+          methodName: 'connect',
+          parameters: _ist.testObjectToJson({'space': space, 'email': email, 'password': password, 'locale': locale}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i5pgesex.CookidooStatus>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i5pgesex.CookidooStatus> disconnect(_ist.TestSessionBuilder sessionBuilder, _is.UuidValue space) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'cookidoo',
+        method: 'disconnect',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'cookidoo',
+          methodName: 'disconnect',
+          parameters: _ist.testObjectToJson({'space': space}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i5pgesex.CookidooStatus>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i5pgesex.CookidooStatus> setPushAdditional(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue space,
+    bool value,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'cookidoo',
+        method: 'setPushAdditional',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'cookidoo',
+          methodName: 'setPushAdditional',
+          parameters: _ist.testObjectToJson({'space': space, 'value': value}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i5pgesex.CookidooStatus>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_itrsy25c.CookidooList> sync(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue space,
+    List<_ih3me55p.CookidooChange> changes,
+    List<String> add,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'cookidoo',
+        method: 'sync',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'cookidoo',
+          methodName: 'sync',
+          parameters: _ist.testObjectToJson({'space': space, 'changes': changes, 'add': add}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_itrsy25c.CookidooList>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
 class _HouseholdEndpoint {
   _HouseholdEndpoint(this._endpointDispatch, this._serializationManager);
 
@@ -848,6 +1006,68 @@ class _HouseholdEndpoint {
           _localUniqueSession,
           _localCallContext.arguments,
         ) as _ida.Future<_is.UuidValue>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _InboxEndpoint {
+  _InboxEndpoint(this._endpointDispatch, this._serializationManager);
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_iwbksn21.MailboxInfo> mailbox(_ist.TestSessionBuilder sessionBuilder, _is.UuidValue space) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'inbox',
+        method: 'mailbox',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'inbox',
+          methodName: 'mailbox',
+          parameters: _ist.testObjectToJson({'space': space}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_iwbksn21.MailboxInfo>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_iwbksn21.MailboxInfo> setTrustedSenders(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue space,
+    List<String> senders,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'inbox',
+        method: 'setTrustedSenders',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'inbox',
+          methodName: 'setTrustedSenders',
+          parameters: _ist.testObjectToJson({'space': space, 'senders': senders}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_iwbksn21.MailboxInfo>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

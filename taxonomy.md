@@ -34,9 +34,19 @@ One name per domain entity across models, providers, folders, routes and commit 
 | `Store`, `StoreSection` | Sklep, dział | Store profile = ordered sections. |
 | `DiabetesSupply`, `Prescription`, `Purchase` | Sprzęt cukrzycowy, recepta/zlecenie, wykup | `Purchase.coverage` drives the next-purchase date. |
 | `Medicine` | Lek | Other medicines with expiry dates. |
-| `CalendarEvent` | Wydarzenie | Mirrors Google Calendar; "Dom" is the shared calendar. |
+| `CalendarEvent` | Wydarzenie | Mirrors Google Calendar; "Dom" is the shared calendar. A series keeps its `recurrence`; a changed or skipped day is a row with `recurringEventId` + `originalStartsAt`. |
 | `Task`, `TaskList`, `TaskSuggestion` | Zadanie, lista, sugestia | Lists: mine / partner's / shared. A change on someone else's list is a `TaskSuggestion`. |
 | `Deadline` | Termin (sejf) | All-day event in "Dom"; `DeadlineType`. |
 | `Expense`, `ExpenseItem`, `Split`, `RecurringCharge` | Wydatek, pozycja, podział, stała opłata | `payer`: member or joint account. Amounts in grosze (`int`). |
-| `InboxDocument` | Dokument do przejrzenia | From the household e-mail; saved only after approval. |
+| `InboxDocument` | Dokument do przejrzenia | From the household e-mail or shared into the app (`sender` "Udostępnione z telefonu"); saved only after approval. |
 | `Settlement`, `SettlementAdjustment` | Rozliczenie, korekta | One per month; ratio + category exceptions. |
+
+## Ways in from outside the app
+
+| Name (code) | pl | Notes |
+| --- | --- | --- |
+| `QuickCommand` | Polecenie z widgetu / Siri | JSON lines in the shared `domownik.queue`, applied by `quickCommandsProvider`. |
+| home widget snapshot | Widget | `ShoppingWidget`, `TodayWidget`, `BalanceWidget`; data in `domownik.snapshot`. |
+| icon shortcut | Skrót z ikony | `receipt`, `shopping`, `expense` (`ShortcutsConfig`). |
+| `SharedContent` | Udostępnione | A link → new recipe; files / text → `InboxDocument`. |
+| deep link | Link do apki | `domownik://app/<route location>`. |

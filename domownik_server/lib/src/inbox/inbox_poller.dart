@@ -1,0 +1,80 @@
+import "dart:async";
+
+import "package:enough_mail/enough_mail.dart";
+import "package:serverpod/serverpod.dart";
+
+import "inbox_delivery.dart";
+import "mail_config.dart";
+import "mail_reader.dart";
+
+/// Reads the household e-mail: every [interval] it fetches unseen messages from the IMAP inbox, delivers each to
+/// its household and marks it seen. Rejected and unaddressed messages are marked seen too, so they are read once.
+class InboxPoller {
+  InboxPoller(this._pod, this._config, {this.interval = const Duration(minutes: 2)});
+
+  final Serverpod _pod;
+  final MailConfig _config;
+  final Duration interval;
+  Timer? _timer;
+  var _running = false;
+
+  /// Largest number of messages handled in one pass; the rest wait for the next one.
+  static const batchSize = 25;
+
+  void start() {
+    _timer ??= Timer.periodic(interval, (_) => unawaited(pollOnce()));
+    unawaited(pollOnce());
+  }
+
+  void stop() {
+    _timer?.cancel();
+    _timer = null;
+  }
+
+  Future<void> pollOnce() async {
+    if (_running) return;
+    _running = true;
+    final session = await _pod.createSession(enableLogging: false);
+    final client = ImapClient(defaultResponseTimeout: const Duration(seconds: 30));
+    try {
+      await client.connectToServer(_config.host, _config.port, isSecure: _config.secure);
+      await client.login(_config.user, _config.password);
+      await client.selectInbox();
+      final search = await client.uidSearchMessages();
+      final uids = search.matchingSequence?.toList() ?? const <int>[];
+      for (final uid in uids.take(batchSize)) {
+        final fetched = await client.uidFetchMessage(uid, "BODY.PEEK[]");
+        final message = fetched.messages.firstOrNull;
+        if (message != null) {
+          final result = await _deliver(session, message);
+          // A failed delivery stays unseen and is retried on the next pass.
+          if (result == null) continue;
+        }
+        await client.uidMarkSeen(MessageSequence.fromId(uid, isUid: true));
+      }
+      await client.logout();
+    } on Exception catch (error, stackTrace) {
+      session.log(
+        "Household e-mail: IMAP pass failed",
+        level: LogLevel.warning,
+        exception: error,
+        stackTrace: stackTrace,
+      );
+    } finally {
+      await client.disconnect();
+      await session.close();
+      _running = false;
+    }
+  }
+
+  Future<DeliveryResult?> _deliver(Session session, MimeMessage message) async {
+    try {
+      final result = await deliverMail(session, readMail(message), _config);
+      if (result != DeliveryResult.delivered) session.log("Household e-mail: message ${result.name}");
+      return result;
+    } on Exception catch (error, stackTrace) {
+      session.log("Household e-mail: delivery failed", level: LogLevel.error, exception: error, stackTrace: stackTrace);
+      return null;
+    }
+  }
+}

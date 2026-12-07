@@ -17,6 +17,7 @@ import "../../../providers/shopping_list_writer.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/parse_quantity_line.dart";
+import "../../../utils/quick_command.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_screen.dart";
@@ -24,7 +25,9 @@ import "../../../widgets/app_sheet.dart";
 import "../../../widgets/app_text_field.dart";
 import "../../../widgets/empty_state.dart";
 import "../../../widgets/error_view.dart";
+import "../../../widgets/status_badge.dart";
 import "../../../widgets/undo_snackbar.dart";
+import "../api/cookidoo_repository.dart";
 import "../api/shopping_repository.dart";
 import "../models/shopping_group.dart";
 import "../providers/selected_store_provider.dart";
@@ -37,10 +40,16 @@ import "shopping_screen_fixtures.dart";
 
 /// The shared shopping list: quick add, sections in the order of the selected store, checked items at the bottom.
 class ShoppingScreen extends HookConsumerWidget {
-  const ShoppingScreen({required this.onAddReceipt, super.key});
+  const ShoppingScreen({required this.onAddReceipt, this.addOnOpen, this.onAddedOnOpen, super.key});
 
   /// Opens a new expense; gets the name of the selected store.
   final ValueChanged<String?> onAddReceipt;
+
+  /// Items to add once, as said to Google Assistant ("mleko i chleb"), from a `?add=` link.
+  final String? addOnOpen;
+
+  /// Called once [addOnOpen] is on the list, so the link is not applied again.
+  final VoidCallback? onAddedOnOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -50,6 +59,30 @@ class ShoppingScreen extends HookConsumerWidget {
     final household = ref.watch(householdStateProvider).value;
     final repository = ref.read(shoppingRepositoryProvider.notifier);
     final list = ref.watch(shoppingListProvider);
+    final cookidoo = ref.watch(cookidooProvider).value;
+    useEffect(() {
+      final spoken = addOnOpen;
+      if (spoken == null) return null;
+      final items = [for (final line in splitSpokenList(spoken)) ?parseQuantityLine(line)];
+      final writer = ref.read(shoppingListWriterProvider.notifier);
+      unawaited(
+        writer.add(items, source: ShoppingSource.manual).then((added) {
+          if (context.mounted && added.isNotEmpty) {
+            showUndoSnackbar(
+              context,
+              message: t.shortcuts.voice.added(n: added.length),
+              onUndo: () => unawaited(writer.remove(added)),
+            );
+          }
+          onAddedOnOpen?.call();
+        }),
+      );
+      return null;
+    }, [addOnOpen]);
+    useEffect(() {
+      unawaited(ref.read(cookidooProvider.future).then((_) => ref.read(cookidooProvider.notifier).sync()));
+      return null;
+    }, const []);
 
     void showDeleted(List<ShoppingItem> items) {
       if (items.isEmpty || !context.mounted) return;
@@ -80,6 +113,11 @@ class ShoppingScreen extends HookConsumerWidget {
     return AppScreen(
       title: t.shopping.title,
       subtitle: view == null ? null : t.shopping.summary(toBuy: view.toBuyCount, checked: view.checked.length),
+      onRefresh: (cookidoo?.connected ?? false) ? () => ref.read(cookidooProvider.notifier).sync() : null,
+      trailing: [
+        if (cookidoo case CookidooStatus(connected: true, error: _?))
+          StatusBadge(label: t.shopping.cookidoo.offline, tone: StatusTone.warning),
+      ],
       slivers: [
         SliverToBoxAdapter(
           child: _StoreCard(
@@ -121,7 +159,11 @@ class ShoppingScreen extends HookConsumerWidget {
             context,
             value,
             household,
-            onChecked: (group, checked) => unawaited(repository.setChecked(group.items, checked: checked)),
+            onChecked: (group, checked) => unawaited(
+              repository.setChecked(group.items, checked: checked).then((_) {
+                if (group.items.any((item) => item.cookidooId != null)) ref.read(cookidooProvider.notifier).schedule();
+              }),
+            ),
             onEdit: edit,
             onAddReceipt: () => onAddReceipt(ref.read(selectedStoreProvider)?.name),
             onClearChecked: () => unawaited(repository.clearChecked().then(showDeleted)),

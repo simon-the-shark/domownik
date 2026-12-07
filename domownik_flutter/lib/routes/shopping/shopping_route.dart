@@ -6,9 +6,15 @@ import "../app_routes.dart";
 import "../expenses/expense_new_route.dart";
 
 class ShoppingRoute extends GoRouteData with $ShoppingRoute {
-  const ShoppingRoute();
+  const ShoppingRoute({this.add});
+
+  /// Items to put on the list, from Google Assistant ("Dodaj mleko do listy w Domowniku"): ?add=mleko
+  final String? add;
 
   @override
-  Widget build(BuildContext context, GoRouterState state) =>
-      ShoppingScreen(onAddReceipt: (store) => ExpenseNewRoute(store: store).push<void>(context));
+  Widget build(BuildContext context, GoRouterState state) => ShoppingScreen(
+    onAddReceipt: (store) => ExpenseNewRoute(store: store).push<void>(context),
+    addOnOpen: add,
+    onAddedOnOpen: () => const ShoppingRoute().replace(context),
+  );
 }

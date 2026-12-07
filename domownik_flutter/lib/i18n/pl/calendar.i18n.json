@@ -22,7 +22,20 @@
     "placeLabel": "Gdzie",
     "notesLabel": "Notatka",
     "whoLabel": "Czyje",
-    "endBeforeStart": "Koniec musi być po początku"
+    "endBeforeStart": "Koniec musi być po początku",
+    "busy": "Zajęte",
+    "scopeOne": "Tylko ten dzień",
+    "scopeSeries": "Cała seria",
+    "repeatLabel": "Powtarza się",
+    "repeat": {
+      "none": "Nie",
+      "daily": "Codziennie",
+      "weekly": "Co tydzień",
+      "monthly": "Co miesiąc",
+      "yearly": "Co rok"
+    },
+    "conflictOk": "Rozumiem",
+    "skipOccurrence": "Usuń tylko ten dzień"
   },
   "tasks": {
     "title": "Zadania",
@@ -89,5 +102,31 @@
     "purchase": "{name}: wykup",
     "prescriptionEnds": "{name}: koniec zlecenia",
     "detail": "Apteczka · Dom"
+  },
+  "google": {
+    "overwritten": "Google nadpisało Twoją zmianę: {parts}",
+    "parts": {
+      "title": "tytuł",
+      "time": "czas",
+      "place": "miejsce",
+      "notes": "notatka"
+    },
+    "title": "Kalendarz Google",
+    "hint": "Twoje wydarzenia i wspólny kalendarz „Dom” w obie strony. „Dom” powstaje na koncie osoby, która założyła gospodarstwo, i jest udostępniany drugiej osobie, gdy połączy swoje konto. Terminy z sejfu trafiają do „Domu” jako całodniowe. Każde z Was łączy swoje konto na swoim telefonie.",
+    "unavailable": "Logowanie Google nie jest skonfigurowane w tej wersji apki.",
+    "connect": "Połącz z Google",
+    "connected": "Połączono: {email}",
+    "connectedNoEmail": "Połączono z Google",
+    "syncing": "Synchronizuję…",
+    "lastSync": "Ostatnio o {time}",
+    "syncNow": "Synchronizuj teraz",
+    "reconnect": "Zaloguj ponownie",
+    "disconnect": "Odłącz",
+    "errors": {
+      "authorization": "Google prosi o ponowne zalogowanie.",
+      "offline": "Brak połączenia z Google. Zmiany poczekają.",
+      "failed": "Synchronizacja się nie udała. Spróbujemy ponownie.",
+      "connect": "Nie udało się połączyć z Google."
+    }
   }
 }

@@ -14,6 +14,7 @@ import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../models/pending_attachment.dart";
 import "../../../providers/attachments_provider.dart";
+import "../../../providers/inbox_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
@@ -30,12 +31,22 @@ import "../utils/document_text.dart";
 
 /// Add or edit a deadline. Picking a type fills in the name while it is still empty or the previous type's name.
 class DeadlineSheet extends HookConsumerWidget {
-  const DeadlineSheet({required this.deadline, required this.household, required this.onDeleted, this.scan, super.key});
+  const DeadlineSheet({
+    required this.deadline,
+    required this.household,
+    required this.onDeleted,
+    this.scan,
+    this.inbox,
+    super.key,
+  });
 
   final Deadline? deadline;
 
   /// What a document photo told about a new deadline (the camera button).
   final DocumentScan? scan;
+
+  /// The household e-mail message a new deadline is made from; its files move to the deadline on save.
+  final InboxDocument? inbox;
   final HouseholdState? household;
   final ValueChanged<Deadline> onDeleted;
 
@@ -49,11 +60,12 @@ class DeadlineSheet extends HookConsumerWidget {
           DeadlineForm(
             title:
                 deadline?.title ??
+                inbox?.title ??
                 switch (scan?.type) {
                   final scanned? => deadlineTypeName(scanned),
                   null => "",
                 },
-            notes: deadline?.notes ?? "",
+            notes: deadline?.notes ?? inbox?.subject ?? "",
           ),
         ),
       ),
@@ -104,6 +116,9 @@ class DeadlineSheet extends HookConsumerWidget {
         await ref
             .read(attachmentWriterProvider.notifier)
             .addPending(kind: AttachmentOwner.deadline, ownerId: id, pending: pending.value);
+        if (inbox case final message?) {
+          await ref.read(inboxActionsProvider.notifier).markSaved(message, kind: AttachmentOwner.deadline, savedId: id);
+        }
       }
       if (context.mounted) Navigator.of(context).pop();
     }
@@ -198,7 +213,7 @@ class DeadlineSheet extends HookConsumerWidget {
             const Gap(AppSpacing.md),
             RecordAttachments(
               kind: AttachmentOwner.deadline,
-              ownerId: deadline?.id,
+              ownerId: deadline?.id ?? inbox?.id,
               pending: pending.value,
               onAddPending: (file) => pending.value = [...pending.value, file],
               onRemovePending: (file) => pending.value = [...pending.value]..remove(file),

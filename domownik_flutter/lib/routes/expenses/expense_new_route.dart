@@ -7,7 +7,7 @@ import "expenses_route.dart";
 
 /// Full screen above the tabs (the camera button and "dodaj paragon" open it).
 class ExpenseNewRoute extends GoRouteData with $ExpenseNewRoute {
-  const ExpenseNewRoute({this.store, this.scan = false});
+  const ExpenseNewRoute({this.store, this.scan = false, this.inbox});
 
   static final GlobalKey<NavigatorState> $parentNavigatorKey = rootNavigatorKey;
 
@@ -16,11 +16,15 @@ class ExpenseNewRoute extends GoRouteData with $ExpenseNewRoute {
   /// Start with the receipt photo (the camera button): ?scan=true.
   final bool scan;
 
+  /// Fill from a message of the household e-mail: `?inbox=<id>`.
+  final String? inbox;
+
   @override
   Widget build(BuildContext context, GoRouterState state) => ExpenseEditScreen(
     id: null,
     store: store,
     scanOnOpen: scan,
+    inboxId: inbox,
     onDone: () => context.canPop() ? context.pop() : const ExpensesRoute().go(context),
   );
 }

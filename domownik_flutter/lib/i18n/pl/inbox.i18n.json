@@ -1,0 +1,37 @@
+{
+  "title": "Do przejrzenia",
+  "subtitle(param=n)": {
+    "zero": "Nic nie czeka",
+    "one": "{n} wiadomość z e-maila Domownika",
+    "few": "{n} wiadomości z e-maila Domownika",
+    "many": "{n} wiadomości z e-maila Domownika",
+    "other": "{n} wiadomości z e-maila Domownika"
+  },
+  "empty": "Pusto. Faktury i e-paragony przesłane na adres Domownika pojawią się tutaj do zatwierdzenia.",
+  "addressTitle": "E-mail Domownika",
+  "addressHint": "Przekazuj tu faktury, e-paragony i polisy. Przyjmujemy maile od Was i od zaufanych nadawców z ustawień.",
+  "addressMissing": "Adres pojawi się, gdy będziesz online i serwer będzie miał skonfigurowaną skrzynkę.",
+  "copied": "Skopiowano adres",
+  "from": "Od {sender} · {day}",
+  "due": "termin {day}",
+  "kinds": {
+    "invoice": "Faktura",
+    "receipt": "Paragon",
+    "document": "Dokument",
+    "unknown": "Wiadomość"
+  },
+  "saveExpense": "Jako wydatek",
+  "saveDeadline": "Do sejfu",
+  "dismiss": "Odrzuć",
+  "dismissed": "Odrzucono wiadomość",
+  "trusted": {
+    "title": "Zaufani nadawcy",
+    "hint": "Poza Wami. Wpisz adres (faktury@dostawca.pl) albo całą domenę (@pge.pl).",
+    "add": "Dodaj",
+    "placeholder": "adres lub @domena",
+    "remove": "Usuń {sender}",
+    "invalid": "To nie wygląda na adres ani domenę.",
+    "failed": "Nie udało się zapisać. Potrzebny jest internet.",
+    "none": "Na razie tylko Wasze adresy."
+  }
+}

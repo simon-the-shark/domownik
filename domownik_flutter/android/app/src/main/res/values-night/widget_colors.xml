@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark values of the tokens in docs/design/tokens.json. -->
+    <color name="widget_surface">#1C2342</color>
+    <color name="widget_ink">#F2EEE4</color>
+    <color name="widget_ink_muted">#A9ADC2</color>
+    <color name="widget_line">#2E3760</color>
+    <color name="widget_cobalt">#A3B8FF</color>
+    <color name="widget_on_cobalt">#0F1A40</color>
+    <color name="widget_cobalt_soft">#2A3566</color>
+    <color name="widget_on_cobalt_soft">#DCE3FF</color>
+    <color name="widget_danger">#F2B8B5</color>
+</resources>

@@ -74,7 +74,7 @@ Plan z `docs/design/HANDOFF.md` (jeden krok = jeden PR, nie łącz kroków):
 Infrastruktura do dorobienia przy okazji:
 - Logowanie Google (spec) — dziś jest tylko e-mail IdP. Wymaga zgody (auth/sekrety) i `routes/_guards.dart` z `requireSignedIn`.
 - Zaproszenie drugiej osoby do gospodarstwa (wspólna przestrzeń offline sync).
-- Integracje: Google Calendar (2-way), Cookidoo, kursy NBP, skrzynka e-mail gospodarstwa, OCR paragonów/leków/polis, eksport Excel, powiadomienia, widgety, share intent, Siri/Assistant — każda wymaga nowych zależności, więc najpierw pytaj.
+- Integracje zrobione (zależności zatwierdzone 2026-12-06): Google Calendar w obie strony (`providers/google_calendar_provider.dart`), Cookidoo przez nieoficjalne API z ręcznym fallbackiem, skrzynka e-mail gospodarstwa (IMAP na serwerze, „Do przejrzenia”), ustawienia jako osobny ekran, tryb tablicy `/board`, eksport wszystkich danych ze zdjęciami, skróty z ikony, widgety, udostępnianie do apki, Siri i Asystent. Do zrobienia ręcznie w Xcode: cele widgetów i udostępniania (`docs/native-setup.md`). Nowe integracje nadal wymagają pytania o zależności.
 - Uruchom `melos test:server` (nigdy nie był odpalony).
 - Otwarte pytania ze specyfikacji mają rekomendacje (koniec `docs/spec-v1.md`); traktuj je jako obowiązujące, dopóki właściciel nie zmieni.
 

@@ -1,0 +1,32 @@
+### A message that came to the household e-mail, waiting in "Do przejrzenia". The proposed fields are read from the
+### message; nothing is saved as an expense or a deadline until someone approves it.
+class: InboxDocument
+table: inbox_document
+database: sync
+fields:
+  kind: InboxKind
+  status: InboxStatus
+  sender: String
+  subject: String
+  receivedAt: DateTime
+  ### Plain text of the message, shortened.
+  bodyText: String?
+  ### Proposed title (store, supplier or document name).
+  title: String?
+  ### Proposed amount in grosze.
+  amount: int?
+  currency: String?
+  ### Payment deadline or end of the policy / contract.
+  dueOn: DateTime?
+  ### Date of the invoice or receipt.
+  issuedOn: DateTime?
+  category: ExpenseCategory?
+  deadlineType: DeadlineType?
+  ### The expense or deadline it was saved as.
+  savedId: UuidValue?
+  ### Server message id, so a message is delivered once.
+  messageId: String
+  createdAt: DateTime
+indexes:
+  inbox_document_received_idx:
+    fields: receivedAt

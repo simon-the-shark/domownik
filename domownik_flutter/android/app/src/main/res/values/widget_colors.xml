@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home-screen widgets. Light values of the tokens in docs/design/tokens.json (night: values-night). -->
+    <color name="widget_surface">#FFFCF5</color>
+    <color name="widget_ink">#1F2340</color>
+    <color name="widget_ink_muted">#625D52</color>
+    <color name="widget_line">#E2D8C6</color>
+    <color name="widget_cobalt">#2B4A9E</color>
+    <color name="widget_on_cobalt">#FFFCF5</color>
+    <color name="widget_cobalt_soft">#E4EAF8</color>
+    <color name="widget_on_cobalt_soft">#1C2E66</color>
+    <color name="widget_danger">#B3261E</color>
+</resources>

@@ -8,6 +8,7 @@ import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 
+import "../../../config/calendar_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
@@ -17,6 +18,7 @@ import "../../../providers/medicines_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/recurrence.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
@@ -122,7 +124,12 @@ class CalendarScreen extends HookConsumerWidget {
       unawaited(tasksRepository.add(title: text, ownerId: ownerOf(list.value)));
     }
 
-    final allEvents = events.value ?? const IListConst<CalendarEvent>([]);
+    final weekStart = startOfWeek(day.value);
+    final allEvents = expandEvents(
+      events.value ?? const IListConst<CalendarEvent>([]),
+      addDays(weekStart, -CalendarConfig.expandBefore),
+      addDays(weekStart, DateTime.daysPerWeek),
+    );
     final agenda = agendaFor(day.value, allEvents, data.tasks, deadlines: deadlines, medicines: medicines);
     final requests = [
       for (final suggestion in data.openSuggestions)
@@ -167,7 +174,7 @@ class CalendarScreen extends HookConsumerWidget {
                     entry: entry,
                     household: household,
                     onTap: () => switch (entry) {
-                      AgendaEvent(:final event) => openEvent(event),
+                      AgendaEvent(:final event) => event.busyOnly ? null : openEvent(event),
                       AgendaDeadline() => onOpenDeadlines(),
                       AgendaMedicine() => onOpenMedicine(),
                       AgendaTask(:final task) => openTask(task),

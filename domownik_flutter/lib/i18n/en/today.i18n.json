@@ -38,5 +38,8 @@
   "report": {
     "title": "Report for {month}",
     "hint": "Expenses, categories and the settlement"
+  },
+  "board": {
+    "exit": "Leave board mode"
   }
 }

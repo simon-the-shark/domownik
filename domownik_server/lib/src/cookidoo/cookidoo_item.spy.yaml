@@ -1,0 +1,11 @@
+### One line of the Cookidoo shopping list: an ingredient of a recipe or an additional item.
+class: CookidooItem
+fields:
+  id: String
+  name: String
+  ### Quantity and unit as Cookidoo writes them ("200 g").
+  description: String?
+  ### Recipe title for ingredients; null for additional items.
+  recipe: String?
+  isOwned: bool
+  additional: bool

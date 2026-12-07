@@ -7,6 +7,8 @@ fields:
   name: String
   slot: MemberSlot
   joinedAt: DateTime
+  ### The Google account this person connected for the calendar; the founder's phone shares "Dom" with it.
+  googleEmail: String?
 indexes:
   member_user_idx:
     fields: userId

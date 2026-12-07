@@ -74,3 +74,6 @@ String formatTime(DateTime time) {
   if (hour > 23 || minute > 59) return null;
   return (hour: hour, minute: minute);
 }
+
+/// [day] moved by [days] calendar days (local date, safe across DST changes).
+DateTime addDays(DateTime day, int days) => DateTime(day.year, day.month, day.day + days);

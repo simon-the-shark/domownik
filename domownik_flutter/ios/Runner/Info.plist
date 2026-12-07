@@ -2,15 +2,23 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CADisableMinimumFrameDurationOnPhone</key>
-	<true/>
-	<key>NSCameraUsageDescription</key>
-	<string>Domownik odczytuje zdjęcie paragonu albo opakowania leku, żeby wypełnić formularz.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Domownik odczytuje zdjęcie paragonu albo opakowania leku z galerii, żeby wypełnić formularz.</string>
+	<key>AppGroupId</key>
+	<string>group.space.serverpod.domownik</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>space.serverpod.domownik</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>domownik</string>
+				<string>ShareMedia-$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			</array>
+		</dict>
+		<dict>
+			<!-- Google sign-in callback: the reversed iOS client id. -->
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
@@ -19,6 +27,14 @@
 			</array>
 		</dict>
 	</array>
+	<key>FlutterDeepLinkingEnabled</key>
+	<true/>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Domownik odczytuje zdjęcie paragonu albo opakowania leku, żeby wypełnić formularz.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Domownik odczytuje zdjęcie paragonu albo opakowania leku z galerii, żeby wypełnić formularz.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>

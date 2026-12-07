@@ -1,0 +1,40 @@
+{
+  "actions": {
+    "receipt": "Dodaj paragon",
+    "shopping": "Lista zakupów",
+    "expense": "Nowy wydatek"
+  },
+  "widgets": {
+    "shopping": "Lista zakupów",
+    "shoppingEmpty": "Wszystko kupione",
+    "more(param=n)": {
+      "one": "i jeszcze {n} pozycja",
+      "few": "i jeszcze {n} pozycje",
+      "many": "i jeszcze {n} pozycji",
+      "other": "i jeszcze {n} pozycji"
+    },
+    "tasks": "Zadania na dziś",
+    "tasksEmpty": "Na dziś nic",
+    "overdue": "zaległe",
+    "supplies": "Sprzęt cukrzycowy",
+    "suppliesEmpty": "Brak zaplanowanych wykupów",
+    "purchase": "wykup {when}",
+    "balance": "Saldo: {month}",
+    "deadlines": "Najbliższe terminy",
+    "deadlinesEmpty": "Nic w sejfie",
+    "newExpense": "Nowy wydatek"
+  },
+  "share": {
+    "sender": "Udostępnione z telefonu",
+    "saved": "Dodano do „Do przejrzenia”",
+    "failed": "Nie udało się zapisać udostępnionego pliku"
+  },
+  "voice": {
+    "added(param=n)": {
+      "one": "Dodano {n} pozycję do listy",
+      "few": "Dodano {n} pozycje do listy",
+      "many": "Dodano {n} pozycji do listy",
+      "other": "Dodano {n} pozycji do listy"
+    }
+  }
+}

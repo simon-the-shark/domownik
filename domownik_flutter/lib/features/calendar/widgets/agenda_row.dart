@@ -39,7 +39,7 @@ class AgendaRow extends StatelessWidget {
           background,
           foreground,
           event.allDay ? t.allDay : formatTime(event.startsAt),
-          event.title,
+          event.busyOnly ? t.event.busy : event.title,
           [if (!event.allDay && endsAt != null) t.until(time: formatTime(endsAt)), ?event.place, whose].join(" · "),
           member == null ? null : PersonDot(slot: member.personSlot),
         );

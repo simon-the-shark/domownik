@@ -1,0 +1,3 @@
+exception: CookidooException
+fields:
+  reason: CookidooError

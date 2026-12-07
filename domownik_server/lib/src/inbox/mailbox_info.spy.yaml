@@ -1,0 +1,7 @@
+### The household address and its trusted senders, for the settings screen.
+class: MailboxInfo
+fields:
+  ### Null when the server has no IMAP mailbox configured.
+  address: String?
+  ownAddresses: List<String>
+  trustedSenders: List<String>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Empty checkbox of a shopping row (radius-xs, line-strong). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <size android:width="@dimen/widget_check" android:height="@dimen/widget_check" />
+    <stroke android:width="2dp" android:color="@color/widget_ink_muted" />
+    <corners android:radius="6dp" />
+</shape>

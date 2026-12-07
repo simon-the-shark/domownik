@@ -25,3 +25,9 @@ Future<void> deleteLocalFile(String relative) async {
   final file = await _file(relative);
   if (file.existsSync()) file.deleteSync();
 }
+
+Future<Uint8List?> readExternalFile(String path) async {
+  final file = File(path.startsWith("file://") ? Uri.parse(path).toFilePath() : path);
+  if (!file.existsSync()) return null;
+  return file.readAsBytes();
+}

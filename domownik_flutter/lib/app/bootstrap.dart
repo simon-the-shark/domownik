@@ -13,9 +13,12 @@ import "../core/sentry.dart";
 import "../core/serverpod_client.dart";
 import "../i18n/strings.g.dart";
 import "../providers/auth_provider.dart";
+import "../providers/google_calendar_provider.dart";
+import "../providers/settings_provider.dart";
 import "../providers/sync_session_provider.dart";
 import "../routes/router.dart";
 import "app.dart";
+import "incoming.dart";
 
 /// App-wide container; route guards read auth state from it.
 late final ProviderContainer appContainer;
@@ -24,6 +27,7 @@ late final ProviderContainer appContainer;
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
   await LocaleSettings.useDeviceLocale();
+  final settings = await loadStoredSettings();
 
   await initSentry(() async {
     final client = createServerpodClient();
@@ -38,19 +42,25 @@ Future<void> bootstrap() async {
     );
 
     appContainer = ProviderContainer(
-      overrides: [serverpodClientProvider.overrideWithValue(client)],
+      overrides: [
+        serverpodClientProvider.overrideWithValue(client),
+        storedSettingsProvider.overrideWithValue(settings),
+      ],
       observers: [if (!kReleaseMode) TalkerRiverpodObserver(talker: appLogger)],
     );
 
     if (appContainer.read(authProvider) != null) {
       try {
         await appContainer.read(syncSessionProvider.future);
+        // Google Calendar syncs in the background when this phone connected it (never blocks the start).
+        unawaited(appContainer.read(googleCalendarProvider.notifier).sync());
       } on Exception catch (error, stackTrace) {
         reportError(error, stackTrace, message: "Could not open the local database");
       }
     }
 
     final router = createRouter(appContainer);
+    unawaited(Incoming(appContainer, router).start());
 
     runApp(
       UncontrolledProviderScope(
