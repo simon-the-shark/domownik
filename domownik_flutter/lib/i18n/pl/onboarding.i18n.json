@@ -24,7 +24,12 @@
     "errors": {
       "invalidCode": "Nie ma takiego kodu. Sprawdź, czy dobrze go przepisałeś.",
       "codeUsed": "Ten kod został już użyty. Poproś drugą osobę o nowy.",
+<<<<<<< HEAD
       "codeExpired": "Ten kod wygasł. Poproś drugą osobę o nowy."
+=======
+      "codeExpired": "Ten kod wygasł. Poproś drugą osobę o nowy.",
+      "householdFull": "W tym gospodarstwie są już dwie osoby."
+>>>>>>> a0d93b697cf92a95a553e8c94d55a088890ce954
     }
   },
   "invite": {
