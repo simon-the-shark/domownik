@@ -15,12 +15,12 @@ Flutter app + Serverpod 4 backend in one pub workspace. Conventions for humans a
 
 ## Setup
 
-Requires [FVM](https://fvm.app) (the repo pins Flutter 3.50.1 in `.fvmrc`; see AGENTS.md → Toolchain notes for why).
+Requires [FVM](https://fvm.app) (the repo pins Flutter 3.50.2 in `.fvmrc`; see AGENTS.md → Toolchain notes for why).
 
 ```bash
 fvm install && fvm use
 export PATH="$PWD/.fvm/flutter_sdk/bin:$HOME/.pub-cache/bin:$PATH"
-dart pub global activate serverpod_cli 4.1.2
+dart pub global activate serverpod_cli 4.2.0
 dart pub global activate mason_cli
 
 flutter pub get

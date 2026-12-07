@@ -44,7 +44,7 @@ Future<OfflineSyncDatabaseSession> syncSession(Ref ref) async {
       status.report(SyncStatus.pending);
       final current = client.offlineSync.syncContinuously(
         session,
-        onMergeSuccess: (_, _, _) => status.report(SyncStatus.synced),
+        onMergeSuccess: (_) => status.report(SyncStatus.synced),
       );
       subscription = current;
       try {
