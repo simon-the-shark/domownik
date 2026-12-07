@@ -87,7 +87,7 @@ class MedicineRepository extends _$MedicineRepository {
     await Medicine.db.updateRow(
       session,
       medicine.copyWith(
-        nextPurchaseOn: storeDay(purchasedOn.add(Duration(days: coverageDays))),
+        nextPurchaseOn: storeDay(addDays(purchasedOn, coverageDays)),
         quantity: quantity ?? medicine.quantity,
         stock: units == null ? medicine.stock : (medicine.stock ?? 0) + units,
       ),
