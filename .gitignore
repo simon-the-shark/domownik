@@ -41,3 +41,12 @@ key.properties
 
 # Mason hook resolution
 bricks/**/pubspec.lock
+
+# Generated code: never committed, CI and `melos build_runner` / `serverpod generate` / `dart run slang` recreate it.
+# (domownik_server/migrations and domownik_client/lib/migrations are schema history, not generated on demand: keep them.)
+*.g.dart
+*.freezed.dart
+*.gform.dart
+**/lib/gen/
+domownik_server/lib/src/generated/
+domownik_client/lib/src/protocol/

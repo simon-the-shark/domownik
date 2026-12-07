@@ -12,6 +12,25 @@ services:
       - domownik_data:/var/lib/postgresql/data
 
 
+  # Local attachments. Single node, no redundancy. scripts/garage_up.sh creates .env and the bucket.
+  garage:
+    image: dxflrs/garage:v2.6.0
+    restart: unless-stopped
+    command: ["/garage", "server", "--single-node", "--default-bucket"]
+    environment:
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET}
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN}
+      GARAGE_METRICS_TOKEN: ${GARAGE_METRICS_TOKEN}
+      GARAGE_DEFAULT_ACCESS_KEY: ${GARAGE_DEFAULT_ACCESS_KEY}
+      GARAGE_DEFAULT_SECRET_KEY: ${GARAGE_DEFAULT_SECRET_KEY}
+      GARAGE_DEFAULT_BUCKET: domownik-private
+    ports:
+      - "127.0.0.1:3900:3900"
+    volumes:
+      - ./garage/garage.toml:/etc/garage.toml:ro
+      - garage_meta:/var/lib/garage/meta
+      - garage_data:/var/lib/garage/data
+
   # Test services
   postgres_test:
     image: ghcr.io/serverpod/postgres:16
@@ -28,3 +47,5 @@ services:
 volumes:
   domownik_data:
   domownik_test_data:
+  garage_meta:
+  garage_data:

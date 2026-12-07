@@ -13,9 +13,13 @@ abstract class Env {
   @EnviedField(defaultValue: "development")
   static const String sentryEnvironment = _Env.sentryEnvironment;
 
-  /// Web or iOS OAuth client id. Empty hides the Google button.
+  /// Web application OAuth client id, used on web and Android. Empty hides the Google button.
   @EnviedField(defaultValue: "")
   static const String googleClientId = _Env.googleClientId;
+
+  /// iOS OAuth client id. Falls back to [googleClientId] when empty.
+  @EnviedField(defaultValue: "")
+  static const String googleIosClientId = _Env.googleIosClientId;
 
   /// Web application client id, required on Android so the server can check the token.
   @EnviedField(defaultValue: "")

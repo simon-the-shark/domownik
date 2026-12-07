@@ -83,7 +83,12 @@ Future<void> _google(Client client) async {
       return;
     }
     const serverId = Env.googleServerClientId;
-    await client.auth.initializeGoogleSignIn(clientId: clientId, serverClientId: serverId.isEmpty ? null : serverId);
+    const iosId = Env.googleIosClientId;
+    final platformClientId = defaultTargetPlatform == TargetPlatform.iOS && iosId.isNotEmpty ? iosId : clientId;
+    await client.auth.initializeGoogleSignIn(
+      clientId: platformClientId,
+      serverClientId: serverId.isEmpty ? null : serverId,
+    );
   } on Object catch (error, stackTrace) {
     appLogger.warning("Google sign-in is not configured", error, stackTrace);
   }
