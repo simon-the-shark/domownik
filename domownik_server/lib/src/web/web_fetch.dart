@@ -6,6 +6,10 @@ import "../generated/protocol.dart";
 
 /// Fetches public web pages for the app: only http(s), only public addresses (no loopback, private or link-local
 /// networks, so a pasted link cannot reach the server's own network), a size cap and a timeout.
+///
+/// The address is checked in the connection itself: the socket opens to the very address that was checked, so a
+/// name that resolves to a public address for the check and to a private one a moment later (DNS rebinding) gets
+/// nowhere.
 abstract final class WebFetch {
   static const _timeout = Duration(seconds: 15);
   static const _maxBytes = 3 * 1024 * 1024;
@@ -16,11 +20,13 @@ abstract final class WebFetch {
   static Future<String> text(Uri url, {String accept = "text/html,application/xhtml+xml"}) async {
     final client = HttpClient()
       ..connectionTimeout = _timeout
-      ..userAgent = _userAgent;
+      ..userAgent = _userAgent
+      ..findProxy = ((_) => "DIRECT")
+      ..connectionFactory = _connectPublic;
     try {
       var current = url;
       for (var hop = 0; hop <= _maxRedirects; hop++) {
-        await _checkPublic(current);
+        _checkScheme(current);
         final request = await client.getUrl(current).timeout(_timeout);
         request
           ..followRedirects = false
@@ -52,10 +58,15 @@ abstract final class WebFetch {
     }
   }
 
-  static Future<void> _checkPublic(Uri url) async {
+  static void _checkScheme(Uri url) {
     if (!(url.isScheme("http") || url.isScheme("https")) || url.host.isEmpty) {
       throw WebFetchException(reason: WebFetchError.invalidUrl);
     }
+  }
+
+  /// Resolves the host of [url], refuses it unless every address is public and connects to the first of them. TLS
+  /// still checks the certificate against the host name ([InternetAddress.host] of a looked-up address).
+  static Future<ConnectionTask<Socket>> _connectPublic(Uri url, String? _, int? _) async {
     final List<InternetAddress> addresses;
     try {
       addresses = await InternetAddress.lookup(url.host).timeout(_timeout);
@@ -65,6 +76,10 @@ abstract final class WebFetch {
     if (addresses.isEmpty || addresses.any((address) => !isPublicAddress(address))) {
       throw WebFetchException(reason: WebFetchError.invalidUrl);
     }
+    final address = addresses.first;
+    return url.isScheme("https")
+        ? SecureSocket.startConnect(address, url.port)
+        : Socket.startConnect(address, url.port);
   }
 }
 
