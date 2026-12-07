@@ -18,7 +18,7 @@ void main() {
     await pumpApp(
       tester,
       ReportScreen(month: "2026-11", onBack: () {}, onMonth: (_) {}, onOpenSettlement: () => opened++),
-      overrides: [...widgetTestOverrides(), monthReportProvider("2026-11").overrideWith((ref) => report)],
+      overrides: [...widgetTestOverrides(), monthReportProvider("2026-11").overrideWith((ref) => Stream.value(report))],
     );
     await tester.pump();
 
