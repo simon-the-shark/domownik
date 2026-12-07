@@ -54,6 +54,7 @@ class SettlementWriter extends _$SettlementWriter {
         _close(session, transaction, month: month, balanceA: balanceA, ratioA: ratioA, correctionA: correctionA),
   );
 
+  /// Closes [month] unless it is closed already (the other phone may have closed it too).
   Future<Settlement> _close(
     OfflineSyncDatabaseSession session,
     Transaction transaction, {
@@ -61,17 +62,25 @@ class SettlementWriter extends _$SettlementWriter {
     required int balanceA,
     required int ratioA,
     required int correctionA,
-  }) => Settlement.db.insertRow(
-    session,
-    Settlement(
-      month: month,
-      balanceA: balanceA,
-      ratioA: ratioA,
-      correctionA: correctionA == 0 ? null : correctionA,
-      closedAt: clock.now().toUtc(),
-    ),
-    transaction: transaction,
-  );
+  }) async {
+    final closed = await Settlement.db.findFirstRow(
+      session,
+      where: (t) => t.month.equals(month),
+      transaction: transaction,
+    );
+    return closed ??
+        await Settlement.db.insertRow(
+          session,
+          Settlement(
+            month: month,
+            balanceA: balanceA,
+            ratioA: ratioA,
+            correctionA: correctionA == 0 ? null : correctionA,
+            closedAt: clock.now().toUtc(),
+          ),
+          transaction: transaction,
+        );
+  }
 
   /// Withdraws the signed-in person's approval.
   Future<void> withdraw(String month) => writeInHousehold(ref, (session, transaction) async {
@@ -84,7 +93,8 @@ class SettlementWriter extends _$SettlementWriter {
     );
   });
 
-  /// Opens a closed month again; its approvals go too. Returns them for [restore].
+  /// Opens a closed month again; its approvals go too. Returns them for [restore]. Both phones may have closed the
+  /// month while offline, so every settlement row of the month is removed.
   Future<List<SettlementApproval>> reopen(Settlement settlement) => writeInHousehold(ref, (session, transaction) async {
     final approvals = await SettlementApproval.db.find(
       session,
@@ -92,7 +102,7 @@ class SettlementWriter extends _$SettlementWriter {
       transaction: transaction,
     );
     if (approvals.isNotEmpty) await SettlementApproval.db.delete(session, approvals, transaction: transaction);
-    await Settlement.db.deleteRow(session, settlement, transaction: transaction);
+    await Settlement.db.deleteWhere(session, where: (t) => t.month.equals(settlement.month), transaction: transaction);
     return approvals;
   });
 
