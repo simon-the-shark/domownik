@@ -23,6 +23,8 @@ class CookidooEndpoint extends Endpoint {
   /// Signs the household in to Cookidoo. The password is passed to Vorwerk once and never stored.
   Future<CookidooStatus> connect(Session session, UuidValue space, String email, String password, String locale) async {
     await _checkMember(session, space);
+    // The locale picks the Cookidoo host and URL paths, so only a plain language-country code is accepted.
+    if (!RegExp(r"^[a-z]{2}-[A-Z]{2}$").hasMatch(locale)) throw CookidooException(reason: CookidooError.unreachable);
     final api = CookidooApi(locale: locale);
     final CookidooTokens tokens;
     try {

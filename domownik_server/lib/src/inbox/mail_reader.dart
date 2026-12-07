@@ -106,7 +106,13 @@ String htmlToText(String html) {
   for (final MapEntry(:key, :value) in entities.entries) {
     text = text.replaceAll(key, value);
   }
-  text = text.replaceAllMapped(RegExp(r"&#(\d+);"), (m) => String.fromCharCode(int.parse(m.group(1)!)));
+  text = text.replaceAllMapped(RegExp(r"&#(x[0-9a-f]{1,6}|\d{1,7});", caseSensitive: false), (m) {
+    final raw = m.group(1)!;
+    final code = raw.startsWith(RegExp("x", caseSensitive: false))
+        ? int.parse(raw.substring(1), radix: 16)
+        : int.parse(raw);
+    return code > 0 && code <= 0x10ffff ? String.fromCharCode(code) : " ";
+  });
   return text
       .split("\n")
       .map((line) => line.replaceAll(RegExp(r"[ \t ]+"), " ").trim())

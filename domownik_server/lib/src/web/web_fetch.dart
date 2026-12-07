@@ -68,17 +68,21 @@ abstract final class WebFetch {
   }
 }
 
-/// False for loopback, private, link-local, carrier-grade NAT and unique-local addresses.
+/// False for loopback, private, link-local, carrier-grade NAT, benchmarking, reserved and unique-local addresses.
 bool isPublicAddress(InternetAddress address) {
   if (address.isLoopback || address.isLinkLocal || address.isMulticast) return false;
   final bytes = address.rawAddress;
   if (address.type == InternetAddressType.IPv4) {
     final [a, b, ...] = bytes;
+    final c = bytes[2];
     return !(a == 0 ||
         a == 10 ||
+        a >= 224 ||
         (a == 100 && b >= 64 && b <= 127) ||
         (a == 172 && b >= 16 && b <= 31) ||
         (a == 192 && b == 168) ||
+        (a == 192 && b == 0 && c == 0) ||
+        (a == 198 && (b == 18 || b == 19)) ||
         (a == 169 && b == 254));
   }
   if (bytes.every((byte) => byte == 0)) return false;

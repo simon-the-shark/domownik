@@ -6,7 +6,18 @@ import "package:test/test.dart";
 
 void main() {
   group("isPublicAddress", () {
-    for (final address in ["127.0.0.1", "10.1.2.3", "172.20.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1"]) {
+    for (final address in [
+      "127.0.0.1",
+      "10.1.2.3",
+      "172.20.0.1",
+      "192.168.1.1",
+      "169.254.169.254",
+      "100.64.0.1",
+      "224.0.0.1",
+      "255.255.255.255",
+      "198.18.0.1",
+      "192.0.0.8",
+    ]) {
       test("refuses $address", () => expect(isPublicAddress(InternetAddress(address)), isFalse));
     }
     for (final address in ["::1", "fd00::1", "::ffff:10.0.0.1", "::"]) {
