@@ -16,6 +16,9 @@ class HouseholdEndpoint extends Endpoint {
   static const _codeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   static const _inviteValidity = Duration(days: 7);
 
+  /// A household is two people (persons A and B).
+  static const _maxMembers = 2;
+
   /// Creates the shared space of a new household for the signed-in user and returns its id.
   Future<UuidValue> createSpace(Session session) {
     final user = session.authenticated!.authUserId;
@@ -42,7 +45,8 @@ class HouseholdEndpoint extends Endpoint {
     return code;
   }
 
-  /// Joins the household of [code] with read-write access and returns its space id.
+  /// Joins the household of [code] with read-write access and returns its space id. Joining again with the same code
+  /// (a retry after a lost answer) returns the same space; a household of two takes nobody else.
   Future<UuidValue> joinWithCode(Session session, String code) {
     final user = session.authenticated!.authUserId;
     return session.db.transaction((transaction) async {
@@ -56,6 +60,10 @@ class HouseholdEndpoint extends Endpoint {
       if (invite.expiresAt.isBefore(DateTime.now().toUtc())) {
         throw HouseholdException(reason: HouseholdError.codeExpired);
       }
+
+      final members = await session.offlineSync.spaces.members(invite.spaceUuid, transaction: transaction);
+      if (members.containsKey(user)) return invite.spaceUuid;
+      if (members.length >= _maxMembers) throw HouseholdException(reason: HouseholdError.householdFull);
 
       await session.offlineSync.spaces.grant(
         space: invite.spaceUuid,
