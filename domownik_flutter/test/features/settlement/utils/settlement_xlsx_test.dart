@@ -30,8 +30,9 @@ void main() {
     final summary = utf8.decode(book.findFile("xl/worksheets/sheet1.xml")!.content);
     final splits = utf8.decode(book.findFile("xl/worksheets/sheet3.xml")!.content);
     expect(summary, contains("SUM('Podziały'!B2:B2)"));
+    expect(summary, contains("'Korekty'!B1"));
     expect(summary, contains("B7/100"));
-    expect(splits, contains("INT(Wydatki!D2*Wydatki!G2/10000)"));
+    expect(splits, contains("INT('Wydatki'!D2*'Wydatki'!G2/10000)"));
     expect(utf8.decode(book.findFile("xl/workbook.xml")!.content), contains('fullCalcOnLoad="1"'));
   });
 }

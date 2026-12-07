@@ -83,4 +83,51 @@ void main() {
       300,
     );
   });
+
+  group("rangeCorrection", () {
+    final september = paidByA(DateTime.utc(2026, 9, 3), 100);
+    final october = paidByA(DateTime.utc(2026, 10, 3), 1000);
+    final lateOctober = paidByA(DateTime.utc(2026, 10, 20), 500);
+    final november = paidByA(DateTime.utc(2026, 11, 3), 200);
+
+    test("a late change inside the range is counted once, by the expense rows", () {
+      // October closed at 1000, then a 500 receipt arrived; November is open and would carry it.
+      expect(
+        rangeCorrection(
+          first: "2026-10",
+          last: "2026-11",
+          settlements: [closed("2026-10", 1000)],
+          expenses: [october, lateOctober, november],
+          slotOf: slotOf,
+        ),
+        0,
+      );
+    });
+
+    test("a late change from before the range stays", () {
+      // September closed at 0 and then got 100; October closed carrying it, November is open.
+      final settlements = [closed("2026-09", 0), closed("2026-10", 1100, correctionA: 100)];
+      expect(
+        rangeCorrection(
+          first: "2026-10",
+          last: "2026-11",
+          settlements: settlements,
+          expenses: [september, october, november],
+          slotOf: slotOf,
+        ),
+        100,
+      );
+      // Before October closed, the open October carries it.
+      expect(
+        rangeCorrection(
+          first: "2026-10",
+          last: "2026-11",
+          settlements: [closed("2026-09", 0)],
+          expenses: [september, october, november],
+          slotOf: slotOf,
+        ),
+        100,
+      );
+    });
+  });
 }
