@@ -16,6 +16,7 @@ import "../../../config/spacing_config.dart";
 import "../../../core/text_scanner.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../hooks/use_photo_on_open.dart";
+import "../../../hooks/use_single_run.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../models/pending_attachment.dart";
@@ -341,6 +342,8 @@ class _ExpenseEditForm extends HookConsumerWidget {
       onDone();
     }
 
+    final saveOnce = useSingleRun(save);
+
     Future<void> saveScheme() async {
       final custom = split.value == SplitKind.custom ? customRatioA.value : null;
       final summary = schemeSummary(
@@ -614,7 +617,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
                   minLines: 1,
                 ),
                 const Gap(AppSpacing.lg),
-                AppButton(label: t.expenses.edit.save, expand: true, onPressed: () => unawaited(save())),
+                AppButton(label: t.expenses.edit.save, expand: true, onPressed: () => unawaited(saveOnce())),
                 if (expense != null) ...[
                   const Gap(AppSpacing.sm),
                   AppButton(
