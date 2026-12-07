@@ -1,7 +1,10 @@
 import "package:domownik_client/domownik_client.dart";
+import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
+import "package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart" show OfflineSyncDatabaseSession;
 
 import "../../../config/report_config.dart";
+import "../../../models/household_state.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/medicines_provider.dart";
 import "../../../providers/month_expenses_provider.dart";
@@ -14,9 +17,10 @@ import "../utils/report_math.dart";
 
 part "month_report_provider.g.dart";
 
-/// The report of [month] ("2026-11"); updates with its expenses, the medicine cabinet and the household.
+/// The report of [month] ("2026-11"); updates with its expenses, the medicine cabinet, the household, and the
+/// month's settlement, deadlines and cooking (closing the month on the settlement screen shows here at once).
 @riverpod
-Future<MonthReport> monthReport(Ref ref, String month) async {
+Stream<MonthReport> monthReport(Ref ref, String month) async* {
   final household = await ref.watch(householdStateProvider.future);
   final expenses = await ref.watch(monthExpensesProvider(month).future);
   final previous = await ref.watch(monthExpensesProvider(shiftMonth(month, -1)).future);
@@ -25,7 +29,34 @@ Future<MonthReport> monthReport(Ref ref, String month) async {
 
   final start = storeDay(monthStart(month));
   final end = storeDay(monthStart(shiftMonth(month, 1)));
-  final settlement = await Settlement.db.findFirstRow(session, where: (t) => t.month.equals(month));
+  yield* Settlement.db
+      .watch(session, where: (t) => t.month.equals(month), alsoTriggerOnTables: [Deadline.t, CookLog.t, Recipe.t])
+      .asyncMap(
+        (settlements) => _report(
+          session,
+          month: month,
+          start: start,
+          end: end,
+          settlement: settlements.firstOrNull,
+          household: household,
+          expenses: expenses,
+          previous: previous,
+          medicines: medicines,
+        ),
+      );
+}
+
+Future<MonthReport> _report(
+  OfflineSyncDatabaseSession session, {
+  required String month,
+  required DateTime start,
+  required DateTime end,
+  required Settlement? settlement,
+  required HouseholdState household,
+  required IList<Expense> expenses,
+  required IList<Expense> previous,
+  required IList<Medicine> medicines,
+}) async {
   final done = await Deadline.db.count(session, where: (t) => (t.doneAt >= start) & (t.doneAt < end));
   final cooked = await CookLog.db.find(session, where: (t) => (t.cookedOn >= start) & (t.cookedOn < end));
   final counts = <UuidValue, int>{};
