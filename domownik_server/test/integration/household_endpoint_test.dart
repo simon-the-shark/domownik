@@ -48,15 +48,13 @@ void main() {
       expect(await endpoints.household.joinWithCode(as(partner), code), space);
     });
 
-    test("a third person cannot join a household of two", () async {
+    test("more people can join with fresh codes", () async {
       final space = await endpoints.household.createSpace(as(founder));
       await endpoints.household.joinWithCode(as(partner), await endpoints.household.createInvite(as(founder), space));
-      final code = await endpoints.household.createInvite(as(partner), space);
+      await endpoints.household.joinWithCode(as(stranger), await endpoints.household.createInvite(as(partner), space));
 
-      expect(
-        () => endpoints.household.joinWithCode(as(stranger), code),
-        throwsA(isA<HouseholdException>().having((e) => e.reason, "reason", HouseholdError.householdFull)),
-      );
+      final members = await sessionBuilder.build().offlineSync.spaces.members(space);
+      expect(members.keys, containsAll([founder, partner, stranger]));
     });
 
     test("only members can invite", () async {
