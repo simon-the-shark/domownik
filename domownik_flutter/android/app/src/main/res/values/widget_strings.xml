@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Shown only in the launcher's widget picker; everything inside the widgets is worded by the app (slang). -->
+    <string name="widget_shopping_label">Lista zakupów</string>
+    <string name="widget_today_label">Dziś</string>
+    <string name="widget_balance_label">Saldo</string>
     <string name="widget_shopping_description">Lista zakupów z odhaczaniem</string>
     <string name="widget_today_description">Zadania na dziś, sprzęt cukrzycowy i najbliższe terminy</string>
     <string name="widget_balance_description">Saldo miesiąca i szybki wydatek</string>

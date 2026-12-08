@@ -59,19 +59,19 @@
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
         <!-- Home-screen widgets (HomeWidgets.kt); the app fills them through home_widget. -->
-        <receiver android:name=".ShoppingWidget" android:exported="false">
+        <receiver android:name=".ShoppingWidget" android:exported="false" android:label="@string/widget_shopping_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_shopping_info" />
         </receiver>
-        <receiver android:name=".TodayWidget" android:exported="false">
+        <receiver android:name=".TodayWidget" android:exported="false" android:label="@string/widget_today_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_today_info" />
         </receiver>
-        <receiver android:name=".BalanceWidget" android:exported="false">
+        <receiver android:name=".BalanceWidget" android:exported="false" android:label="@string/widget_balance_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
