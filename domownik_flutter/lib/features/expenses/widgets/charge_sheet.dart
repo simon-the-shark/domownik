@@ -61,7 +61,7 @@ class ChargeSheet extends HookConsumerWidget {
     final variable = useState(charge?.variable ?? false);
     final active = useState(charge?.active ?? true);
     final exceptions = ref.watch(categoryRatiosProvider).value ?? const IMapConst<ExpenseCategory, int>({});
-    final writer = ref.read(expensesWriterProvider.notifier);
+    final writer = ref.watch(expensesWriterProvider.notifier);
     final messages = context.t.common.validation;
 
     void save() {

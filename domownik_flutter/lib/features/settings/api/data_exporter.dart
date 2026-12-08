@@ -15,7 +15,7 @@ part "data_exporter.g.dart";
 
 /// Everything of the household as one zip: every synced table as JSON and every attached photo and PDF (downloaded
 /// first when only the other phone has it). The other person's personal expenses stay out, as on screen.
-@riverpod
+@Riverpod(keepAlive: true)
 class DataExporter extends _$DataExporter {
   @override
   void build() {}

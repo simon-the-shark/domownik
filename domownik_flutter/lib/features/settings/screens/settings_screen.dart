@@ -42,7 +42,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.settings;
     final settings = ref.watch(settingsProvider);
-    final notifier = ref.read(settingsProvider.notifier);
+    final notifier = ref.watch(settingsProvider.notifier);
     final household = ref.watch(householdStateProvider).value;
     return AppScreen(
       title: t.title,

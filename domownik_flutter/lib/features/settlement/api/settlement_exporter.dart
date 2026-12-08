@@ -14,7 +14,7 @@ import "../utils/settlement_xlsx.dart";
 part "settlement_exporter.g.dart";
 
 /// Builds the spreadsheet of a range of months, open or closed.
-@riverpod
+@Riverpod(keepAlive: true)
 class SettlementExporter extends _$SettlementExporter {
   @override
   void build() {}

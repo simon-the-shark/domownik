@@ -50,7 +50,7 @@ class DeadlinesScreen extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
     final household = ref.watch(householdStateProvider).value;
-    final repository = ref.read(deadlinesRepositoryProvider.notifier);
+    final repository = ref.watch(deadlinesRepositoryProvider.notifier);
     final deadlines = ref.watch(activeDeadlinesProvider);
 
     void open(Deadline? deadline, {DocumentScan? scan, InboxDocument? inbox}) => unawaited(

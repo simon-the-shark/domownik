@@ -39,7 +39,7 @@ class InboxScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.inbox;
     final inbox = ref.watch(pendingInboxProvider);
-    final actions = ref.read(inboxActionsProvider.notifier);
+    final actions = ref.watch(inboxActionsProvider.notifier);
 
     void dismiss(InboxDocument document) {
       unawaited(actions.setStatus(document, InboxStatus.dismissed));

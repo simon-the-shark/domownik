@@ -226,7 +226,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
     final amountText = useStream(form.amountControl.valueChanges, initialData: form.amountControl.value).data ?? "";
     final storeText = useStream(form.storeControl.valueChanges, initialData: form.storeControl.value).data ?? "";
     final monthExpenses = ref.watch(monthExpensesProvider(monthKey(day.value))).value ?? const IListConst<Expense>([]);
-    final writer = ref.read(expensesWriterProvider.notifier);
+    final writer = ref.watch(expensesWriterProvider.notifier);
 
     void applyHint(String value) {
       if (categoryTouched.value) return;
@@ -373,7 +373,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
       showUndoSnackbar(context, message: t.expenses.ratios.schemeSaved(name: name));
     }
 
-    final scanner = ref.read(textScannerProvider);
+    final scanner = ref.watch(textScannerProvider);
     void applyReceipt(String text) {
       final found = parseReceipt(text);
       if (found.total case final total?) form.amountControl.value = formatMoneyInput(total);

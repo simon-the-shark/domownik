@@ -46,7 +46,7 @@ class OnboardingScreen extends HookConsumerWidget {
     final joinForm = JoinFormForm(useFormGroup(() => JoinFormForm.formElements(const JoinForm())), null, null);
     final inviteCode = useState<String?>(null);
     final ratioA = useState(HouseholdConfig.defaultRatioA);
-    final repository = ref.read(onboardingRepositoryProvider.notifier);
+    final repository = ref.watch(onboardingRepositoryProvider.notifier);
 
     Future<void> loadInvite() async {
       final ok = await action.run(() async => inviteCode.value = await repository.createInvite());

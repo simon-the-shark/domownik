@@ -63,7 +63,7 @@ class MedicineScreen extends HookConsumerWidget {
     final medicines = ref.watch(medicinesProvider);
     final purchases = ref.watch(medicinePurchasesProvider).value ?? const IListConst<MedicinePurchase>([]);
     final usages = ref.watch(medicineUsagesProvider).value ?? const IListConst<MedicineUsage>([]);
-    final repository = ref.read(medicineRepositoryProvider.notifier);
+    final repository = ref.watch(medicineRepositoryProvider.notifier);
     final all = medicines.value ?? const IListConst<Medicine>([]);
     final supplies = all.where((item) => item.kind == MedicineKind.diabetes).toList();
 

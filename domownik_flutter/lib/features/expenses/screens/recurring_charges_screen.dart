@@ -34,7 +34,7 @@ class RecurringChargesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.expenses.charges;
     final household = ref.watch(householdStateProvider).value;
-    final writer = ref.read(expensesWriterProvider.notifier);
+    final writer = ref.watch(expensesWriterProvider.notifier);
 
     void open(RecurringCharge? charge) => unawaited(
       showAppSheet<void>(

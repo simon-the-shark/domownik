@@ -78,7 +78,7 @@ class DeadlineSheet extends HookConsumerWidget {
     final whose = useState<UuidValue?>(deadline?.memberId);
     final repeat = useState(deadline?.repeat ?? DeadlineRepeat.yearly);
     final pending = useState<List<PendingAttachment>>([]);
-    final repository = ref.read(deadlinesRepositoryProvider.notifier);
+    final repository = ref.watch(deadlinesRepositoryProvider.notifier);
 
     void pickType(DeadlineType value) {
       final title = form.titleControl.value?.trim() ?? "";

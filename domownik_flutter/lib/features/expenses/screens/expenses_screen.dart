@@ -69,7 +69,7 @@ class ExpensesScreen extends HookConsumerWidget {
     final expenses = ref.watch(monthExpensesProvider(month.value));
     final charges = ref.watch(recurringChargesProvider).value ?? const IListConst<RecurringCharge>([]);
     final exceptions = ref.watch(categoryRatiosProvider).value ?? const IMapConst<ExpenseCategory, int>({});
-    final writer = ref.read(expensesWriterProvider.notifier);
+    final writer = ref.watch(expensesWriterProvider.notifier);
     final isCurrent = month.value == monthKey(today());
     final due = isCurrent ? dueCharges(charges, today()) : const <RecurringCharge>[];
 

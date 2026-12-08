@@ -30,7 +30,7 @@ class CameraScreen extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.camera;
-    final scanner = ref.read(textScannerProvider);
+    final scanner = ref.watch(textScannerProvider);
     final asking = useState(!scanner.isSupported);
 
     Future<void> take() async {
