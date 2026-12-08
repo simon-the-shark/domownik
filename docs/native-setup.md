@@ -24,13 +24,18 @@ Wszystko jest w repo (manifest, zasoby, `HomeWidgets.kt`). Do sprawdzenia na urz
 - Asystent: App Actions test tool w Android Studio (plugin „Google Assistant”). Custom intents rozpoznają frazy tylko w językach obsługiwanych przez Asystenta; po polsku może być potrzebne wywołanie przez „Otwórz Domownik” albo skrót na ekranie;
 - skróty z ikony: przytrzymać ikonę apki.
 
-## iOS (Xcode, jednorazowo)
+## iOS
 
-`DomownikIntents.swift`, `Runner.entitlements`, schematy URL i `AppGroupId` w `Info.plist` są już w projekcie Runner. Dwa cele rozszerzeń trzeba dodać w Xcode, bo wymagają podpisu i zmian w projekcie, których nie da się bezpiecznie wygenerować poza Xcode:
+`DomownikIntents.swift`, `Runner.entitlements`, schematy URL i `AppGroupId` w `Info.plist` są w projekcie Runner. Cele rozszerzeń `DomownikWidgets` i `ShareExtension` są już w `Runner.xcodeproj` (dodał je `scripts/add_ios_extensions.rb`; skrypt nic nie robi, gdy cele istnieją). Ich pliki leżą w `ios/DomownikWidgets/` i `ios/ShareExtension/`:
 
-1. **App Group.** W Signing & Capabilities celu Runner włączyć App Groups z `group.space.serverpod.domownik` (plik uprawnień już jest).
-2. **Widgety.** File → New → Target → Widget Extension, nazwa `DomownikWidgets`, bez Live Activity i bez intencji konfiguracji. Usunąć wygenerowane pliki Swift i dodać `ios/DomownikWidgets/DomownikWidgets.swift`. Uprawnienia: `ios/DomownikWidgets/DomownikWidgets.entitlements` (App Group). W Assets celu dodać kolory `Surface`, `Ink`, `InkMuted`, `Cobalt`, `OnCobalt`, `CobaltSoft`, `OnCobaltSoft` z wariantem ciemnym, wartości z `docs/design/tokens.json`. Minimalny iOS taki jak Runnera (odhaczanie na widgecie działa od iOS 17).
-3. **Udostępnianie.** File → New → Target → Share Extension, nazwa `ShareExtension`. Zastąpić pliki tymi z `ios/ShareExtension/` (`ShareViewController.swift`, `Info.plist`, uprawnienia). W General → Frameworks and Libraries dodać bibliotekę `receive-sharing-intent` z pakietu Swift `receive_sharing_intent`. W Build Phases celu Runner przenieść „Embed Foundation Extensions” nad „Thin Binary”.
-4. **Ikony skrótów.** `quick_actions` szuka obrazów `shortcut_receipt`, `shortcut_shopping`, `shortcut_expense` w Assets Runnera; bez nich skróty działają, tylko bez ikon.
+- widgety: `DomownikWidgets.swift`, `Info.plist`, uprawnienia z App Group, `Assets.xcassets` z kolorami `Surface`, `Ink`, `InkMuted`, `Cobalt`, `OnCobalt`, `CobaltSoft`, `OnCobaltSoft` (jasny i ciemny wariant z `docs/design/tokens.json`);
+- udostępnianie: `ShareViewController.swift`, `Info.plist`, uprawnienia; biblioteka `receive-sharing-intent` z pakietu Swift wtyczki, dołączana przez wygenerowany pakiet Fluttera;
+- Runner osadza oba rozszerzenia w fazie „Embed Foundation Extensions” przed „Thin Binary”;
+- ikony skrótów `shortcut_receipt`, `shortcut_shopping`, `shortcut_expense` są w Assets Runnera (PDF jako szablon, z tych samych ścieżek co drawable Androida).
+
+Zostaje ręcznie, raz, na koncie Apple Developer (team z Runnera):
+
+1. W Xcode → Signing & Capabilities każdego z trzech celów (Runner, DomownikWidgets, ShareExtension) sprawdzić, że wybrany jest team i że App Groups pokazuje `group.space.serverpod.domownik` (zaznaczyć, jeśli Xcode poprosi o rejestrację grupy).
+2. Na urządzeniu: pierwsze uruchomienie z Xcode albo `flutter run`, potem sprawdzić poniższe.
 
 Sprawdzić: Siri („Dodaj do listy w Domowniku”, potem nazwa produktu), widgety na ekranie, udostępnienie PDF-a z Plików i linku z Safari.
