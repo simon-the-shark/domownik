@@ -69,7 +69,7 @@ class EventSheet extends HookConsumerWidget {
     final allDay = useState(event?.allDay ?? false);
     final whose = useState<UuidValue?>(event == null ? household?.me?.id : event.memberId);
     final endError = useState<String?>(null);
-    final repository = ref.read(eventsRepositoryProvider.notifier);
+    final repository = ref.watch(eventsRepositoryProvider.notifier);
     final occurrence = event != null && event.recurrence != null && event.originalStartsAt != null;
     final wholeSeries = useState(false);
     final repeat = useState(frequencyOf(event?.recurrence));

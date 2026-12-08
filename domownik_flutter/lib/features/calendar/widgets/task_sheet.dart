@@ -42,7 +42,7 @@ class TaskSheet extends HookConsumerWidget {
     );
     final due = useState(task.dueOn == null ? null : readDay(task.dueOn!));
     final repeat = useState(task.repeat);
-    final repository = ref.read(tasksRepositoryProvider.notifier);
+    final repository = ref.watch(tasksRepositoryProvider.notifier);
     final me = household?.me?.id;
     final editable = task.ownerId == null || task.ownerId == me;
 

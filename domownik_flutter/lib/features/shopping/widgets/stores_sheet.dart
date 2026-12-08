@@ -31,7 +31,7 @@ class StoresSheet extends HookConsumerWidget {
     final c = context.appColors;
     final stores = ref.watch(storesRepositoryProvider).value ?? const IListConst<Store>([]);
     final selected = ref.watch(selectedStoreProvider);
-    final repository = ref.read(storesRepositoryProvider.notifier);
+    final repository = ref.watch(storesRepositoryProvider.notifier);
     final name = useTextEditingController();
     final order = useState(decodeSectionOrder(selected?.sectionOrder));
     useEffect(() {

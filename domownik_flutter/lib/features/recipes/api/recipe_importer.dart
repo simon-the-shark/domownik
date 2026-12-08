@@ -6,7 +6,7 @@ import "../../../core/serverpod_client.dart";
 part "recipe_importer.g.dart";
 
 /// Reads a recipe from a web page. The server fetches and parses the page, so this needs to be online.
-@riverpod
+@Riverpod(keepAlive: true)
 class RecipeImporter extends _$RecipeImporter {
   @override
   void build() {}

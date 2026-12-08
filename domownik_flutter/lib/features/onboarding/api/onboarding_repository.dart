@@ -13,7 +13,7 @@ import "../../../providers/sync_session_provider.dart";
 part "onboarding_repository.g.dart";
 
 /// Creating or joining a household needs the server once (the shared space lives there); everything after is local.
-@riverpod
+@Riverpod(keepAlive: true)
 class OnboardingRepository extends _$OnboardingRepository {
   @override
   void build() {}

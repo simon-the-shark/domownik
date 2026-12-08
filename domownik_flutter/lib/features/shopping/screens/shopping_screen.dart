@@ -57,7 +57,7 @@ class ShoppingScreen extends HookConsumerWidget {
     final quickAdd = useTextEditingController();
     final quickAddFocus = useFocusNode();
     final household = ref.watch(householdStateProvider).value;
-    final repository = ref.read(shoppingRepositoryProvider.notifier);
+    final repository = ref.watch(shoppingRepositoryProvider.notifier);
     final list = ref.watch(shoppingListProvider);
     final cookidoo = ref.watch(cookidooProvider).value;
     useEffect(() {

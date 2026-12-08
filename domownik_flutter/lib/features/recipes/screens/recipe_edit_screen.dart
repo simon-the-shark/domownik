@@ -131,7 +131,7 @@ class _RecipeEditForm extends HookConsumerWidget {
     final form = RecipeFormForm(useFormGroup(() => RecipeFormForm.formElements(_initial(detail))), null, null);
     final pending = useState<List<PendingAttachment>>([]);
     final action = useAsyncAction();
-    final repository = ref.read(recipesRepositoryProvider.notifier);
+    final repository = ref.watch(recipesRepositoryProvider.notifier);
     final link = useTextEditingController(text: importUrl);
     final importing = useAsyncAction();
 
@@ -140,7 +140,7 @@ class _RecipeEditForm extends HookConsumerWidget {
       form.updateValue(webRecipeForm(recipe, form.model));
     });
 
-    final scanner = ref.read(textScannerProvider);
+    final scanner = ref.watch(textScannerProvider);
     void applyPhoto(String text) {
       final photo = parseRecipePhoto(text);
       form.updateValue(

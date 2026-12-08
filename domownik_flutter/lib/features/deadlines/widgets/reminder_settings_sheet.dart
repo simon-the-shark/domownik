@@ -23,7 +23,7 @@ class ReminderSettingsSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.deadlines.reminders;
     final days = ref.watch(deadlineReminderDaysProvider).value ?? const IMapConst<DeadlineType, IList<int>>({});
-    final repository = ref.read(deadlinesRepositoryProvider.notifier);
+    final repository = ref.watch(deadlinesRepositoryProvider.notifier);
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

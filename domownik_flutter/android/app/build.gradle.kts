@@ -24,7 +24,8 @@ android {
 
 
     namespace = "space.serverpod.domownik"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications, receive_sharing_intent and androidx.core 1.19 need API 37; Flutter 3.50 defaults to 36.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

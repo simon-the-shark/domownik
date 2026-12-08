@@ -64,8 +64,8 @@ class CalendarScreen extends HookConsumerWidget {
     final data = tasks.value ?? const TasksData();
     final me = household?.me;
     final partner = household?.partner;
-    final tasksRepository = ref.read(tasksRepositoryProvider.notifier);
-    final eventsRepository = ref.read(eventsRepositoryProvider.notifier);
+    final tasksRepository = ref.watch(tasksRepositoryProvider.notifier);
+    final eventsRepository = ref.watch(eventsRepositoryProvider.notifier);
 
     UuidValue? ownerOf(_TaskList value) => switch (value) {
       _TaskList.mine => me?.id,

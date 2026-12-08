@@ -45,7 +45,7 @@ Future<R> writeInHousehold<R>(
 }
 
 /// Household-wide actions for screens and other repositories.
-@riverpod
+@Riverpod(keepAlive: true)
 class HouseholdActions extends _$HouseholdActions {
   @override
   void build() {}

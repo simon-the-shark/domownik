@@ -23,7 +23,7 @@ class GoogleCalendarCard extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.calendar.google;
     final status = ref.watch(googleCalendarProvider).value ?? const GoogleCalendarStatus();
-    final notifier = ref.read(googleCalendarProvider.notifier);
+    final notifier = ref.watch(googleCalendarProvider.notifier);
     final action = useAsyncAction();
     final error = switch (status.error) {
       GoogleSyncError.authorization => t.errors.authorization,

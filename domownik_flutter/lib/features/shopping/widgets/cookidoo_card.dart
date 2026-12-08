@@ -28,7 +28,7 @@ class CookidooCard extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.shopping.cookidoo;
     final status = ref.watch(cookidooProvider);
-    final notifier = ref.read(cookidooProvider.notifier);
+    final notifier = ref.watch(cookidooProvider.notifier);
     final action = useAsyncAction();
     final form = CookidooSignInFormForm(
       useFormGroup(() => CookidooSignInFormForm.formElements(const CookidooSignInForm())),

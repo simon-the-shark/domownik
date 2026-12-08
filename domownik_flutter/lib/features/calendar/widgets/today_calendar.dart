@@ -39,7 +39,7 @@ class TodayCalendar extends ConsumerWidget {
     final data = ref.watch(tasksRepositoryProvider).value ?? const TasksData();
     final deadlines = ref.watch(activeDeadlinesProvider).value ?? const IListConst<Deadline>([]);
     final medicines = ref.watch(medicinesProvider).value ?? const IListConst<Medicine>([]);
-    final repository = ref.read(tasksRepositoryProvider.notifier);
+    final repository = ref.watch(tasksRepositoryProvider.notifier);
     final day = today();
     final expanded = expandEvents(events, addDays(day, -CalendarConfig.expandBefore), addDays(day, 1));
     final agenda = agendaFor(day, expanded, const [], deadlines: deadlines, medicines: medicines);

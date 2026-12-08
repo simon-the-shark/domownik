@@ -58,7 +58,7 @@ class SettlementActions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.settlement;
-    final writer = ref.read(settlementWriterProvider.notifier);
+    final writer = ref.watch(settlementWriterProvider.notifier);
     final monthName = formatMonthYear(monthStart(month));
     final settlement = this.settlement;
     final isFuture = month.compareTo(monthKey(today())) >= 0;

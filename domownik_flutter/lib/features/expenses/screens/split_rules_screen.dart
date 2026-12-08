@@ -43,7 +43,7 @@ class SplitRulesScreen extends ConsumerWidget {
     final household = ref.watch(householdStateProvider).value;
     final exceptions = ref.watch(categoryRatiosProvider).value ?? const IMapConst<ExpenseCategory, int>({});
     final schemes = ref.watch(splitSchemesProvider).value ?? const IListConst<SplitScheme>([]);
-    final writer = ref.read(expensesWriterProvider.notifier);
+    final writer = ref.watch(expensesWriterProvider.notifier);
     final householdRatioA = household?.ratioA ?? HouseholdConfig.defaultRatioA;
     final nameA = household?.memberBySlot(MemberSlot.a)?.name ?? "A";
     final nameB = household?.memberBySlot(MemberSlot.b)?.name ?? "B";

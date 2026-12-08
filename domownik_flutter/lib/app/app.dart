@@ -16,6 +16,7 @@ import "../providers/settings_provider.dart";
 import "../providers/sync_status_provider.dart";
 import "../theme/app_scroll_behavior.dart";
 import "../theme/app_theme.dart";
+import "../theme/theme_context.dart";
 
 class App extends HookConsumerWidget {
   const App({required this.router, super.key});
@@ -60,6 +61,12 @@ class App extends HookConsumerWidget {
       supportedLocales: AppLocaleUtils.supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       scrollBehavior: const AppScrollBehavior(),
+      // No Scaffold anywhere: give every page (sign-in, onboarding, board included) the screen background and a base
+      // text style, otherwise Flutter falls back to its debug style (black, yellow double underline).
+      builder: (context, child) => ColoredBox(
+        color: context.appColors.bg,
+        child: DefaultTextStyle(style: context.typo.body, child: child ?? const SizedBox.shrink()),
+      ),
       debugShowCheckedModeBanner: false,
     );
   }

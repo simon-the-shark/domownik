@@ -20,7 +20,7 @@ typedef RecordedUsage = ({MedicineUsage usage, Medicine before});
 typedef MedicineHistory = ({List<MedicinePurchase> purchases, List<MedicineUsage> usages, List<Attachment> files});
 
 /// Writes to the medicine cabinet. Reading goes through the shared `medicinesProvider`.
-@riverpod
+@Riverpod(keepAlive: true)
 class MedicineRepository extends _$MedicineRepository {
   @override
   void build() {}

@@ -41,7 +41,7 @@ class ShoppingItemSheet extends HookConsumerWidget {
       null,
     );
     final section = useState(item.section);
-    final repository = ref.read(shoppingRepositoryProvider.notifier);
+    final repository = ref.watch(shoppingRepositoryProvider.notifier);
 
     void save() {
       if (!form.form.valid) {

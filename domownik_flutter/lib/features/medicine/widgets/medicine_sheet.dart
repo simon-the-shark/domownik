@@ -78,8 +78,8 @@ class MedicineSheet extends HookConsumerWidget {
     final expires = useState(read(medicine?.expiresOn));
     final prescription = useState(read(medicine?.prescriptionExpiresOn));
     final earliest = useState(read(medicine?.earliestPurchaseOn));
-    final repository = ref.read(medicineRepositoryProvider.notifier);
-    final scanner = ref.read(textScannerProvider);
+    final repository = ref.watch(medicineRepositoryProvider.notifier);
+    final scanner = ref.watch(textScannerProvider);
     final scanNote = useState<String?>(null);
     final diabetes = kind.value == MedicineKind.diabetes;
 
