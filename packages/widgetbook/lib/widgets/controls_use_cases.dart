@@ -13,6 +13,7 @@ Widget buildAppIconButtonUseCase(BuildContext context) => Center(
     icon: AppIcons.plus,
     tooltip: context.knobs.string(label: "tooltip", initialValue: "Dodaj"),
     onPressed: () {},
+    filled: context.knobs.boolean(label: "filled"),
   ),
 );
 

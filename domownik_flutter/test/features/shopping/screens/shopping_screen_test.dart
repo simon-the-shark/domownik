@@ -59,7 +59,7 @@ void main() {
     ]);
     await pumpApp(
       tester,
-      ShoppingScreen(onAddReceipt: (_) {}),
+      ShoppingScreen(onAddReceipt: (_) {}, onCamera: () {}),
       overrides: [
         ...widgetTestOverrides(),
         shoppingRepositoryProvider.overrideWith(() => fake),
@@ -82,7 +82,7 @@ void main() {
     usePhoneSize(tester);
     await pumpApp(
       tester,
-      ShoppingScreen(onAddReceipt: (_) {}),
+      ShoppingScreen(onAddReceipt: (_) {}, onCamera: () {}),
       overrides: [
         ...widgetTestOverrides(),
         shoppingRepositoryProvider.overrideWith(() => _FakeShopping(const [])),

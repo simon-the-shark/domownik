@@ -27,6 +27,7 @@ class TodayScreen extends ConsumerWidget {
     required this.onOpenSettlement,
     required this.onOpenReport,
     required this.onOpenSearch,
+    required this.onCamera,
     required this.calendarSlot,
     super.key,
   });
@@ -40,6 +41,9 @@ class TodayScreen extends ConsumerWidget {
   /// Last month's report; its card shows during the first days of a month.
   final VoidCallback onOpenReport;
   final VoidCallback onOpenSearch;
+
+  /// The camera button in the header: one photo, then the form for what it shows.
+  final VoidCallback onCamera;
 
   /// Today's events and tasks, from the calendar feature (composed in the route).
   final Widget calendarSlot;
@@ -68,6 +72,7 @@ class TodayScreen extends ConsumerWidget {
         AppIconButton(icon: AppIcons.magnifyingGlass, tooltip: t.search.button, onPressed: onOpenSearch),
         if (a != null && b != null)
           PersonAvatarPair(initialA: a.initial, initialB: b.initial, ringColor: context.appColors.bg),
+        AppIconButton(icon: AppIcons.camera, tooltip: t.common.camera, onPressed: onCamera, filled: true),
       ],
       slivers: [
         SliverToBoxAdapter(child: overview),

@@ -20,6 +20,7 @@ import "../../../utils/parse_quantity_line.dart";
 import "../../../utils/quick_command.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
+import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/app_text_field.dart";
@@ -40,10 +41,19 @@ import "shopping_screen_fixtures.dart";
 
 /// The shared shopping list: quick add, sections in the order of the selected store, checked items at the bottom.
 class ShoppingScreen extends HookConsumerWidget {
-  const ShoppingScreen({required this.onAddReceipt, this.addOnOpen, this.onAddedOnOpen, super.key});
+  const ShoppingScreen({
+    required this.onAddReceipt,
+    required this.onCamera,
+    this.addOnOpen,
+    this.onAddedOnOpen,
+    super.key,
+  });
 
   /// Opens a new expense; gets the name of the selected store.
   final ValueChanged<String?> onAddReceipt;
+
+  /// The camera button in the header: one photo, then the form for what it shows.
+  final VoidCallback onCamera;
 
   /// Items to add once, as said to Google Assistant ("mleko i chleb"), from a `?add=` link.
   final String? addOnOpen;
@@ -117,6 +127,7 @@ class ShoppingScreen extends HookConsumerWidget {
       trailing: [
         if (cookidoo case CookidooStatus(connected: true, error: _?))
           StatusBadge(label: t.shopping.cookidoo.offline, tone: StatusTone.warning),
+        AppIconButton(icon: AppIcons.camera, tooltip: t.common.camera, onPressed: onCamera, filled: true),
       ],
       slivers: [
         SliverToBoxAdapter(

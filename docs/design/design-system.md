@@ -78,7 +78,7 @@ Kwoty i daty nie skaczą ani nie liczą się animowanie.
 
 ## Ikony
 
-**Phosphor** (pakiet `phosphor_flutter`, zatwierdzony 2 grudnia 2026). Waga `regular` w całym UI, `fill` tylko dla aktywnej zakładki, `bold` nigdy. Rozmiar `size-icon` 22, w plakietkach 14–18. Kolor `ink-muted`, aktywne `cobalt`, w kaflach `on-*-soft` modułu. Zero `Icons.*` z Materiala. Ikony: Dziś `house`, Zakupy `basket`, Kalendarz `calendarBlank`, Wydatki `receipt`, Więcej `dotsThree`, terminy `shieldCheck`, apteczka `firstAidKit`, cukrzyca `drop`, sensor `target`, przepisy `cookingPot`, aparat `camera`, sklep `storefront`, synchronizacja `cloudCheck`, offline `cloudSlash`.
+**Phosphor** (pakiet `phosphor_flutter`, zatwierdzony 2 grudnia 2026). Waga `regular` w całym UI, `fill` tylko dla aktywnej zakładki, `bold` nigdy. Rozmiar `size-icon` 22, w plakietkach 14–18. Kolor `ink-muted`, aktywne `cobalt`, w kaflach `on-*-soft` modułu. Zero `Icons.*` z Materiala. Ikony: Dziś `house`, Zakupy `basket`, Kalendarz `calendarBlank`, Wydatki `receipt`, Więcej `dotsThreeCircle`, terminy `shieldCheck`, apteczka `firstAidKit`, cukrzyca `drop`, sensor `target`, przepisy `cookingPot`, aparat `camera`, sklep `storefront`, synchronizacja `cloudCheck`, offline `cloudSlash`.
 
 ## Ton i teksty
 

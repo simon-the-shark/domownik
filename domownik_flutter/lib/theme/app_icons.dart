@@ -12,6 +12,12 @@ abstract class AppIcons {
   static const calendarBlank = IconData(0xe10a, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const receipt = IconData(0xe3ec, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const dotsThree = IconData(0xe1fe, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
+  static const dotsThreeCircle = IconData(
+    0xe200,
+    fontFamily: _regular,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
   static const shieldCheck = IconData(0xe40c, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const firstAidKit = IconData(0xe570, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const drop = IconData(0xe210, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
@@ -124,7 +130,12 @@ abstract class AppIcons {
   static const basketFill = IconData(0xe964, fontFamily: _fill, fontPackage: _package, matchTextDirection: true);
   static const calendarBlankFill = IconData(0xe10a, fontFamily: _fill, fontPackage: _package, matchTextDirection: true);
   static const receiptFill = IconData(0xe3ec, fontFamily: _fill, fontPackage: _package, matchTextDirection: true);
-  static const dotsThreeFill = IconData(0xe1fe, fontFamily: _fill, fontPackage: _package, matchTextDirection: true);
+  static const dotsThreeCircleFill = IconData(
+    0xe200,
+    fontFamily: _fill,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
   static const starFill = IconData(0xe46a, fontFamily: _fill, fontPackage: _package, matchTextDirection: true);
   static const heartFill = IconData(0xe2a8, fontFamily: _fill, fontPackage: _package, matchTextDirection: true);
   static const checkCircleFill = IconData(0xe184, fontFamily: _fill, fontPackage: _package, matchTextDirection: true);

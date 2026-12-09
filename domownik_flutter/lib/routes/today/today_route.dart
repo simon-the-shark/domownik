@@ -5,6 +5,7 @@ import "../../features/calendar/calendar.dart";
 import "../../features/today/today.dart";
 import "../app_routes.dart";
 import "../calendar/calendar_route.dart";
+import "../camera/camera_route.dart";
 import "../deadlines/deadlines_route.dart";
 import "../expenses/settlement_route.dart";
 import "../medicine/medicine_route.dart";
@@ -25,6 +26,7 @@ class TodayRoute extends GoRouteData with $TodayRoute {
     onOpenSettlement: () => const SettlementRoute().go(context),
     onOpenReport: () => const ReportRoute().go(context),
     onOpenSearch: () => const SearchRoute().go(context),
+    onCamera: () => const CameraRoute().push<void>(context),
     calendarSlot: TodayCalendar(onOpenCalendar: () => const CalendarRoute().go(context)),
   );
 }

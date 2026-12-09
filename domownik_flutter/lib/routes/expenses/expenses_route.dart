@@ -3,6 +3,7 @@ import "package:go_router/go_router.dart";
 
 import "../../features/expenses/expenses.dart";
 import "../app_routes.dart";
+import "../camera/camera_route.dart";
 import "expense_new_route.dart";
 import "expense_route.dart";
 import "recurring_charges_route.dart";
@@ -19,5 +20,6 @@ class ExpensesRoute extends GoRouteData with $ExpensesRoute {
     onOpenCharges: () => const RecurringChargesRoute().go(context),
     onOpenRatios: () => const SplitRulesRoute().go(context),
     onOpenSettlement: (month) => SettlementRoute(month: month).go(context),
+    onCamera: () => const CameraRoute().push<void>(context),
   );
 }

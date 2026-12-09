@@ -29,7 +29,7 @@ abstract class ShortcutsConfig {
   static const deepLinkBase = "domownik://app";
 
   /// Icon shortcut types (long press on the app icon).
-  static const actionReceipt = "receipt";
+  static const actionCamera = "camera";
   static const actionShopping = "shopping";
   static const actionExpense = "expense";
 }

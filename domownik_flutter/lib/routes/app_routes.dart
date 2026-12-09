@@ -111,12 +111,10 @@ class AppShellRoute extends StatefulShellRouteData {
         (icon: AppIcons.basket, activeIcon: AppIcons.basketFill, label: tabs.shopping),
         (icon: AppIcons.calendarBlank, activeIcon: AppIcons.calendarBlankFill, label: tabs.calendar),
         (icon: AppIcons.receipt, activeIcon: AppIcons.receiptFill, label: tabs.expenses),
-        (icon: AppIcons.dotsThree, activeIcon: AppIcons.dotsThreeFill, label: tabs.more),
+        (icon: AppIcons.dotsThreeCircle, activeIcon: AppIcons.dotsThreeCircleFill, label: tabs.more),
       ],
       currentIndex: navigationShell.currentIndex,
       onSelect: (index) => navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex),
-      cameraLabel: context.t.common.camera,
-      onCamera: () => const CameraRoute().push<void>(context),
       child: navigationShell,
     );
   }

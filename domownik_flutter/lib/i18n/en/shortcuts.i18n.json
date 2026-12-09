@@ -1,6 +1,6 @@
 {
   "actions": {
-    "receipt": "Add a receipt",
+    "camera": "Take a photo",
     "shopping": "Shopping list",
     "expense": "New expense"
   },
