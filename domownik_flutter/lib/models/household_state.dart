@@ -3,6 +3,7 @@ import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/widgets.dart" show StringCharacters;
 import "package:freezed_annotation/freezed_annotation.dart";
 
+import "../utils/month_key.dart";
 import "person_slot.dart";
 
 part "household_state.freezed.dart";
@@ -21,6 +22,12 @@ abstract class HouseholdState with _$HouseholdState {
   Member? get me => members.where((m) => m.userId == userId).firstOrNull;
 
   Member? get partner => members.where((m) => m.userId != userId).firstOrNull;
+
+  /// The month the household was created in ([monthKey]); nothing to settle before it. Null before onboarding.
+  String? get firstMonth => switch (household) {
+    final household? => monthKey(household.createdAt.toLocal()),
+    null => null,
+  };
 
   /// Basis points of person A's share (6000 = 60/40).
   int get ratioA => household?.ratioA ?? 5000;

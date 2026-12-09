@@ -5,12 +5,13 @@ import "../theme/theme_context.dart";
 import "pressable.dart";
 
 /// Round icon-only button on `surface` (back, add, more). [tooltip] is also the semantic label.
+/// A null [onPressed] disables it and dims the icon.
 class AppIconButton extends StatelessWidget {
   const AppIconButton({required this.icon, required this.tooltip, required this.onPressed, this.color, super.key});
 
   final IconData icon;
   final String tooltip;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   /// Icon colour; `ink` by default.
   final Color? color;
@@ -26,7 +27,10 @@ class AppIconButton extends StatelessWidget {
         dimension: AppSizes.tap,
         child: DecoratedBox(
           decoration: ShapeDecoration(shape: const CircleBorder(), color: c.surface),
-          child: Icon(icon, size: AppSizes.icon, color: color ?? c.ink),
+          child: Opacity(
+            opacity: onPressed == null ? AppOpacity.disabled : 1,
+            child: Icon(icon, size: AppSizes.icon, color: color ?? c.ink),
+          ),
         ),
       ),
     );

@@ -89,7 +89,7 @@ class SettlementActions extends ConsumerWidget {
       final range = await showAppSheet<({String from, String to})>(
         context,
         title: t.export.rangeTitle,
-        builder: (_) => MonthRangeSheet(initial: month),
+        builder: (_) => MonthRangeSheet(initial: month, firstMonth: household?.firstMonth),
       );
       if (range == null) return;
       final bytes = await ref.read(settlementExporterProvider.notifier).rangeXlsx(range.from, range.to);
