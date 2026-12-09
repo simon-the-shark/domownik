@@ -18,7 +18,7 @@ abstract class MotionConfig {
   /// Tick drawn in a checked checkbox.
   static const checkTick = Duration(milliseconds: 150);
 
-  /// Page transition.
+  /// Turning a page in a pager (cooking steps). Screen transitions are native, see AppTheme.
   static const page = Duration(milliseconds: 300);
 
   /// How long the "Cofnij" snackbar stays.
@@ -26,9 +26,6 @@ abstract class MotionConfig {
 
   /// Vertical offset of an item added by the other person, as a fraction of its height.
   static const enterSlide = -0.1;
-
-  /// Horizontal offset of an entering page, as a fraction of its width.
-  static const pageSlide = 0.25;
 
   static const curve = Curves.easeOutCubic;
 }

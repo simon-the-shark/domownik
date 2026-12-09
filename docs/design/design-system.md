@@ -56,7 +56,7 @@ Własna skala zamiast Materialowej: `screen-title` 30, `amount` 36, `title` 22, 
 
 - **Naciśnięcie:** bez Materialowego ripple (`splashFactory: NoSplash.splashFactory`). Element zmniejsza się do 0.97 i dostaje warstwę `ink` z kryciem `pressed-overlay`, plus lekka haptyka z `core/haptics.dart`.
 - **Przewijanie:** `BouncingScrollPhysics` wszędzie, bez glow na Androidzie.
-- **Przejścia:** jedno własne przejście dla obu platform (wjazd z prawej z lekkim fade), gest wstecz działa jak na iOS, a na Androidzie obsługujemy predictive back.
+- **Przejścia:** natywne dla platformy: na iOS przejście Cupertino z gestem wstecz od krawędzi, na Androidzie predictive back. Bez własnego buildera (zabiera gest wstecz na iOS).
 - **Arkusze zamiast dialogów:** formularze i potwierdzenia jako bottom sheet `radius-xl`, z uchwytem.
 - **Zakładki:** własny pasek `surface` z 5 ikonami i etykietami `caption`, aktywna w `cobalt` z wypełnioną ikoną.
 - **Usunięcie:** snackbar „Usunięto „Mleko”” z akcją „Cofnij” (`inverse`), nigdy „Na pewno?”.
@@ -95,7 +95,7 @@ Kwoty i daty nie skaczą ani nie liczą się animowanie.
 | `theme/colors.dart` | `abstract class AppPalette`: wszystkie wartości z tego systemu dla obu motywów (jedyne miejsce z `Color(0x…)`) |
 | `theme/app_colors.dart` | `AppColors extends ThemeExtension<AppColors>`: każdy token koloru stąd jako pole (`bg`, `surface`, `ink`, `cobalt`, `mustardSoft`, `personA`…), `light` / `dark`, `lerp` |
 | `theme/typography.dart` | `AppTypography extends ThemeExtension`: `screenTitle`, `amount`, `title`, `section`, `body`, `bodyStrong`, `secondary`, `button`, `caption`, `badge`, `cookingStep` |
-| `theme/app_theme.dart` | `AppTheme.light()` / `.dark()`: `ThemeData` tylko jako baza (rozszerzenia, `NoSplash`, `scaffoldBackgroundColor`, kursor i zaznaczenie tekstu w `cobalt`, `pageTransitionsTheme` z jednym przejściem) |
+| `theme/app_theme.dart` | `AppTheme.light()` / `.dark()`: `ThemeData` tylko jako baza (rozszerzenia, `NoSplash`, `scaffoldBackgroundColor`, kursor i zaznaczenie tekstu w `cobalt`, domyślny `pageTransitionsTheme`, czyli natywne przejścia) |
 | `config/spacing_config.dart` | `AppSpacing`, `AppRadius`, `AppSizes` |
 | `config/motion_config.dart` | czasy i presety `motor` |
 | `widgets/` | `AppButton`, `AppCard`, `ModuleTile`, `AppCheckbox`, `PersonAvatar`, `StatusBadge`, `AppSheet`, `AppTabBar`, `UndoSnackbar`, `Oczko` (CustomPainter), każdy z historyjką w Widgetbooku |
