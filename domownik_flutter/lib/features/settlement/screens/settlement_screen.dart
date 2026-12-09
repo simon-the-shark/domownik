@@ -63,6 +63,9 @@ class SettlementScreen extends ConsumerWidget {
     final approvals = ref.watch(settlementApprovalsProvider(month)).value ?? const IListConst<SettlementApproval>([]);
     final monthName = formatMonthYear(monthStart(month));
     final ratioA = settlement?.ratioA ?? household?.ratioA ?? HouseholdConfig.defaultRatioA;
+    // Month keys sort as strings. No settling of months before the household existed.
+    final firstMonth = household?.firstMonth;
+    final hasPrevious = firstMonth == null || month.compareTo(firstMonth) > 0;
 
     void showExpenses(String title, List<Expense> items) {
       if (items.isEmpty) return;
@@ -162,7 +165,7 @@ class SettlementScreen extends ConsumerWidget {
         AppIconButton(
           icon: AppIcons.arrowLeft,
           tooltip: t.common.dates.previousMonth,
-          onPressed: () => onMonth(shiftMonth(month, -1)),
+          onPressed: hasPrevious ? () => onMonth(shiftMonth(month, -1)) : null,
         ),
         AppIconButton(
           icon: AppIcons.arrowRight,
