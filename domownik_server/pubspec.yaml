@@ -67,3 +67,5 @@ serverpod:
       displayName: "Domownik app"
       auto_launch: true
       target: lib/driver.dart
+      # iOS simulator by name (`flutter devices`); change it to run on another device.
+      device: "iPhone 17 Pro"

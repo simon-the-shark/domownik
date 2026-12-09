@@ -26,6 +26,10 @@ melos:
         dart run melos exec --concurrency=1 --depends-on=build_runner -- dart run build_runner build
         && dart format domownik_flutter packages
 
+    dev:
+      description: serverpod start - server, codegen, hot reload and the app on the iOS simulator (device in domownik_server/pubspec.yaml).
+      run: cd domownik_server && serverpod start
+
     build_runner:watch:
       description: Watch mode for the Flutter app.
       run: dart run build_runner watch
