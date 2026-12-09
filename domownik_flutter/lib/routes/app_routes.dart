@@ -47,24 +47,8 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
         TypedGoRoute<TodayRoute>(
           path: "/",
           routes: [
-            TypedGoRoute<DeadlinesRoute>(path: "deadlines"),
-            TypedGoRoute<MedicineRoute>(path: "medicine"),
-            TypedGoRoute<ReportRoute>(path: "report"),
             TypedGoRoute<SearchRoute>(path: "search"),
             TypedGoRoute<CameraRoute>(path: "photo"),
-            TypedGoRoute<RecipesRoute>(
-              path: "recipes",
-              routes: [
-                TypedGoRoute<RecipeNewRoute>(path: "new"),
-                TypedGoRoute<RecipeRoute>(
-                  path: ":id",
-                  routes: [
-                    TypedGoRoute<RecipeEditRoute>(path: "edit"),
-                    TypedGoRoute<CookingRoute>(path: "cook"),
-                  ],
-                ),
-              ],
-            ),
           ],
         ),
       ],
@@ -89,7 +73,24 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
       routes: [
         TypedGoRoute<MoreRoute>(
           path: "/more",
+          // The modules live in the More tab, so opening one (also from a Today tile) never shows another tab.
           routes: [
+            TypedGoRoute<DeadlinesRoute>(path: "deadlines"),
+            TypedGoRoute<MedicineRoute>(path: "medicine"),
+            TypedGoRoute<ReportRoute>(path: "report"),
+            TypedGoRoute<RecipesRoute>(
+              path: "recipes",
+              routes: [
+                TypedGoRoute<RecipeNewRoute>(path: "new"),
+                TypedGoRoute<RecipeRoute>(
+                  path: ":id",
+                  routes: [
+                    TypedGoRoute<RecipeEditRoute>(path: "edit"),
+                    TypedGoRoute<CookingRoute>(path: "cook"),
+                  ],
+                ),
+              ],
+            ),
             TypedGoRoute<InboxRoute>(path: "inbox"),
             TypedGoRoute<SettingsRoute>(path: "settings"),
           ],
