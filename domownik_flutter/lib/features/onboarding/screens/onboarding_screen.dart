@@ -17,6 +17,7 @@ import "../../../theme/theme_context.dart";
 import "../../../utils/format_ratio.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
+import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_segmented_control.dart";
 import "../../../widgets/oczko.dart";
 import "../../../widgets/reactive_app_text_field.dart";
@@ -55,8 +56,18 @@ class OnboardingScreen extends HookConsumerWidget {
 
     void next(_Step to) {
       step.value = to;
-      if (to == _Step.invite) unawaited(loadInvite());
+      if (to == _Step.invite && inviteCode.value == null) unawaited(loadInvite());
     }
+
+    // The household exists once the invite step shows, so there's no way back to creating it from there.
+    final previous = switch (step.value) {
+      _Step.join => _Step.household,
+      _Step.calendars => _Step.invite,
+      _Step.cookidoo => _Step.calendars,
+      _Step.ratio => _Step.cookidoo,
+      _Step.household || _Step.invite => null,
+    };
+    final back = previous == null ? null : () => next(previous);
 
     final (index, title, subtitle, body, button, onButton) = switch (step.value) {
       _Step.household => (
@@ -179,47 +190,66 @@ class OnboardingScreen extends HookConsumerWidget {
     };
 
     final c = context.appColors;
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            StepDots(current: index, count: HouseholdConfig.onboardingSteps),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+    return PopScope(
+      canPop: back == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) back?.call();
+      },
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                height: AppSizes.tap,
+                child: Row(
                   children: [
-                    if (index == 0) ...[
-                      const Align(alignment: Alignment.centerLeft, child: Oczko()),
-                      const Gap(AppSpacing.xl),
+                    if (back != null) ...[
+                      AppIconButton(icon: AppIcons.caretLeft, tooltip: context.t.common.back, onPressed: back),
+                      const Gap(AppSpacing.md),
                     ],
-                    Semantics(header: true, child: Text(title, style: context.typo.screenTitle)),
-                    const Gap(AppSpacing.sm),
-                    Text(subtitle, style: context.typo.body.copyWith(color: c.inkMuted)),
-                    const Gap(AppSpacing.xl),
-                    body,
+                    Expanded(
+                      child: StepDots(current: index, count: HouseholdConfig.onboardingSteps),
+                    ),
                   ],
                 ),
               ),
-            ),
-            if (action.error case final error?) ...[
-              Text(
-                switch (error) {
-                  HouseholdException(reason: HouseholdError.invalidCode) => t.join.errors.invalidCode,
-                  HouseholdException(reason: HouseholdError.codeUsed) => t.join.errors.codeUsed,
-                  HouseholdException(reason: HouseholdError.codeExpired) => t.join.errors.codeExpired,
-                  _ => t.error,
-                },
-                style: context.typo.secondary.copyWith(color: c.danger),
-                textAlign: TextAlign.center,
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (index == 0) ...[
+                        const Align(alignment: Alignment.centerLeft, child: Oczko()),
+                        const Gap(AppSpacing.xl),
+                      ],
+                      Semantics(header: true, child: Text(title, style: context.typo.screenTitle)),
+                      const Gap(AppSpacing.sm),
+                      Text(subtitle, style: context.typo.body.copyWith(color: c.inkMuted)),
+                      const Gap(AppSpacing.xl),
+                      body,
+                    ],
+                  ),
+                ),
               ),
-              const Gap(AppSpacing.md),
+              if (action.error case final error?) ...[
+                Text(
+                  switch (error) {
+                    HouseholdException(reason: HouseholdError.invalidCode) => t.join.errors.invalidCode,
+                    HouseholdException(reason: HouseholdError.codeUsed) => t.join.errors.codeUsed,
+                    HouseholdException(reason: HouseholdError.codeExpired) => t.join.errors.codeExpired,
+                    _ => t.error,
+                  },
+                  style: context.typo.secondary.copyWith(color: c.danger),
+                  textAlign: TextAlign.center,
+                ),
+                const Gap(AppSpacing.md),
+              ],
+              AppButton(label: button, onPressed: action.busy ? null : onButton, expand: true),
             ],
-            AppButton(label: button, onPressed: action.busy ? null : onButton, expand: true),
-          ],
+          ),
         ),
       ),
     );
