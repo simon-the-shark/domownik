@@ -15,7 +15,7 @@ class AppScreen extends StatelessWidget {
     this.leading,
     this.titleColor,
     this.onRefresh,
-    this.bottomPadding = AppSizes.cameraButton + AppSpacing.xl,
+    this.bottomPadding = AppSpacing.xxxl,
     super.key,
   });
 
@@ -29,7 +29,7 @@ class AppScreen extends StatelessWidget {
   final List<Widget> slivers;
   final Future<void> Function()? onRefresh;
 
-  /// Room below the content for the camera button / snackbar.
+  /// Room below the content, e.g. for the undo snackbar.
   final double bottomPadding;
 
   @override

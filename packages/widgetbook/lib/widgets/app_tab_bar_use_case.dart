@@ -19,5 +19,6 @@ Widget buildAppTabBarUseCase(BuildContext context) => Align(
     items: _items,
     currentIndex: context.knobs.int.slider(label: "currentIndex", max: _items.length - 1),
     onSelect: (_) {},
+    action: (icon: AppIcons.camera, label: "Aparat", onTap: () {}),
   ),
 );

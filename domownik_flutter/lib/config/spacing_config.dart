@@ -41,9 +41,6 @@ abstract class AppSizes {
   static const double sheetHandleWidth = 36;
   static const double sheetHandleHeight = 4;
 
-  /// Floating camera button in the tab shell.
-  static const double cameraButton = 56;
-
   /// Person dot next to a calendar event or payer.
   static const double personDot = 8;
 

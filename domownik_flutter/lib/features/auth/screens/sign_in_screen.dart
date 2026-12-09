@@ -72,7 +72,6 @@ class SignInScreen extends HookConsumerWidget {
     return AppScreen(
       title: t.title,
       subtitle: t.subtitle,
-      bottomPadding: AppSpacing.xxxl,
       slivers: [
         SliverToBoxAdapter(
           child: AutofillGroup(
