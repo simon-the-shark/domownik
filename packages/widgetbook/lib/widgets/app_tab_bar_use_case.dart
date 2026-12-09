@@ -9,7 +9,7 @@ const _items = <AppTabItem>[
   (icon: AppIcons.basket, activeIcon: AppIcons.basketFill, label: "Zakupy"),
   (icon: AppIcons.calendarBlank, activeIcon: AppIcons.calendarBlankFill, label: "Kalendarz"),
   (icon: AppIcons.receipt, activeIcon: AppIcons.receiptFill, label: "Wydatki"),
-  (icon: AppIcons.dotsThree, activeIcon: AppIcons.dotsThreeFill, label: "Więcej"),
+  (icon: AppIcons.dotsThreeCircle, activeIcon: AppIcons.dotsThreeCircleFill, label: "Więcej"),
 ];
 
 @widgetbook.UseCase(name: "Default", type: AppTabBar)
@@ -19,6 +19,5 @@ Widget buildAppTabBarUseCase(BuildContext context) => Align(
     items: _items,
     currentIndex: context.knobs.int.slider(label: "currentIndex", max: _items.length - 1),
     onSelect: (_) {},
-    action: (icon: AppIcons.camera, label: "Aparat", onTap: () {}),
   ),
 );

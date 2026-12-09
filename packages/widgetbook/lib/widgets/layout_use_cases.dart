@@ -39,11 +39,9 @@ Widget buildTabShellUseCase(BuildContext context) => TabShell(
     (icon: AppIcons.basket, activeIcon: AppIcons.basketFill, label: "Zakupy"),
     (icon: AppIcons.calendarBlank, activeIcon: AppIcons.calendarBlankFill, label: "Kalendarz"),
     (icon: AppIcons.receipt, activeIcon: AppIcons.receiptFill, label: "Wydatki"),
-    (icon: AppIcons.dotsThree, activeIcon: AppIcons.dotsThreeFill, label: "Więcej"),
+    (icon: AppIcons.dotsThreeCircle, activeIcon: AppIcons.dotsThreeCircleFill, label: "Więcej"),
   ],
   currentIndex: context.knobs.int.slider(label: "currentIndex", max: 4),
   onSelect: (_) {},
-  cameraLabel: "Aparat",
-  onCamera: () {},
   child: const Center(child: Text("Treść zakładki")),
 );

@@ -30,7 +30,7 @@ Nazwy folderów to propozycja: dopasuj do `taxonomy.md`, jeśli mówi inaczej.
 | `Rozliczenie.dc.html` | `settlement` | `/settlement/:month` |
 | `Onboarding.dc.html` | `onboarding` | `/onboarding` |
 
-Pasek zakładek (Dziś, Zakupy, Kalendarz, Wydatki, Więcej) z przyciskiem „Aparat” na środku to `StatefulShellRoute.indexedStack` (`TypedStatefulShellRoute` w `routes/app_routes.dart`).
+Pasek zakładek (Dziś, Zakupy, Kalendarz, Wydatki, Więcej) to `StatefulShellRoute.indexedStack` (`TypedStatefulShellRoute` w `routes/app_routes.dart`). Przycisk „Aparat” jest w nagłówku ekranów tych zakładek (poza Więcej), patrz `components/TabBar.md`.
 
 ## Wartości zastępcze w makietach
 

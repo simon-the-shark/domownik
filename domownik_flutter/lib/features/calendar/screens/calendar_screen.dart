@@ -45,10 +45,18 @@ enum _TaskList { mine, partner, shared }
 
 /// The week with both people's events and the "Dom" calendar, and the three task lists.
 class CalendarScreen extends HookConsumerWidget {
-  const CalendarScreen({required this.onOpenDeadlines, required this.onOpenMedicine, super.key});
+  const CalendarScreen({
+    required this.onOpenDeadlines,
+    required this.onOpenMedicine,
+    required this.onCamera,
+    super.key,
+  });
 
   final VoidCallback onOpenDeadlines;
   final VoidCallback onOpenMedicine;
+
+  /// The camera button in the header: one photo, then the form for what it shows.
+  final VoidCallback onCamera;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -145,7 +153,10 @@ class CalendarScreen extends HookConsumerWidget {
         monthYear: formatMonthYear(day.value),
         week: context.t.common.dates.week(n: isoWeek(day.value)),
       ),
-      trailing: [AppIconButton(icon: AppIcons.calendarPlus, tooltip: t.addEvent, onPressed: () => openEvent(null))],
+      trailing: [
+        AppIconButton(icon: AppIcons.calendarPlus, tooltip: t.addEvent, onPressed: () => openEvent(null)),
+        AppIconButton(icon: AppIcons.camera, tooltip: context.t.common.camera, onPressed: onCamera, filled: true),
+      ],
       slivers: [
         SliverToBoxAdapter(
           child: WeekStrip(

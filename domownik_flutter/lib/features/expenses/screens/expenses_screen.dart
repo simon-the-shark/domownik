@@ -50,6 +50,7 @@ class ExpensesScreen extends HookConsumerWidget {
     required this.onOpenCharges,
     required this.onOpenRatios,
     required this.onOpenSettlement,
+    required this.onCamera,
     super.key,
   });
 
@@ -60,6 +61,9 @@ class ExpensesScreen extends HookConsumerWidget {
 
   /// Gets the month shown ("2026-12").
   final ValueChanged<String> onOpenSettlement;
+
+  /// The camera button in the header: one photo, then the form for what it shows.
+  final VoidCallback onCamera;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -123,6 +127,7 @@ class ExpensesScreen extends HookConsumerWidget {
         AppIconButton(icon: AppIcons.scales, tooltip: t.expenses.ratios.open, onPressed: onOpenRatios),
         AppIconButton(icon: AppIcons.repeat, tooltip: t.expenses.charges.open, onPressed: onOpenCharges),
         AppIconButton(icon: AppIcons.plus, tooltip: t.expenses.add, onPressed: onAdd),
+        AppIconButton(icon: AppIcons.camera, tooltip: t.common.camera, onPressed: onCamera, filled: true),
       ],
       slivers: [
         SliverToBoxAdapter(

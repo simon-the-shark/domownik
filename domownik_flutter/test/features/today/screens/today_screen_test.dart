@@ -3,6 +3,8 @@ import "package:domownik/features/today/today.dart";
 import "package:domownik/i18n/strings.g.dart";
 import "package:domownik/providers/active_deadlines_provider.dart";
 import "package:domownik/providers/medicines_provider.dart";
+import "package:domownik/theme/app_icons.dart";
+import "package:domownik/widgets/app_icon_button.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/widgets.dart";
@@ -18,6 +20,7 @@ void main() {
     var recipes = 0;
     var deadlines = 0;
     var medicine = 0;
+    var camera = 0;
     await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
       await pumpApp(
         tester,
@@ -29,6 +32,7 @@ void main() {
           onOpenSettlement: () {},
           onOpenReport: () {},
           onOpenSearch: () {},
+          onCamera: () => camera++,
           calendarSlot: const Text("calendar slot"),
         ),
         overrides: [
@@ -77,7 +81,8 @@ void main() {
       spotText(t.today.modules.medicinePurchase(when: t.common.inDays(n: 9))).existsOnce();
       spotText(t.today.modules.medicineExpired(n: 1)).existsOnce();
       await act.tap(spotText("Sensory"));
-      expect((recipes, deadlines, medicine), (1, 1, 1));
+      await act.tap(spot<AppIconButton>().withChild(spotIcon(AppIcons.camera)));
+      expect((recipes, deadlines, medicine, camera), (1, 1, 1, 1));
     });
   });
 }

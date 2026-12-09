@@ -6,7 +6,7 @@ Widgety, skróty z ikony, Siri i Asystent Google, udostępnianie do apki. Logika
 
 | Wejście | Natywnie | Dart |
 | --- | --- | --- |
-| Skróty z ikony (Dodaj paragon, Lista zakupów, Nowy wydatek) | `quick_actions`; ikony Androida w `res/drawable/shortcut_*.xml` | `app/incoming.dart` → typowane trasy |
+| Skróty z ikony (Zrób zdjęcie, Lista zakupów, Nowy wydatek) | `quick_actions`; ikony Androida w `res/drawable/shortcut_*.xml` | `app/incoming.dart` → typowane trasy |
 | Widgety (lista z odhaczaniem, Dziś, saldo + szybki wydatek) | Android: `HomeWidgets.kt` + `res/layout/widget_*.xml`; iOS: `ios/DomownikWidgets/` | `utils/home_widget_snapshot.dart` (JSON z gotowymi tekstami), `core/home_widgets.dart` |
 | Siri „Dodaj do listy w Domowniku” | `ios/Runner/DomownikIntents.swift` (App Intents, bez otwierania apki) | `providers/quick_commands_provider.dart` |
 | Asystent Google „Dodaj mleko do listy w Domowniku” | `res/xml/shortcuts.xml` (App Actions, custom intent) → `domownik://app/shopping?add=mleko` | `ShoppingRoute(add:)` |
@@ -31,7 +31,7 @@ Wszystko jest w repo (manifest, zasoby, `HomeWidgets.kt`). Do sprawdzenia na urz
 - widgety: `DomownikWidgets.swift`, `Info.plist`, uprawnienia z App Group, `Assets.xcassets` z kolorami `Surface`, `Ink`, `InkMuted`, `Cobalt`, `OnCobalt`, `CobaltSoft`, `OnCobaltSoft` (jasny i ciemny wariant z `docs/design/tokens.json`);
 - udostępnianie: `ShareViewController.swift`, `Info.plist`, uprawnienia; biblioteka `receive-sharing-intent` z pakietu Swift wtyczki, dołączana przez wygenerowany pakiet Fluttera;
 - Runner osadza oba rozszerzenia w fazie „Embed Foundation Extensions” przed „Thin Binary”;
-- ikony skrótów `shortcut_receipt`, `shortcut_shopping`, `shortcut_expense` są w Assets Runnera (PDF jako szablon, z tych samych ścieżek co drawable Androida).
+- ikony skrótów `shortcut_camera`, `shortcut_shopping`, `shortcut_expense` są w Assets Runnera (PDF jako szablon, z tych samych ścieżek co drawable Androida).
 
 Zostaje ręcznie, raz, na koncie Apple Developer (team z Runnera):
 

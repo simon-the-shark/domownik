@@ -16,6 +16,7 @@ import "../providers/quick_commands_provider.dart";
 import "../providers/shared_inbox_provider.dart";
 import "../routes/app_routes.dart";
 import "../routes/calendar/calendar_route.dart";
+import "../routes/camera/camera_route.dart";
 import "../routes/deadlines/deadlines_route.dart";
 import "../routes/expenses/expense_new_route.dart";
 import "../routes/expenses/settlement_route.dart";
@@ -56,12 +57,12 @@ class Incoming {
     );
   }
 
-  // Icon shortcuts: hold the app icon for "Dodaj paragon", "Lista zakupów", "Nowy wydatek".
+  // Icon shortcuts: hold the app icon for "Zrób zdjęcie", "Lista zakupów", "Nowy wydatek".
   Future<void> _quickActions() async {
     const actions = QuickActions();
     await actions.initialize(
       (type) => switch (type) {
-        ShortcutsConfig.actionReceipt => _router.go(const ExpenseNewRoute(scan: true).location),
+        ShortcutsConfig.actionCamera => _router.go(const CameraRoute().location),
         ShortcutsConfig.actionShopping => _router.go(const ShoppingRoute().location),
         ShortcutsConfig.actionExpense => _router.go(const ExpenseNewRoute().location),
         _ => appLogger.warning("Unknown icon shortcut"),
@@ -74,7 +75,7 @@ class Incoming {
     final a = t.shortcuts.actions;
     try {
       await const QuickActions().setShortcutItems([
-        ShortcutItem(type: ShortcutsConfig.actionReceipt, localizedTitle: a.receipt, icon: "shortcut_receipt"),
+        ShortcutItem(type: ShortcutsConfig.actionCamera, localizedTitle: a.camera, icon: "shortcut_camera"),
         ShortcutItem(type: ShortcutsConfig.actionShopping, localizedTitle: a.shopping, icon: "shortcut_shopping"),
         ShortcutItem(type: ShortcutsConfig.actionExpense, localizedTitle: a.expense, icon: "shortcut_expense"),
       ]);

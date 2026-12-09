@@ -94,7 +94,6 @@ void main() {
               ],
               currentIndex: 0,
               onSelect: (i) => selected = i,
-              action: (icon: AppIcons.camera, label: "Aparat", onTap: () {}),
             ),
           ),
           brightness: brightness,

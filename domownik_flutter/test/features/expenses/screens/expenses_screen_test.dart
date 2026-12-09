@@ -24,6 +24,7 @@ void main() {
           onOpen: (id) => opened.add(id.uuid),
           onOpenCharges: () {},
           onOpenSettlement: opened.add,
+          onCamera: () {},
         ),
         overrides: [
           ...widgetTestOverrides(),
