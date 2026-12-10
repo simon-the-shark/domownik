@@ -2,7 +2,7 @@
 abstract class ShortcutsConfig {
   /// iOS App Group shared by the app, its widget extension, its share extension and Siri intents. Android keeps the
   /// same data in the app's own preferences.
-  static const appGroupId = "group.space.serverpod.domownik";
+  static const appGroupId = "group.dev.kowalinski.domownik";
 
   /// Commands left by widgets and voice assistants while the app was closed (JSON lines).
   static const queueKey = "domownik.queue";

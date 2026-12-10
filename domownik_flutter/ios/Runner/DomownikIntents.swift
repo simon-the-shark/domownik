@@ -4,7 +4,7 @@ import Foundation
 /// Commands for the app, kept in the App Group it shares with its extensions. The app applies them when it next
 /// opens (lib/providers/quick_commands_provider.dart); the keys match lib/config/shortcuts_config.dart.
 enum DomownikQueue {
-  static let group = "group.space.serverpod.domownik"
+  static let group = "group.dev.kowalinski.domownik"
   static let key = "domownik.queue"
 
   static func append(_ command: [String: String]) {

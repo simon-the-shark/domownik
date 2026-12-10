@@ -1,4 +1,4 @@
-package space.serverpod.domownik
+package dev.kowalinski.domownik
 
 import io.flutter.embedding.android.FlutterActivity
 

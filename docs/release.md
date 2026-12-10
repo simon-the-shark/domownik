@@ -1,0 +1,123 @@
+# Wydawanie apki (Android, iOS)
+
+Identyfikator apki na obu platformach: **`dev.kowalinski.domownik`**. Rozszerzenia iOS:
+`dev.kowalinski.domownik.DomownikWidgets` i `dev.kowalinski.domownik.ShareExtension`. App Group:
+`group.dev.kowalinski.domownik`. Team Apple: `KWQW4NSRZ4`.
+
+CD działa jak w mobile-topwr: push na `main`, który podnosi `version:` w `domownik_flutter/pubspec.yaml`, buduje
+apkę i wysyła ją do Google Play (ścieżka testów wewnętrznych) i TestFlight (testerzy wewnętrzni). Każdą platformę
+można też odpalić ręcznie: Actions → „CD - Android” / „CD - iOS” → Run workflow. Pliki:
+`.github/workflows/cd.yaml`, `deploy_android.yaml`, `deploy_ios.yaml`, `domownik_flutter/{android,ios}/fastlane/`.
+
+Numer builda (`+N` w `version:`) musi rosnąć przy każdym wydaniu: obie sklepowe konsole odrzucają powtórzony.
+
+## 1. Klienci Google (logowanie)
+
+Google Cloud Console → projekt Domownika → Google Auth Platform → **Clients**. Stare klienty dla
+`space.serverpod.domownik` usuń.
+
+1. **Web application** (sprawdza tokeny na serwerze). Redirect URI puste. Pobierz JSON:
+   `jq -c . client_secret_*.json` → zmienna `SERVERPOD_PASSWORD_googleClientSecret` w Coolify (Is Literal).
+   Jego Client ID → `GOOGLE_CLIENT_ID` i `GOOGLE_SERVER_CLIENT_ID` w `.env` apki.
+2. **iOS**: bundle ID `dev.kowalinski.domownik`, Team ID `KWQW4NSRZ4`.
+   - Client ID → `GOOGLE_IOS_CLIENT_ID` w `.env`,
+   - „iOS URL scheme” (`com.googleusercontent.apps.…`) → `GOOGLE_REVERSED_CLIENT_ID` w
+     `domownik_flutter/ios/Flutter/GoogleSignIn.xcconfig` (commitujesz, to nie sekret).
+3. **Android**: package `dev.kowalinski.domownik` + SHA-1. Jeden klient na każdy klucz, którym podpisana bywa
+   apka (ta sama nazwa pakietu, inne SHA-1):
+   - debug (`flutter run`):
+     `keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android`
+   - klucz Google Play (apka z Play jest przepodpisana przez Google): Play Console → Test and release →
+     App integrity → App signing → „App signing key certificate” SHA-1,
+   - klucz uploadu (tylko jeśli instalujesz AAB/APK podpisany nim z pominięciem Play).
+
+   ID klienta Android nigdzie się nie wpisuje, ale bez pasującego klienta Google zwraca błąd 10.
+
+`.env` apki (lokalnie i jako sekret `APP_ENV` w GitHubie) wygląda tak:
+
+```
+SERVER_URL=https://api.domownik.kowalinski.dev/
+SENTRY_DSN=
+SENTRY_ENVIRONMENT=production
+GOOGLE_CLIENT_ID=<web>.apps.googleusercontent.com
+GOOGLE_IOS_CLIENT_ID=<ios>.apps.googleusercontent.com
+GOOGLE_SERVER_CLIENT_ID=<web>.apps.googleusercontent.com
+GOOGLE_REDIRECT_URI=
+```
+
+## 2. Android: Google Play
+
+1. **Klucz uploadu** (raz, trzymaj kopię w menedżerze haseł):
+   ```bash
+   keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+   ```
+2. **Play Console → Create app**, potem pierwszy build **ręcznie** (API Play nie umie wysłać pierwszego):
+   `domownik_flutter/android/key.properties` (gitignorowany):
+   ```
+   storeFile=upload-keystore.jks
+   storePassword=…
+   keyAlias=upload
+   keyPassword=…
+   ```
+   z `upload-keystore.jks` obok, `flutter build appbundle --release`, i plik
+   `build/app/outputs/bundle/release/app-release.aab` wgraj w Test and release → Testing → Internal testing.
+   Zgódź się na Play App Signing. Dodaj testerów (listę e-maili) do ścieżki wewnętrznej.
+3. **Konto serwisowe** do wysyłki z CI: Google Cloud Console → IAM → Service accounts → Create (bez ról) →
+   Keys → Add key → JSON. Play Console → Users and permissions → Invite new users → e-mail konta serwisowego,
+   uprawnienia do tej apki: „Release to testing tracks” (i „View app information”).
+
+Bez `key.properties` release buduje się kluczem debug (żeby `flutter run --release` działał), ale Play go odrzuci.
+
+## 3. iOS: App Store Connect + fastlane match
+
+1. **developer.apple.com → Identifiers**:
+   - App Groups: `group.dev.kowalinski.domownik`,
+   - App IDs: `dev.kowalinski.domownik`, `dev.kowalinski.domownik.DomownikWidgets`,
+     `dev.kowalinski.domownik.ShareExtension`, każdy z capability **App Groups** z tą grupą.
+2. **App Store Connect → Apps → New App**: bundle ID `dev.kowalinski.domownik`, dowolne SKU. W TestFlight dodaj
+   grupę testerów wewnętrznych.
+3. **Klucz API**: App Store Connect → Users and Access → Integrations → App Store Connect API → Team Keys →
+   Generate (rola App Manager). Zapisz Key ID, Issuer ID i plik `.p8` (do pobrania tylko raz).
+4. **Repo dla match**: prywatne, puste repo na GitHubie (np. `domownik-certificates`). Klucz SSH dla CI:
+   ```bash
+   ssh-keygen -t ed25519 -f match_key -N "" -C domownik-ci
+   ```
+   `match_key.pub` dodaj jako Deploy key tego repo (bez zapisu wystarczy: CI czyta tylko).
+   Jeśli mobile-topwr ma już repo match dla tego samego teamu, możesz użyć go zamiast nowego (ten sam
+   `MATCH_PASSWORD`): Apple ogranicza liczbę certyfikatów dystrybucyjnych na team.
+5. **Certyfikat i profile** (raz, z Maca, z dostępem do repo match):
+   ```bash
+   cd domownik_flutter/ios && bundle install
+   ```
+   ```bash
+   MATCH_GIT_URL=git@github.com:<ty>/domownik-certificates.git bundle exec fastlane certificates
+   ```
+   Fastlane zapyta o hasło do zaszyfrowania repo (to `MATCH_PASSWORD`) i o logowanie do Apple (albo ustaw
+   `APP_STORE_CONNECT_API_KEY_KEY_ID`, `…_ISSUER_ID`, `…_KEY_PATH`). Tworzy profile App Store dla wszystkich
+   trzech identyfikatorów.
+
+Lokalnie Xcode podpisuje automatycznie; lane `internal` przełącza cele na profile z match tylko w buildzie CI.
+
+## 4. Sekrety w GitHubie
+
+Settings → Environments → **continuous delivery** (powstaje przy pierwszym uruchomieniu; możesz dodać tam
+wymaganie akceptacji) albo Settings → Secrets and variables → Actions:
+
+| Sekret | Zawartość |
+| --- | --- |
+| `APP_ENV` | cały plik `.env` apki (sekcja 1) |
+| `ANDROID_KEYSTORE_B64` | `base64 -w0 upload-keystore.jks` (na macOS `base64 -i upload-keystore.jks`) |
+| `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | z kroku 2.1 |
+| `PLAY_STORE_SERVICE_ACCOUNT_JSON_B64` | `base64 -w0` pliku JSON konta serwisowego |
+| `MATCH_GIT_URL` | `git@github.com:<ty>/domownik-certificates.git` |
+| `MATCH_PASSWORD` | hasło z kroku 3.5 |
+| `MATCH_GIT_PRIVATE_KEY` | zawartość `match_key` (prywatny klucz) |
+| `APP_STORE_CONNECT_API_KEY_KEY_ID`, `APP_STORE_CONNECT_API_KEY_ISSUER_ID` | z kroku 3.3 |
+| `APP_STORE_CONNECT_API_KEY_P8_B64` | `base64` pliku `.p8` |
+| `DISCORD_WEBHOOK_URL` | opcjonalnie: powiadomienia o wydaniu i błędach |
+
+## 5. Wydanie
+
+1. Podnieś `version:` w `domownik_flutter/pubspec.yaml` (np. `0.1.0+1` → `0.1.1+2`) i zmerguj do `main`.
+2. Workflow „CD” wyśle build do Google Play (internal) i TestFlight. Testerzy dostaną aktualizację w Play Store
+   i w aplikacji TestFlight.
