@@ -18,13 +18,11 @@ cat > "$FILE" <<EOF
 development:
   database: "$(secret 16)"
   serviceSecret: "$(secret)"
-  emailSecretHashPepper: "$(secret)"
   jwtHmacSha512PrivateKey: "$(secret 64)"
   jwtRefreshTokenHashPepper: "$(secret)"
 
 test:
   database: "$(secret 16)"
-  emailSecretHashPepper: "$(secret)"
   jwtHmacSha512PrivateKey: "$(secret 64)"
   jwtRefreshTokenHashPepper: "$(secret)"
 EOF

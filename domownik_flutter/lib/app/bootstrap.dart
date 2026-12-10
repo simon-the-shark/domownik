@@ -1,13 +1,11 @@
 import "dart:async";
 
-import "package:domownik_client/domownik_client.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/widgets.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart";
 import "package:talker_riverpod_logger/talker_riverpod_logger.dart";
 
-import "../config/env.dart";
 import "../core/logger.dart";
 import "../core/sentry.dart";
 import "../core/serverpod_client.dart";
@@ -23,15 +21,29 @@ import "incoming.dart";
 /// App-wide container; route guards read auth state from it.
 late final ProviderContainer appContainer;
 
-/// Init order: env → Sentry → serverpod client → sync session → router.
+/// Init order: env → Sentry → stored server address → serverpod client → sync session → router.
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
   await LocaleSettings.useDeviceLocale();
   final settings = await loadStoredSettings();
 
   await initSentry(() async {
-    final client = createServerpodClient();
-    await _google(client);
+    final serverUrl = await loadStoredServerUrl();
+    appContainer = ProviderContainer(
+      overrides: [
+        storedServerUrlProvider.overrideWithValue(serverUrl),
+        storedSettingsProvider.overrideWithValue(settings),
+      ],
+      observers: [if (!kReleaseMode) TalkerRiverpodObserver(talker: appLogger)],
+    );
+
+    final client = appContainer.read(serverpodClientProvider);
+    try {
+      await initializeGoogleSignIn(client);
+    } on Object catch (error, stackTrace) {
+      // A bad id in `.env` must not stop the app from starting; the sign-in screen reports it on use.
+      appLogger.warning("Google sign-in is not configured", error, stackTrace);
+    }
     // Restores the stored session from disk only; validating it needs the network, so it runs in the background.
     await client.auth.restore();
     unawaited(
@@ -39,14 +51,6 @@ Future<void> bootstrap() async {
         appLogger.warning("Could not validate the session", error, stackTrace);
         return false;
       }),
-    );
-
-    appContainer = ProviderContainer(
-      overrides: [
-        serverpodClientProvider.overrideWithValue(client),
-        storedSettingsProvider.overrideWithValue(settings),
-      ],
-      observers: [if (!kReleaseMode) TalkerRiverpodObserver(talker: appLogger)],
     );
 
     if (appContainer.read(authProvider) != null) {
@@ -69,27 +73,4 @@ Future<void> bootstrap() async {
       ),
     );
   });
-}
-
-/// Google stays off until the client ids are filled in `.env`. A bad id must not block e-mail sign-in.
-Future<void> _google(Client client) async {
-  const clientId = Env.googleClientId;
-  if (clientId.isEmpty) return;
-  try {
-    if (kIsWeb) {
-      const redirect = Env.googleRedirectUri;
-      if (redirect.isEmpty) return;
-      await client.auth.initializeGoogleSignIn(clientId: clientId, redirectUri: redirect);
-      return;
-    }
-    const serverId = Env.googleServerClientId;
-    const iosId = Env.googleIosClientId;
-    final platformClientId = defaultTargetPlatform == TargetPlatform.iOS && iosId.isNotEmpty ? iosId : clientId;
-    await client.auth.initializeGoogleSignIn(
-      clientId: platformClientId,
-      serverClientId: serverId.isEmpty ? null : serverId,
-    );
-  } on Object catch (error, stackTrace) {
-    appLogger.warning("Google sign-in is not configured", error, stackTrace);
-  }
 }

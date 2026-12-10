@@ -358,7 +358,7 @@ Verify the exact local-DB query/watch API against current Serverpod docs. The cl
 
 ## Auth
 
-- `serverpod_auth_idp` (server) / `serverpod_auth_idp_flutter` (app), JWT token manager. Today only the email IdP (from the template) is enabled.
+- `serverpod_auth_idp` (server) / `serverpod_auth_idp_flutter` (app), JWT token manager. Google is the only enabled IdP (the template's email IdP was removed); the app asks for the server address on the sign-in screen (`serverUrlProvider` in `core/serverpod_client.dart`, `SERVER_URL` in `.env` is only the default).
 - Providers: Email, Google, Apple; Anonymous where sync should work before sign-up. The spec signs in with Google. Each provider is disabled by default: enable it in `server.dart` and add its endpoint class (`class GoogleIdpEndpoint extends GoogleIdpBaseEndpoint {}`).
 - Secrets: `config/passwords.yaml` (server; create locally with `scripts/generate_passwords.sh`), envied (app, public client IDs only). Never commit or log them.
 - After adding a provider: generate + create & apply migration (`M` in `serverpod start`).

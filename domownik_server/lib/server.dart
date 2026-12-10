@@ -1,7 +1,6 @@
 import "dart:io";
 
 import "package:serverpod_auth_idp_server/core.dart";
-import "package:serverpod_auth_idp_server/providers/email.dart";
 import "package:serverpod_auth_idp_server/providers/google.dart";
 
 import "src/attachments/attachment_storage.dart";
@@ -25,15 +24,9 @@ Future<void> run(List<String> args) async {
       JwtConfigFromPasswords(),
     ],
     identityProviderBuilders: [
-      // Configure the email identity provider for email/password authentication.
-      // The default setup works with Serverpod Cloud without configuration. In
-      // development the verification codes are logged to the console, and in
-      // staging and production they are sent through the Serverpod Cloud email
-      // service. If you want to use a custom provider for sending emails, use
-      // `EmailIdpConfigFromPasswords`.
-      ServerpodCloudEmailIdpConfig(appDisplayName: "Domownik"),
-      // Google is optional: without `googleClientSecret` in passwords.yaml the server still starts
-      // and the app keeps the e-mail code. See config/passwords.example.yaml.
+      // Google is the only way to sign in. Without `googleClientSecret` in passwords.yaml (or the
+      // SERVERPOD_PASSWORD_googleClientSecret variable) the server starts, but nobody can sign in.
+      // See config/passwords.example.yaml.
       if (pod.getPassword("googleClientSecret") != null) GoogleIdpConfigFromPasswords(),
     ],
   );

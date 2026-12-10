@@ -1,15 +1,11 @@
 {
   "title": "Domownik",
   "subtitle": "Zaloguj się, żeby zacząć",
-  "emailLabel": "Twój e-mail",
-  "emailHint": "ola@example.com",
-  "sendCode": "Wyślij kod",
-  "codeLabel": "Kod z e-maila",
-  "codeSent": "Wysłaliśmy kod na {email}",
-  "signIn": "Zaloguj",
-  "newAccount": "Nie masz jeszcze konta. Założymy je dla tego adresu.",
-  "createAccount": "Załóż konto",
-  "changeEmail": "Zmień adres",
-  "error": "Nie udało się. Sprawdź połączenie i spróbuj jeszcze raz.",
-  "google": "Kontynuuj z Google"
+  "serverLabel": "Adres serwera",
+  "serverHint": "domownik.example.com",
+  "serverHelp": "Adres serwera Domownika, na którym mieszkają dane Waszego domu.",
+  "serverInvalid": "To nie wygląda na adres serwera",
+  "error": "Nie udało się. Sprawdź adres serwera i połączenie, potem spróbuj jeszcze raz.",
+  "google": "Kontynuuj z Google",
+  "googleMissing": "Ta wersja aplikacji nie ma skonfigurowanego logowania Google."
 }

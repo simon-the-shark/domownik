@@ -2,25 +2,35 @@
 # docker build -f domownik_server/Dockerfile .
 
 # Build stage
-FROM dart:3.12.2 AS build
+FROM dart:3.14 AS build
+
+# Must match the serverpod version in domownik_server/pubspec.yaml.
+ARG SERVERPOD_VERSION=4.2.0
 
 # Create a minimal workspace that preserves locked server dependency versions.
 WORKDIR /app
 COPY pubspec.lock .
 COPY domownik_server domownik_server
+# Generated code is not committed; `serverpod generate` also writes the client, so it needs its folder.
+COPY domownik_client domownik_client
 RUN printf '%s\n' \
   'name: _' \
   'environment:' \
-  '  sdk: ^3.12.2' \
+  '  sdk: ^3.14.0' \
   'workspace:' \
   '  - domownik_server' \
   > pubspec.yaml
 RUN dart pub get
 
-# Compile the server executable.
+# Generate the Serverpod code (lib/src/generated, ignored by git). CI=true skips the CLI's "is Flutter installed"
+# check (generating the server needs only Dart) and its analytics.
+RUN dart install serverpod_cli@$SERVERPOD_VERSION
 WORKDIR /app/domownik_server
+RUN CI=true /root/.local/state/Dart/install/bin/serverpod generate
+
+# Compile the server executable.
+# The launcher finds its snapshot by name (bin/main -> lib/libdartaotmain.so), so it keeps the name main.
 RUN dart build cli --target bin/main.dart --output build
-RUN mv build/bundle/bin/main build/bundle/bin/server
 
 # Add a fallback for the copy of possibly missing directories.
 RUN mkdir -p config web migrations
@@ -55,4 +65,4 @@ EXPOSE 8081
 EXPOSE 8082
 
 # Define the entrypoint command
-ENTRYPOINT ./bin/server --mode=$runmode --server-id=$serverid --logging=$logging --role=$role
+ENTRYPOINT ./bin/main --mode=$runmode --server-id=$serverid --logging=$logging --role=$role

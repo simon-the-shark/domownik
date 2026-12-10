@@ -23,7 +23,7 @@ Zrobione (surowe repo, **bez widoków i feature'ów**, zgodnie z prośbą):
 - Monorepo, pub workspace + melos 7: `domownik_server`, `domownik_client`, `domownik_flutter` (pakiet `domownik`), `packages/widgetbook`.
 - Flutter **3.50.2 / Dart 3.14** przez FVM (`.fvmrc`). Serverpod **4.2.0**, `serverpod_offline_sync` 4.2.0, `serverpod_cli` 4.2.0 aktywowany pinned Dartem.
 - `domownik_flutter/lib`: `app/` (app.dart, bootstrap.dart), `core/` (logger, sentry `reportError`, serverpod_client, haptics), `providers/` (auth, settings, sync_session, sync_status), `config/` (env, sync_config), `hooks/use_form_group.dart`, `routes/` (app_routes.dart z jednym `IndexRoute` → `SizedBox.shrink()`, router.dart, not_found.dart), `theme/app_theme.dart` (placeholder), `utils/resolve_database_path.dart`, i18n `common` (pl/en).
-- Serwer: auth e-mail IdP + JWT refresh; jedyny model synchronizowany `Household` (`domownik_server/lib/src/household/household.spy.yaml`).
+- Serwer: auth Google IdP (jedyna metoda) + JWT refresh; jedyny model synchronizowany `Household` (`domownik_server/lib/src/household/household.spy.yaml`).
 - Logo „Dom z oczkiem”: SVG w `docs/design/brand/`, ikony wszystkich platform z `scripts/generate_icons.sh`.
 - Fonty Gabarito + Onest leżą w `domownik_flutter/assets/fonts/`, **ale nie są jeszcze zarejestrowane** w pubspec (krok 1 HANDOFF).
 - Tooling: solvro_config 1.11.0 (lints + `melos metrics` przez dart_code_linter + `melos deps` przez dependency_validator), riverpod_lint, husky + commitlint (`melos analyze` on pre-commit), mason brick `feature`, CI (`.github/workflows/ci.yaml`), MCP `serverpod` + `dart` (`.mcp.json`, `.cursor/mcp.json`, `scripts/mcp.sh`, `.claude/settings.json`).
@@ -72,7 +72,7 @@ Plan z `docs/design/HANDOFF.md` (jeden krok = jeden PR, nie łącz kroków):
 5. **Kroki 5+: feature'y** przez `mason make feature --name <x>`, kolejno: today → shopping → recipes → calendar + tasks → deadlines → medicine → expenses → settlement → onboarding. Każdy: UI na fixture'ach → repozytorium w `api/` na lokalnej sesji sync → modele `*.spy.yaml` (`database: sync`, UUID v7, `spaceId` w unikalnych indeksach) → migracja przez MCP. Makiety: `docs/design/screens/*.dc.html`, zrzuty `docs/design/png/`.
 
 Infrastruktura do dorobienia przy okazji:
-- Logowanie Google (spec) — dziś jest tylko e-mail IdP. Wymaga zgody (auth/sekrety) i `routes/_guards.dart` z `requireSignedIn`.
+- Logowanie tylko przez Google; adres serwera wpisuje się na ekranie logowania (deploy: `docs/deploy-coolify.md`).
 - Zaproszenie drugiej osoby do gospodarstwa (wspólna przestrzeń offline sync).
 - Integracje zrobione (zależności zatwierdzone 2026-12-06): Google Calendar w obie strony (`providers/google_calendar_provider.dart`), Cookidoo przez nieoficjalne API z ręcznym fallbackiem, skrzynka e-mail gospodarstwa (IMAP na serwerze, „Do przejrzenia”), ustawienia jako osobny ekran, tryb tablicy `/board`, eksport wszystkich danych ze zdjęciami, skróty z ikony, widgety, udostępnianie do apki, Siri i Asystent. Do zrobienia ręcznie w Xcode: cele widgetów i udostępniania (`docs/native-setup.md`). Nowe integracje nadal wymagają pytania o zależności.
 - Uruchom `melos test:server` (nigdy nie był odpalony).
