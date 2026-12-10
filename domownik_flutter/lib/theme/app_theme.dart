@@ -2,6 +2,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../gen/fonts.gen.dart";
 import "app_colors.dart";
+import "app_page_transitions.dart";
 import "typography.dart";
 
 /// [ThemeData] is only the base: our widgets read colours and text styles from [AppColors] and [AppTypography]
@@ -33,9 +34,8 @@ abstract class AppTheme {
         selectionColor: colors.cobaltSoft,
         selectionHandleColor: colors.cobalt,
       ),
-      // Native page transitions per platform: Cupertino with edge swipe-back on iOS/macOS, predictive back on
-      // Android. A custom builder would lose the iOS swipe-back gesture.
-      pageTransitionsTheme: const PageTransitionsTheme(),
+      // Native page transitions per platform (swipe-back on iOS kept), each page on an opaque background.
+      pageTransitionsTheme: AppPageTransitions.theme(),
       extensions: [colors, typography],
     );
   }
