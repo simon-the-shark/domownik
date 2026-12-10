@@ -2,114 +2,85 @@ import "dart:async";
 
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
-import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
-import "package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart";
+import "package:reactive_forms/reactive_forms.dart";
 
-import "../../../config/env.dart";
 import "../../../config/spacing_config.dart";
 import "../../../core/serverpod_client.dart";
+import "../../../hooks/use_form_group.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/normalize_server_url.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_screen.dart";
-import "../../../widgets/app_text_field.dart";
 import "../../../widgets/oczko.dart";
-import "../hooks/use_email_sign_in.dart";
+import "../../../widgets/reactive_app_text_field.dart";
+import "../hooks/use_google_sign_in.dart";
+import "../models/sign_in_form.dart";
 
-/// Sign-in with a one-time e-mail code. Google appears once its client ids are in `.env`.
+/// Sign-in: the address of the household's server, then Google (the only sign-in method).
 class SignInScreen extends HookConsumerWidget {
   const SignInScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.auth;
-    final client = ref.watch(serverpodClientProvider);
-    final auth = useEmailSignIn(client);
-    final google = useMemoized(() => Env.googleClientId.isEmpty ? null : GoogleAuthController(client: client), [
-      client,
-    ]);
-    useEffect(() => google?.dispose, [google]);
-    useListenable(google);
-    final loading = auth.isLoading;
-    final error = auth.error;
-    final (field, action, onAction) = switch (auth.currentScreen) {
-      EmailOtpFlowScreen.verify => (
-        AppTextField(
-          controller: auth.verificationCodeController,
-          label: t.codeLabel,
-          keyboardType: TextInputType.number,
-          autofillHints: const [AutofillHints.oneTimeCode],
-          textInputAction: TextInputAction.done,
-          onSubmitted: (_) => auth.verifyOtpCode(),
-          autofocus: true,
-        ),
-        t.signIn,
-        auth.verifyOtpCode,
-      ),
-      EmailOtpFlowScreen.completeRegistration => (
-        Text(t.newAccount, style: context.typo.body),
-        t.createAccount,
-        auth.finishOtpRegistration,
-      ),
-      _ => (
-        AppTextField(
-          controller: auth.emailController,
-          label: t.emailLabel,
-          hint: t.emailHint,
-          keyboardType: TextInputType.emailAddress,
-          autofillHints: const [AutofillHints.email],
-          textCapitalization: TextCapitalization.none,
-          textInputAction: TextInputAction.send,
-          onSubmitted: (_) => auth.startOtpLogin(),
-        ),
-        t.sendCode,
-        auth.startOtpLogin,
-      ),
-    };
+    final google = useGoogleSignIn(ref);
+    final form = SignInFormForm(
+      useFormGroup(() => SignInFormForm.formElements(SignInForm(serverUrl: ref.read(serverUrlProvider)))),
+      null,
+      null,
+    );
+
+    Future<void> signIn() async {
+      if (!form.form.valid) {
+        form.form.markAllAsTouched();
+        return;
+      }
+      final url = normalizeServerUrl(form.model.serverUrl);
+      if (url != null) await google.signIn(url);
+    }
+
+    final configured = googleSignInConfigured;
     return AppScreen(
       title: t.title,
       subtitle: t.subtitle,
       slivers: [
         SliverToBoxAdapter(
-          child: AutofillGroup(
+          child: ReactiveForm(
+            formGroup: form.form,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Align(alignment: Alignment.centerLeft, child: Oczko()),
                 const Gap(AppSpacing.xl),
-                if (auth.currentScreen == EmailOtpFlowScreen.verify) ...[
-                  Text(t.codeSent(email: auth.emailController.text.trim()), style: context.typo.secondary),
-                  const Gap(AppSpacing.md),
-                ],
-                field,
-                if (error != null) ...[
+                ReactiveAppTextField<String>(
+                  formControl: form.serverUrlControl,
+                  label: t.serverLabel,
+                  hint: t.serverHint,
+                  keyboardType: TextInputType.url,
+                  autofillHints: const [AutofillHints.url],
+                  textCapitalization: TextCapitalization.none,
+                  textInputAction: TextInputAction.go,
+                  onSubmitted: (_) => unawaited(signIn()),
+                  validationMessages: {ServerUrlValidator.message: (_) => t.serverInvalid},
+                ),
+                const Gap(AppSpacing.xs),
+                Text(t.serverHelp, style: context.typo.secondary),
+                if (google.error != null) ...[
                   const Gap(AppSpacing.sm),
                   Text(t.error, style: context.typo.secondary.copyWith(color: context.appColors.danger)),
                 ],
                 const Gap(AppSpacing.xl),
-                AppButton(label: action, onPressed: loading ? null : onAction, expand: true),
-                if (google != null) ...[
-                  const Gap(AppSpacing.sm),
-                  AppButton(
-                    label: t.google,
-                    icon: AppIcons.googleLogo,
-                    variant: AppButtonVariant.outlined,
-                    expand: true,
-                    onPressed: google.isLoading ? null : () => unawaited(google.signIn()),
-                  ),
-                ],
-                if (auth.canNavigateBack) ...[
-                  const Gap(AppSpacing.sm),
-                  AppButton(
-                    label: t.changeEmail,
-                    onPressed: loading ? null : auth.navigateBack,
-                    variant: AppButtonVariant.text,
-                    expand: true,
-                  ),
-                ],
+                AppButton(
+                  label: t.google,
+                  icon: AppIcons.googleLogo,
+                  expand: true,
+                  onPressed: !configured || google.busy ? null : () => unawaited(signIn()),
+                ),
+                if (!configured) ...[const Gap(AppSpacing.sm), Text(t.googleMissing, style: context.typo.secondary)],
               ],
             ),
           ),

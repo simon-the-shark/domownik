@@ -1,16 +1,64 @@
 import "package:domownik_client/domownik_client.dart";
+import "package:flutter/foundation.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 import "package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart";
 import "package:serverpod_flutter/serverpod_flutter.dart";
+import "package:shared_preferences/shared_preferences.dart";
 
 import "../config/env.dart";
 
 part "serverpod_client.g.dart";
 
-Client createServerpodClient() => Client(Env.serverUrl)
-  ..connectivityMonitor = FlutterConnectivityMonitor()
-  ..authSessionManager = FlutterAuthSessionManager();
+const _serverUrlKey = "server.url";
 
-/// The configured Serverpod client. Overridden with the real instance in `app/bootstrap.dart`.
+/// The server address saved on this phone at the last sign-in, read once in `app/bootstrap.dart`. `SERVER_URL`
+/// from `.env` until the person types one on the sign-in screen.
+Future<String> loadStoredServerUrl() async {
+  final prefs = await SharedPreferences.getInstance();
+  return prefs.getString(_serverUrlKey) ?? Env.serverUrl;
+}
+
+/// The address [loadStoredServerUrl] read; overridden in bootstrap.
 @Riverpod(keepAlive: true)
-Client serverpodClient(Ref ref) => throw UnimplementedError("serverpodClientProvider must be overridden");
+String storedServerUrl(Ref ref) => Env.serverUrl;
+
+/// The address of the Domownik server this phone talks to. Changed only on the sign-in screen (while signed out).
+@Riverpod(keepAlive: true)
+class ServerUrl extends _$ServerUrl {
+  @override
+  String build() => ref.read(storedServerUrlProvider);
+
+  Future<void> set(String url) async {
+    if (url == state) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_serverUrlKey, url);
+    state = url;
+  }
+}
+
+/// The configured Serverpod client for [ServerUrl]; a new address replaces (and closes) the client.
+@Riverpod(keepAlive: true)
+Client serverpodClient(Ref ref) {
+  final client = Client(ref.watch(serverUrlProvider))
+    ..connectivityMonitor = FlutterConnectivityMonitor()
+    ..authSessionManager = FlutterAuthSessionManager();
+  ref.onDispose(client.close);
+  return client;
+}
+
+/// Whether this build has Google client ids in `.env`. Google is the only way to sign in.
+bool get googleSignInConfigured => Env.googleClientId.isNotEmpty && (!kIsWeb || Env.googleRedirectUri.isNotEmpty);
+
+/// Sets up Google sign-in for [client]; safe to call again for the same or a new client. Throws when the ids
+/// in `.env` are rejected.
+Future<void> initializeGoogleSignIn(Client client) async {
+  if (!googleSignInConfigured) return;
+  if (kIsWeb) {
+    await client.auth.initializeGoogleSignIn(clientId: Env.googleClientId, redirectUri: Env.googleRedirectUri);
+    return;
+  }
+  const serverId = Env.googleServerClientId;
+  const iosId = Env.googleIosClientId;
+  final clientId = defaultTargetPlatform == TargetPlatform.iOS && iosId.isNotEmpty ? iosId : Env.googleClientId;
+  await client.auth.initializeGoogleSignIn(clientId: clientId, serverClientId: serverId.isEmpty ? null : serverId);
+}

@@ -8,10 +8,10 @@ import "../../../testing/fake_household.dart";
 import "../../../testing/pump_app.dart";
 
 void main() {
-  testWidgets("asks for the e-mail first", (tester) async {
+  testWidgets("asks for the server address and offers only Google", (tester) async {
     await pumpApp(tester, const SignInScreen(), overrides: widgetTestOverrides(signedIn: false));
 
-    spot<AppTextField>().spotText(t.auth.emailLabel).existsOnce();
-    spotText(t.auth.sendCode).existsOnce();
+    spot<AppTextField>().spotText(t.auth.serverLabel).existsOnce();
+    spotText(t.auth.google).existsOnce();
   });
 }

@@ -3,6 +3,7 @@ import "package:domownik/i18n/strings.g.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:spot/spot.dart";
 
+import "../../../testing/fake_household.dart";
 import "../../../testing/pump_app.dart";
 
 void main() {
@@ -20,6 +21,7 @@ void main() {
         onOpenInbox: () => opened.add("inbox"),
         onOpenSettings: () => opened.add("settings"),
       ),
+      overrides: widgetTestOverrides(),
     );
 
     spot<MoreScreen>().spotText(t.more.title).existsOnce();

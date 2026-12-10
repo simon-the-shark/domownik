@@ -1,15 +1,11 @@
 {
   "title": "Domownik",
   "subtitle": "Sign in to start",
-  "emailLabel": "Your e-mail",
-  "emailHint": "ola@example.com",
-  "sendCode": "Send code",
-  "codeLabel": "Code from the e-mail",
-  "codeSent": "We sent a code to {email}",
-  "signIn": "Sign in",
-  "newAccount": "You don't have an account yet. We'll create one for this address.",
-  "createAccount": "Create account",
-  "changeEmail": "Change address",
-  "error": "That didn't work. Check your connection and try again.",
-  "google": "Continue with Google"
+  "serverLabel": "Server address",
+  "serverHint": "domownik.example.com",
+  "serverHelp": "The address of the Domownik server that keeps your household's data.",
+  "serverInvalid": "That doesn't look like a server address",
+  "error": "That didn't work. Check the server address and your connection, then try again.",
+  "google": "Continue with Google",
+  "googleMissing": "This build of the app has no Google sign-in configured."
 }
