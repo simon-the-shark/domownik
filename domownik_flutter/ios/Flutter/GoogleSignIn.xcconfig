@@ -1,4 +1,4 @@
 // Google sign-in on iOS: the iOS OAuth client of bundle id dev.kowalinski.domownik, reversed
 // ("iOS URL scheme" on the client's page in Google Cloud Console). Not a secret.
 // The same client's id goes to GOOGLE_IOS_CLIENT_ID in domownik_flutter/.env.
-GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.REPLACE-WITH-IOS-CLIENT-ID
+GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.712569264585-dst4qffa6vj6uuoj91ijd69oc4lhjras
