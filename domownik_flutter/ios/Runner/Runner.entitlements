@@ -5,7 +5,7 @@
 	<!-- Shared with the widget and share extensions and Siri intents (ShortcutsConfig.appGroupId). -->
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.space.serverpod.domownik</string>
+		<string>group.dev.kowalinski.domownik</string>
 	</array>
 </dict>
 </plist>

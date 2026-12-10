@@ -15,7 +15,7 @@
 	<key>CFBundlePackageType</key>
 	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
 	<key>AppGroupId</key>
-	<string>group.space.serverpod.domownik</string>
+	<string>group.dev.kowalinski.domownik</string>
 	<key>CFBundleDisplayName</key>
 	<string>Domownik</string>
 	<key>CFBundleVersion</key>

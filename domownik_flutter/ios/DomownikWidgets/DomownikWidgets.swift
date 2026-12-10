@@ -7,7 +7,7 @@ import WidgetKit
 // Colours: asset catalog colours named after the tokens in docs/design/tokens.json (Surface, Ink, InkMuted, Cobalt,
 // OnCobalt, CobaltSoft, OnCobaltSoft), each with a dark appearance.
 
-private let group = "group.space.serverpod.domownik"
+private let group = "group.dev.kowalinski.domownik"
 private let snapshotKey = "domownik.snapshot"
 private let queueKey = "domownik.queue"
 

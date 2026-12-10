@@ -1,4 +1,4 @@
-package space.serverpod.domownik
+package dev.kowalinski.domownik
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -145,7 +145,7 @@ class ShoppingWidget : HomeWidgetProvider() {
       )
 
   companion object {
-    const val ACTION_CHECK = "space.serverpod.domownik.widget.CHECK"
+    const val ACTION_CHECK = "dev.kowalinski.domownik.widget.CHECK"
     const val EXTRA_ID = "id"
   }
 }

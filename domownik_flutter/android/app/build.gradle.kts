@@ -1,29 +1,34 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// SERVERPOD_APP_BUILD is set when building on Serverpod Cloud.
-val isServerpodCloudBuild = System.getenv("SERVERPOD_APP_BUILD") != null
+// Release signing: android/key.properties (storeFile, storePassword, keyAlias, keyPassword), written by CI
+// from secrets or kept locally (gitignored). Without it release builds use the debug keys so
+// `flutter run --release` works; Google Play rejects those, so CI always provides the file.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val hasReleaseSigning = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    .all { !keystoreProperties.getProperty(it).isNullOrEmpty() }
 
 android {
     signingConfigs {
-        // Only configured on Serverpod Cloud builds. The keystore is provided
-        // through the ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD,
-        // ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD environment variables.
-        if (isServerpodCloudBuild) {
+        if (hasReleaseSigning) {
             create("release") {
-                storeFile = file(System.getenv("ANDROID_KEYSTORE_PATH"))
-                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
-                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
             }
         }
     }
 
-
-    namespace = "space.serverpod.domownik"
+    namespace = "dev.kowalinski.domownik"
     // flutter_local_notifications, receive_sharing_intent and androidx.core 1.19 need API 37; Flutter 3.50 defaults to 36.
     compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
@@ -36,8 +41,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "space.serverpod.domownik"
+        applicationId = "dev.kowalinski.domownik"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -52,10 +56,7 @@ android {
 
     buildTypes {
         release {
-            // Release builds on Serverpod Cloud are signed with the release
-            // signing config. Everywhere else, the debug keys are used so
-            // `flutter run --release` works.
-            signingConfig = if (isServerpodCloudBuild) {
+            signingConfig = if (hasReleaseSigning) {
                 signingConfigs.getByName("release")
             } else {
                 signingConfigs.getByName("debug")

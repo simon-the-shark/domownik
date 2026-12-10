@@ -12,7 +12,7 @@ Widgety, skróty z ikony, Siri i Asystent Google, udostępnianie do apki. Logika
 | Asystent Google „Dodaj mleko do listy w Domowniku” | `res/xml/shortcuts.xml` (App Actions, custom intent) → `domownik://app/shopping?add=mleko` | `ShoppingRoute(add:)` |
 | Udostępnianie (link, PDF, zdjęcie, e-paragon) | Android: filtry `SEND` w manifeście; iOS: `ios/ShareExtension/` | link → nowy przepis; pliki i tekst → „Do przejrzenia” (`providers/shared_inbox_provider.dart`) |
 
-Kolejka: widgety i Siri dopisują polecenia (linie JSON) pod kluczem `domownik.queue` we wspólnym magazynie (`HomeWidgetPreferences` na Androidzie, App Group `group.space.serverpod.domownik` na iOS). Apka wykonuje je na lokalnej bazie przy starcie i po powrocie na pierwszy plan; synchronizacja zanosi zmiany na drugi telefon. Widgety dostają dane pod kluczem `domownik.snapshot`, a apka odświeża je chwilę po każdej zmianie danych.
+Kolejka: widgety i Siri dopisują polecenia (linie JSON) pod kluczem `domownik.queue` we wspólnym magazynie (`HomeWidgetPreferences` na Androidzie, App Group `group.dev.kowalinski.domownik` na iOS). Apka wykonuje je na lokalnej bazie przy starcie i po powrocie na pierwszy plan; synchronizacja zanosi zmiany na drugi telefon. Widgety dostają dane pod kluczem `domownik.snapshot`, a apka odświeża je chwilę po każdej zmianie danych.
 
 Linki `domownik://app/<trasa>` obsługuje go_router (deep linking Fluttera włączony w manifeście i w `Info.plist`).
 
@@ -33,9 +33,9 @@ Wszystko jest w repo (manifest, zasoby, `HomeWidgets.kt`). Do sprawdzenia na urz
 - Runner osadza oba rozszerzenia w fazie „Embed Foundation Extensions” przed „Thin Binary”;
 - ikony skrótów `shortcut_camera`, `shortcut_shopping`, `shortcut_expense` są w Assets Runnera (PDF jako szablon, z tych samych ścieżek co drawable Androida).
 
-Zostaje ręcznie, raz, na koncie Apple Developer (team z Runnera):
+Zostaje ręcznie, raz, na koncie Apple Developer (team z Runnera; identyfikatory i podpis do sklepu: `docs/release.md`):
 
-1. W Xcode → Signing & Capabilities każdego z trzech celów (Runner, DomownikWidgets, ShareExtension) sprawdzić, że wybrany jest team i że App Groups pokazuje `group.space.serverpod.domownik` (zaznaczyć, jeśli Xcode poprosi o rejestrację grupy).
+1. W Xcode → Signing & Capabilities każdego z trzech celów (Runner, DomownikWidgets, ShareExtension) sprawdzić, że wybrany jest team i że App Groups pokazuje `group.dev.kowalinski.domownik` (zaznaczyć, jeśli Xcode poprosi o rejestrację grupy).
 2. Na urządzeniu: pierwsze uruchomienie z Xcode albo `flutter run`, potem sprawdzić poniższe.
 
 Sprawdzić: Siri („Dodaj do listy w Domowniku”, potem nazwa produktu), widgety na ekranie, udostępnienie PDF-a z Plików i linku z Safari.

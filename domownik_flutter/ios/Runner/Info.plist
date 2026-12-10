@@ -3,14 +3,14 @@
 <plist version="1.0">
 <dict>
 	<key>AppGroupId</key>
-	<string>group.space.serverpod.domownik</string>
+	<string>group.dev.kowalinski.domownik</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLName</key>
-			<string>space.serverpod.domownik</string>
+			<string>dev.kowalinski.domownik</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>domownik</string>
@@ -18,12 +18,12 @@
 			</array>
 		</dict>
 		<dict>
-			<!-- Google sign-in callback: the reversed iOS client id. -->
+			<!-- Google sign-in callback: the reversed iOS client id, set in Flutter/GoogleSignIn.xcconfig. -->
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.googleusercontent.apps.712569264585-rb0u5tgo4mfvh0a0bq0jfg0cj2git2q0</string>
+				<string>$(GOOGLE_REVERSED_CLIENT_ID)</string>
 			</array>
 		</dict>
 	</array>

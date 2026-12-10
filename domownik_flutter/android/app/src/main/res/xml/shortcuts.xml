@@ -9,8 +9,8 @@
         app:queryPatterns="@array/assistant_add_to_list_queries">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetClass="space.serverpod.domownik.MainActivity"
-            android:targetPackage="space.serverpod.domownik">
+            android:targetClass="dev.kowalinski.domownik.MainActivity"
+            android:targetPackage="dev.kowalinski.domownik">
             <url-template android:value="domownik://app/shopping{?add}" />
             <parameter
                 android:name="add"
