@@ -1,0 +1,223 @@
+{
+  "title": "Trips",
+  "add": "New trip",
+  "empty": "Trips from the calendar show up here on their own. You can also add one by hand.",
+  "notFound": "This trip is gone",
+  "suggestions": {
+    "title": "In the calendar",
+    "hint": "Looks like a trip. Each of you can make your own list.",
+    "plan": "Plan"
+  },
+  "upcoming": "Coming up",
+  "past": "Past",
+  "days(param=n)": {
+    "one": "{n} day",
+    "other": "{n} days"
+  },
+  "dates": "{from} – {to}",
+  "progress": "{packed} of {total} packed",
+  "notStarted": "no list of yours",
+  "today": {
+    "soon": "{title} {when}",
+    "pack": "Pack",
+    "progress": "{packed} of {total} packed"
+  },
+  "weather": {
+    "forecast": "Forecast · {place}",
+    "forecastPart(param=n)": {
+      "one": "Forecast for {n} day · {place}",
+      "other": "Forecast for {n} days · {place}"
+    },
+    "lastYear": "Typical weather (these days last year) · {place}",
+    "manual": "Set by hand",
+    "none": "Weather unknown. Add a place or set it by hand, so a jacket, an umbrella or sunscreen make the list too.",
+    "temps": "{min}…{max}°C",
+    "rain(param=n)": {
+      "one": "rain {n} day",
+      "other": "rain {n} days"
+    },
+    "snow(param=n)": {
+      "one": "snow {n} day",
+      "other": "snow {n} days"
+    },
+    "rainy": "rain",
+    "snowy": "snow",
+    "dry": "dry",
+    "refresh": "Refresh",
+    "setManually": "Set by hand",
+    "failed": "Couldn't get the weather. Try again when you're online.",
+    "notFound": "No place called “{place}” found",
+    "manualTitle": "What will the weather be?",
+    "kinds": {
+      "hot": "Hot",
+      "warm": "Warm",
+      "cool": "Cool",
+      "cold": "Cold",
+      "frost": "Frost"
+    },
+    "save": "Set"
+  },
+  "tags": "Trip tags",
+  "laundry": "Laundry there",
+  "lists": {
+    "mine": "My list",
+    "partner": "{name}"
+  },
+  "start": {
+    "title": "Each of you packs separately",
+    "hint": "The list is worked out from the trip's length, the weather and your supplies in the medicine cabinet. Change it any way you like.",
+    "button": "Pack for me"
+  },
+  "partnerEmpty": "{name}: no list yet",
+  "categories": {
+    "clothes": "Clothes",
+    "toiletries": "Toiletries",
+    "health": "Health",
+    "diabetes": "Diabetes",
+    "documents": "Documents",
+    "electronics": "Electronics",
+    "gear": "Gear",
+    "other": "Other"
+  },
+  "reserve": "Supply reserve: ×{value}",
+  "reason": {
+    "once": "once per trip",
+    "perTrip": "{amount} per trip",
+    "daily": "{amount} a day × {days}",
+    "every": "{amount} for every {every} days ({days})",
+    "perDay": "{amount} a day",
+    "perEvery": "{amount} for every {every} days",
+    "extra": "+{n} spare",
+    "changes(param=n)": {
+      "one": "{n} change during the trip",
+      "other": "{n} changes during the trip"
+    },
+    "wear": "{need} from the wear time",
+    "history": "{need} from your usage",
+    "purchases": "{need} from purchases",
+    "unknown": "No usage data: set the quantity",
+    "reserve": "× {reserve} reserve",
+    "manual": "added by you",
+    "computed": "worked out: {n}"
+  },
+  "warnings": {
+    "short": "You have {stock}, {need} needed",
+    "buyFrom": "can buy from {day}",
+    "prescription": "prescription ends {day}"
+  },
+  "line": {
+    "quantity": "How many",
+    "skip": "Not taking",
+    "take": "Taking it after all",
+    "delete": "Delete",
+    "reset": "Back to worked out ({n})",
+    "less": "Fewer",
+    "more": "More"
+  },
+  "learn": {
+    "quantity": "{name}: {n} instead of {computed}",
+    "always": "Always",
+    "skipped": "Left out “{name}”",
+    "never": "Don't suggest",
+    "added": "Added “{name}”",
+    "everyTrip": "Always",
+    "learned": "Saved in your rules"
+  },
+  "addItem": "Add something of your own",
+  "customize": "Adjust rules",
+  "sheet": {
+    "newTitle": "New trip",
+    "editTitle": "Trip",
+    "titleLabel": "Name",
+    "titleHint": "e.g. Zakopane",
+    "destinationLabel": "Where to",
+    "destinationHint": "Town or place, for the weather",
+    "start": "First day",
+    "end": "Last day",
+    "fromCalendar": "The days come from the calendar: change them in the event.",
+    "endBeforeStart": "The last day is before the first",
+    "delete": "Delete trip"
+  },
+  "rules": {
+    "title": "Packing rules",
+    "subtitle": "Yours, counted only for you",
+    "hint": "Your list is worked out from these rules. You don't have to set anything: changes made on the list with “Always” land here.",
+    "add": "New rule",
+    "changed": "changed",
+    "own": "own",
+    "off": "off",
+    "reset": "Back to default",
+    "delete": "Delete rule",
+    "when": {
+      "cold": "below {n}°C",
+      "hot": "from {n}°C",
+      "rain": "when raining",
+      "snow": "when snowing",
+      "tag": "tag: {tag}",
+      "nights(param=n)": {
+        "one": "from {n} night",
+        "other": "from {n} nights"
+      }
+    },
+    "sheet": {
+      "newTitle": "New rule",
+      "editTitle": "Rule",
+      "name": "What to pack",
+      "amount": "How many",
+      "everyDays": "For every how many days (empty: once per trip)",
+      "extra": "Spare",
+      "coldBelow": "Only below (°C)",
+      "hotFrom": "Only from (°C)",
+      "minNights": "Only from how many nights",
+      "tag": "Only with tag",
+      "category": "Section",
+      "conditions": "When",
+      "rain": "When raining",
+      "snow": "When snowing",
+      "number": "Type a number"
+    }
+  },
+  "builtIn(map)": {
+    "underwear": "Underwear",
+    "socks": "Socks",
+    "tshirts": "T-shirts",
+    "trousers": "Trousers",
+    "shorts": "Shorts",
+    "sweater": "Sweatshirt or sweater",
+    "fleece": "Warm fleece",
+    "thermals": "Thermal underwear",
+    "pajamas": "Pyjamas",
+    "jacket": "Jacket",
+    "rainJacket": "Rain jacket",
+    "hatGloves": "Hat, scarf and gloves",
+    "swimsuit": "Swimsuit",
+    "spareShoes": "Spare shoes",
+    "sunCap": "Cap",
+    "toothbrush": "Toothbrush",
+    "toothpaste": "Toothpaste",
+    "deodorant": "Deodorant",
+    "shampoo": "Shampoo and shower gel",
+    "razor": "Razor",
+    "sunscreen": "Sunscreen",
+    "dailyMedicines": "Everyday medicines",
+    "painkillers": "Painkillers",
+    "plasters": "Plasters",
+    "glucose": "Glucose for hypos",
+    "glucometer": "Glucometer and a spare battery",
+    "coolingCase": "Insulin cooling case",
+    "idCard": "ID card",
+    "wallet": "Wallet and cards",
+    "passport": "Passport",
+    "insuranceCard": "EHIC and travel insurance",
+    "phoneCharger": "Phone charger",
+    "powerbank": "Power bank",
+    "headphones": "Headphones",
+    "laptop": "Laptop and charger",
+    "umbrella": "Umbrella",
+    "sunglasses": "Sunglasses",
+    "waterBottle": "Water bottle",
+    "backpack": "Hiking backpack",
+    "hikingBoots": "Hiking boots",
+    "beachTowel": "Beach towel"
+  }
+}

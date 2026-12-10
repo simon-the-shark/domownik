@@ -3,6 +3,7 @@ import "package:go_router/go_router.dart";
 
 import "../../features/calendar/calendar.dart";
 import "../../features/today/today.dart";
+import "../../features/trips/trips.dart";
 import "../app_routes.dart";
 import "../calendar/calendar_route.dart";
 import "../camera/camera_route.dart";
@@ -13,6 +14,7 @@ import "../recipes/recipes_route.dart";
 import "../reports/report_route.dart";
 import "../search/search_route.dart";
 import "../shopping/shopping_route.dart";
+import "../trips/trip_route.dart";
 
 class TodayRoute extends GoRouteData with $TodayRoute {
   const TodayRoute();
@@ -28,5 +30,6 @@ class TodayRoute extends GoRouteData with $TodayRoute {
     onOpenSearch: () => const SearchRoute().go(context),
     onCamera: () => const CameraRoute().push<void>(context),
     calendarSlot: TodayCalendar(onOpenCalendar: () => const CalendarRoute().go(context)),
+    tripSlot: UpcomingTripCard(onOpenTrip: (id) => TripRoute(id: id).go(context)),
   );
 }

@@ -1,0 +1,14 @@
+### One person's packing list for a trip, made when they want it ("Spakuj mnie"). The lines are worked out in the
+### app; changes to them are TripItem rows.
+class: TripList
+table: trip_list
+database: sync
+fields:
+  tripId: UuidValue
+  memberId: UuidValue
+  ### Diabetes supplies are multiplied by this (2 = twice what the days need).
+  supplyReserve: double, default=2.0
+  createdAt: DateTime
+indexes:
+  trip_list_trip_idx:
+    fields: tripId

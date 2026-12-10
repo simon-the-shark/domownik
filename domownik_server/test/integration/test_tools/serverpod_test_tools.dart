@@ -21,6 +21,7 @@ import 'package:domownik_server/src/generated/cookidoo/cookidoo_status.dart' as 
 import 'package:domownik_server/src/generated/expenses/exchange_rate.dart' as _ikmscvls;
 import 'package:domownik_server/src/generated/inbox/mailbox_info.dart' as _iwbksn21;
 import 'package:domownik_server/src/generated/recipes/web_recipe.dart' as _i1lx9zar;
+import 'package:domownik_server/src/generated/trips/trip_weather.dart' as _icdbikwt;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart' as _iacs;
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart' as _iais;
@@ -175,6 +176,8 @@ class TestEndpoints {
   late final _ExchangeRateEndpoint exchangeRate;
 
   late final _RecipeImportEndpoint recipeImport;
+
+  late final _WeatherEndpoint weather;
 }
 
 class _InternalTestEndpoints extends TestEndpoints implements _ist.InternalTestEndpoints {
@@ -189,6 +192,7 @@ class _InternalTestEndpoints extends TestEndpoints implements _ist.InternalTestE
     inbox = _InboxEndpoint(endpoints, serializationManager);
     exchangeRate = _ExchangeRateEndpoint(endpoints, serializationManager);
     recipeImport = _RecipeImportEndpoint(endpoints, serializationManager);
+    weather = _WeatherEndpoint(endpoints, serializationManager);
   }
 }
 
@@ -1138,6 +1142,44 @@ class _RecipeImportEndpoint {
           _localUniqueSession,
           _localCallContext.arguments,
         ) as _ida.Future<_i1lx9zar.WebRecipe>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _WeatherEndpoint {
+  _WeatherEndpoint(this._endpointDispatch, this._serializationManager);
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_icdbikwt.TripWeather> forTrip(
+    _ist.TestSessionBuilder sessionBuilder,
+    String destination,
+    DateTime startsOn,
+    DateTime endsOn,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'weather',
+        method: 'forTrip',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'weather',
+          methodName: 'forTrip',
+          parameters: _ist.testObjectToJson({'destination': destination, 'startsOn': startsOn, 'endsOn': endsOn}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_icdbikwt.TripWeather>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

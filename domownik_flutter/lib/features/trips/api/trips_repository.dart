@@ -1,0 +1,240 @@
+import "package:clock/clock.dart";
+import "package:domownik_client/domownik_client.dart";
+import "package:riverpod_annotation/riverpod_annotation.dart";
+
+import "../../../config/trips_config.dart";
+import "../../../core/logger.dart";
+import "../../../core/serverpod_client.dart";
+import "../../../providers/household_provider.dart";
+import "../../../providers/sync_session_provider.dart";
+import "../../../utils/dates.dart";
+import "../../../utils/trip_detection.dart";
+import "../models/trip_view.dart";
+import "../utils/packing.dart";
+
+part "trips_repository.g.dart";
+
+/// What deleting a trip takes with it, so [TripsRepository.restore] can put it back.
+typedef TripHistory = ({List<TripList> lists, List<TripItem> items});
+
+/// Writes trips, packing lists, their changes and the packing rules. Reading goes through the providers in this folder.
+@Riverpod(keepAlive: true)
+class TripsRepository extends _$TripsRepository {
+  @override
+  void build() {}
+
+  /// Plans a trip for a calendar event, or returns the one already planned for it. Null when the event is gone.
+  Future<Trip?> fromEvent(UuidValue eventId) async {
+    final session = await ref.read(syncSessionProvider.future);
+    final existing = await Trip.db.findFirstRow(session, where: (t) => t.eventId.equals(eventId));
+    if (existing != null) return existing;
+    final event = await CalendarEvent.db.findById(session, eventId);
+    if (event == null) return null;
+    final days = eventDays(event);
+    return save(
+      Trip(
+        title: event.title,
+        startsOn: storeDay(days.start),
+        endsOn: storeDay(days.end),
+        destination: event.place,
+        eventId: eventId,
+        createdAt: clock.now().toUtc(),
+      ),
+    );
+  }
+
+  /// Inserts a new trip (no id) or updates an existing one.
+  Future<Trip> save(Trip trip) => writeInHousehold(
+    ref,
+    (session, transaction) => trip.id == null
+        ? Trip.db.insertRow(session, trip, transaction: transaction)
+        : Trip.db.updateRow(session, trip, transaction: transaction),
+  );
+
+  /// Deletes the trip with its lists and their changes; [restore] puts everything back.
+  Future<TripHistory> delete(Trip trip) => writeInHousehold(ref, (session, transaction) async {
+    final lists = await TripList.db.find(session, where: (t) => t.tripId.equals(trip.id), transaction: transaction);
+    final items = await TripItem.db.find(session, where: (t) => t.tripId.equals(trip.id), transaction: transaction);
+    await TripItem.db.delete(session, items, transaction: transaction);
+    await TripList.db.delete(session, lists, transaction: transaction);
+    await Trip.db.deleteRow(session, trip, transaction: transaction);
+    return (lists: lists, items: items);
+  });
+
+  Future<void> restore(Trip trip, TripHistory history) => writeInHousehold(ref, (session, transaction) async {
+    await Trip.db.insertRow(session, trip, transaction: transaction);
+    await TripList.db.insert(session, history.lists, transaction: transaction);
+    await TripItem.db.insert(session, history.items, transaction: transaction);
+  });
+
+  /// Starts [memberId]'s packing list for [trip] ("Spakuj mnie").
+  Future<void> startList(Trip trip, UuidValue memberId) => writeInHousehold(ref, (session, transaction) async {
+    final existing = await TripList.db.findFirstRow(
+      session,
+      where: (t) => t.tripId.equals(trip.id) & t.memberId.equals(memberId),
+      transaction: transaction,
+    );
+    if (existing != null) return;
+    await TripList.db.insertRow(
+      session,
+      TripList(
+        tripId: trip.id!,
+        memberId: memberId,
+        supplyReserve: TripsConfig.defaultSupplyReserve,
+        createdAt: clock.now().toUtc(),
+      ),
+      transaction: transaction,
+    );
+  });
+
+  Future<void> setReserve(TripList list, double reserve) => writeInHousehold(
+    ref,
+    (session, transaction) =>
+        TripList.db.updateRow(session, list.copyWith(supplyReserve: reserve), transaction: transaction),
+  );
+
+  /// Stores a change of [line] on [memberId]'s list of [trip]: packed, quantity typed by hand or left out.
+  Future<void> changeLine(
+    Trip trip,
+    UuidValue memberId,
+    PackingLine line, {
+    bool? packed,
+    int? quantity,
+    bool? skipped,
+  }) => writeInHousehold(ref, (session, transaction) async {
+    final now = clock.now().toUtc();
+    final item = line.item;
+    if (item != null) {
+      await TripItem.db.updateRow(
+        session,
+        item.copyWith(
+          packed: packed ?? item.packed,
+          quantity: quantity ?? item.quantity,
+          skipped: skipped ?? item.skipped,
+          updatedAt: now,
+        ),
+        transaction: transaction,
+      );
+      return;
+    }
+    await TripItem.db.insertRow(
+      session,
+      TripItem(
+        tripId: trip.id!,
+        memberId: memberId,
+        lineKey: line.key,
+        quantity: quantity,
+        packed: packed ?? false,
+        skipped: skipped ?? false,
+        updatedAt: now,
+      ),
+      transaction: transaction,
+    );
+  });
+
+  /// Back to the worked-out quantity of a line changed by hand.
+  Future<void> resetQuantity(TripItem item) => writeInHousehold(
+    ref,
+    (session, transaction) => TripItem.db.updateRow(
+      session,
+      item.copyWith(updatedAt: clock.now().toUtc())..quantity = null,
+      transaction: transaction,
+    ),
+  );
+
+  /// Adds an item by hand to [memberId]'s list of [trip].
+  Future<TripItem> addItem(Trip trip, UuidValue memberId, String name, PackingCategory category, int quantity) =>
+      writeInHousehold(
+        ref,
+        (session, transaction) => TripItem.db.insertRow(
+          session,
+          TripItem(
+            tripId: trip.id!,
+            memberId: memberId,
+            name: name.trim(),
+            category: category,
+            quantity: quantity,
+            updatedAt: clock.now().toUtc(),
+          ),
+          transaction: transaction,
+        ),
+      );
+
+  Future<void> deleteItem(TripItem item) =>
+      writeInHousehold(ref, (session, transaction) => TripItem.db.deleteRow(session, item, transaction: transaction));
+
+  Future<void> restoreItem(TripItem item) =>
+      writeInHousehold(ref, (session, transaction) => TripItem.db.insertRow(session, item, transaction: transaction));
+
+  /// Inserts a new packing rule (no id) or updates an existing one.
+  Future<PackingRule> saveRule(PackingRule rule) => writeInHousehold(ref, (session, transaction) {
+    final row = rule.copyWith(updatedAt: clock.now().toUtc());
+    return rule.id == null
+        ? PackingRule.db.insertRow(session, row, transaction: transaction)
+        : PackingRule.db.updateRow(session, row, transaction: transaction);
+  });
+
+  /// Deletes a rule row: an own rule goes away, a change of a built-in one goes back to the built-in rule.
+  Future<void> deleteRule(PackingRule rule) => writeInHousehold(
+    ref,
+    (session, transaction) => PackingRule.db.deleteRow(session, rule, transaction: transaction),
+  );
+
+  Future<void> restoreRule(PackingRule rule) => writeInHousehold(
+    ref,
+    (session, transaction) => PackingRule.db.insertRow(session, rule, transaction: transaction),
+  );
+
+  /// Asks the server for the weather at the trip's destination and keeps it on the trip, so both of you see it offline.
+  /// Weather set by hand is left alone unless [force]. Throws when offline or the place is unknown.
+  Future<void> refreshWeather(TripView view, {bool force = false}) async {
+    final trip = view.trip;
+    final destination = trip.destination;
+    if (destination == null || destination.trim().isEmpty) return;
+    if (!force && trip.weatherSource == TripWeatherSource.manual) return;
+    final weather = await ref
+        .read(serverpodClientProvider)
+        .weather
+        .forTrip(destination, storeDay(view.start), storeDay(view.end));
+    await save(
+      trip.copyWith(
+        weatherSource: weather.source,
+        minTemp: weather.minTemp,
+        maxTemp: weather.maxTemp,
+        rainDays: weather.rainDays,
+        snowDays: weather.snowDays,
+        weatherDays: weather.days,
+        weatherPlace: weather.place,
+        weatherUpdatedAt: clock.now().toUtc(),
+      ),
+    );
+  }
+
+  /// Fetches the weather when it is missing or old; quietly keeps what is there when offline.
+  Future<void> refreshWeatherIfStale(TripView view) async {
+    final trip = view.trip;
+    if (trip.weatherSource == TripWeatherSource.manual || view.end.isBefore(today())) return;
+    final updated = trip.weatherUpdatedAt;
+    if (updated != null && clock.now().difference(updated) < TripsConfig.weatherStaleAfter) return;
+    try {
+      await refreshWeather(view);
+    } on Exception catch (e, stackTrace) {
+      appLogger.warning("Trip weather not refreshed", e, stackTrace);
+    }
+  }
+
+  /// Weather picked by hand: [weather] sets the temperatures, [rain] and [snow] the days with them.
+  Future<void> setManualWeather(Trip trip, ManualWeather weather, {required bool rain, required bool snow}) {
+    final temps = TripsConfig.manualWeather[weather]!;
+    return save(
+      trip.copyWith(
+        weatherSource: TripWeatherSource.manual,
+        minTemp: temps.min,
+        maxTemp: temps.max,
+        rainDays: rain ? 1 : 0,
+        snowDays: snow ? 1 : 0,
+        weatherUpdatedAt: clock.now().toUtc(),
+      )..weatherDays = null,
+    );
+  }
+}

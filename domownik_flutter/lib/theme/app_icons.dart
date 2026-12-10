@@ -126,6 +126,21 @@ abstract class AppIcons {
   static const plugsConnected = IconData(0xeb5a, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const sliders = IconData(0xe432, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
 
+  static const suitcaseRolling = IconData(
+    0xe9b0,
+    fontFamily: _regular,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+  static const cloudRain = IconData(0xe1b4, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
+  static const cloudSun = IconData(0xe540, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
+  static const snowflake = IconData(0xe5aa, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
+  static const thermometerSimple = IconData(
+    0xe5cc,
+    fontFamily: _regular,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
   static const houseFill = IconData(0xe2c2, fontFamily: _fill, fontPackage: _package, matchTextDirection: true);
   static const basketFill = IconData(0xe964, fontFamily: _fill, fontPackage: _package, matchTextDirection: true);
   static const calendarBlankFill = IconData(0xe10a, fontFamily: _fill, fontPackage: _package, matchTextDirection: true);

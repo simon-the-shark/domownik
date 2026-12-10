@@ -10,6 +10,7 @@ import "../medicine/medicine_route.dart";
 import "../recipes/recipes_route.dart";
 import "../reports/report_route.dart";
 import "../settings/settings_route.dart";
+import "../trips/trips_route.dart";
 
 class MoreRoute extends GoRouteData with $MoreRoute {
   const MoreRoute();
@@ -18,6 +19,7 @@ class MoreRoute extends GoRouteData with $MoreRoute {
   Widget build(BuildContext context, GoRouterState state) => MoreScreen(
     onOpenRecipes: () => const RecipesRoute().go(context),
     onOpenMedicine: () => const MedicineRoute().go(context),
+    onOpenTrips: () => const TripsRoute().go(context),
     onOpenDeadlines: () => const DeadlinesRoute().go(context),
     onOpenCharges: () => const RecurringChargesRoute().go(context),
     onOpenReport: () => const ReportRoute().go(context),

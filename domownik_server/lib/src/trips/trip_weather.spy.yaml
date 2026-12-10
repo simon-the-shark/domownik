@@ -1,0 +1,13 @@
+### A trip's weather summed up for the packing rules: the coldest and warmest temperature and the days with rain or
+### snow.
+class: TripWeather
+fields:
+  source: TripWeatherSource
+  ### The place found for the destination ("Zakopane, Polska").
+  place: String
+  minTemp: double
+  maxTemp: double
+  rainDays: int
+  snowDays: int
+  ### Days covered (a forecast reaches 16 days ahead, so a longer trip is covered only in part).
+  days: int

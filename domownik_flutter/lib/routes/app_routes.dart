@@ -30,6 +30,9 @@ import "search/search_route.dart";
 import "settings/settings_route.dart";
 import "shopping/shopping_route.dart";
 import "today/today_route.dart";
+import "trips/packing_rules_route.dart";
+import "trips/trip_route.dart";
+import "trips/trips_route.dart";
 
 part "app_routes.g.dart";
 
@@ -77,6 +80,13 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
           routes: [
             TypedGoRoute<DeadlinesRoute>(path: "deadlines"),
             TypedGoRoute<MedicineRoute>(path: "medicine"),
+            TypedGoRoute<TripsRoute>(
+              path: "trips",
+              routes: [
+                TypedGoRoute<PackingRulesRoute>(path: "rules"),
+                TypedGoRoute<TripRoute>(path: ":id"),
+              ],
+            ),
             TypedGoRoute<ReportRoute>(path: "report"),
             TypedGoRoute<RecipesRoute>(
               path: "recipes",

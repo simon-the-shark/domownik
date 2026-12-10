@@ -1,0 +1,12 @@
+### Sections of a packing list.
+enum: PackingCategory
+serialized: byName
+values:
+  - clothes
+  - toiletries
+  - health
+  - diabetes
+  - documents
+  - electronics
+  - gear
+  - other

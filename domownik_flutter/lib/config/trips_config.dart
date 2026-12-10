@@ -1,0 +1,42 @@
+/// Trips and their packing lists.
+abstract class TripsConfig {
+  /// Calendar events this many days ahead are offered as trips to pack for.
+  static const lookAheadDays = 90;
+
+  /// Beginnings of words in an event's title that mark a trip even when it lasts one day (matched without Polish
+  /// letters, any case).
+  static const keywords = ["wyjazd", "urlop", "wakacj", "wycieczk", "ferie", "delegacj", "lot", "trip", "vacation"];
+
+  /// With laundry on the spot, clothes are counted for at most this many days.
+  static const laundryDays = 7;
+
+  /// Diabetes supplies are multiplied by this unless changed for a trip.
+  static const defaultSupplyReserve = 2.0;
+
+  /// Reserve choices offered on a list.
+  static const supplyReserves = [1.0, 1.5, 2.0, 3.0];
+
+  /// Usage history of a supply looked at to work out how fast it goes.
+  static const usageWindowDays = 180;
+
+  /// The shortest stretch a usage rate is worked out over, so two uses on one day don't make a huge rate.
+  static const minUsageSpanDays = 14;
+
+  /// A forecast older than this is fetched again when the trip is opened.
+  static const weatherStaleAfter = Duration(hours: 6);
+
+  /// Tags offered on every trip; rules can use any other tag too.
+  static const tags = ["góry", "plaża", "za granicą", "praca"];
+
+  /// Weather set by hand: the coldest and warmest temperature (°C) of each choice.
+  static const manualWeather = {
+    ManualWeather.hot: (min: 18.0, max: 30.0),
+    ManualWeather.warm: (min: 12.0, max: 23.0),
+    ManualWeather.cool: (min: 5.0, max: 14.0),
+    ManualWeather.cold: (min: -2.0, max: 6.0),
+    ManualWeather.frost: (min: -12.0, max: -1.0),
+  };
+}
+
+/// Weather picked by hand when there is no forecast (or it is wrong).
+enum ManualWeather { hot, warm, cool, cold, frost }

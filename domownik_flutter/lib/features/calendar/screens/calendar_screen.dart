@@ -49,6 +49,7 @@ class CalendarScreen extends HookConsumerWidget {
     required this.onOpenDeadlines,
     required this.onOpenMedicine,
     required this.onCamera,
+    required this.onPlanTrip,
     super.key,
   });
 
@@ -57,6 +58,9 @@ class CalendarScreen extends HookConsumerWidget {
 
   /// The camera button in the header: one photo, then the form for what it shows.
   final VoidCallback onCamera;
+
+  /// "Spakuj się na ten wyjazd" in an event that looks like a trip: plans it (by event id) in the trips feature.
+  final ValueChanged<String> onPlanTrip;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -92,6 +96,7 @@ class CalendarScreen extends HookConsumerWidget {
         title: event == null ? t.event.newTitle : t.event.editTitle,
         builder: (_) => EventSheet(
           event: event,
+          onPlanTrip: onPlanTrip,
           day: day.value,
           household: household,
           onDeleted: (deleted) {

@@ -1,0 +1,34 @@
+### A trip: days away from home, usually planned from a multi-day event in the calendar. Shared by both of you; each
+### person packs from their own list (TripList), worked out in the app from the packing rules, the weather there and
+### their diabetes supplies.
+class: Trip
+table: trip
+database: sync
+fields:
+  title: String
+  ### First and last day (stored days, UTC midnight). The linked calendar event wins when its days change.
+  startsOn: DateTime
+  endsOn: DateTime
+  ### Where to: a town or a place, used for the weather.
+  destination: String?
+  ### The calendar event the trip was planned from.
+  eventId: UuidValue?
+  ### Tags that switch packing rules on ("góry", "plaża", own ones), one per line.
+  tags: String?
+  ### Laundry on the spot: clothes are counted for a limited number of days.
+  laundry: bool, default=false
+  ### The weather the packing rules use, summed up over the trip.
+  weatherSource: TripWeatherSource?
+  minTemp: double?
+  maxTemp: double?
+  rainDays: int?
+  snowDays: int?
+  ### Days the weather covers (a forecast reaches 16 days ahead).
+  weatherDays: int?
+  ### The place the weather is for, as found ("Zakopane, Polska").
+  weatherPlace: String?
+  weatherUpdatedAt: DateTime?
+  createdAt: DateTime
+indexes:
+  trip_event_idx:
+    fields: eventId

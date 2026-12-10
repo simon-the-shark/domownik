@@ -1,0 +1,31 @@
+### What to pack and how many, with the conditions that switch it on. The built-in rules live in the app; a row with
+### builtInKey replaces that built-in rule (changed or switched off), a row without it is an own rule. A rule with a
+### memberId is that person's (learned from their list: "always count it so"); it wins over a shared one.
+class: PackingRule
+table: packing_rule
+database: sync
+fields:
+  ### The built-in rule this row replaces; null for a rule of your own.
+  builtInKey: String?
+  name: String
+  category: PackingCategory
+  ### How many: amount once per trip, or amount for every everyDays days of it.
+  amount: int
+  everyDays: int?
+  ### Added on top, as a spare.
+  extra: int, default=0
+  ### Only when the coldest temperature is below this (°C).
+  coldBelow: int?
+  ### Only when the warmest temperature reaches this (°C).
+  hotFrom: int?
+  ### Only when rain or snow is expected.
+  rain: bool, default=false
+  snow: bool, default=false
+  ### Only for trips with this tag.
+  tag: String?
+  ### Only for trips of at least this many nights.
+  minNights: int?
+  ### Whose rule; null for both of you.
+  memberId: UuidValue?
+  enabled: bool, default=true
+  updatedAt: DateTime

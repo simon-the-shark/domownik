@@ -17,6 +17,7 @@ class MoreScreen extends ConsumerWidget {
   const MoreScreen({
     required this.onOpenRecipes,
     required this.onOpenMedicine,
+    required this.onOpenTrips,
     required this.onOpenDeadlines,
     required this.onOpenCharges,
     required this.onOpenReport,
@@ -27,6 +28,7 @@ class MoreScreen extends ConsumerWidget {
 
   final VoidCallback onOpenRecipes;
   final VoidCallback onOpenMedicine;
+  final VoidCallback onOpenTrips;
   final VoidCallback onOpenDeadlines;
   final VoidCallback onOpenCharges;
   final VoidCallback onOpenReport;
@@ -49,6 +51,7 @@ class MoreScreen extends ConsumerWidget {
               children: [
                 _ModuleLink(icon: AppIcons.cookingPot, label: t.modules.recipes, onTap: onOpenRecipes),
                 _ModuleLink(icon: AppIcons.firstAidKit, label: t.modules.medicine, onTap: onOpenMedicine),
+                _ModuleLink(icon: AppIcons.suitcaseRolling, label: t.modules.trips, onTap: onOpenTrips),
                 _ModuleLink(icon: AppIcons.shieldCheck, label: t.modules.deadlines, onTap: onOpenDeadlines),
                 _ModuleLink(icon: AppIcons.repeat, label: t.modules.charges, onTap: onOpenCharges),
                 _ModuleLink(icon: AppIcons.chartBar, label: t.modules.report, onTap: onOpenReport),

@@ -1,0 +1,235 @@
+{
+  "title": "Wyjazdy",
+  "add": "Nowy wyjazd",
+  "empty": "Wyjazdy z kalendarza pojawią się tu same. Możesz też dodać wyjazd ręcznie.",
+  "notFound": "Tego wyjazdu już nie ma",
+  "suggestions": {
+    "title": "W kalendarzu",
+    "hint": "Wygląda na wyjazd. Każde z Was może wygenerować swoją listę.",
+    "plan": "Zaplanuj"
+  },
+  "upcoming": "Najbliższe",
+  "past": "Minione",
+  "days(param=n)": {
+    "one": "{n} dzień",
+    "few": "{n} dni",
+    "many": "{n} dni",
+    "other": "{n} dni"
+  },
+  "dates": "{from} – {to}",
+  "progress": "spakowane {packed} z {total}",
+  "notStarted": "bez Twojej listy",
+  "today": {
+    "soon": "{title} {when}",
+    "pack": "Spakuj się",
+    "progress": "Spakowane {packed} z {total}"
+  },
+  "weather": {
+    "forecast": "Prognoza · {place}",
+    "forecastPart(param=n)": {
+      "one": "Prognoza na {n} dzień · {place}",
+      "few": "Prognoza na {n} dni · {place}",
+      "many": "Prognoza na {n} dni · {place}",
+      "other": "Prognoza na {n} dni · {place}"
+    },
+    "lastYear": "Typowa pogoda (te dni rok temu) · {place}",
+    "manual": "Ustawiona ręcznie",
+    "none": "Pogoda nieznana. Dodaj miejsce albo ustaw ją ręcznie, wtedy na listę trafią też kurtka, parasol czy krem z filtrem.",
+    "temps": "{min}…{max}°C",
+    "rain(param=n)": {
+      "one": "deszcz {n} dzień",
+      "few": "deszcz {n} dni",
+      "many": "deszcz {n} dni",
+      "other": "deszcz {n} dni"
+    },
+    "snow(param=n)": {
+      "one": "śnieg {n} dzień",
+      "few": "śnieg {n} dni",
+      "many": "śnieg {n} dni",
+      "other": "śnieg {n} dni"
+    },
+    "rainy": "deszcz",
+    "snowy": "śnieg",
+    "dry": "bez opadów",
+    "refresh": "Odśwież",
+    "setManually": "Ustaw ręcznie",
+    "failed": "Nie udało się pobrać pogody. Spróbuj, gdy będzie internet.",
+    "notFound": "Nie znaleziono miejsca „{place}”",
+    "manualTitle": "Jaka będzie pogoda?",
+    "kinds": {
+      "hot": "Upał",
+      "warm": "Ciepło",
+      "cool": "Chłodno",
+      "cold": "Zimno",
+      "frost": "Mróz"
+    },
+    "save": "Ustaw"
+  },
+  "tags": "Tagi wyjazdu",
+  "laundry": "Pranie na miejscu",
+  "lists": {
+    "mine": "Moja lista",
+    "partner": "{name}"
+  },
+  "start": {
+    "title": "Każde pakuje się osobno",
+    "hint": "Lista policzy się z długości wyjazdu, pogody i Twoich zapasów z Apteczki. Potem zmieniasz ją jak chcesz.",
+    "button": "Spakuj mnie"
+  },
+  "partnerEmpty": "{name}: lista jeszcze nie powstała",
+  "categories": {
+    "clothes": "Ubrania",
+    "toiletries": "Kosmetyki",
+    "health": "Zdrowie",
+    "diabetes": "Cukrzyca",
+    "documents": "Dokumenty",
+    "electronics": "Elektronika",
+    "gear": "Sprzęt",
+    "other": "Inne"
+  },
+  "reserve": "Zapas sprzętu: ×{value}",
+  "reason": {
+    "once": "raz na wyjazd",
+    "perTrip": "{amount} na wyjazd",
+    "daily": "{amount} na dzień × {days}",
+    "every": "{amount} na każde {every} dni ({days})",
+    "perDay": "{amount} na dzień",
+    "perEvery": "{amount} na każde {every} dni",
+    "extra": "+{n} zapasu",
+    "changes(param=n)": {
+      "one": "{n} wymiana w trakcie wyjazdu",
+      "few": "{n} wymiany w trakcie wyjazdu",
+      "many": "{n} wymian w trakcie wyjazdu",
+      "other": "{n} wymiany w trakcie wyjazdu"
+    },
+    "wear": "{need} szt. z czasu noszenia",
+    "history": "{need} szt. wg Twojego zużycia",
+    "purchases": "{need} szt. wg wykupów",
+    "unknown": "Brak danych o zużyciu: ustaw ilość",
+    "reserve": "× {reserve} zapasu",
+    "manual": "dodane przez Ciebie",
+    "computed": "policzone: {n}"
+  },
+  "warnings": {
+    "short": "Masz {stock}, potrzeba {need}",
+    "buyFrom": "wykup możliwy od {day}",
+    "prescription": "zlecenie kończy się {day}"
+  },
+  "line": {
+    "quantity": "Ile",
+    "skip": "Nie biorę",
+    "take": "Jednak biorę",
+    "delete": "Usuń",
+    "reset": "Wróć do policzonej ({n})",
+    "less": "Mniej",
+    "more": "Więcej"
+  },
+  "learn": {
+    "quantity": "{name}: {n} zamiast {computed}",
+    "always": "Zawsze tak",
+    "skipped": "Pominięto „{name}”",
+    "never": "Nie proponuj",
+    "added": "Dodano „{name}”",
+    "everyTrip": "Zawsze",
+    "learned": "Zapamiętane w Twoich regułach"
+  },
+  "addItem": "Dodaj coś od siebie",
+  "customize": "Dostosuj reguły",
+  "sheet": {
+    "newTitle": "Nowy wyjazd",
+    "editTitle": "Wyjazd",
+    "titleLabel": "Nazwa",
+    "titleHint": "np. Zakopane",
+    "destinationLabel": "Dokąd",
+    "destinationHint": "Miasto albo miejsce, do pogody",
+    "start": "Pierwszy dzień",
+    "end": "Ostatni dzień",
+    "fromCalendar": "Daty idą z kalendarza: zmienisz je w wydarzeniu.",
+    "endBeforeStart": "Ostatni dzień jest przed pierwszym",
+    "delete": "Usuń wyjazd"
+  },
+  "rules": {
+    "title": "Reguły pakowania",
+    "subtitle": "Twoje, liczone tylko dla Ciebie",
+    "hint": "Twoja lista liczy się z tych reguł. Nic nie musisz tu ustawiać: zmiany z listy z „Zawsze tak” trafiają tu same.",
+    "add": "Nowa reguła",
+    "changed": "zmieniona",
+    "own": "własna",
+    "off": "wyłączona",
+    "reset": "Przywróć domyślną",
+    "delete": "Usuń regułę",
+    "when": {
+      "cold": "poniżej {n}°C",
+      "hot": "od {n}°C",
+      "rain": "gdy pada",
+      "snow": "gdy śnieg",
+      "tag": "tag: {tag}",
+      "nights(param=n)": {
+        "one": "od {n} nocy",
+        "few": "od {n} nocy",
+        "many": "od {n} nocy",
+        "other": "od {n} nocy"
+      }
+    },
+    "sheet": {
+      "newTitle": "Nowa reguła",
+      "editTitle": "Reguła",
+      "name": "Co spakować",
+      "amount": "Ile sztuk",
+      "everyDays": "Na każde ile dni (puste: raz na wyjazd)",
+      "extra": "Zapas",
+      "coldBelow": "Tylko poniżej (°C)",
+      "hotFrom": "Tylko od (°C)",
+      "minNights": "Tylko od ilu nocy",
+      "tag": "Tylko z tagiem",
+      "category": "Dział",
+      "conditions": "Kiedy",
+      "rain": "Gdy pada",
+      "snow": "Gdy śnieg",
+      "number": "Wpisz liczbę"
+    }
+  },
+  "builtIn(map)": {
+    "underwear": "Bielizna",
+    "socks": "Skarpetki",
+    "tshirts": "Koszulki",
+    "trousers": "Spodnie",
+    "shorts": "Krótkie spodenki",
+    "sweater": "Bluza albo sweter",
+    "fleece": "Ciepły polar",
+    "thermals": "Bielizna termiczna",
+    "pajamas": "Piżama",
+    "jacket": "Kurtka",
+    "rainJacket": "Kurtka przeciwdeszczowa",
+    "hatGloves": "Czapka, szalik i rękawiczki",
+    "swimsuit": "Strój kąpielowy",
+    "spareShoes": "Druga para butów",
+    "sunCap": "Czapka z daszkiem",
+    "toothbrush": "Szczoteczka do zębów",
+    "toothpaste": "Pasta do zębów",
+    "deodorant": "Dezodorant",
+    "shampoo": "Szampon i żel",
+    "razor": "Maszynka do golenia",
+    "sunscreen": "Krem z filtrem",
+    "dailyMedicines": "Leki brane na co dzień",
+    "painkillers": "Leki przeciwbólowe",
+    "plasters": "Plastry",
+    "glucose": "Glukoza na niedocukrzenie",
+    "glucometer": "Glukometr i zapasowa bateria",
+    "coolingCase": "Etui chłodzące na insulinę",
+    "idCard": "Dowód osobisty",
+    "wallet": "Portfel i karty",
+    "passport": "Paszport",
+    "insuranceCard": "Karta EKUZ i ubezpieczenie",
+    "phoneCharger": "Ładowarka do telefonu",
+    "powerbank": "Powerbank",
+    "headphones": "Słuchawki",
+    "laptop": "Laptop z ładowarką",
+    "umbrella": "Parasol",
+    "sunglasses": "Okulary przeciwsłoneczne",
+    "waterBottle": "Butelka na wodę",
+    "backpack": "Plecak na szlak",
+    "hikingBoots": "Buty trekkingowe",
+    "beachTowel": "Ręcznik plażowy"
+  }
+}
