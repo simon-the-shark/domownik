@@ -11,6 +11,7 @@ Widget buildUndoSnackbarUseCase(BuildContext context) => Padding(
     child: UndoSnackbar(
       message: context.knobs.string(label: "message", initialValue: "Usunięto „Mleko 2 l”"),
       onUndo: () {},
+      actionLabel: context.knobs.stringOrNull(label: "actionLabel"),
     ),
   ),
 );

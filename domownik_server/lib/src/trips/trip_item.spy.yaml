@@ -1,0 +1,22 @@
+### A change to one line of a trip's packing list (packed, quantity, left out), or an item added by hand.
+class: TripItem
+table: trip_item
+database: sync
+fields:
+  tripId: UuidValue
+  ### Whose list.
+  memberId: UuidValue
+  ### The worked-out line this changes ("rule:<key>", "supply:<medicine id>"); null for an item added by hand.
+  lineKey: String?
+  ### An item added by hand: its name and category.
+  name: String?
+  category: PackingCategory?
+  ### Typed by hand; null keeps the worked-out quantity.
+  quantity: int?
+  packed: bool, default=false
+  ### Left out of this trip.
+  skipped: bool, default=false
+  updatedAt: DateTime
+indexes:
+  trip_item_trip_idx:
+    fields: tripId

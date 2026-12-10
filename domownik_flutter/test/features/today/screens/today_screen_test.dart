@@ -34,6 +34,7 @@ void main() {
           onOpenSearch: () {},
           onCamera: () => camera++,
           calendarSlot: const Text("calendar slot"),
+          tripSlot: const SizedBox.shrink(),
         ),
         overrides: [
           ...widgetTestOverrides(),

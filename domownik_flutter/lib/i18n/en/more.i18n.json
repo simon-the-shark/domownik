@@ -7,7 +7,8 @@
     "charges": "Recurring charges",
     "report": "Monthly report",
     "inbox": "To review",
-    "settings": "Settings"
+    "settings": "Settings",
+    "trips": "Trips"
   },
   "inboxBadge(param=n)": {
     "one": "{n} to review",

@@ -35,7 +35,8 @@
       "yearly": "Yearly"
     },
     "conflictOk": "Got it",
-    "skipOccurrence": "Delete only this day"
+    "skipOccurrence": "Delete only this day",
+    "planTrip": "Pack for this trip"
   },
   "tasks": {
     "title": "Tasks",

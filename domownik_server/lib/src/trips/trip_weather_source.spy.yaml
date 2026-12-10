@@ -1,0 +1,8 @@
+### Where a trip's weather comes from: the forecast, the same days a year ago (for trips beyond the forecast) or
+### set by hand.
+enum: TripWeatherSource
+serialized: byName
+values:
+  - forecast
+  - lastYear
+  - manual

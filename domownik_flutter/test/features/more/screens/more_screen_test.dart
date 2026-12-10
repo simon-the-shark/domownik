@@ -13,6 +13,7 @@ void main() {
       MoreScreen(
         onOpenRecipes: () => opened.add("recipes"),
         onOpenMedicine: () => opened.add("medicine"),
+        onOpenTrips: () => opened.add("trips"),
         onOpenDeadlines: () => opened.add("deadlines"),
         onOpenCharges: () => opened.add("charges"),
         onOpenReport: () => opened.add("report"),

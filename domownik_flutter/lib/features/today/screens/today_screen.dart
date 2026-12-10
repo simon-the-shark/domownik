@@ -29,6 +29,7 @@ class TodayScreen extends ConsumerWidget {
     required this.onOpenSearch,
     required this.onCamera,
     required this.calendarSlot,
+    required this.tripSlot,
     super.key,
   });
 
@@ -47,6 +48,9 @@ class TodayScreen extends ConsumerWidget {
 
   /// Today's events and tasks, from the calendar feature (composed in the route).
   final Widget calendarSlot;
+
+  /// The coming trip and my packing, from the trips feature (composed in the route); empty when none is near.
+  final Widget tripSlot;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -77,6 +81,7 @@ class TodayScreen extends ConsumerWidget {
       slivers: [
         SliverToBoxAdapter(child: overview),
         const SliverGap(AppSpacing.sm),
+        SliverToBoxAdapter(child: tripSlot),
         SliverToBoxAdapter(child: calendarSlot),
       ],
     );

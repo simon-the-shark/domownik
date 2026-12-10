@@ -35,7 +35,8 @@
       "yearly": "Co rok"
     },
     "conflictOk": "Rozumiem",
-    "skipOccurrence": "Usuń tylko ten dzień"
+    "skipOccurrence": "Usuń tylko ten dzień",
+    "planTrip": "Spakuj się na ten wyjazd"
   },
   "tasks": {
     "title": "Zadania",

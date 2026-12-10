@@ -1,0 +1,80 @@
+import "dart:async";
+
+import "package:clock/clock.dart";
+import "package:domownik/features/trips/api/packing_provider.dart";
+import "package:domownik/features/trips/api/trips_repository.dart";
+import "package:domownik/features/trips/utils/packing.dart";
+import "package:domownik_client/domownik_client.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
+import "package:hooks_riverpod/misc.dart" show ProviderListenable;
+
+import "../../../testing/fake_household.dart";
+
+void main() {
+  test("each person packs on their own: a list starts on demand and keeps its changes", () async {
+    final fake = await FakeHousehold.create();
+    final container = fake.container();
+    final repository = container.read(tripsRepositoryProvider.notifier);
+
+    final today = clock.now();
+    final trip = await repository.save(
+      Trip(
+        title: "Mazury",
+        startsOn: DateTime.utc(today.year, today.month, today.day).add(const Duration(days: 10)),
+        endsOn: DateTime.utc(today.year, today.month, today.day).add(const Duration(days: 14)),
+        createdAt: clock.now().toUtc(),
+      ),
+    );
+    final tripId = trip.id!.toString();
+    final mine = packingListProvider(tripId, fake.me.id!);
+    final partners = packingListProvider(tripId, fake.partner.id!);
+    container
+      ..listen(mine, (_, _) {})
+      ..listen(partners, (_, _) {});
+
+    expect(await container.read(mine.future), isNull);
+
+    await repository.startList(trip, fake.me.id!);
+    await repository.startList(trip, fake.me.id!);
+    expect(await TripList.db.count(fake.session), 1);
+
+    final lines = await container.read(mine.future);
+    expect(lines, isNotEmpty);
+    expect(await container.read(partners.future), isNull);
+
+    final underwear = lines!.firstWhere((line) => line.key == "rule:underwear");
+    expect(underwear.quantity, 6, reason: "5 days + 1 spare");
+
+    await repository.changeLine(trip, fake.me.id!, underwear, quantity: 3, packed: true);
+    final afterChange = await _until(container, mine, (lines) => lines?.any((line) => line.packed) ?? false);
+    final changed = afterChange!.firstWhere((line) => line.key == "rule:underwear");
+    expect(changed.quantity, 3);
+    expect(changed.packed, isTrue);
+    expect(changed.changed, isTrue);
+
+    await repository.resetQuantity(changed.item!);
+    final afterReset = await _until(container, mine, (lines) => !(lines?.any((line) => line.changed) ?? true));
+    expect(afterReset!.firstWhere((line) => line.key == "rule:underwear").quantity, 6);
+
+    final history = await repository.delete(trip);
+    expect(history.lists, hasLength(1));
+    expect(await TripItem.db.count(fake.session), 0);
+    await repository.restore(trip, history);
+    expect(await TripList.db.count(fake.session), 1);
+    expect(await TripItem.db.count(fake.session), 1);
+  });
+}
+
+/// The first value of [provider] that passes [test]: the local database tells watchers about a write a moment later.
+Future<List<PackingLine>?> _until(
+  ProviderContainer container,
+  ProviderListenable<AsyncValue<List<PackingLine>?>> provider,
+  bool Function(List<PackingLine>? lines) test,
+) {
+  final done = Completer<List<PackingLine>?>();
+  final subscription = container.listen(provider, (_, next) {
+    if (next case AsyncData(:final value) when test(value) && !done.isCompleted) done.complete(value);
+  }, fireImmediately: true);
+  return done.future.timeout(const Duration(seconds: 5)).whenComplete(subscription.close);
+}

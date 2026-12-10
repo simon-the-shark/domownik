@@ -15,6 +15,7 @@ One name per domain entity across models, providers, folders, routes and commit 
 | `deadlines` | Sejf terminów | Sejf terminów | `/deadlines` |
 | `expenses` | Wydatki | Wydatki i paragony | `/expenses/…` |
 | `inbox` | Do przejrzenia | E-mail Domownika | `/inbox` |
+| `trips` | Wyjazdy | Pakowanie na wyjazdy z kalendarza (poza v1) | `/more/trips`, `/more/trips/:id`, rules `/more/trips/rules` |
 | `settlement` | Rozliczenie | Rozliczenie miesiąca | `/settlement/:month` |
 | `reports` | Raport miesiąca, Statystyki | Raporty | `/reports/…` |
 | `auth` | Logowanie | Zasady ogólne: logowanie | `/sign-in` |
@@ -39,6 +40,8 @@ One name per domain entity across models, providers, folders, routes and commit 
 | `Deadline` | Termin (sejf) | All-day event in "Dom"; `DeadlineType`. |
 | `Expense`, `ExpenseItem`, `Split`, `RecurringCharge` | Wydatek, pozycja, podział, stała opłata | `payer`: member or joint account. Amounts in grosze (`int`). |
 | `InboxDocument` | Dokument do przejrzenia | From the household e-mail or shared into the app (`sender` "Udostępnione z telefonu"); saved only after approval. |
+| `Trip`, `TripList`, `TripItem` | Wyjazd, lista pakowania, zmiana na liście | Trip is shared (days follow its calendar event, weather from Open-Meteo); each person packs from their own `TripList`. Lines are worked out in the app; `TripItem` stores packed / quantity / left out per line (`lineKey`) or an item added by hand. |
+| `PackingRule` | Reguła pakowania | Built-in rules live in the app (`builtInKey`); a row changes or switches one off, per person (`memberId`), or is an own rule. Diabetes supplies come from `Medicine`. |
 | `Settlement`, `SettlementAdjustment` | Rozliczenie, korekta | One per month; ratio + category exceptions. |
 
 ## Ways in from outside the app

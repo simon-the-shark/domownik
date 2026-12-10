@@ -17,6 +17,7 @@ import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/google_event_mapping.dart";
 import "../../../utils/recurrence.dart";
+import "../../../utils/trip_detection.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/reactive_app_text_field.dart";
@@ -32,6 +33,7 @@ class EventSheet extends HookConsumerWidget {
     required this.day,
     required this.household,
     required this.onDeleted,
+    required this.onPlanTrip,
     super.key,
   });
 
@@ -40,6 +42,9 @@ class EventSheet extends HookConsumerWidget {
   final DateTime day;
   final HouseholdState? household;
   final ValueChanged<CalendarEvent> onDeleted;
+
+  /// Plans a trip for the event (by id); offered when the event looks like one.
+  final ValueChanged<String> onPlanTrip;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -149,6 +154,7 @@ class EventSheet extends HookConsumerWidget {
 
     final me = household?.me;
     final partner = household?.partner;
+    final eventId = event?.id;
     return SingleChildScrollView(
       child: ReactiveForm(
         formGroup: form.form,
@@ -168,6 +174,18 @@ class EventSheet extends HookConsumerWidget {
                 },
               ),
               const Gap(AppSpacing.sm),
+            ],
+            if (eventId != null && looksLikeTrip(event!)) ...[
+              AppButton(
+                label: t.planTrip,
+                icon: AppIcons.suitcaseRolling,
+                variant: AppButtonVariant.soft,
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  onPlanTrip(eventId.toString());
+                },
+              ),
+              const Gap(AppSpacing.md),
             ],
             if (occurrence) ...[
               Wrap(

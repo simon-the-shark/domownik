@@ -13,12 +13,15 @@ import "pressable.dart";
 /// Snackbar after a deletion or other undoable change, replacing "Are you sure?" dialogs
 /// (docs/design/components/UndoSnackbar.md).
 class UndoSnackbar extends StatelessWidget {
-  const UndoSnackbar({required this.message, required this.onUndo, super.key});
+  const UndoSnackbar({required this.message, required this.onUndo, this.actionLabel, super.key});
 
   final String message;
 
   /// Null for a plain message without the "Cofnij" action.
   final VoidCallback? onUndo;
+
+  /// The action's label instead of "Cofnij", for another one-tap follow-up ("Zawsze tak").
+  final String? actionLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +54,7 @@ class UndoSnackbar extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                         child: Center(
                           child: Text(
-                            context.t.common.undo,
+                            actionLabel ?? context.t.common.undo,
                             style: context.typo.button.copyWith(color: c.inverseAction),
                           ),
                         ),
@@ -70,8 +73,8 @@ class UndoSnackbar extends StatelessWidget {
 OverlayEntry? _current;
 Timer? _timer;
 
-/// Shows an [UndoSnackbar] above the tab bar for 5 s, replacing the previous one.
-void showUndoSnackbar(BuildContext context, {required String message, VoidCallback? onUndo}) {
+/// Shows an [UndoSnackbar] above the tab bar for 5 s, replacing the previous one. [actionLabel] replaces "Cofnij".
+void showUndoSnackbar(BuildContext context, {required String message, VoidCallback? onUndo, String? actionLabel}) {
   final overlay = Overlay.of(context, rootOverlay: true);
   final reduceMotion = context.reduceMotion;
   hideUndoSnackbar();
@@ -81,6 +84,7 @@ void showUndoSnackbar(BuildContext context, {required String message, VoidCallba
       final bottom = MediaQuery.paddingOf(context).bottom + AppSizes.tabBar + AppSpacing.md;
       final bar = UndoSnackbar(
         message: message,
+        actionLabel: actionLabel,
         onUndo: onUndo == null
             ? null
             : () {
