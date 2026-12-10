@@ -1,0 +1,51 @@
+name: CD
+
+# Ships the apps when a push to main bumps `version:` in domownik_flutter/pubspec.yaml (like mobile-topwr).
+# Each platform can also be started by hand from the Actions tab.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check-version:
+    runs-on: ubuntu-latest
+    outputs:
+      bumped: ${{ steps.bump.outputs.bumped }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Was the app version bumped?
+        id: bump
+        run: |
+          file=domownik_flutter/pubspec.yaml
+          version() { grep '^version:' | sed 's/version:[[:space:]]*//' | tr -d '\r\n '; }
+          prev=$(git show "HEAD^:$file" 2>/dev/null | version || true)
+          curr=$(version < "$file")
+          echo "previous: ${prev:-none}, current: $curr"
+          if [ -n "$prev" ] && [ "$curr" != "$prev" ] && [ "$(printf '%s\n%s' "$prev" "$curr" | sort -V | tail -1)" = "$curr" ]; then
+            echo "bumped=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "bumped=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  android:
+    needs: check-version
+    if: needs.check-version.outputs.bumped == 'true'
+    uses: ./.github/workflows/deploy_android.yaml
+    secrets: inherit
+
+  ios:
+    needs: check-version
+    if: needs.check-version.outputs.bumped == 'true'
+    uses: ./.github/workflows/deploy_ios.yaml
+    secrets: inherit

@@ -1,0 +1,2 @@
+app_identifier("dev.kowalinski.domownik")
+team_id("KWQW4NSRZ4") # Apple Developer team (the DEVELOPMENT_TEAM in Runner.xcodeproj)

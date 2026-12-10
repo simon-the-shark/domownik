@@ -50,3 +50,13 @@ bricks/**/pubspec.lock
 **/lib/gen/
 domownik_server/lib/src/generated/
 domownik_client/lib/src/protocol/
+
+# Release signing and store credentials (written by CI from secrets, see docs/release.md)
+domownik_flutter/android/service-account-key.json
+domownik_flutter/ios/AuthKey.p8
+**/fastlane/report.xml
+**/fastlane/README.md
+**/fastlane/test_output/
+*.ipa
+*.dSYM.zip
+*.mobileprovision
