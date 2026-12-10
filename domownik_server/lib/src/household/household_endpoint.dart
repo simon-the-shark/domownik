@@ -16,17 +16,23 @@ class HouseholdEndpoint extends Endpoint {
   static const _codeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   static const _inviteValidity = Duration(days: 7);
 
+  /// A household is for two people (slots A and B): the settlement is a single balance, the split one ratio.
+  static const maxMembers = 2;
+
   /// Creates the shared space of a new household for the signed-in user and returns its id.
   Future<UuidValue> createSpace(Session session) {
     final user = session.authenticated!.authUserId;
     return session.offlineSync.spaces.createFor(user);
   }
 
-  /// Creates an invitation code for [spaceUuid]. Only a member of the space can invite.
+  /// Creates an invitation code for [spaceUuid]. Only a member of the space can invite, and only while the household
+  /// is not full.
   Future<String> createInvite(Session session, UuidValue spaceUuid) async {
     final user = session.authenticated!.authUserId;
     final role = await session.offlineSync.spaces.roleOf(user: user, space: spaceUuid);
     if (role != OfflineSyncSpaceRole.readWrite) throw HouseholdException(reason: HouseholdError.notAMember);
+    final members = await session.offlineSync.spaces.members(spaceUuid);
+    if (members.length >= maxMembers) throw HouseholdException(reason: HouseholdError.householdFull);
 
     final random = Random.secure();
     final code = List.generate(_codeLength, (_) => _codeAlphabet[random.nextInt(_codeAlphabet.length)]).join();
@@ -60,6 +66,7 @@ class HouseholdEndpoint extends Endpoint {
 
       final members = await session.offlineSync.spaces.members(invite.spaceUuid, transaction: transaction);
       if (members.containsKey(user)) return invite.spaceUuid;
+      if (members.length >= maxMembers) throw HouseholdException(reason: HouseholdError.householdFull);
 
       await session.offlineSync.spaces.grant(
         space: invite.spaceUuid,

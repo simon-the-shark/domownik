@@ -1,3 +1,4 @@
+import "package:domownik_client/domownik_client.dart";
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
@@ -88,9 +89,12 @@ class HouseholdCard extends HookConsumerWidget {
                         () async => code.value = await ref.read(householdActionsProvider.notifier).createInvite(),
                       ),
               ),
-            if (action.error != null) ...[
+            if (action.error case final error?) ...[
               const Gap(AppSpacing.xs),
-              Text(t.inviteError, style: context.typo.caption.copyWith(color: context.appColors.danger)),
+              Text(switch (error) {
+                HouseholdException(reason: HouseholdError.householdFull) => t.householdFull,
+                _ => t.inviteError,
+              }, style: context.typo.caption.copyWith(color: context.appColors.danger)),
             ],
           ],
         ],

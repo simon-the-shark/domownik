@@ -16,6 +16,7 @@
     "title": "Gospodarstwo",
     "newInvite": "Nowy kod zaproszenia",
     "inviteError": "Do kodu potrzebny jest internet.",
+    "householdFull": "Gospodarstwo ma już dwie osoby. Na razie Domownik wspiera tylko taki skład.",
     "waitingForPartner": "Druga osoba jeszcze nie dołączyła.",
     "ratio": "Podział wspólnych wydatków",
     "changeRatio": "Zmień"

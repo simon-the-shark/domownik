@@ -48,13 +48,30 @@ void main() {
       expect(await endpoints.household.joinWithCode(as(partner), code), space);
     });
 
-    test("more people can join with fresh codes", () async {
+    test("a third person is turned away with a full-household error", () async {
       final space = await endpoints.household.createSpace(as(founder));
       await endpoints.household.joinWithCode(as(partner), await endpoints.household.createInvite(as(founder), space));
-      await endpoints.household.joinWithCode(as(stranger), await endpoints.household.createInvite(as(partner), space));
 
+      await expectLater(
+        () => endpoints.household.createInvite(as(founder), space),
+        throwsA(isA<HouseholdException>().having((e) => e.reason, "reason", HouseholdError.householdFull)),
+      );
+    });
+
+    test("a code made while there was room does not let a third person in", () async {
+      final space = await endpoints.household.createSpace(as(founder));
+      // Two codes before the partner joins; the second one is still unspent when the household gets full.
+      final first = await endpoints.household.createInvite(as(founder), space);
+      final second = await endpoints.household.createInvite(as(founder), space);
+      await endpoints.household.joinWithCode(as(partner), first);
+
+      await expectLater(
+        () => endpoints.household.joinWithCode(as(stranger), second),
+        throwsA(isA<HouseholdException>().having((e) => e.reason, "reason", HouseholdError.householdFull)),
+      );
       final members = await sessionBuilder.build().offlineSync.spaces.members(space);
-      expect(members.keys, containsAll([founder, partner, stranger]));
+      expect(members.keys, containsAll([founder, partner]));
+      expect(members, hasLength(2));
     });
 
     test("only members can invite", () async {

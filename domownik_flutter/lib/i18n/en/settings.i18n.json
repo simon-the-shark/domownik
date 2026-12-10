@@ -16,6 +16,7 @@
     "title": "Household",
     "newInvite": "New invitation code",
     "inviteError": "Getting a code needs the internet.",
+    "householdFull": "This household already has two people. For now Domownik supports only that.",
     "waitingForPartner": "The other person hasn't joined yet.",
     "ratio": "Split of shared expenses",
     "changeRatio": "Change"

@@ -5,3 +5,5 @@ values:
   - invalidCode
   - codeUsed
   - codeExpired
+  ### The household already has two people; it is not bigger for now.
+  - householdFull

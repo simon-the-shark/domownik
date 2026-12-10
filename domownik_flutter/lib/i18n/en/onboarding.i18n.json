@@ -24,7 +24,8 @@
     "errors": {
       "invalidCode": "There is no such code. Check that you copied it correctly.",
       "codeUsed": "This code has been used already. Ask the other person for a new one.",
-      "codeExpired": "This code has expired. Ask the other person for a new one."
+      "codeExpired": "This code has expired. Ask the other person for a new one.",
+      "householdFull": "This household already has two people. For now Domownik supports only that."
     }
   },
   "invite": {

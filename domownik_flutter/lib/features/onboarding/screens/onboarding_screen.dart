@@ -240,6 +240,7 @@ class OnboardingScreen extends HookConsumerWidget {
                     HouseholdException(reason: HouseholdError.invalidCode) => t.join.errors.invalidCode,
                     HouseholdException(reason: HouseholdError.codeUsed) => t.join.errors.codeUsed,
                     HouseholdException(reason: HouseholdError.codeExpired) => t.join.errors.codeExpired,
+                    HouseholdException(reason: HouseholdError.householdFull) => t.join.errors.householdFull,
                     _ => t.error,
                   },
                   style: context.typo.secondary.copyWith(color: c.danger),
