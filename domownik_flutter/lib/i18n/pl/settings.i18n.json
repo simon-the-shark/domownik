@@ -39,5 +39,48 @@
     "fileName": "domownik-{date}.zip",
     "readme": "Eksport Domownika.\n\ndata/*.json - każda tabela jako lista rekordów JSON (kwoty w groszach, daty w UTC).\nfiles/ - zdjęcia i PDF-y, w ścieżkach z pola storagePath w data/attachments.json.\nmanifest.json - data eksportu, liczba rekordów i plików, pliki, których nie udało się pobrać.\n"
   },
+  "about": {
+    "title": "O aplikacji",
+    "hint": "Wersja, licencje",
+    "version": "Wersja {version}",
+    "build": "build {build}",
+    "versionLabel": "Wersja {version}, build {build}",
+    "tagline": "Wspólny dom w jednej apce: zakupy, przepisy, kalendarz, wydatki i terminy, także bez internetu.",
+    "licenses": "Licencje open source",
+    "tapsLeft(param=n)": {
+      "one": "Jeszcze {n} stuknięcie do logów",
+      "few": "Jeszcze {n} stuknięcia do logów",
+      "many": "Jeszcze {n} stuknięć do logów",
+      "other": "Jeszcze {n} stuknięcia do logów"
+    },
+    "short": "{version} ({build})"
+  },
+  "licenses": {
+    "title": "Licencje",
+    "packages(param=n)": {
+      "one": "{n} pakiet",
+      "few": "{n} pakiety",
+      "many": "{n} pakietów",
+      "other": "{n} pakietu"
+    },
+    "count(param=n)": {
+      "one": "{n} licencja",
+      "few": "{n} licencje",
+      "many": "{n} licencji",
+      "other": "{n} licencji"
+    },
+    "notFound": "Ta apka nie zawiera takiego pakietu."
+  },
+  "logs": {
+    "title": "Logi",
+    "subtitle": "Co apka zapisuje w tle. Bez danych osobowych.",
+    "all": "Wszystko",
+    "problems": "Ostrzeżenia i błędy",
+    "empty": "Brak wpisów.",
+    "copy": "Kopiuj wszystko",
+    "copied": "Skopiowano logi.",
+    "clear": "Wyczyść",
+    "stackTrace": "Stos wywołań"
+  },
   "signOut": "Wyloguj"
 }

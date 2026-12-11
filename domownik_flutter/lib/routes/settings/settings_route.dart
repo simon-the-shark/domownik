@@ -9,6 +9,8 @@ import "../../features/shopping/shopping.dart";
 import "../app_routes.dart";
 import "../expenses/split_rules_route.dart";
 import "../more/more_route.dart";
+import "licenses_route.dart";
+import "logs_route.dart";
 
 class SettingsRoute extends GoRouteData with $SettingsRoute {
   const SettingsRoute();
@@ -18,6 +20,8 @@ class SettingsRoute extends GoRouteData with $SettingsRoute {
     onBack: () => context.canPop() ? context.pop() : const MoreRoute().go(context),
     onOpenRatios: () => const SplitRulesRoute().go(context),
     onOpenBoard: () => const BoardRoute().go(context),
+    onOpenLicenses: () => const LicensesRoute().go(context),
+    onOpenLogs: () => const LogsRoute().go(context),
     connections: const [GoogleCalendarCard(), MailboxSettingsCard(), CookidooCard(), TomojdomCard()],
   );
 }

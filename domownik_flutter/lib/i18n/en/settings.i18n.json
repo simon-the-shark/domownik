@@ -39,5 +39,42 @@
     "fileName": "domownik-{date}.zip",
     "readme": "Domownik export.\n\ndata/*.json - every table as a list of JSON records (amounts in grosze, dates in UTC).\nfiles/ - photos and PDFs, at the paths in the storagePath field of data/attachments.json.\nmanifest.json - export time, record and file counts, files that could not be downloaded.\n"
   },
+  "about": {
+    "title": "About",
+    "hint": "Version, licenses",
+    "version": "Version {version}",
+    "build": "build {build}",
+    "versionLabel": "Version {version}, build {build}",
+    "tagline": "Your shared home in one app: shopping, recipes, calendar, expenses and deadlines, offline too.",
+    "licenses": "Open source licenses",
+    "tapsLeft(param=n)": {
+      "one": "{n} more tap to the logs",
+      "other": "{n} more taps to the logs"
+    },
+    "short": "{version} ({build})"
+  },
+  "licenses": {
+    "title": "Licenses",
+    "packages(param=n)": {
+      "one": "{n} package",
+      "other": "{n} packages"
+    },
+    "count(param=n)": {
+      "one": "{n} license",
+      "other": "{n} licenses"
+    },
+    "notFound": "This app does not include such a package."
+  },
+  "logs": {
+    "title": "Logs",
+    "subtitle": "What the app records in the background. No personal data.",
+    "all": "All",
+    "problems": "Warnings and errors",
+    "empty": "No entries.",
+    "copy": "Copy all",
+    "copied": "Logs copied.",
+    "clear": "Clear",
+    "stackTrace": "Stack trace"
+  },
   "signOut": "Sign out"
 }
