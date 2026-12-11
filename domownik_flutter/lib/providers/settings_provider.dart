@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 import "package:shared_preferences/shared_preferences.dart";
 
+import "../core/haptics.dart";
 import "../i18n/strings.g.dart";
 
 part "settings_provider.freezed.dart";
@@ -16,11 +17,15 @@ abstract class Settings with _$Settings {
 
     /// False once the language was picked by hand; the phone's language is used until then.
     @Default(true) bool followDevice,
+
+    /// Light vibrations on taps; some people find them annoying.
+    @Default(true) bool haptics,
   }) = _Settings;
 }
 
 const _themeKey = "settings.theme";
 const _localeKey = "settings.locale";
+const _hapticsKey = "settings.haptics";
 
 /// What was stored on this phone, read once in `app/bootstrap.dart` before the first frame (applies the language
 /// too). Without a stored language the phone's language stays.
@@ -29,7 +34,14 @@ Future<Settings> loadStoredSettings() async {
   final theme = ThemeMode.values.asNameMap()[prefs.getString(_themeKey)] ?? ThemeMode.system;
   final locale = AppLocale.values.asNameMap()[prefs.getString(_localeKey)];
   if (locale != null) await LocaleSettings.setLocale(locale);
-  return Settings(themeMode: theme, locale: LocaleSettings.currentLocale, followDevice: locale == null);
+  final haptics = prefs.getBool(_hapticsKey) ?? true;
+  AppHaptics.enabled = haptics;
+  return Settings(
+    themeMode: theme,
+    locale: LocaleSettings.currentLocale,
+    followDevice: locale == null,
+    haptics: haptics,
+  );
 }
 
 /// The settings [loadStoredSettings] read; overridden in bootstrap, defaults in tests.
@@ -46,6 +58,13 @@ class SettingsNotifier extends _$SettingsNotifier {
     state = state.copyWith(themeMode: themeMode);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_themeKey, themeMode.name);
+  }
+
+  Future<void> setHaptics({required bool enabled}) async {
+    AppHaptics.enabled = enabled;
+    state = state.copyWith(haptics: enabled);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_hapticsKey, enabled);
   }
 
   /// A language picked by hand; null goes back to the phone's language.

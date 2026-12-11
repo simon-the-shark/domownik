@@ -1,8 +1,10 @@
 import "package:domownik/config/about_config.dart";
+import "package:domownik/core/haptics.dart";
 import "package:domownik/features/settings/settings.dart";
 import "package:domownik/i18n/strings.g.dart";
 import "package:domownik/providers/app_version_provider.dart";
 import "package:domownik/providers/settings_provider.dart";
+import "package:domownik/widgets/app_icon_button.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
@@ -34,17 +36,29 @@ void main() {
     );
 
     spot<SettingsScreen>().spotText(t.settings.title).existsOnce();
-    spotText("Dom").existsOnce();
-    spotText("mail card").existsOnce();
-    // Szymon and Ola settle; there is room to invite more people.
-    spotText(t.settings.household.inviteMore(a: "Szymon", b: "Ola")).existsOnce();
-    spotText(t.settings.household.newInvite).existsOnce();
-
     await act.tap(spotText(t.settings.appearance.themeDark));
     final element = tester.element(find.byType(SettingsScreen));
-    expect(ProviderScope.containerOf(element).read(settingsProvider).themeMode, ThemeMode.dark);
+    final container = ProviderScope.containerOf(element);
+    expect(container.read(settingsProvider).themeMode, ThemeMode.dark);
 
+    await act.tap(spotText(t.settings.haptics.off));
+    expect(container.read(settingsProvider).haptics, isFalse);
+    expect(AppHaptics.enabled, isFalse);
+    expect((await SharedPreferences.getInstance()).getBool("settings.haptics"), isFalse);
+    await act.tap(spotText(t.settings.haptics.on));
+    expect(AppHaptics.enabled, isTrue);
+
+    await tester.scrollUntilVisible(find.text(t.settings.household.newInvite), 200);
+    spotText("Dom").existsOnce();
+    // Szymon and Ola settle; there is room to invite more people.
+    spotText(t.settings.household.inviteMore(a: "Szymon", b: "Ola")).existsOnce();
+    expect(
+      find.byWidgetPredicate((widget) => widget is AppIconButton && widget.tooltip == t.settings.household.rename),
+      findsOneWidget,
+    );
     await act.tap(spotText(t.settings.household.changeRatio));
+    await tester.scrollUntilVisible(find.text("mail card"), 200);
+    spotText("mail card").existsOnce();
     await tester.ensureVisible(find.text(t.settings.board.open));
     await tester.pumpAndSettle();
     await act.tap(spotText(t.settings.board.open));
