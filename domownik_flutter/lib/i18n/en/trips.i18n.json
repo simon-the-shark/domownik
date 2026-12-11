@@ -173,6 +173,8 @@
       "hotFrom": "Only from (°C)",
       "minNights": "Only from how many nights",
       "tag": "Only with tag",
+      "otherTag": "Other",
+      "newTag": "New tag",
       "category": "Section",
       "conditions": "When",
       "rain": "When raining",
