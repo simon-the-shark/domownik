@@ -14,9 +14,8 @@ class InboxEndpoint extends Endpoint {
   bool get requireLogin => true;
 
   /// Short enough to type: the first free one of a few random tries, a longer one only if all were taken.
-  static const _codeLength = 5;
+  static const codeLength = 5;
   static const _codeTries = 5;
-  static const _codeAlphabet = "abcdefghjkmnpqrstuvwxyz23456789";
   static const maxTrustedSenders = 50;
 
   /// The address of [space]'s household, created on first use. `address` is null when the server has no mailbox.
@@ -62,12 +61,10 @@ class InboxEndpoint extends Endpoint {
     final existing = await HouseholdMailbox.db.findFirstRow(session, where: (t) => t.spaceUuid.equals(space));
     if (existing != null) return existing;
     final random = Random.secure();
-    String randomCode(int length) =>
-        List.generate(length, (_) => _codeAlphabet[random.nextInt(_codeAlphabet.length)]).join();
-    var code = randomCode(_codeLength);
+    var code = randomMailboxCode(random);
     for (var attempt = 1; attempt < _codeTries; attempt++) {
       if (await HouseholdMailbox.db.findFirstRow(session, where: (t) => t.code.equals(code)) == null) break;
-      code = attempt == _codeTries - 1 ? randomCode(_codeLength * 2) : randomCode(_codeLength);
+      code = randomMailboxCode(random, length: attempt == _codeTries - 1 ? codeLength * 2 : codeLength);
     }
     return HouseholdMailbox.db.insertRow(
       session,
@@ -87,6 +84,12 @@ class InboxEndpoint extends Endpoint {
     if (role != OfflineSyncSpaceRole.readWrite) throw HouseholdException(reason: HouseholdError.notAMember);
     return user;
   }
+}
+
+/// A new household's alias: [length] letters and digits that are hard to mix up (no i, l, o, 0, 1).
+String randomMailboxCode(Random random, {int length = InboxEndpoint.codeLength}) {
+  const alphabet = "abcdefghjkmnpqrstuvwxyz23456789";
+  return List.generate(length, (_) => alphabet[random.nextInt(alphabet.length)]).join();
 }
 
 /// 3 to 20 lowercase letters, digits or inner hyphens: safe after "+" with every mail host.

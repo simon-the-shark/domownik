@@ -1,4 +1,5 @@
 import "dart:convert";
+import "dart:math";
 
 import "package:domownik_server/src/generated/protocol.dart";
 import "package:domownik_server/src/inbox/inbox_delivery.dart";
@@ -123,6 +124,16 @@ void main() {
 
     test("normalizeSenders keeps valid unique entries", () {
       expect(normalizeSenders([" A@b.pl ", "a@b.pl", "@pge.pl", "nonsense", ""]), ["a@b.pl", "@pge.pl"]);
+    });
+
+    test("randomMailboxCode is short and a valid alias", () {
+      final random = Random(7);
+      for (var i = 0; i < 50; i++) {
+        final code = randomMailboxCode(random);
+        expect(code, hasLength(InboxEndpoint.codeLength));
+        expect(isValidAlias(code), isTrue, reason: code);
+      }
+      expect(randomMailboxCode(random, length: 10), hasLength(10));
     });
 
     test("isValidAlias takes 3 to 20 lowercase letters, digits and inner hyphens", () {
