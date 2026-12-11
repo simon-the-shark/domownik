@@ -11,6 +11,7 @@ import "../../../utils/dates.dart";
 import "../../../utils/trip_detection.dart";
 import "../models/trip_view.dart";
 import "../utils/packing.dart";
+import "../utils/trip_destination.dart";
 
 part "trips_repository.g.dart";
 
@@ -85,6 +86,30 @@ class TripsRepository extends _$TripsRepository {
       ),
       transaction: transaction,
     );
+  });
+
+  /// Drops [memberId]'s packing list for [trip] with everything ticked or changed on it ("Nie pakuję się");
+  /// [restore] puts it back.
+  Future<TripHistory> cancelList(Trip trip, UuidValue memberId) => writeInHousehold(ref, (session, transaction) async {
+    final lists = await TripList.db.find(
+      session,
+      where: (t) => t.tripId.equals(trip.id) & t.memberId.equals(memberId),
+      transaction: transaction,
+    );
+    final items = await TripItem.db.find(
+      session,
+      where: (t) => t.tripId.equals(trip.id) & t.memberId.equals(memberId),
+      transaction: transaction,
+    );
+    await TripItem.db.delete(session, items, transaction: transaction);
+    await TripList.db.delete(session, lists, transaction: transaction);
+    return (lists: lists, items: items);
+  });
+
+  /// Puts back a list dropped by [cancelList].
+  Future<void> restoreList(TripHistory history) => writeInHousehold(ref, (session, transaction) async {
+    await TripList.db.insert(session, history.lists, transaction: transaction);
+    await TripItem.db.insert(session, history.items, transaction: transaction);
   });
 
   Future<void> setReserve(TripList list, double reserve) => writeInHousehold(
@@ -189,8 +214,8 @@ class TripsRepository extends _$TripsRepository {
   /// Weather set by hand is left alone unless [force]. Throws when offline or the place is unknown.
   Future<void> refreshWeather(TripView view, {bool force = false}) async {
     final trip = view.trip;
-    final destination = trip.destination;
-    if (destination == null || destination.trim().isEmpty) return;
+    final destination = tripDestination(view);
+    if (destination == null) return;
     if (!force && trip.weatherSource == TripWeatherSource.manual) return;
     final weather = await ref
         .read(serverpodClientProvider)
@@ -210,12 +235,14 @@ class TripsRepository extends _$TripsRepository {
     );
   }
 
-  /// Fetches the weather when it is missing or old; quietly keeps what is there when offline.
-  Future<void> refreshWeatherIfStale(TripView view) async {
+  /// Fetches the weather when it is missing or old, or right away when the trip got a new place; quietly keeps what is
+  /// there when offline.
+  Future<void> refreshWeatherIfStale(TripView view, {bool placeChanged = false}) async {
     final trip = view.trip;
     if (trip.weatherSource == TripWeatherSource.manual || view.end.isBefore(today())) return;
     final updated = trip.weatherUpdatedAt;
-    if (updated != null && clock.now().difference(updated) < TripsConfig.weatherStaleAfter) return;
+    final fresh = updated != null && clock.now().difference(updated) < TripsConfig.weatherStaleAfter;
+    if (fresh && !placeChanged) return;
     try {
       await refreshWeather(view);
     } on Exception catch (e, stackTrace) {

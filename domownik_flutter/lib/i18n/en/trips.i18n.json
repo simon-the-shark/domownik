@@ -125,6 +125,9 @@
   },
   "addItem": "Add something of your own",
   "customize": "Adjust rules",
+  "listHint": "Tap an item to change how many. Swipe it left to remove it.",
+  "cancelList": "Not packing: remove my list",
+  "listCancelled": "Your packing list was removed",
   "sheet": {
     "newTitle": "New trip",
     "editTitle": "Trip",
