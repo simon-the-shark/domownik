@@ -1,0 +1,13 @@
+enum: ApartmentEntryKind
+serialized: byName
+values:
+  ### A part of the current monthly charge (eksploatacja, fundusz remontowy…).
+  - currentCharge
+  ### Balance brought forward at the start of the ledger.
+  - opening
+  - charge
+  - interest
+  - payment
+  - other
+  ### A settlement of a period (e.g. water), its result.
+  - settlement

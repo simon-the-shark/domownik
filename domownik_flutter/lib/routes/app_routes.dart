@@ -8,6 +8,7 @@ import "../features/today/today.dart";
 import "../i18n/strings.g.dart";
 import "../theme/app_icons.dart";
 import "../widgets/tab_shell.dart";
+import "apartment/apartment_route.dart";
 import "calendar/calendar_route.dart";
 import "camera/camera_route.dart";
 import "deadlines/deadlines_route.dart";
@@ -101,6 +102,7 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
                 ),
               ],
             ),
+            TypedGoRoute<ApartmentRoute>(path: "apartment"),
             TypedGoRoute<InboxRoute>(path: "inbox"),
             TypedGoRoute<SettingsRoute>(path: "settings"),
           ],

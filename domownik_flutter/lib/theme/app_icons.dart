@@ -104,6 +104,14 @@ abstract class AppIcons {
   static const googleLogo = IconData(0xe292, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const qrCode = IconData(0xe3e6, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const copy = IconData(0xe1ca, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
+  static const buildingApartment = IconData(
+    0xe0fe,
+    fontFamily: _regular,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+  static const megaphone = IconData(0xe324, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
+  static const gavel = IconData(0xea32, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const shareNetwork = IconData(0xe408, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const list = IconData(0xe2f0, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const repeat = IconData(0xe3f6, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);

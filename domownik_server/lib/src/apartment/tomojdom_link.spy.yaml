@@ -1,0 +1,15 @@
+### Which row of the household (recurring charge, deadline, calendar event) came from which ToMojDom item. Server
+### only. A linked row deleted in the app is not created again.
+class: TomojdomLink
+table: tomojdom_link
+database: server
+fields:
+  spaceUuid: UuidValue
+  ### "charge", "due:<account>:<yyyy-mm-dd>", "meeting:<key>".
+  key: String
+  rowId: UuidValue
+  createdAt: DateTime
+indexes:
+  tomojdom_link_key_idx:
+    fields: spaceUuid, key
+    unique: true

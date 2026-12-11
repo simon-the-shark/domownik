@@ -15,6 +15,7 @@ import 'dart:async' as _ida;
 import 'dart:io' as _idi;
 import 'dart:typed_data' as _idt;
 
+import 'package:domownik_server/src/generated/apartment/apartment_status.dart' as _ijwqo5z4;
 import 'package:domownik_server/src/generated/cookidoo/cookidoo_change.dart' as _ih3me55p;
 import 'package:domownik_server/src/generated/cookidoo/cookidoo_list.dart' as _itrsy25c;
 import 'package:domownik_server/src/generated/cookidoo/cookidoo_status.dart' as _i5pgesex;
@@ -158,6 +159,8 @@ void withServerpod(
 }
 
 class TestEndpoints {
+  late final _ApartmentEndpoint apartment;
+
   late final _AttachmentEndpoint attachment;
 
   late final _GoogleIdpEndpoint googleIdp;
@@ -180,6 +183,7 @@ class TestEndpoints {
 class _InternalTestEndpoints extends TestEndpoints implements _ist.InternalTestEndpoints {
   @override
   void initialize(_is.SerializationManager serializationManager, _is.EndpointDispatch endpoints) {
+    apartment = _ApartmentEndpoint(endpoints, serializationManager);
     attachment = _AttachmentEndpoint(endpoints, serializationManager);
     googleIdp = _GoogleIdpEndpoint(endpoints, serializationManager);
     jwtRefresh = _JwtRefreshEndpoint(endpoints, serializationManager);
@@ -189,6 +193,148 @@ class _InternalTestEndpoints extends TestEndpoints implements _ist.InternalTestE
     exchangeRate = _ExchangeRateEndpoint(endpoints, serializationManager);
     recipeImport = _RecipeImportEndpoint(endpoints, serializationManager);
     weather = _WeatherEndpoint(endpoints, serializationManager);
+  }
+}
+
+class _ApartmentEndpoint {
+  _ApartmentEndpoint(this._endpointDispatch, this._serializationManager);
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_ijwqo5z4.ApartmentStatus> status(_ist.TestSessionBuilder sessionBuilder, _is.UuidValue space) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'apartment',
+        method: 'status',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'apartment',
+          methodName: 'status',
+          parameters: _ist.testObjectToJson({'space': space}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ijwqo5z4.ApartmentStatus>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_ijwqo5z4.ApartmentStatus> connect(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue space,
+    int userNumber,
+    String password,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'apartment',
+        method: 'connect',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'apartment',
+          methodName: 'connect',
+          parameters: _ist.testObjectToJson({'space': space, 'userNumber': userNumber, 'password': password}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ijwqo5z4.ApartmentStatus>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_ijwqo5z4.ApartmentStatus> setCommunity(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue space,
+    int communityId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'apartment',
+        method: 'setCommunity',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'apartment',
+          methodName: 'setCommunity',
+          parameters: _ist.testObjectToJson({'space': space, 'communityId': communityId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ijwqo5z4.ApartmentStatus>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_ijwqo5z4.ApartmentStatus> syncNow(_ist.TestSessionBuilder sessionBuilder, _is.UuidValue space) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'apartment',
+        method: 'syncNow',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'apartment',
+          methodName: 'syncNow',
+          parameters: _ist.testObjectToJson({'space': space}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ijwqo5z4.ApartmentStatus>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_ijwqo5z4.ApartmentStatus> disconnect(_ist.TestSessionBuilder sessionBuilder, _is.UuidValue space) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'apartment',
+        method: 'disconnect',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'apartment',
+          methodName: 'disconnect',
+          parameters: _ist.testObjectToJson({'space': space}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ijwqo5z4.ApartmentStatus>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
   }
 }
 

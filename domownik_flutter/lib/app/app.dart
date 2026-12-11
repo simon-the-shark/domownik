@@ -9,6 +9,7 @@ import "package:material_ui/material_ui.dart";
 import "../core/notifications.dart";
 import "../features/deadlines/deadlines.dart";
 import "../i18n/strings.g.dart";
+import "../providers/apartment_notice_alerts_provider.dart";
 import "../providers/attachments_provider.dart";
 import "../providers/partner_notices_provider.dart";
 import "../providers/reminders_provider.dart";
@@ -30,6 +31,7 @@ class App extends HookConsumerWidget {
     ref
       ..listen(remindersProvider, (_, _) {})
       ..listen(partnerNoticesProvider, (_, _) {})
+      ..listen(apartmentNoticeAlertsProvider, (_, _) {})
       // Files saved offline go up once sync gets through again.
       ..listen(syncStatusProvider, (previous, next) {
         if (next == SyncStatus.synced && previous != SyncStatus.synced) {

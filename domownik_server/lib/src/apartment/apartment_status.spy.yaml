@@ -1,0 +1,11 @@
+### The ToMojDom connection of the household, for the settings.
+class: ApartmentStatus
+fields:
+  connected: bool
+  userNumber: int?
+  community: ApartmentCommunity?
+  ### Every community of the account, to pick one when there are several.
+  communities: List<ApartmentCommunity>
+  lastSyncedAt: DateTime?
+  ### Set when the last call to ToMojDom failed.
+  error: ApartmentError?

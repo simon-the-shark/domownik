@@ -1,0 +1,12 @@
+enum: ApartmentError
+serialized: byName
+values:
+  - notConnected
+  - signInFailed
+  ### ToMojDom asks for a new password first: change it on tomojdom.pl, then connect again.
+  - passwordChangeRequired
+  ### The stored token stopped working: connect again.
+  - sessionExpired
+  - noCommunity
+  - unreachable
+  - notMember

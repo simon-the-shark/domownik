@@ -1,9 +1,11 @@
 import "package:flutter/widgets.dart";
 import "package:go_router/go_router.dart";
 
+import "../../features/apartment/apartment.dart";
 import "../../features/calendar/calendar.dart";
 import "../../features/today/today.dart";
 import "../../features/trips/trips.dart";
+import "../apartment/apartment_route.dart";
 import "../app_routes.dart";
 import "../calendar/calendar_route.dart";
 import "../camera/camera_route.dart";
@@ -31,5 +33,6 @@ class TodayRoute extends GoRouteData with $TodayRoute {
     onCamera: () => const CameraRoute().push<void>(context),
     calendarSlot: TodayCalendar(onOpenCalendar: () => const CalendarRoute().go(context)),
     tripSlot: UpcomingTripCard(onOpenTrip: (id) => TripRoute(id: id).go(context)),
+    apartmentSlot: ApartmentCard(onOpen: () => const ApartmentRoute().go(context)),
   );
 }

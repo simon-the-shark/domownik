@@ -8,7 +8,8 @@
     "report": "Monthly report",
     "inbox": "To review",
     "settings": "Settings",
-    "trips": "Trips"
+    "trips": "Trips",
+    "apartment": "Apartment"
   },
   "inboxBadge(param=n)": {
     "one": "{n} to review",

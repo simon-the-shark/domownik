@@ -1,0 +1,19 @@
+### News from the community in ToMojDom: resolutions to vote on, manager announcements, meetings. Written by the
+### server only; details and voting stay on tomojdom.pl.
+class: ApartmentNotice
+table: apartment_notice
+database: sync
+fields:
+  kind: ApartmentNoticeKind
+  title: String
+  body: String?
+  ### Publication date or the meeting's start.
+  at: DateTime?
+  link: String?
+  ### Stable id within the household.
+  key: String
+  ### When the server first saw it; newer than the last check on a phone means "new".
+  createdAt: DateTime
+indexes:
+  apartment_notice_created_idx:
+    fields: createdAt

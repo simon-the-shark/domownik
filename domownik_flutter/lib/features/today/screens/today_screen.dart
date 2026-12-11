@@ -30,6 +30,7 @@ class TodayScreen extends ConsumerWidget {
     required this.onCamera,
     required this.calendarSlot,
     required this.tripSlot,
+    required this.apartmentSlot,
     super.key,
   });
 
@@ -51,6 +52,10 @@ class TodayScreen extends ConsumerWidget {
 
   /// The coming trip and my packing, from the trips feature (composed in the route); empty when none is near.
   final Widget tripSlot;
+
+  /// The apartment's balance with the housing community, from the apartment feature; empty until ToMojDom is
+  /// connected.
+  final Widget apartmentSlot;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -82,6 +87,7 @@ class TodayScreen extends ConsumerWidget {
         SliverToBoxAdapter(child: overview),
         const SliverGap(AppSpacing.sm),
         SliverToBoxAdapter(child: tripSlot),
+        SliverToBoxAdapter(child: apartmentSlot),
         SliverToBoxAdapter(child: calendarSlot),
       ],
     );

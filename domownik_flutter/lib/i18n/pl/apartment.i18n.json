@@ -1,0 +1,90 @@
+{
+  "title": "Mieszkanie",
+  "subtitle": "Wspólnota z ToMojDom",
+  "notConnected": "Podłącz ToMojDom w ustawieniach, a pojawi się tu saldo, kartoteka i wiadomości ze wspólnoty.",
+  "openSettings": "Przejdź do ustawień",
+  "balance": {
+    "title": "Saldo",
+    "overpaid": "Nadpłata",
+    "arrears": "Zaległość",
+    "settled": "Rozliczone",
+    "upcoming": "Należności przed terminem: {amount}",
+    "lastPayment": "Ostatnia wpłata: {day}",
+    "lastStatement": "Wpłaty zaksięgowane do: {day}",
+    "account": "Konto do wpłat",
+    "copy": "Kopiuj numer konta",
+    "copied": "Numer konta skopiowany",
+    "synced": "Stan z {when}"
+  },
+  "current": {
+    "title": "Bieżąca opłata",
+    "since": "Od {month}",
+    "total": "Razem miesięcznie"
+  },
+  "ledger": {
+    "title": "Kartoteka",
+    "empty": "Brak pozycji w tym roku.",
+    "opening": "Saldo otwarcia",
+    "kinds": {
+      "opening": "Saldo otwarcia",
+      "charge": "Naliczenie",
+      "interest": "Odsetki",
+      "payment": "Wpłata",
+      "other": "Inne",
+      "settlement": "Rozliczenie"
+    },
+    "monthTotal": "Bilans miesiąca: {amount}"
+  },
+  "notices": {
+    "title": "Ze wspólnoty",
+    "empty": "Nic nowego od zarządcy.",
+    "kinds": {
+      "resolution": "Uchwała do głosowania",
+      "announcement": "Komunikat zarządcy",
+      "meeting": "Zebranie"
+    },
+    "copyLink": "Kopiuj link",
+    "copied": "Link skopiowany",
+    "portal": "Głosowanie i pełne treści są na tomojdom.pl."
+  },
+  "card": {
+    "arrears": "Zaległość za mieszkanie: {amount}",
+    "overpaid": "Nadpłata za mieszkanie: {amount}",
+    "settled": "Mieszkanie rozliczone",
+    "monthly": "Czynsz {amount} miesięcznie",
+    "news(param=n)": {
+      "one": "{n} nowa wiadomość ze wspólnoty",
+      "few": "{n} nowe wiadomości ze wspólnoty",
+      "many": "{n} nowych wiadomości ze wspólnoty",
+      "other": "{n} nowej wiadomości ze wspólnoty"
+    }
+  },
+  "notification": {
+    "resolution": "Nowa uchwała do głosowania",
+    "announcement": "Nowy komunikat zarządcy",
+    "meeting": "Zebranie wspólnoty"
+  },
+  "connection": {
+    "title": "ToMojDom",
+    "hint": "Portal mieszkańca Twojej wspólnoty. Domownik pobiera saldo, kartotekę, czynsz, terminy płatności, zebrania i uchwały. Hasło trafia do ToMojDom raz i nie jest zapisywane.",
+    "userNumber": "Numer użytkownika",
+    "password": "Hasło",
+    "connect": "Połącz",
+    "connected": "Połączono jako {number}",
+    "community": "Wspólnota",
+    "lastSynced": "Ostatnio pobrano: {when}",
+    "never": "Jeszcze nic nie pobrano",
+    "syncNow": "Pobierz teraz",
+    "disconnect": "Odłącz",
+    "needsInternet": "Połączenie z ToMojDom wymaga internetu.",
+    "errors": {
+      "notConnected": "ToMojDom nie jest połączony.",
+      "signInFailed": "ToMojDom nie przyjął numeru albo hasła.",
+      "passwordChangeRequired": "ToMojDom prosi o zmianę hasła. Zmień je na tomojdom.pl i połącz ponownie.",
+      "sessionExpired": "Sesja ToMojDom wygasła. Połącz ponownie.",
+      "noCommunity": "To konto nie ma żadnej wspólnoty w ToMojDom.",
+      "unreachable": "ToMojDom nie odpowiada. Spróbujemy później.",
+      "notMember": "Nie należysz do tego gospodarstwa."
+    }
+  }
+}
