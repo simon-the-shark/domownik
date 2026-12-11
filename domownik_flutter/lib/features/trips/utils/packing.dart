@@ -148,6 +148,22 @@ List<EffectiveRule> effectiveRules(Iterable<PackingRule> rows, UuidValue memberI
 List<String> tripTags(Trip trip) =>
     (trip.tags ?? "").split("\n").map((tag) => tag.trim()).where((tag) => tag.isNotEmpty).toList();
 
+/// The tags to pick from: the usual ones, those of my and shared rules, then [extra] (e.g. the trip's own); each
+/// once, ignoring letter case.
+List<String> tagChoices(Iterable<PackingRule> rules, UuidValue? memberId, [Iterable<String> extra = const []]) {
+  final choices = <String>[];
+  void add(String tag) {
+    if (!choices.any((own) => own.toLowerCase() == tag.toLowerCase())) choices.add(tag);
+  }
+
+  TripsConfig.tags.forEach(add);
+  for (final rule in rules) {
+    if (rule.tag case final tag? when rule.memberId == null || rule.memberId == memberId) add(tag);
+  }
+  extra.forEach(add);
+  return choices;
+}
+
 /// Whether [rule] is on for a trip of [days] with this weather; weather rules stay off until the weather is known.
 bool ruleApplies(PackingRule rule, Trip trip, int days, {required bool hasDiabetes}) {
   if (!rule.enabled) return false;

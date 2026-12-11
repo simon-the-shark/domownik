@@ -178,4 +178,17 @@ void main() {
     // The partner's change does not touch my list.
     expect(_quantity(_list(trip, rules: [skipped.copyWith(memberId: _partner)]), "rule:underwear"), 10);
   });
+
+  test("tag choices: the usual ones, my and shared rule tags, then the trip's own, each once", () {
+    PackingRule rule(String tag, UuidValue? member) =>
+        PackingRule(name: "x", category: PackingCategory.other, amount: 1, tag: tag, memberId: member, updatedAt: _now);
+    final choices = tagChoices(
+      [rule("Narty", _me), rule("góry", null), rule("rower", _partner), rule("Narty", null)],
+      _me,
+      ["kajak", "NARTY"],
+    );
+    expect(choices.sublist(choices.length - 2), ["Narty", "kajak"]);
+    expect(choices.where((tag) => tag.toLowerCase() == "góry"), hasLength(1));
+    expect(choices, isNot(contains("rower")));
+  });
 }
