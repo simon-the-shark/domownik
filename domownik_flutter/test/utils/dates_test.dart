@@ -35,4 +35,11 @@ void main() {
     expect(readDay(storeDay(day)), day);
     expect(storeDay(day).isUtc, isTrue);
   });
+
+  test("months: first day, and moving by months clamps to a shorter month", () {
+    expect(startOfMonth(DateTime(2026, 12, 24)), DateTime(2026, 12));
+    expect(addMonths(DateTime(2027, 1, 31), 1), DateTime(2027, 2, 28));
+    expect(addMonths(DateTime(2026, 12, 15), 1), DateTime(2027, 1, 15));
+    expect(addMonths(DateTime(2027, 1, 15), -1), DateTime(2026, 12, 15));
+  });
 }

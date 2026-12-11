@@ -5,8 +5,10 @@ import "package:domownik/features/calendar/calendar.dart";
 import "package:domownik/features/calendar/models/tasks_data.dart";
 import "package:domownik/i18n/strings.g.dart";
 import "package:domownik/providers/active_deadlines_provider.dart";
+import "package:domownik/theme/app_icons.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
+import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:spot/spot.dart";
 
@@ -92,6 +94,60 @@ void main() {
       await tester.pumpAndSettle();
       spotText("Odpowietrzyć grzejniki").existsOnce();
       spotText(t.calendar.tasks.take).existsOnce();
+    });
+  });
+
+  testWidgets("the month view shows the month's events and picks a day", (tester) async {
+    usePhoneSize(tester);
+    await withClock(Clock.fixed(DateTime(2026, 12, 1, 9)), () async {
+      await pumpApp(
+        tester,
+        CalendarScreen(onOpenDeadlines: () {}, onOpenMedicine: () {}, onCamera: () {}, onPlanTrip: (_) {}),
+        overrides: [
+          ...widgetTestOverrides(),
+          eventsRepositoryProvider.overrideWith(_FakeEvents.new),
+          tasksRepositoryProvider.overrideWith(_FakeTasks.new),
+          activeDeadlinesProvider.overrideWith((ref) => Stream.value(const IListConst([]))),
+        ],
+      );
+      await tester.pump();
+      spotText("Kolacja u rodziców Oli").doesNotExist();
+
+      await act.tap(spotText(t.calendar.view.month));
+      await tester.pumpAndSettle();
+      spotText("grudzień 2026", whole: true).existsOnce();
+      spotText("Kolacja u rodziców Oli").existsOnce();
+
+      await act.tap(spotText("5", whole: true));
+      await tester.pumpAndSettle();
+      // The chip in the grid and the row of the day's agenda.
+      spotText("Kolacja u rodziców Oli").existsExactlyNTimes(2);
+
+      await act.tap(spotIcon(AppIcons.caretRight).first());
+      await tester.pumpAndSettle();
+      spotText("styczeń 2027", whole: true).existsOnce();
+    });
+  });
+
+  testWidgets("Dziś lists the coming week under its dates", (tester) async {
+    usePhoneSize(tester);
+    await withClock(Clock.fixed(DateTime(2026, 12, 4, 9)), () async {
+      await pumpApp(
+        tester,
+        SingleChildScrollView(child: TodayCalendar(onOpenCalendar: () {})),
+        overrides: [
+          ...widgetTestOverrides(),
+          eventsRepositoryProvider.overrideWith(_FakeEvents.new),
+          tasksRepositoryProvider.overrideWith(_FakeTasks.new),
+          activeDeadlinesProvider.overrideWith((ref) => Stream.value(const IListConst([]))),
+        ],
+      );
+      await tester.pump();
+
+      spotText(t.calendar.today.upcomingTitle).existsOnce();
+      spotText(t.calendar.today.upcomingTomorrow(day: "5 grudnia")).existsOnce();
+      spotText("Kolacja u rodziców Oli").existsOnce();
+      spotText(t.calendar.today.upcomingEmpty).doesNotExist();
     });
   });
 }
