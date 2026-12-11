@@ -4,6 +4,7 @@ import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 
+import "../../../core/serverpod_client.dart";
 import "../../../providers/attachments_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../utils/dates.dart";
@@ -24,6 +25,10 @@ typedef MedicineHistory = ({List<MedicinePurchase> purchases, List<MedicineUsage
 class MedicineRepository extends _$MedicineRepository {
   @override
   void build() {}
+
+  /// The medicine with this barcode (GTIN) in the Polish register of medicinal products, or null when it is not there.
+  /// Needs the server (only the code leaves the phone): throws when offline or when the register is unreachable.
+  Future<MedicinePack?> findPack(String gtin) => ref.read(serverpodClientProvider).medicineRegistry.lookup(gtin);
 
   /// Inserts a new item (no id) or updates an existing one.
   Future<Medicine> save(Medicine medicine) => writeInHousehold(

@@ -10,6 +10,7 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:skeletonizer/skeletonizer.dart";
 
 import "../../../config/spacing_config.dart";
+import "../../../core/barcode_scanner.dart";
 import "../../../hooks/use_photo_on_open.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
@@ -35,6 +36,8 @@ import "../api/medicine_purchases_provider.dart";
 import "../api/medicine_repository.dart";
 import "../api/medicine_usages_provider.dart";
 import "../utils/medicine_rules.dart";
+import "../utils/pack_code.dart";
+import "../widgets/barcode_sheet.dart";
 import "../widgets/medicine_row.dart";
 import "../widgets/medicine_sheet.dart";
 import "../widgets/next_purchase_card.dart";
@@ -68,7 +71,7 @@ class MedicineScreen extends HookConsumerWidget {
     final all = medicines.value ?? const IListConst<Medicine>([]);
     final supplies = all.where((item) => item.kind == MedicineKind.diabetes).toList();
 
-    void open(Medicine? medicine, {ScannedPhoto? scanned}) => unawaited(
+    void open(Medicine? medicine, {ScannedPhoto? scanned, PackCode? code}) => unawaited(
       showAppSheet<void>(
         context,
         title: medicine != null
@@ -79,6 +82,7 @@ class MedicineScreen extends HookConsumerWidget {
         builder: (_) => MedicineSheet(
           medicine: medicine,
           scanned: scanned,
+          code: code,
           kind: section.value,
           household: household,
           onDeleted: (deleted, history) {
@@ -92,6 +96,14 @@ class MedicineScreen extends HookConsumerWidget {
         ),
       ),
     );
+
+    // At the pharmacy: the box's barcode opens a new medicine filled from the register of medicinal products.
+    Future<void> scanCode() async {
+      final code = await BarcodeSheet.show(context);
+      if (code == null || !context.mounted) return;
+      section.value = MedicineKind.medicine;
+      open(null, code: code);
+    }
 
     usePhotoOnOpen(
       ref,
@@ -214,7 +226,15 @@ class MedicineScreen extends HookConsumerWidget {
       title: t.medicine.title,
       subtitle: owner == null ? t.medicine.subtitleShared : t.medicine.subtitleDiabetes(name: owner),
       leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: t.common.back, onPressed: onBack),
-      trailing: [AppIconButton(icon: AppIcons.plus, tooltip: t.medicine.add, onPressed: () => open(null))],
+      trailing: [
+        if (barcodeScannerSupported)
+          AppIconButton(
+            icon: AppIcons.barcode,
+            tooltip: t.medicine.barcode.scan,
+            onPressed: () => unawaited(scanCode()),
+          ),
+        AppIconButton(icon: AppIcons.plus, tooltip: t.medicine.add, onPressed: () => open(null)),
+      ],
       slivers: [
         SliverToBoxAdapter(
           child: AppSegmentedControl(
