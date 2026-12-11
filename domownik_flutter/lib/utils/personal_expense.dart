@@ -3,10 +3,11 @@ import "package:domownik_client/domownik_client.dart";
 import "../models/household_state.dart";
 import "../models/person_slot.dart";
 
-/// A personal expense paid by the other person. The spec shows the partner only the month's sum.
+/// A personal expense someone else paid for themselves. The spec shows the others only the month's sum. A household
+/// member outside the settlement sees the personal expenses of both A and B that way.
 bool isPartnerPersonal(Expense expense, HouseholdState? household) {
-  final mine = household?.me?.personSlot;
-  if (mine == null) return false;
+  if (household?.me == null) return false;
+  final mine = household?.slotOf(household.me?.id);
   final payer = household?.slotOf(expense.payerId);
   return switch ((payer, expense.split)) {
     (PersonSlot.a, SplitKind.onlyA) when mine != PersonSlot.a => true,
@@ -15,14 +16,14 @@ bool isPartnerPersonal(Expense expense, HouseholdState? household) {
   };
 }
 
-/// Sum of [isPartnerPersonal] expenses, and the partner's name when there is one.
+/// Sum of [isPartnerPersonal] expenses, and whose they are (names joined with a comma), when there are any.
 ({int sum, String? name}) partnerPersonalTotal(Iterable<Expense> expenses, HouseholdState? household) {
   var sum = 0;
-  String? name;
+  final names = <String>{};
   for (final expense in expenses) {
     if (!isPartnerPersonal(expense, household)) continue;
     sum += expense.amount;
-    name ??= household?.memberById(expense.payerId)?.name;
+    if (household?.memberById(expense.payerId)?.name case final name?) names.add(name);
   }
-  return (sum: sum, name: name);
+  return (sum: sum, name: names.isEmpty ? null : names.join(", "));
 }

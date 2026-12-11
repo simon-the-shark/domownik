@@ -6,6 +6,7 @@ import "package:domownik_client/domownik_client.dart";
 import "../config/shortcuts_config.dart";
 import "../i18n/strings.g.dart";
 import "../models/household_state.dart";
+import "../models/person_slot.dart";
 import "dates.dart";
 import "expense_split.dart";
 import "format_quantity.dart";
@@ -106,13 +107,19 @@ String _inDays(DateTime day) => switch (daysFromToday(day)) {
 
 ({String label, String amount}) _balance(List<Expense> expenses, HouseholdState household) {
   final b = t.today.balance;
-  final a = balanceA(expenses, household.slotOf);
-  final mine = household.me?.slot == MemberSlot.b ? -a : a;
+  final balance = balanceA(expenses, household.slotOf);
+  final nameA = household.memberBySlot(MemberSlot.a)?.name ?? "A";
+  final nameB = household.memberBySlot(MemberSlot.b)?.name ?? "B";
   final partner = household.partner?.name ?? "";
-  final label = switch (mine) {
-    0 => b.settled,
-    > 0 => b.owesYou(name: partner),
-    _ => b.youOwe(name: partner),
+  // Someone outside the settlement sees the balance between A and B.
+  final (mine, label) = switch (household.slotOf(household.me?.id)) {
+    null when balance == 0 => (0, b.othersSettled(a: nameA, b: nameB)),
+    null => (balance, balance > 0 ? b.othersOwe(from: nameB, to: nameA) : b.othersOwe(from: nameA, to: nameB)),
+    final slot => switch (slot == PersonSlot.b ? -balance : balance) {
+      0 => (0, b.settled),
+      final value when value > 0 => (value, b.owesYou(name: partner)),
+      final value => (value, b.youOwe(name: partner)),
+    },
   };
   return (label: label, amount: formatMoney(mine.abs()));
 }

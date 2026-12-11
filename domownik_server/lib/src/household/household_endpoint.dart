@@ -6,7 +6,7 @@ import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart
 
 import "../generated/protocol.dart";
 
-/// Household membership: the shared offline-sync space and invitations for the second person.
+/// Household membership: the shared offline-sync space and invitations for new members.
 /// The data itself (Household, Member, everything else) is written by the clients into that space and synced.
 class HouseholdEndpoint extends Endpoint {
   @override
@@ -16,8 +16,9 @@ class HouseholdEndpoint extends Endpoint {
   static const _codeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   static const _inviteValidity = Duration(days: 7);
 
-  /// A household is for two people (slots A and B): the settlement is a single balance, the split one ratio.
-  static const maxMembers = 2;
+  /// The most people in one household. Only two of them (slots A and B) settle the expenses; the rest share everything
+  /// else. Keep in step with `HouseholdConfig.maxMembers` in the app.
+  static const maxMembers = 8;
 
   /// Creates the shared space of a new household for the signed-in user and returns its id.
   Future<UuidValue> createSpace(Session session) {

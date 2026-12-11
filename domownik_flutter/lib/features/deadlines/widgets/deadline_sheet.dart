@@ -2,6 +2,7 @@ import "dart:async";
 
 import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
+import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
@@ -127,7 +128,6 @@ class DeadlineSheet extends HookConsumerWidget {
     final saveOnce = useSingleRun(save);
 
     final me = household?.me;
-    final partner = household?.partner;
     return SingleChildScrollView(
       child: ReactiveForm(
         formGroup: form.form,
@@ -174,6 +174,7 @@ class DeadlineSheet extends HookConsumerWidget {
             const Gap(AppSpacing.xs),
             Wrap(
               spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
               children: [
                 AppChip(
                   label: context.t.common.shared,
@@ -183,12 +184,8 @@ class DeadlineSheet extends HookConsumerWidget {
                 ),
                 if (me != null)
                   AppChip(label: me.name, selected: whose.value == me.id, onTap: () => whose.value = me.id),
-                if (partner != null)
-                  AppChip(
-                    label: partner.name,
-                    selected: whose.value == partner.id,
-                    onTap: () => whose.value = partner.id,
-                  ),
+                for (final other in household?.others ?? const IListConst<Member>([]))
+                  AppChip(label: other.name, selected: whose.value == other.id, onTap: () => whose.value = other.id),
               ],
             ),
             const Gap(AppSpacing.md),

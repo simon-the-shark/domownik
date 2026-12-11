@@ -21,9 +21,9 @@ import "../../../utils/format_quantity.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_chip.dart";
+import "../../../widgets/app_choice_picker.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
-import "../../../widgets/app_segmented_control.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/app_text_field.dart";
 import "../../../widgets/empty_state.dart";
@@ -58,11 +58,11 @@ class TripScreen extends HookConsumerWidget {
     final t = context.t;
     final household = ref.watch(householdStateProvider).value;
     final me = household?.me;
-    final partner = household?.partner;
     final viewAsync = ref.watch(tripProvider(id));
     final view = viewAsync.value;
     final repository = ref.watch(tripsRepositoryProvider.notifier);
-    final showPartner = useState(false);
+    // Whose packing list is shown: null for mine, else another person's member id.
+    final shownOwner = useState<UuidValue?>(null);
     final loadingWeather = useState(false);
     final addItem = useTextEditingController();
 
@@ -172,7 +172,11 @@ class TripScreen extends HookConsumerWidget {
       ...tags,
     };
 
-    final owner = showPartner.value ? partner : me;
+    final owner = switch (shownOwner.value) {
+      null => me,
+      final id => household?.memberById(id) ?? me,
+    };
+    final mine = owner == me;
     return AppScreen(
       title: trip.title,
       subtitle: [tripDatesLabel(view.start, view.end), ?trip.destination].join(" · "),
@@ -212,30 +216,22 @@ class TripScreen extends HookConsumerWidget {
           ),
         ),
         const SliverGap(AppSpacing.lg),
-        if (partner != null) ...[
+        if (household?.others case final others? when others.isNotEmpty) ...[
           SliverToBoxAdapter(
-            child: AppSegmentedControl(
+            child: AppChoicePicker<UuidValue?>(
               segments: [
-                (false, t.trips.lists.mine),
-                (true, t.trips.lists.partner(name: partner.name)),
+                (null, t.trips.lists.mine),
+                for (final other in others) (other.id, t.trips.lists.partner(name: other.name)),
               ],
-              selected: showPartner.value,
-              onChanged: (value) => showPartner.value = value,
+              selected: mine ? null : owner?.id,
+              onChanged: (value) => shownOwner.value = value,
             ),
           ),
           const SliverGap(AppSpacing.md),
         ],
         if (owner?.id case final ownerId?)
-          ..._listSlivers(
-            context,
-            ref,
-            view: view,
-            ownerId: ownerId,
-            owner: owner,
-            mine: !showPartner.value,
-            household: household,
-          ),
-        if (!showPartner.value && me != null) ...[
+          ..._listSlivers(context, ref, view: view, ownerId: ownerId, owner: owner, mine: mine, household: household),
+        if (mine && me != null) ...[
           const SliverGap(AppSpacing.md),
           SliverToBoxAdapter(
             child: AppTextField(

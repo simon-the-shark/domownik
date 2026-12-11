@@ -22,7 +22,7 @@ import "../models/task_form.dart";
 import "../utils/task_labels.dart";
 import "date_field.dart";
 
-/// Edit a task. On the partner's list, delete and "move to shared" become requests ([onResult] says which).
+/// Edit a task. On someone else's list, delete and "move to shared" become requests ([onResult] says which).
 class TaskSheet extends HookConsumerWidget {
   const TaskSheet({required this.task, required this.household, required this.onResult, super.key});
 

@@ -209,7 +209,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
       _ => today(),
     });
     final currency = useState(expense?.currency ?? (inboxForeign ? inbox!.currency! : CurrencyConfig.home));
-    final payer = useState<UuidValue?>(expense == null ? household?.me?.id : expense.payerId);
+    final payer = useState<UuidValue?>(expense == null ? household?.defaultPayerId : expense.payerId);
     final split = useState(expense?.split ?? SplitKind.household);
     final customRatioA = useState(
       expense == null || expense.amount == 0

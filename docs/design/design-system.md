@@ -28,10 +28,11 @@ Znak apki: kropkowany pierścień (`oczko-ring`), musztardowy dysk (`oczko-disc`
 | Apteczka, cukrzyca | `sage-soft`, `on-sage-soft`, ikony `sage` |
 | Przepisy, Cookidoo | `clay-soft`, `on-clay-soft`, ikony `clay` |
 | Osoba A / B | `person-a` / `person-b`, avatary `person-a-fill` / `person-b-fill` |
+| Kolejni domownicy | na przemian `person-c` / `person-d` (glina / szałwia), avatary `person-c-fill` / `person-d-fill` |
 | Zbliża się / po dacie / załatwione | `warning-soft` / `danger-soft` / `sage-soft` |
 | Cofnij | `inverse`, `inverse-action` |
 
-Progi: `warning` przy terminie ≤7 dni, leku ważnym ≤30 dni i zapasie, który skończy się przed wykupem; `danger` dopiero po dacie. Kalendarz: wydarzenia z godziną w kolorze osoby (`cobalt-soft` / `mustard-soft` z kropką osoby), całodniowe terminy jako pasek `mustard-soft` z ikoną typu.
+Progi: `warning` przy terminie ≤7 dni, leku ważnym ≤30 dni i zapasie, który skończy się przed wykupem; `danger` dopiero po dacie. Kalendarz: wydarzenia z godziną w kolorze osoby (`cobalt-soft` / `mustard-soft`, u kolejnych domowników `clay-soft` / `sage-soft`, z kropką osoby), całodniowe terminy jako pasek `mustard-soft` z ikoną typu.
 
 Kontrast sprawdzony w obu motywach: tekst ≥4,5:1 na swoich tłach (`ink-muted` ≥5:1 nawet na `surface-sunk` i `cobalt-soft`), obrysy kontrolek ≥3:1. Ciemny motyw to granatowe szkliwo z tymi samymi rolami, nie osobny projekt.
 

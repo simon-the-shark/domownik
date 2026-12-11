@@ -142,7 +142,11 @@ class _Trailing extends StatelessWidget {
     }
     return switch (first.source) {
       ShoppingSource.manual => switch (household?.memberById(first.addedBy)) {
-        final member? => PersonAvatar(slot: member.personSlot, initial: member.initial, size: AppSizes.avatarSmall),
+        final member? => PersonAvatar(
+          tone: household?.toneOf(member) ?? member.tone,
+          initial: member.initial,
+          size: AppSizes.avatarSmall,
+        ),
         null => const SizedBox.shrink(),
       },
       ShoppingSource.medicine => StatusBadge(label: _sourceName(first.source), tone: StatusTone.success),

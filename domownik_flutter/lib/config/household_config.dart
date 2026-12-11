@@ -13,6 +13,9 @@ abstract class HouseholdConfig {
 
   static const onboardingSteps = 5;
 
+  /// The most people in one household (A and B settle, the rest only share). Same as `HouseholdEndpoint.maxMembers`.
+  static const maxMembers = 8;
+
   /// Shared preferences key (+ auth user id) of a space created during onboarding whose household is not written yet.
   static const pendingSpaceKey = "onboarding.pendingSpace.";
 }

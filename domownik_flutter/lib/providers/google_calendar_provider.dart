@@ -28,10 +28,10 @@ part "google_calendar_provider.g.dart";
 GoogleCalendarApi googleCalendarApi(Ref ref) => GoogleCalendarApi(accessToken: GoogleAccount.accessToken);
 
 /// Two-way sync of the calendar with Google, run on this phone for its signed-in person:
-/// - their own events (`memberId` = me) with their primary Google calendar, private ones shown to the other person
+/// - their own events (`memberId` = me) with their primary Google calendar, private ones shown to the others
 ///   as "zajęty";
 /// - the shared "Dom" calendar (events without a person, and every deadline as an all-day event) on the founder's
-///   account, shared with the other person's Google account once they connect theirs.
+///   account, shared with everyone else's Google account once they connect theirs.
 /// Rows made in the app get Google ids derived from their UUIDs, so both phones writing "Dom" meet at the same event.
 /// When both sides changed an event, Google wins and the row keeps a note of what was overwritten. A deadline deleted
 /// in Google is only marked, waiting for confirmation in the safe. The local database stays the source of the UI;
@@ -183,7 +183,9 @@ class GoogleCalendarSync {
   late final SharedPreferences _prefs;
   late Household _household;
   late Member _me;
-  Member? _partner;
+
+  /// Everyone else in the household: the founder shares "Dom" with each of them.
+  List<Member> _others = const [];
   String? _home;
   late final String _mine;
 
@@ -197,7 +199,7 @@ class GoogleCalendarSync {
     if (household == null || me == null) return;
     _household = household;
     _me = me;
-    _partner = members.where((member) => member.userId != userId).firstOrNull;
+    _others = members.where((member) => member.userId != userId).toList();
     _mine = email ?? "primary";
 
     await _prepare();
@@ -230,9 +232,15 @@ class GoogleCalendarSync {
           ),
         );
       }
-      final partnerEmail = _partner?.googleEmail?.toLowerCase();
-      if (partnerEmail != null && !(await _api.sharedWith(home)).contains(partnerEmail)) {
-        await _api.share(home, partnerEmail);
+      final emails = {
+        for (final other in _others)
+          if (other.googleEmail case final email?) email.toLowerCase(),
+      };
+      if (emails.isNotEmpty) {
+        final shared = await _api.sharedWith(home);
+        for (final email in emails.difference(shared)) {
+          await _api.share(home, email);
+        }
       }
     } else if (home != null) {
       try {

@@ -62,6 +62,8 @@ class SettlementActions extends ConsumerWidget {
     final monthName = formatMonthYear(monthStart(month));
     final settlement = this.settlement;
     final isFuture = month.compareTo(monthKey(today())) >= 0;
+    // Members outside the settlement see it, but only A and B approve, close and transfer.
+    final settles = household?.iSettle ?? true;
 
     void closed() => showUndoSnackbar(context, message: t.closedMessage(month: monthName));
 
@@ -137,7 +139,18 @@ class SettlementActions extends ConsumerWidget {
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
       children: [
-        if (settlement == null)
+        if (settlement == null && !settles)
+          SizedBox(
+            width: double.infinity,
+            child: Text(
+              t.approval.onlySettling(
+                a: household?.memberBySlot(MemberSlot.a)?.name ?? "A",
+                b: household?.memberBySlot(MemberSlot.b)?.name ?? "B",
+              ),
+              style: context.typo.secondary,
+            ),
+          )
+        else if (settlement == null)
           _Approval(
             approvals: approvals,
             household: household,
@@ -147,7 +160,7 @@ class SettlementActions extends ConsumerWidget {
             onWithdraw: () => unawaited(writer.withdraw(month)),
             onClose: () => unawaited(close()),
           )
-        else ...[
+        else if (settles) ...[
           if (balanceA != 0)
             AppButton(label: t.qr.button, icon: AppIcons.qrCode, variant: AppButtonVariant.soft, onPressed: showQr),
           if (balanceA != 0 && settlement.transferredAt == null)

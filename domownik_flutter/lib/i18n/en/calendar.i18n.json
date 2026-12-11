@@ -113,7 +113,7 @@
       "notes": "note"
     },
     "title": "Google Calendar",
-    "hint": "Your events and the shared \"Dom\" calendar in both directions. \"Dom\" is created on the account of the person who set up the household and shared with the other person once they connect theirs. Deadlines from the safe go to \"Dom\" as all-day events. Each of you connects your own account on your own phone.",
+    "hint": "Your events and the shared \"Dom\" calendar in both directions. \"Dom\" is created on the account of the person who set up the household and shared with everyone else once they connect theirs. Deadlines from the safe go to \"Dom\" as all-day events. Each of you connects your own account on your own phone.",
     "unavailable": "Google sign-in isn't configured in this build of the app.",
     "connect": "Connect Google",
     "connected": "Connected: {email}",

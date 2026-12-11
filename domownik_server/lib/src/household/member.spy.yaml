@@ -1,4 +1,5 @@
-### A person in the household. A founded it (cobalt), B joined from an invitation (mustard).
+### A person in the household. A founded it (cobalt), B joined first (mustard); A and B settle the expenses. Later
+### members (MemberSlot.other) share everything but the settlement.
 class: Member
 table: member
 database: sync

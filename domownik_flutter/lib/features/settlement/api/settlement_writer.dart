@@ -14,8 +14,9 @@ class SettlementWriter extends _$SettlementWriter {
   @override
   void build() {}
 
-  /// Records the signed-in person's approval of [balanceA]. The month closes once the other person has approved
-  /// the same balance, or right away in a household of one. Returns the settlement when it closed.
+  /// Records the signed-in person's approval of [balanceA]. The month closes once the other person of the settlement
+  /// (A or B) has approved the same balance, or right away while there is no B yet. Members outside the settlement
+  /// don't approve. Returns the settlement when it closed.
   Future<Settlement?> approve({
     required String month,
     required int balanceA,
@@ -24,6 +25,9 @@ class SettlementWriter extends _$SettlementWriter {
   }) => writeInHousehold(ref, (session, transaction) async {
     final me = await myMemberId(ref, session, transaction: transaction);
     if (me == null) return null;
+    final (settlingA, settlingB) = await _settling(session, transaction);
+    if (me != settlingA && me != settlingB) return null;
+    final partner = me == settlingA ? settlingB : settlingA;
     final approvals = await SettlementApproval.db.find(
       session,
       where: (t) => t.month.equals(month),
@@ -36,11 +40,17 @@ class SettlementWriter extends _$SettlementWriter {
       SettlementApproval(month: month, memberId: me, balanceA: balanceA, approvedAt: clock.now().toUtc()),
       transaction: transaction,
     );
-    final members = await Member.db.count(session, transaction: transaction);
-    final partnerAgrees = approvals.any((approval) => approval.memberId != me && approval.balanceA == balanceA);
-    if (members > 1 && !partnerAgrees) return null;
+    final partnerAgrees = approvals.any((approval) => approval.memberId == partner && approval.balanceA == balanceA);
+    if (partner != null && !partnerAgrees) return null;
     return _close(session, transaction, month: month, balanceA: balanceA, ratioA: ratioA, correctionA: correctionA);
   });
+
+  /// The member ids of A and B, the earliest of each slot as in `HouseholdState.memberBySlot`.
+  Future<(UuidValue?, UuidValue?)> _settling(OfflineSyncDatabaseSession session, Transaction transaction) async {
+    final members = await Member.db.find(session, orderBy: (t) => t.joinedAt, transaction: transaction);
+    UuidValue? first(MemberSlot slot) => members.where((member) => member.slot == slot).firstOrNull?.id;
+    return (first(MemberSlot.a), first(MemberSlot.b));
+  }
 
   /// Closes the month when both have approved the same balance but neither write closed it (approved offline).
   Future<Settlement> close({

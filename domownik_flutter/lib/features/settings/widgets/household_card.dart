@@ -5,6 +5,7 @@ import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 
+import "../../../config/household_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../hooks/use_async_action.dart";
 import "../../../i18n/strings.g.dart";
@@ -17,7 +18,8 @@ import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/person_avatar.dart";
 
-/// Household name, both people, the ratio and a new invitation code while the second person is missing.
+/// Household name, its people (who settles the expenses and who doesn't), the ratio and a new invitation code while
+/// there is room.
 class HouseholdCard extends HookConsumerWidget {
   const HouseholdCard({required this.state, required this.onOpenRatios, super.key});
 
@@ -41,9 +43,21 @@ class HouseholdCard extends HookConsumerWidget {
           for (final member in state.members) ...[
             Row(
               children: [
-                PersonAvatar(slot: member.personSlot, initial: member.initial),
+                PersonAvatar(tone: state.toneOf(member), initial: member.initial),
                 const Gap(AppSpacing.md),
-                Expanded(child: Text(member.name, style: context.typo.bodyStrong)),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(member.name, style: context.typo.bodyStrong),
+                      if (state.members.length > 2)
+                        Text(
+                          state.slotOf(member.id) == null ? t.outsideSettlement : t.settles,
+                          style: context.typo.caption.copyWith(color: context.appColors.inkMuted),
+                        ),
+                    ],
+                  ),
+                ),
               ],
             ),
             const Gap(AppSpacing.sm),
@@ -59,9 +73,12 @@ class HouseholdCard extends HookConsumerWidget {
               ),
             ],
           ),
-          if (state.partner == null) ...[
+          if (state.hasRoom) ...[
             const Gap(AppSpacing.md),
-            Text(t.waitingForPartner, style: context.typo.secondary),
+            Text(switch ((state.memberBySlot(MemberSlot.a), state.memberBySlot(MemberSlot.b))) {
+              (final a?, final b?) => t.inviteMore(a: a.name, b: b.name),
+              _ => t.waitingForPartner,
+            }, style: context.typo.secondary),
             const Gap(AppSpacing.sm),
             if (code.value case final value?)
               Row(
@@ -92,7 +109,9 @@ class HouseholdCard extends HookConsumerWidget {
             if (action.error case final error?) ...[
               const Gap(AppSpacing.xs),
               Text(switch (error) {
-                HouseholdException(reason: HouseholdError.householdFull) => t.householdFull,
+                HouseholdException(reason: HouseholdError.householdFull) => t.householdFull(
+                  max: HouseholdConfig.maxMembers,
+                ),
                 _ => t.inviteError,
               }, style: context.typo.caption.copyWith(color: context.appColors.danger)),
             ],

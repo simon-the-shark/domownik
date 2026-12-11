@@ -16,8 +16,11 @@
     "title": "Household",
     "newInvite": "New invitation code",
     "inviteError": "Getting a code needs the internet.",
-    "householdFull": "This household already has two people. For now Domownik supports only that.",
+    "householdFull": "This household is full: it fits at most {max} people.",
     "waitingForPartner": "The other person hasn't joined yet.",
+    "inviteMore": "Invite more people, e.g. children or parents. They share everything, and expenses are still settled only by {a} and {b}.",
+    "settles": "Settles expenses",
+    "outsideSettlement": "Household member, outside the settlement",
     "ratio": "Split of shared expenses",
     "changeRatio": "Change"
   },
@@ -29,7 +32,7 @@
   },
   "export": {
     "title": "Data export",
-    "hint": "Everything in one ZIP file: data as JSON plus photos and PDFs. The other person's personal expenses stay out of it.",
+    "hint": "Everything in one ZIP file: data as JSON plus photos and PDFs. Other people's personal expenses stay out of it.",
     "button": "Export everything",
     "working": "Packing files: {done} of {total}",
     "failed": "Could not prepare the export.",

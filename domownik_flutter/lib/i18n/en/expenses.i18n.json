@@ -6,7 +6,7 @@
   "personal": {
     "title": "Personal: {name}",
     "detail": "Only the month's sum is visible",
-    "hidden": "This is the other person's personal expense. Only the month's sum is visible."
+    "hidden": "This is someone else's personal expense. Only the month's sum is visible."
   },
   "balance": {
     "title": "Month balance",

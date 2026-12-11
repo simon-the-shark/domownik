@@ -6,7 +6,7 @@
   "personal": {
     "title": "Osobiste: {name}",
     "detail": "Widać tylko sumę miesiąca",
-    "hidden": "To wydatek osobisty drugiej osoby. Widać tylko sumę miesiąca."
+    "hidden": "To czyjś wydatek osobisty. Widać tylko sumę miesiąca."
   },
   "balance": {
     "title": "Saldo miesiąca",

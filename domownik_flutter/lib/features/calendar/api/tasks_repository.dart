@@ -12,8 +12,8 @@ import "../utils/next_due.dart";
 
 part "tasks_repository.g.dart";
 
-/// The three task lists (mine, the partner's, shared: owner null) and suggestions.
-/// Changes to the partner's list are only suggestions, which the owner accepts or rejects.
+/// The task lists (mine, each other person's, shared: owner null) and suggestions.
+/// Changes to someone else's list are only suggestions, which the owner accepts or rejects.
 @riverpod
 class TasksRepository extends _$TasksRepository {
   @override
@@ -58,7 +58,7 @@ class TasksRepository extends _$TasksRepository {
   Future<void> save(Task task) =>
       writeInHousehold(ref, (session, transaction) => Task.db.updateRow(session, task, transaction: transaction));
 
-  /// Checks a task off, or asks the owner to when it's on the partner's list. Returns true if it was a request.
+  /// Checks a task off, or asks the owner to when it's on someone else's list. Returns true if it was a request.
   Future<bool> complete(Task task) => _ownOrSuggest(
     task,
     TaskSuggestionKind.complete,
