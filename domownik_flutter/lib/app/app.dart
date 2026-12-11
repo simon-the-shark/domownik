@@ -65,9 +65,18 @@ class App extends HookConsumerWidget {
       scrollBehavior: const AppScrollBehavior(),
       // No Scaffold anywhere: give every page (sign-in, onboarding, board included) the screen background and a base
       // text style, otherwise Flutter falls back to its debug style (black, yellow double underline).
+      // Also do what Scaffold's resizeToAvoidBottomInset would: shrink the pages and sheets above the keyboard, so
+      // their scroll views reach the bottom and a focused field scrolls into view instead of hiding under it.
       builder: (context, child) => ColoredBox(
         color: context.appColors.bg,
-        child: DefaultTextStyle(style: context.typo.body, child: child ?? const SizedBox.shrink()),
+        child: Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+          child: MediaQuery.removeViewInsets(
+            context: context,
+            removeBottom: true,
+            child: DefaultTextStyle(style: context.typo.body, child: child ?? const SizedBox.shrink()),
+          ),
+        ),
       ),
       debugShowCheckedModeBanner: false,
     );
