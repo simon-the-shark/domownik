@@ -63,6 +63,8 @@ class CookingScreen extends ConsumerWidget {
   }
 }
 
+typedef _Page = ({String label, Duration? timer, Widget child});
+
 class _Cooking extends HookConsumerWidget {
   const _Cooking({required this.detail, required this.servings, required this.close, required this.onDone});
 
@@ -78,12 +80,61 @@ class _Cooking extends HookConsumerWidget {
     final recipe = detail.recipe;
     final servings = this.servings ?? recipe.servings;
     final scale = servings / recipe.servings;
-    final pages = detail.steps.length + 1;
+    final steps = detail.steps;
+    final notes = recipe.notes?.trim() ?? "";
+    final pages = <_Page>[
+      if (detail.ingredients.isNotEmpty)
+        (
+          label: "${t.ingredients} · ${t.servings(n: servings)}",
+          timer: null,
+          child: ListView(
+            children: [
+              for (final item in detail.ingredients)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: "${formatQuantity(item.quantity == null ? null : item.quantity! * scale, item.unit)} ",
+                          style: context.typo.cookingStep.copyWith(color: c.clay),
+                        ),
+                        TextSpan(text: item.name),
+                      ],
+                    ),
+                    style: context.typo.cookingStep,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      for (final (index, step) in steps.indexed)
+        (
+          label: "${t.cooking.stepOf(current: index + 1, total: steps.length)} · ${t.servings(n: servings)}",
+          timer: findTimer(step.text),
+          child: SingleChildScrollView(child: Text(step.text, style: context.typo.cookingStep)),
+        ),
+      // Without steps the notes are what there is to cook from.
+      if (steps.isEmpty && notes.isNotEmpty)
+        (
+          label: t.notes,
+          timer: null,
+          child: SingleChildScrollView(child: Text(notes, style: context.typo.cookingStep)),
+        ),
+    ];
+    if (pages.isEmpty) {
+      pages.add((
+        label: t.servings(n: servings),
+        timer: null,
+        child: EmptyState(message: t.cooking.empty, icon: AppIcons.cookingPot),
+      ));
+    }
     final controller = usePageController();
     final page = useState(0);
     final countdown = useCountdown();
     useKeepScreenOn();
-    final timer = page.value == 0 ? null : findTimer(detail.steps[page.value - 1].text);
+    final current = pages[page.value.clamp(0, pages.length - 1)];
+    final timer = current.timer;
 
     void go(int index) {
       countdown.stop();
@@ -122,12 +173,7 @@ class _Cooking extends HookConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(recipe.title, style: context.typo.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    Text(
-                      page.value == 0
-                          ? "${t.ingredients} · ${t.servings(n: servings)}"
-                          : "${t.cooking.stepOf(current: page.value, total: detail.steps.length)} · ${t.servings(n: servings)}",
-                      style: context.typo.secondary,
-                    ),
+                    Text(current.label, style: context.typo.secondary),
                   ],
                 ),
               ),
@@ -141,31 +187,7 @@ class _Cooking extends HookConsumerWidget {
                 countdown.stop();
                 page.value = index;
               },
-              children: [
-                ListView(
-                  children: [
-                    for (final item in detail.ingredients)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                        child: Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text:
-                                    "${formatQuantity(item.quantity == null ? null : item.quantity! * scale, item.unit)} ",
-                                style: context.typo.cookingStep.copyWith(color: c.clay),
-                              ),
-                              TextSpan(text: item.name),
-                            ],
-                          ),
-                          style: context.typo.cookingStep,
-                        ),
-                      ),
-                  ],
-                ),
-                for (final step in detail.steps)
-                  SingleChildScrollView(child: Text(step.text, style: context.typo.cookingStep)),
-              ],
+              children: [for (final entry in pages) entry.child],
             ),
           ),
           if (timer != null) ...[
@@ -196,7 +218,7 @@ class _Cooking extends HookConsumerWidget {
               ],
               Expanded(
                 flex: 2,
-                child: page.value < pages - 1
+                child: page.value < pages.length - 1
                     ? AppButton(label: t.cooking.next, onPressed: () => go(page.value + 1))
                     : AppButton(label: t.cooking.finish, onPressed: () => unawaited(finish())),
               ),
