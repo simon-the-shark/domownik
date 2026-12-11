@@ -2,7 +2,7 @@ name: domownik
 description: Domownik, a shared household app for two.
 publish_to: none
 
-version: 0.1.2+3
+version: 0.1.2+4
 
 environment:
   sdk: ^3.14.0
@@ -89,6 +89,8 @@ dependencies:
   quick_actions: ^1.1.1
   home_widget: ^0.10.0
   receive_sharing_intent: ^1.9.0
+  # Google Play in-app updates (core/app_update.dart).
+  in_app_update: ^4.2.3
 
 dev_dependencies:
   flutter_test:
