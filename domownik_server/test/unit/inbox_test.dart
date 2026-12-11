@@ -124,6 +124,15 @@ void main() {
     test("normalizeSenders keeps valid unique entries", () {
       expect(normalizeSenders([" A@b.pl ", "a@b.pl", "@pge.pl", "nonsense", ""]), ["a@b.pl", "@pge.pl"]);
     });
+
+    test("isValidAlias takes 3 to 20 lowercase letters, digits and inner hyphens", () {
+      for (final alias in ["dom", "kowalscy", "dom-na-krzykach", "k7q2p", "a" * 20]) {
+        expect(isValidAlias(alias), isTrue, reason: alias);
+      }
+      for (final alias in ["", "ab", "-dom", "dom-", "Dom", "dom kot", "dom+x", "dom.x", "ż", "a" * 21]) {
+        expect(isValidAlias(alias), isFalse, reason: alias);
+      }
+    });
   });
 
   group("readMail", () {

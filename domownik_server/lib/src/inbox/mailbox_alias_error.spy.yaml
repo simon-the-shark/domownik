@@ -1,0 +1,8 @@
+### Why a new household address was refused.
+enum: MailboxAliasError
+serialized: byName
+values:
+  ### Another household uses it.
+  - taken
+  ### Not 3 to 20 lowercase letters, digits or hyphens.
+  - invalid

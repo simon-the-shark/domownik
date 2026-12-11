@@ -10,6 +10,15 @@
   "addressHint": "Forward invoices, e-receipts and policies here. Mail from the two of you and from trusted senders in the settings gets in.",
   "addressMissing": "The address shows up when you are online and the server has a mailbox configured.",
   "copied": "Address copied",
+  "alias": {
+    "change": "Change the address",
+    "label": "Your part of the address: {prefix}…{domain}",
+    "hint": "e.g. smiths",
+    "warning": "The old address stops working, so change it in your suppliers' forwarding too.",
+    "invalid": "3 to 20 lowercase letters, digits or hyphens.",
+    "taken": "This address is taken. Try another one.",
+    "failed": "Could not change the address. You need the internet."
+  },
   "from": "From {sender} · {day}",
   "due": "due {day}",
   "kinds": {

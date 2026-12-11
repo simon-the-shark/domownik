@@ -869,6 +869,35 @@ class _InboxEndpoint {
       }
     });
   }
+
+  _ida.Future<_iwbksn21.MailboxInfo> setAlias(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue space,
+    String alias,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'inbox',
+        method: 'setAlias',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'inbox',
+          methodName: 'setAlias',
+          parameters: _ist.testObjectToJson({'space': space, 'alias': alias}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_iwbksn21.MailboxInfo>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
 }
 
 class _ExchangeRateEndpoint {
