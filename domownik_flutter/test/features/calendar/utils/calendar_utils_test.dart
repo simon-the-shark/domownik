@@ -85,16 +85,18 @@ void main() {
     expect(nextDue(null, TaskRepeat.weekly), isNull);
   });
 
-  test("lists: open by due date, done only for a day", () {
+  test("lists: open by due date, checked ones go to the done section for a week", () {
     withClock(Clock.fixed(DateTime.utc(2026, 12, 5, 12)), () {
-      final list = tasksOnList([
+      final tasks = [
         _task("bez terminu"),
         _task("później", due: DateTime.utc(2026, 12, 10)),
         _task("wcześniej", due: DateTime.utc(2026, 12, 6)),
+        _task("zrobione przed chwilą", doneAt: DateTime.utc(2026, 12, 5, 11)),
         _task("zrobione wczoraj", doneAt: DateTime.utc(2026, 12, 4, 18)),
-        _task("zrobione dawno", doneAt: DateTime.utc(2026, 12)),
-      ], null);
-      expect(list.map((task) => task.title), ["wcześniej", "później", "bez terminu", "zrobione wczoraj"]);
+        _task("zrobione dawno", doneAt: DateTime.utc(2026, 11, 20)),
+      ];
+      expect(tasksOnList(tasks, null).map((task) => task.title), ["wcześniej", "później", "bez terminu"]);
+      expect(doneTasksOnList(tasks, null).map((task) => task.title), ["zrobione przed chwilą", "zrobione wczoraj"]);
     });
   });
 

@@ -72,6 +72,7 @@
     "reject": "Reject",
     "requestSent": "Request sent to {name}",
     "done": "Done",
+    "doneCount": "Done ({n})",
     "doneBy": "done by {name}",
     "sheet": {
       "title": "Task",
