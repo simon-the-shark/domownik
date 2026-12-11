@@ -2,6 +2,10 @@
 abstract class AttachmentConfig {
   static const maxBytes = 15 * 1024 * 1024;
 
+  /// Longest side of an attached photo, in pixels, and its JPEG quality (0-100).
+  static const maxPhotoSide = 3072.0;
+  static const photoQuality = 85;
+
   /// Files of a deleted attachment (or of a deleted record) stay this long, so undo can bring them back. Longer than
   /// the undo snackbar is visible.
   static const deletedFilesGrace = Duration(minutes: 1);

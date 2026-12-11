@@ -26,13 +26,34 @@ import "../models/household_form.dart";
 import "../models/join_form.dart";
 import "../widgets/step_dots.dart";
 
-enum _Step { household, join, invite, calendars, cookidoo, ratio }
+enum _Step { household, join, invite, calendars, cookidoo, apartment, mailbox, ratio }
 
-/// Onboarding in 5 steps: household, invitation, calendars, Cookidoo, ratio. Joining with a code skips the rest.
+/// Onboarding in 7 steps: household, invitation, calendars, Cookidoo, ToMojDom, the household e-mail and the ratio.
+/// Joining with a code skips the rest. The connection steps show other features' cards, composed in the route; each
+/// can be skipped and done later in the settings.
 class OnboardingScreen extends HookConsumerWidget {
-  const OnboardingScreen({required this.onDone, super.key});
+  const OnboardingScreen({
+    required this.onDone,
+    this.calendarSlot,
+    this.cookidooSlot,
+    this.apartmentSlot,
+    this.mailboxSlot,
+    super.key,
+  });
 
   final VoidCallback onDone;
+
+  /// Connecting Google Calendar.
+  final Widget? calendarSlot;
+
+  /// The household's Cookidoo account.
+  final Widget? cookidooSlot;
+
+  /// The household's ToMojDom account.
+  final Widget? apartmentSlot;
+
+  /// The household's e-mail address.
+  final Widget? mailboxSlot;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -64,7 +85,9 @@ class OnboardingScreen extends HookConsumerWidget {
       _Step.join => _Step.household,
       _Step.calendars => _Step.invite,
       _Step.cookidoo => _Step.calendars,
-      _Step.ratio => _Step.cookidoo,
+      _Step.apartment => _Step.cookidoo,
+      _Step.mailbox => _Step.apartment,
+      _Step.ratio => _Step.mailbox,
       _Step.household || _Step.invite => null,
     };
     final back = previous == null ? null : () => next(previous);
@@ -154,7 +177,7 @@ class OnboardingScreen extends HookConsumerWidget {
         2,
         t.calendars.title,
         t.calendars.subtitle,
-        _Later(text: t.calendars.later),
+        _Connection(slot: calendarSlot, later: t.calendars.later),
         t.next,
         () => next(_Step.cookidoo),
       ),
@@ -162,12 +185,28 @@ class OnboardingScreen extends HookConsumerWidget {
         3,
         t.cookidoo.title,
         t.cookidoo.subtitle,
-        _Later(text: t.cookidoo.later),
+        _Connection(slot: cookidooSlot, later: t.cookidoo.later),
+        t.next,
+        () => next(_Step.apartment),
+      ),
+      _Step.apartment => (
+        4,
+        t.apartment.title,
+        t.apartment.subtitle,
+        _Connection(slot: apartmentSlot, later: t.apartment.later),
+        t.next,
+        () => next(_Step.mailbox),
+      ),
+      _Step.mailbox => (
+        5,
+        t.mailbox.title,
+        t.mailbox.subtitle,
+        _Connection(slot: mailboxSlot, later: t.mailbox.later),
         t.next,
         () => next(_Step.ratio),
       ),
       _Step.ratio => (
-        4,
+        6,
         t.ratio.title,
         t.ratio.subtitle,
         Column(
@@ -296,11 +335,24 @@ class _InviteCode extends StatelessWidget {
   }
 }
 
-class _Later extends StatelessWidget {
-  const _Later({required this.text});
+/// The feature's own card when the route gave one, then a note that it can wait for the settings.
+class _Connection extends StatelessWidget {
+  const _Connection({required this.slot, required this.later});
 
-  final String text;
+  final Widget? slot;
+  final String later;
 
   @override
-  Widget build(BuildContext context) => AppCard(child: Text(text, style: context.typo.body));
+  Widget build(BuildContext context) {
+    final slot = this.slot;
+    if (slot == null) return AppCard(child: Text(later, style: context.typo.body));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        slot,
+        const Gap(AppSpacing.md),
+        Text(context.t.onboarding.skipHint, style: context.typo.secondary),
+      ],
+    );
+  }
 }

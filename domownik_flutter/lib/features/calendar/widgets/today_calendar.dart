@@ -78,7 +78,7 @@ class TodayCalendar extends ConsumerWidget {
                 for (final entry in agenda)
                   Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                    child: AgendaRow(entry: entry, household: household, onTap: onOpenCalendar),
+                    child: AgendaRow(entry: entry, day: day, household: household, onTap: onOpenCalendar),
                   ),
             ],
           ),

@@ -62,11 +62,15 @@ platform :ios do
       configuration: "Release",
       export_method: "app-store"
     )
+    # Waits for Apple to process the build, then hands it to the "internal" group, so testers get it without a trip
+    # to App Store Connect. Export compliance comes from ITSAppUsesNonExemptEncryption in Info.plist.
     upload_to_testflight(
       api_key: key,
+      groups: ["internal"],
       distribute_external: false,
       notify_external_testers: false,
-      skip_waiting_for_build_processing: true
+      skip_waiting_for_build_processing: false,
+      wait_processing_timeout_duration: 3600
     )
 
     if ENV["CI"] == "true" && !ENV["DISCORD_WEBHOOK_URL"].to_s.empty?

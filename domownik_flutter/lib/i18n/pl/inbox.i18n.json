@@ -12,6 +12,15 @@
   "addressHint": "Przekazuj tu faktury, e-paragony i polisy. Przyjmujemy maile od Was i od zaufanych nadawców z ustawień.",
   "addressMissing": "Adres pojawi się, gdy będziesz online i serwer będzie miał skonfigurowaną skrzynkę.",
   "copied": "Skopiowano adres",
+  "alias": {
+    "change": "Zmień adres",
+    "label": "Wasza część adresu: {prefix}…{domain}",
+    "hint": "np. kowalscy",
+    "warning": "Stary adres przestanie działać, więc zmień go też w przekierowaniach u dostawców.",
+    "invalid": "Od 3 do 20 małych liter, cyfr albo myślników.",
+    "taken": "Ten adres jest już zajęty. Spróbuj innego.",
+    "failed": "Nie udało się zmienić adresu. Potrzebny jest internet."
+  },
   "from": "Od {sender} · {day}",
   "due": "termin {day}",
   "kinds": {

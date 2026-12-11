@@ -17,6 +17,7 @@ import "../providers/settings_provider.dart";
 import "../providers/sync_session_provider.dart";
 import "../routes/router.dart";
 import "app.dart";
+import "early_deep_link.dart";
 import "incoming.dart";
 
 /// App-wide container; route guards read auth state from it.
@@ -25,6 +26,8 @@ late final ProviderContainer appContainer;
 /// Init order: env → Sentry → stored server address → serverpod client → sync session → router.
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Before any await: a cold-start link on iOS arrives while the rest of this runs.
+  final earlyLink = EarlyDeepLink();
   await LocaleSettings.useDeviceLocale();
   final settings = await loadStoredSettings();
 
@@ -64,7 +67,9 @@ Future<void> bootstrap() async {
       }
     }
 
-    final router = createRouter(appContainer);
+    final initialLink = earlyLink.take();
+    if (initialLink != null) appLogger.info("Opened from a link");
+    final router = createRouter(appContainer, initialLocation: initialLink);
     unawaited(Incoming(appContainer, router).start());
     unawaited(AppUpdate.start());
 

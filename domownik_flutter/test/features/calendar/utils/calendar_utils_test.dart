@@ -55,6 +55,27 @@ void main() {
     );
   });
 
+  test("multi-day events: which day of how many, whole days and events under way first", () {
+    final trip = _event("Wyjazd", DateTime.utc(2026, 12, 4), endsAt: DateTime.utc(2026, 12, 6), allDay: true);
+    final night = _event("Dyżur", DateTime(2026, 12, 4, 20).toUtc(), endsAt: DateTime(2026, 12, 7, 8).toUtc());
+    final party = _event("Sylwester", DateTime(2026, 12, 5, 21).toUtc(), endsAt: DateTime(2026, 12, 6).toUtc());
+
+    expect(spanOf(trip, DateTime(2026, 12, 5)), (n: 2, count: 3));
+    expect(spanOf(_event("Basen", DateTime(2026, 12, 5, 7).toUtc()), DateTime(2026, 12, 5)), isNull);
+    // Ending at midnight doesn't take the next day.
+    expect(eventDays(party), [DateTime(2026, 12, 5)]);
+    expect(eventDays(night).length, 4);
+    expect(coversWholeDay(night, DateTime(2026, 12, 5)), isTrue);
+    expect(coversWholeDay(night, DateTime(2026, 12, 4)), isFalse);
+    expect(coversWholeDay(night, DateTime(2026, 12, 7)), isFalse);
+
+    final lastDay = agendaFor(DateTime(2026, 12, 7), [
+      _event("Basen", DateTime(2026, 12, 7, 7).toUtc()),
+      night,
+    ], []).map((entry) => (entry as AgendaEvent).event.title);
+    expect(lastDay, ["Dyżur", "Basen"]);
+  });
+
   test("next due dates", () {
     final due = DateTime.utc(2026, 1, 31);
     expect(nextDue(due, TaskRepeat.none), isNull);

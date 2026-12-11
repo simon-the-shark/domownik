@@ -35,6 +35,18 @@ void main() {
     expect(state.me, isNull);
   });
 
+  test("rename changes the household's name, trimmed; a blank name is ignored", () async {
+    final fake = await FakeHousehold.create();
+    final container = fake.container();
+    final actions = container.read(householdActionsProvider.notifier);
+
+    await actions.rename("  Dom na Krzykach ");
+    expect((await Household.db.findFirstRow(fake.session))?.name, "Dom na Krzykach");
+
+    await actions.rename("   ");
+    expect((await Household.db.findFirstRow(fake.session))?.name, "Dom na Krzykach");
+  });
+
   test("writeInHousehold writes in one transaction", () async {
     final fake = await FakeHousehold.create();
     final container = fake.container();

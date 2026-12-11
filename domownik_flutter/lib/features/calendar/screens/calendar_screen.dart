@@ -195,6 +195,7 @@ class CalendarScreen extends HookConsumerWidget {
                   padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                   child: AgendaRow(
                     entry: entry,
+                    day: day.value,
                     household: household,
                     onTap: () => switch (entry) {
                       AgendaEvent(:final event) => event.busyOnly ? null : openEvent(event),

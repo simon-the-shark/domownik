@@ -16,7 +16,10 @@ import "../../../theme/theme_context.dart";
 import "../../../utils/format_ratio.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
+import "../../../widgets/app_icon_button.dart";
+import "../../../widgets/app_sheet.dart";
 import "../../../widgets/person_avatar.dart";
+import "household_name_sheet.dart";
 
 /// Household name, its people (who settles the expenses and who doesn't), the ratio and a new invitation code while
 /// there is room.
@@ -38,7 +41,21 @@ class HouseholdCard extends HookConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(household?.name ?? t.title, style: context.typo.section),
+          Row(
+            children: [
+              Expanded(child: Text(household?.name ?? t.title, style: context.typo.section)),
+              if (household != null)
+                AppIconButton(
+                  icon: AppIcons.pencilSimple,
+                  tooltip: t.rename,
+                  onPressed: () => showAppSheet<void>(
+                    context,
+                    title: t.rename,
+                    builder: (_) => HouseholdNameSheet(name: household.name),
+                  ),
+                ),
+            ],
+          ),
           const Gap(AppSpacing.md),
           for (final member in state.members) ...[
             Row(

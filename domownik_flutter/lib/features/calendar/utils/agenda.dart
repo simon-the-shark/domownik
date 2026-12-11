@@ -3,14 +3,31 @@ import "package:domownik_client/domownik_client.dart";
 import "../../../utils/dates.dart";
 import "../models/agenda_entry.dart";
 
-/// Local calendar days an event covers (all-day events are stored as days, timed ones as instants).
+/// Local calendar days an event covers (all-day events are stored as days, timed ones as instants). A timed event
+/// ending at midnight doesn't take the day it ends on.
 Iterable<DateTime> eventDays(CalendarEvent event) sync* {
   final start = event.allDay ? readDay(event.startsAt) : dateOnly(event.startsAt);
   final endsAt = event.endsAt;
-  final end = endsAt == null ? start : (event.allDay ? readDay(endsAt) : dateOnly(endsAt));
-  for (var day = start; !day.isAfter(end); day = DateTime(day.year, day.month, day.day + 1)) {
+  var end = endsAt == null ? start : (event.allDay ? readDay(endsAt) : dateOnly(endsAt));
+  if (!event.allDay && endsAt != null && end.isAfter(start) && endsAt.toLocal() == end) end = addDays(end, -1);
+  for (var day = start; !day.isAfter(end); day = addDays(day, 1)) {
     yield day;
   }
+}
+
+/// Where [day] falls in a multi-day event: (1, 3) is its first of three days; null for a one-day event.
+({int n, int count})? spanOf(CalendarEvent event, DateTime day) {
+  final days = eventDays(event).toList();
+  if (days.length < 2) return null;
+  final index = days.indexWhere((covered) => isSameDay(covered, day));
+  return index < 0 ? null : (n: index + 1, count: days.length);
+}
+
+/// Whether [event] takes the whole of [day]: all-day, or a timed event that began earlier and ends later.
+bool coversWholeDay(CalendarEvent event, DateTime day) {
+  if (event.allDay) return true;
+  final days = eventDays(event).toList();
+  return days.length > 2 && !isSameDay(days.first, day) && !isSameDay(days.last, day);
 }
 
 /// What happens on [day]: deadlines and all-day events first, then timed ones by start, then open tasks due.
@@ -21,8 +38,14 @@ List<AgendaEntry> agendaFor(
   Iterable<Deadline> deadlines = const [],
   Iterable<Medicine> medicines = const [],
 }) {
+  // Whole days first, then events that began earlier (they are under way), then by start.
+  int rank(CalendarEvent event) => coversWholeDay(event, day)
+      ? 0
+      : isSameDay(event.allDay ? readDay(event.startsAt) : dateOnly(event.startsAt), day)
+      ? 2
+      : 1;
   final dayEvents = events.where((event) => eventDays(event).any((covered) => isSameDay(covered, day))).toList()
-    ..sort((a, b) => a.allDay == b.allDay ? a.startsAt.compareTo(b.startsAt) : (a.allDay ? -1 : 1));
+    ..sort((a, b) => rank(a) == rank(b) ? a.startsAt.compareTo(b.startsAt) : rank(a).compareTo(rank(b)));
   return [
     for (final deadline in deadlines)
       if (isSameDay(readDay(deadline.dueOn), day)) AgendaEntry.deadline(deadline),

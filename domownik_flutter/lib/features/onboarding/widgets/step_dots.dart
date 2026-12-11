@@ -6,7 +6,7 @@ import "../../../i18n/strings.g.dart";
 import "../../../theme/theme_context.dart";
 import "../../../widgets/app_shapes.dart";
 
-/// Progress of the 5 onboarding steps: a long cobalt pill for the current one.
+/// Progress of the onboarding steps: a long cobalt pill for the current one.
 class StepDots extends StatelessWidget {
   const StepDots({required this.current, required this.count, super.key});
 
@@ -28,12 +28,17 @@ class StepDots extends StatelessWidget {
               decoration: ShapeDecoration(shape: AppShapes.pill, color: i == current ? c.cobalt : c.line),
             ),
           ),
-          const Gap(AppSpacing.sm),
+          const Gap(AppSpacing.xs),
         ],
-        const Spacer(),
-        Text(
-          context.t.onboarding.step(current: current + 1, count: count),
-          style: context.typo.button.copyWith(color: c.inkMuted),
+        const Gap(AppSpacing.sm),
+        Expanded(
+          child: Text(
+            context.t.onboarding.step(current: current + 1, count: count),
+            style: context.typo.button.copyWith(color: c.inkMuted),
+            textAlign: TextAlign.end,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       ],
     );

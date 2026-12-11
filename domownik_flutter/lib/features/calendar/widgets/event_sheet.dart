@@ -72,6 +72,12 @@ class EventSheet extends HookConsumerWidget {
     final selectedDay = useState(
       event == null ? day : (event.allDay ? readDay(event.startsAt) : dateOnly(event.startsAt)),
     );
+    // Inclusive: the day a multi-day event ends on (the start day for a one-day event).
+    final endDay = useState(switch ((event, endsAt)) {
+      (null, _) => day,
+      (final event?, null) => event.allDay ? readDay(event.startsAt) : dateOnly(event.startsAt),
+      (final event?, final end?) => event.allDay ? readDay(end) : dateOnly(end),
+    });
     final allDay = useState(event?.allDay ?? false);
     final whose = useState<UuidValue?>(event == null ? household?.me?.id : event.memberId);
     final endError = useState<String?>(null);
@@ -95,13 +101,28 @@ class EventSheet extends HookConsumerWidget {
         return;
       }
       final day = selectedDay.value;
-      DateTime at(({int hour, int minute}) time) => DateTime(day.year, day.month, day.day, time.hour, time.minute);
-      final startsAt = allDay.value ? storeDay(day) : at(start!).toUtc();
-      final endTime = allDay.value || end == null ? null : at(end).toUtc();
-      if (endTime != null && !endTime.isAfter(startsAt)) {
+      final lastDay = endDay.value;
+      if (lastDay.isBefore(day)) {
         endError.value = t.endBeforeStart;
         return;
       }
+      final multiDay = lastDay.isAfter(day);
+      DateTime at(DateTime on, ({int hour, int minute}) time) =>
+          DateTime(on.year, on.month, on.day, time.hour, time.minute);
+      final startsAt = allDay.value ? storeDay(day) : at(day, start!).toUtc();
+      if (!allDay.value && multiDay && end == null) {
+        form.endControl.setErrors({ValidationMessage.required: true});
+        form.form.markAllAsTouched();
+        return;
+      }
+      final endTime = allDay.value
+          ? (multiDay ? storeDay(lastDay) : null)
+          : (end == null ? null : at(lastDay, end).toUtc());
+      if (!allDay.value && endTime != null && !endTime.isAfter(startsAt)) {
+        endError.value = t.endBeforeStart;
+        return;
+      }
+      endError.value = null;
       String? optional(String value) => value.trim().isEmpty ? null : value.trim();
       final recurrence = repeatTouched.value
           ? (repeat.value == null ? null : recurrenceOf(repeat.value!))
@@ -199,7 +220,38 @@ class EventSheet extends HookConsumerWidget {
             ],
             ReactiveAppTextField<String>(formControl: form.titleControl, label: t.titleLabel, hint: t.titleHint),
             const Gap(AppSpacing.md),
-            DateField(label: t.dayLabel, day: selectedDay.value, onChanged: (value) => selectedDay.value = value),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: DateField(
+                    label: t.dayLabel,
+                    day: selectedDay.value,
+                    onChanged: (value) {
+                      // The end moves along, so the event keeps its length.
+                      endDay.value = addDays(
+                        endDay.value,
+                        storeDay(value).difference(storeDay(selectedDay.value)).inDays,
+                      );
+                      selectedDay.value = value;
+                    },
+                  ),
+                ),
+                const Gap(AppSpacing.md),
+                Expanded(
+                  child: DateField(
+                    label: t.endDayLabel,
+                    day: endDay.value,
+                    onChanged: (value) {
+                      endDay.value = value;
+                      endError.value = null;
+                    },
+                  ),
+                ),
+              ],
+            ),
+            if (allDay.value && endError.value != null)
+              Text(endError.value!, style: context.typo.caption.copyWith(color: context.appColors.danger)),
             const Gap(AppSpacing.md),
             Wrap(
               spacing: AppSpacing.xs,
@@ -263,7 +315,10 @@ class EventSheet extends HookConsumerWidget {
                       label: t.endLabel,
                       hint: "19:30",
                       keyboardType: TextInputType.datetime,
-                      validationMessages: timeMessages,
+                      validationMessages: {
+                        ...timeMessages,
+                        ValidationMessage.required: (_) => context.t.common.validation.time,
+                      },
                     ),
                   ),
                 ],

@@ -87,6 +87,15 @@ class InboxActions extends _$InboxActions {
         InboxDocument.db.updateRow(session, document.copyWith(status: status), transaction: transaction),
   );
 
+  /// Gives the household its own address (the text after "+"); throws `MailboxAliasException` when it is taken.
+  Future<void> setAlias(String alias) async {
+    final session = await ref.read(syncSessionProvider.future);
+    final space = (await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt))?.spaceUuid;
+    if (space == null) return;
+    await ref.read(serverpodClientProvider).inbox.setAlias(space, alias.trim().toLowerCase());
+    ref.invalidate(mailboxProvider);
+  }
+
   /// Replaces the trusted senders on the server.
   Future<void> setTrustedSenders(List<String> senders) async {
     final session = await ref.read(syncSessionProvider.future);

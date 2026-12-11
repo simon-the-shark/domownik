@@ -13,7 +13,9 @@ class InboxEndpoint extends Endpoint {
   @override
   bool get requireLogin => true;
 
-  static const _codeLength = 8;
+  /// Short enough to type: the first free one of a few random tries, a longer one only if all were taken.
+  static const _codeLength = 5;
+  static const _codeTries = 5;
   static const _codeAlphabet = "abcdefghjkmnpqrstuvwxyz23456789";
   static const maxTrustedSenders = 50;
 
@@ -41,11 +43,32 @@ class InboxEndpoint extends Endpoint {
     return mailbox(session, space);
   }
 
+  /// Picks the household's own address (`<local>+<alias>@<domain>`). The old one stops working at once, so anything
+  /// forwarding to it has to be changed too.
+  Future<MailboxInfo> setAlias(Session session, UuidValue space, String alias) async {
+    final user = await _checkMember(session, space);
+    final cleaned = alias.trim().toLowerCase();
+    if (!isValidAlias(cleaned)) throw MailboxAliasException(reason: MailboxAliasError.invalid);
+    final current = await _mailboxOf(session, space, user);
+    if (current.code != cleaned) {
+      final taken = await HouseholdMailbox.db.findFirstRow(session, where: (t) => t.code.equals(cleaned));
+      if (taken != null) throw MailboxAliasException(reason: MailboxAliasError.taken);
+      await HouseholdMailbox.db.updateRow(session, current.copyWith(code: cleaned));
+    }
+    return mailbox(session, space);
+  }
+
   Future<HouseholdMailbox> _mailboxOf(Session session, UuidValue space, UuidValue user) async {
     final existing = await HouseholdMailbox.db.findFirstRow(session, where: (t) => t.spaceUuid.equals(space));
     if (existing != null) return existing;
     final random = Random.secure();
-    final code = List.generate(_codeLength, (_) => _codeAlphabet[random.nextInt(_codeAlphabet.length)]).join();
+    String randomCode(int length) =>
+        List.generate(length, (_) => _codeAlphabet[random.nextInt(_codeAlphabet.length)]).join();
+    var code = randomCode(_codeLength);
+    for (var attempt = 1; attempt < _codeTries; attempt++) {
+      if (await HouseholdMailbox.db.findFirstRow(session, where: (t) => t.code.equals(code)) == null) break;
+      code = attempt == _codeTries - 1 ? randomCode(_codeLength * 2) : randomCode(_codeLength);
+    }
     return HouseholdMailbox.db.insertRow(
       session,
       HouseholdMailbox(
@@ -65,6 +88,9 @@ class InboxEndpoint extends Endpoint {
     return user;
   }
 }
+
+/// 3 to 20 lowercase letters, digits or inner hyphens: safe after "+" with every mail host.
+bool isValidAlias(String alias) => RegExp(r"^[a-z0-9](?:[a-z0-9-]{1,18}[a-z0-9])$").hasMatch(alias);
 
 /// Lowercase, trimmed, valid addresses or `@domain` entries, without duplicates, at most
 /// [InboxEndpoint.maxTrustedSenders].

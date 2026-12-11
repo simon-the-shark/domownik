@@ -12,6 +12,12 @@
     "pl": "Polski",
     "en": "English"
   },
+  "haptics": {
+    "title": "Wibracje",
+    "hint": "Delikatne wibracje przy stuknięciach.",
+    "on": "Włączone",
+    "off": "Wyłączone"
+  },
   "household": {
     "title": "Gospodarstwo",
     "newInvite": "Nowy kod zaproszenia",
@@ -22,7 +28,9 @@
     "settles": "Rozlicza wydatki",
     "outsideSettlement": "Domownik, poza rozliczeniem",
     "ratio": "Podział wspólnych wydatków",
-    "changeRatio": "Zmień"
+    "changeRatio": "Zmień",
+    "rename": "Zmień nazwę gospodarstwa",
+    "nameLabel": "Nazwa gospodarstwa"
   },
   "connections": "Połączenia",
   "board": {

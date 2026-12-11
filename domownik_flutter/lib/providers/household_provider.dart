@@ -57,6 +57,15 @@ class HouseholdActions extends _$HouseholdActions {
     await Household.db.updateRow(session, household.copyWith(ratioA: ratioA), transaction: transaction);
   });
 
+  /// Renames the household; everyone gets the new name on sync.
+  Future<void> rename(String name) => writeInHousehold(ref, (session, transaction) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return;
+    final household = await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt, transaction: transaction);
+    if (household == null || household.name == trimmed) return;
+    await Household.db.updateRow(session, household.copyWith(name: trimmed), transaction: transaction);
+  });
+
   /// A fresh invitation code for the household's shared space (server call, valid for 7 days).
   Future<String> createInvite() async {
     final session = await ref.read(syncSessionProvider.future);

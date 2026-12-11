@@ -12,6 +12,12 @@
     "pl": "Polski",
     "en": "English"
   },
+  "haptics": {
+    "title": "Vibrations",
+    "hint": "Light vibrations on taps.",
+    "on": "On",
+    "off": "Off"
+  },
   "household": {
     "title": "Household",
     "newInvite": "New invitation code",
@@ -22,7 +28,9 @@
     "settles": "Settles expenses",
     "outsideSettlement": "Household member, outside the settlement",
     "ratio": "Split of shared expenses",
-    "changeRatio": "Change"
+    "changeRatio": "Change",
+    "rename": "Rename the household",
+    "nameLabel": "Household name"
   },
   "connections": "Connections",
   "board": {

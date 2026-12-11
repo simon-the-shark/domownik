@@ -1,0 +1,3 @@
+exception: MailboxAliasException
+fields:
+  reason: MailboxAliasError

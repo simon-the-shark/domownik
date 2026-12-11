@@ -14,12 +14,17 @@ import "../../../widgets/app_card.dart";
 import "../../../widgets/person_avatar.dart";
 import "../../../widgets/status_badge.dart";
 import "../models/agenda_entry.dart";
+import "../utils/agenda.dart";
 
-/// An event (in its person's colour, "Dom" in mustard) or a task due that day.
+/// An event (in its person's colour, "Dom" in mustard) or a task due that day. A multi-day event says which of its
+/// days [day] is.
 class AgendaRow extends StatelessWidget {
-  const AgendaRow({required this.entry, required this.household, required this.onTap, super.key});
+  const AgendaRow({required this.entry, required this.day, required this.household, required this.onTap, super.key});
 
   final AgendaEntry entry;
+
+  /// The day the agenda shows.
+  final DateTime day;
   final HouseholdState? household;
   final VoidCallback onTap;
 
@@ -40,12 +45,26 @@ class AgendaRow extends StatelessWidget {
           PersonTone.d => (c.sageSoft, c.onSageSoft),
           PersonTone.b || null => (c.mustardSoft, c.onMustardSoft),
         };
+        final span = spanOf(event, day);
+        final firstDay = span == null || span.n == 1;
+        final lastDay = span == null || span.n == span.count;
+        final time = event.allDay || coversWholeDay(event, day) || (!firstDay && endsAt == null)
+            ? t.allDay
+            : firstDay
+            ? formatTime(event.startsAt)
+            : t.until(time: formatTime(endsAt!));
         return (
           background,
           foreground,
-          event.allDay ? t.allDay : formatTime(event.startsAt),
+          time,
           event.busyOnly ? t.event.busy : event.title,
-          [if (!event.allDay && endsAt != null) t.until(time: formatTime(endsAt)), ?event.place, whose].join(" · "),
+          [
+            if (span != null) t.dayOf(n: span.n, count: span.count),
+            if (span != null && firstDay) t.untilDay(day: formatDay(eventDays(event).last)),
+            if (!event.allDay && endsAt != null && firstDay && lastDay) t.until(time: formatTime(endsAt)),
+            ?event.place,
+            whose,
+          ].join(" · "),
           tone == null ? null : PersonDot(tone: tone),
         );
       }(),

@@ -11,7 +11,7 @@ abstract class HouseholdConfig {
   /// Step of the custom ratio slider (5 %).
   static const ratioStep = 500;
 
-  static const onboardingSteps = 5;
+  static const onboardingSteps = 7;
 
   /// The most people in one household (A and B settle, the rest only share). Same as `HouseholdEndpoint.maxMembers`.
   static const maxMembers = 8;

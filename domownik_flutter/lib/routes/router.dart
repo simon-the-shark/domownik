@@ -6,9 +6,10 @@ import "app_routes.dart";
 import "not_found.dart";
 
 /// The app router, created once in `app/bootstrap.dart` with the app-wide container (route guards read auth and
-/// household state from it).
-GoRouter createRouter(ProviderContainer container) => GoRouter(
+/// household state from it). [initialLocation] is a link that opened the app before the router existed.
+GoRouter createRouter(ProviderContainer container, {String? initialLocation}) => GoRouter(
   navigatorKey: rootNavigatorKey,
+  initialLocation: initialLocation,
   routes: $appRoutes,
   errorBuilder: buildNotFound,
   refreshListenable: GuardRefresh(container),
