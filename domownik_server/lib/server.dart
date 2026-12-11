@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:io";
 
 import "package:serverpod_auth_idp_server/core.dart";
@@ -9,6 +10,7 @@ import "src/cache_busting.dart";
 import "src/generated/serverpod.dart";
 import "src/inbox/inbox_poller.dart";
 import "src/inbox/mail_config.dart";
+import "src/medicine/medicine_registry.dart";
 
 /// The starting point of the Serverpod server.
 Future<void> run(List<String> args) async {
@@ -73,4 +75,7 @@ Future<void> run(List<String> args) async {
 
   // ToMojDom (the property manager's residents' portal): keeps the households' tokens alive and syncs their data.
   if (pod.config.role.name == "monolith") ApartmentPoller(pod).start();
+
+  // The register of medicinal products (barcode lookups): downloaded now, so the first scan does not wait for it.
+  unawaited(MedicineRegistry.instance.packs().then((_) {}, onError: (_) {}));
 }
