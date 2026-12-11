@@ -91,6 +91,9 @@ dependencies:
   receive_sharing_intent: ^1.9.0
   # Google Play in-app updates (core/app_update.dart).
   in_app_update: ^4.2.3
+  # On-device assistant (Gemma), only through core/local_ai.dart.
+  flutter_edge_ai: ^2.8.0
+  flutter_edge_ai_litertlm: ^1.23.1
 
 dev_dependencies:
   flutter_test:

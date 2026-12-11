@@ -9,6 +9,7 @@ import "../../../config/spacing_config.dart";
 import "../../../core/text_scanner.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/photo_kind.dart";
+import "../../../providers/local_ai_provider.dart";
 import "../../../providers/pending_photo_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
@@ -17,6 +18,7 @@ import "../../../widgets/app_button.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/empty_state.dart";
+import "../utils/photo_kind_review.dart";
 
 /// One camera for everything: takes a photo, reads its text and sends it to the right form (a receipt, a medicine
 /// box, a document with a deadline, a recipe), where the photo is attached to the new record. When the text doesn't
@@ -34,19 +36,31 @@ class CameraScreen extends HookConsumerWidget {
     final t = context.t.camera;
     final scanner = ref.watch(textScannerProvider);
     final asking = useState(!scanner.isSupported);
+    // Watched so the assistant is ready (or known to be off) by the time the photo is read.
+    ref.watch(aiAssistantProvider);
+    final aiRunning = useState(false);
+    final aiGuess = useState<PhotoKind?>(null);
+    final photo = useRef(0);
 
     Future<void> take() async {
       asking.value = false;
-      final photo = await scanner.scan(ScanSource.camera);
+      aiGuess.value = null;
+      final scan = await scanner.scan(ScanSource.camera);
       if (!context.mounted) return;
-      if (photo == null) return onCancel();
-      ref.read(pendingPhotoProvider.notifier).put(photo);
-      final kind = classifyPhotoText(photo.text);
-      if (kind == null) {
-        asking.value = true;
-      } else {
-        onKind(kind);
-      }
+      if (scan == null) return onCancel();
+      ref.read(pendingPhotoProvider.notifier).put(scan);
+      final kind = classifyPhotoText(scan.text);
+      if (kind != null) return onKind(kind);
+      asking.value = true;
+      // The rules can't tell: the buttons show at once, and the assistant's guess is marked when it comes.
+      final reviewer = await ref.read(aiAssistantProvider.future);
+      if (reviewer == null || !context.mounted) return;
+      final id = ++photo.value;
+      aiRunning.value = true;
+      final guess = await reviewPhotoKind(reviewer, scan);
+      if (!context.mounted || id != photo.value) return;
+      aiRunning.value = false;
+      aiGuess.value = guess;
     }
 
     useEffect(() {
@@ -64,17 +78,16 @@ class CameraScreen extends HookConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(t.question, style: context.typo.section),
+                    if (aiRunning.value) ...[
+                      const Gap(AppSpacing.xs),
+                      Text(t.aiThinking, style: context.typo.secondary),
+                    ],
                     const Gap(AppSpacing.md),
-                    for (final (kind, label, icon) in [
-                      (PhotoKind.receipt, t.kinds.receipt, AppIcons.receipt),
-                      (PhotoKind.medicine, t.kinds.medicine, AppIcons.firstAidKit),
-                      (PhotoKind.document, t.kinds.document, AppIcons.shieldCheck),
-                      (PhotoKind.recipe, t.kinds.recipe, AppIcons.cookingPot),
-                    ]) ...[
+                    for (final (kind, label, icon) in _kinds(t, first: aiGuess.value)) ...[
                       AppButton(
-                        label: label,
-                        icon: icon,
-                        variant: AppButtonVariant.soft,
+                        label: kind == aiGuess.value ? "$label · ${t.aiGuess}" : label,
+                        icon: kind == aiGuess.value ? AppIcons.sparkle : icon,
+                        variant: kind == aiGuess.value ? AppButtonVariant.primary : AppButtonVariant.soft,
                         expand: true,
                         onPressed: () => onKind(kind),
                       ),
@@ -94,5 +107,16 @@ class CameraScreen extends HookConsumerWidget {
         ),
       ],
     );
+  }
+
+  /// The kinds to pick from, the assistant's guess ([first]) on top.
+  static List<(PhotoKind, String, IconData)> _kinds(Translations$camera$pl t, {required PhotoKind? first}) {
+    final kinds = [
+      (PhotoKind.receipt, t.kinds.receipt, AppIcons.receipt),
+      (PhotoKind.medicine, t.kinds.medicine, AppIcons.firstAidKit),
+      (PhotoKind.document, t.kinds.document, AppIcons.shieldCheck),
+      (PhotoKind.recipe, t.kinds.recipe, AppIcons.cookingPot),
+    ];
+    return [...kinds.where((entry) => entry.$1 == first), ...kinds.where((entry) => entry.$1 != first)];
   }
 }

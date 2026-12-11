@@ -12,7 +12,7 @@ import "../../../config/spacing_config.dart";
 import "../../../hooks/use_photo_on_open.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/deadline_category_info.dart";
-import "../../../models/pending_attachment.dart";
+import "../../../models/scanned_photo.dart";
 import "../../../providers/active_deadlines_provider.dart";
 import "../../../providers/deadline_categories_provider.dart";
 import "../../../providers/household_provider.dart";
@@ -59,7 +59,7 @@ class DeadlinesScreen extends HookConsumerWidget {
     final deadlines = ref.watch(activeDeadlinesProvider);
     final categories = ref.watch(deadlineCategoriesProvider).value ?? const IListConst<DeadlineCategoryInfo>([]);
 
-    void open(Deadline? deadline, {DocumentScan? scan, PendingAttachment? photo, InboxDocument? inbox}) => unawaited(
+    void open(Deadline? deadline, {DocumentScan? scan, ScannedPhoto? photo, InboxDocument? inbox}) => unawaited(
       showAppSheet<void>(
         context,
         title: deadline == null ? t.deadlines.sheet.newTitle : t.deadlines.sheet.editTitle,
@@ -96,7 +96,7 @@ class DeadlinesScreen extends HookConsumerWidget {
     usePhotoOnOpen(
       ref,
       enabled: scanOnOpen,
-      onPhoto: (photo) => open(null, scan: parseDocument(photo.text), photo: photo.file),
+      onPhoto: (photo) => open(null, scan: parseDocument(photo.text), photo: photo),
     );
 
     Future<void> done(Deadline deadline) async {

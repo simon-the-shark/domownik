@@ -222,5 +222,32 @@
     "backpack": "Hiking backpack",
     "hikingBoots": "Hiking boots",
     "beachTowel": "Beach towel"
+  },
+  "assistant": {
+    "button": "AI assistant",
+    "title": "Change rules with the assistant",
+    "hint": "Write what to change, e.g. “always a helmet and goggles for skiing” or “sunscreen only from 25°C”. The assistant runs on your phone and saves nothing until you accept the changes.",
+    "requestLabel": "What to change?",
+    "requestHint": "Always a helmet and goggles for skiing",
+    "propose": "Propose changes",
+    "again": "Propose something else",
+    "thinking": "The assistant is thinking… This can take up to a minute.",
+    "failed": "The assistant didn't answer. Try again or change the rules by hand.",
+    "nothing": "The assistant found nothing to change.",
+    "apply(param=n)": {
+      "one": "Apply {n} change",
+      "other": "Apply {n} changes"
+    },
+    "applied(param=n)": {
+      "one": "Changed {n} rule",
+      "other": "Changed {n} rules"
+    },
+    "actions": {
+      "add": "New",
+      "change": "Change",
+      "disable": "Turn off",
+      "enable": "Turn on"
+    },
+    "before": "Was: {value}"
   }
 }

@@ -143,5 +143,21 @@
     "travel": "Travel",
     "other": "Other"
   },
-  "copy": "Copy"
+  "copy": "Copy",
+  "ai": {
+    "title": "AI checked the photo",
+    "checking": "AI is checking the photo…",
+    "allConfirmed": "AI checked: everything matches",
+    "confirmed": "Matches: {fields}",
+    "filled": "{field}: filled in by AI",
+    "corrected": "{field}: corrected by AI",
+    "conflict": "{field}: two versions, pick one",
+    "fromText": "From the text: {value}",
+    "fromAi": "AI: {value}",
+    "empty": "none",
+    "lines(param=n)": {
+      "one": "{n} line",
+      "other": "{n} lines"
+    }
+  }
 }
