@@ -8,8 +8,10 @@ import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 
 import "../../../config/spacing_config.dart";
+import "../../../core/local_ai.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../providers/household_provider.dart";
+import "../../../providers/local_ai_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../widgets/app_card.dart";
@@ -23,10 +25,14 @@ import "../../../widgets/pressable.dart";
 import "../../../widgets/status_badge.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/packing_provider.dart";
+import "../api/trips_provider.dart";
 import "../api/trips_repository.dart";
+import "../models/rule_change.dart";
+import "../models/trip_view.dart";
 import "../utils/packing.dart";
 import "../utils/trip_labels.dart";
 import "../widgets/rule_sheet.dart";
+import "../widgets/rules_assistant_sheet.dart";
 
 /// My packing rules: the built-in ones (mine to change or switch off, the other person keeps theirs) and my own.
 /// Nothing has to be set here; "Zawsze tak" on a list lands here too.
@@ -38,9 +44,14 @@ class PackingRulesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.trips.rules;
+    final assistant = context.t.trips.assistant;
     final me = ref.watch(householdStateProvider).value?.me?.id;
     final rows = ref.watch(packingRulesProvider);
     final repository = ref.watch(tripsRepositoryProvider.notifier);
+    final ai = ref.watch(aiAssistantProvider).value;
+    final effective = me == null
+        ? const <EffectiveRule>[]
+        : effectiveRules(rows.value ?? const IListConst<PackingRule>([]), me, builtInName);
 
     void open(EffectiveRule? rule) {
       if (me == null) return;
@@ -76,20 +87,55 @@ class PackingRulesScreen extends ConsumerWidget {
       unawaited(repository.saveRule(ownRuleRow(rule, me, clock.now().toUtc()).copyWith(enabled: enabled)));
     }
 
+    Future<void> askAssistant(LocalAi ai, UuidValue me) async {
+      final trips = ref.read(tripsProvider).value ?? const IListConst<TripView>([]);
+      final tags = {for (final view in trips) ...tripTags(view.trip)}.toList();
+      final changes = await showAppSheet<List<RuleChange>>(
+        context,
+        title: assistant.title,
+        builder: (_) => RulesAssistantSheet(ai: ai, rules: effective, tags: tags, memberId: me),
+      );
+      if (changes == null || changes.isEmpty) return;
+      final saved = [for (final change in changes) await repository.saveRule(change.after)];
+      if (!context.mounted) return;
+      showUndoSnackbar(
+        context,
+        message: assistant.applied(n: saved.length),
+        onUndo: () => unawaited(() async {
+          for (final (index, change) in changes.indexed) {
+            final row = saved[index];
+            // A new row (an own rule, or this person's first change of a built-in one) goes away; a changed row gets
+            // its old values back.
+            if (change.after.id == null) {
+              await repository.deleteRule(row);
+            } else if (change.before case final before?) {
+              await repository.saveRule(before.rule.copyWith(updatedAt: clock.now().toUtc()));
+            }
+          }
+        }()),
+      );
+    }
+
     return AppScreen(
       title: t.title,
       subtitle: t.subtitle,
       leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: context.t.common.back, onPressed: onBack),
-      trailing: [AppIconButton(icon: AppIcons.plus, tooltip: t.add, onPressed: () => open(null))],
+      trailing: [
+        if (ai != null && me != null)
+          AppIconButton(
+            icon: AppIcons.sparkle,
+            tooltip: assistant.button,
+            onPressed: () => unawaited(askAssistant(ai, me)),
+          ),
+        AppIconButton(icon: AppIcons.plus, tooltip: t.add, onPressed: () => open(null)),
+      ],
       slivers: [
         SliverToBoxAdapter(child: Text(t.hint, style: context.typo.secondary)),
         const SliverGap(AppSpacing.md),
         if (rows case AsyncError(:final error, :final stackTrace))
           SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace))
         else if (me != null)
-          for (final (category, rules) in _byCategory(
-            effectiveRules(rows.value ?? const IListConst<PackingRule>([]), me, builtInName),
-          )) ...[
+          for (final (category, rules) in _byCategory(effective)) ...[
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.xs),

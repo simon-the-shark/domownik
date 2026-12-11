@@ -80,7 +80,9 @@
       "unreachable": "Nie udało się otworzyć tej strony.",
       "offline": "Do pobrania przepisu potrzebny jest internet."
     },
-    "photo": "Przepis ze zdjęcia"
+    "photo": "Przepis ze zdjęcia",
+    "aiIngredients": "Składniki",
+    "aiSteps": "Kroki"
   },
   "cooking": {
     "stepOf": "Krok {current} z {total}",

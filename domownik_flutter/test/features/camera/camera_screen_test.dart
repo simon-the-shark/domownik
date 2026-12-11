@@ -12,6 +12,7 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:spot/spot.dart";
 
 import "../../testing/fake_household.dart";
+import "../../testing/fake_local_ai.dart";
 import "../../testing/pump_app.dart";
 
 class _FakeScanner extends TextScanner {
@@ -28,13 +29,16 @@ class _FakeScanner extends TextScanner {
 }
 
 void main() {
-  Future<(List<PhotoKind>, ProviderContainer)> open(WidgetTester tester, String text) async {
+  Future<(List<PhotoKind>, ProviderContainer)> open(WidgetTester tester, String text, {FakeLocalAi? ai}) async {
     usePhoneSize(tester);
     final kinds = <PhotoKind>[];
     await pumpApp(
       tester,
       CameraScreen(onKind: kinds.add, onCancel: () {}),
-      overrides: [...widgetTestOverrides(), textScannerProvider.overrideWithValue(_FakeScanner(text))],
+      overrides: [
+        ...widgetTestOverrides(ai: ai),
+        textScannerProvider.overrideWithValue(_FakeScanner(text)),
+      ],
     );
     await tester.pump();
     await tester.pump();
@@ -54,6 +58,16 @@ void main() {
     expect(kinds, isEmpty);
     spotText(t.camera.question).existsOnce();
     await act.tap(spotText(t.camera.kinds.recipe));
+    expect(kinds, [PhotoKind.recipe]);
+  });
+
+  testWidgets("when the text doesn't tell, the assistant's guess is marked", (tester) async {
+    final ai = FakeLocalAi(ready: true, answer: (_) => {"kind": "recipe"});
+    final (kinds, _) = await open(tester, "Kot na kanapie", ai: ai);
+    await tester.pumpAndSettle();
+    expect(kinds, isEmpty);
+    expect(ai.photos.single, isNotNull);
+    await act.tap(spotText("${t.camera.kinds.recipe} · ${t.camera.aiGuess}"));
     expect(kinds, [PhotoKind.recipe]);
   });
 }

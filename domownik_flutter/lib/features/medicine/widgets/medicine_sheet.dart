@@ -11,6 +11,7 @@ import "package:reactive_forms/reactive_forms.dart";
 
 import "../../../config/spacing_config.dart";
 import "../../../core/text_scanner.dart";
+import "../../../hooks/use_ai_review.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../hooks/use_single_run.dart";
 import "../../../i18n/strings.g.dart";
@@ -20,7 +21,10 @@ import "../../../models/scanned_photo.dart";
 import "../../../providers/attachments_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/ai_review.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/review_field.dart";
+import "../../../widgets/ai_review_card.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/reactive_app_text_field.dart";
@@ -29,6 +33,7 @@ import "../api/medicine_repository.dart";
 import "../models/count_validator.dart";
 import "../models/medicine_form.dart";
 import "../utils/box_text.dart";
+import "../utils/medicine_review.dart";
 import "optional_date_field.dart";
 
 /// Add or edit a medicine or a diabetes supply. Dosage is never asked for nor suggested.
@@ -89,22 +94,51 @@ class MedicineSheet extends HookConsumerWidget {
     String? text(String value) => value.trim().isEmpty ? null : value.trim();
     DateTime? store(DateTime? day) => day == null ? null : storeDay(day);
 
-    void applyBox(String text) {
-      final found = parseMedicineBox(text);
+    final review = useAiReview(ref);
+
+    void applyBox(ScannedPhoto scan) {
+      final found = parseMedicineBox(scan.text);
       if (found.name case final name?) form.nameControl.value = name;
       if (found.expires case final day?) expires.value = day;
       scanNote.value = found.name == null && found.expires == null ? t.scanNothing : t.scanCheck;
+      review.start((reviewer) async {
+        final ai = await reviewMedicineBox(reviewer, scan, found);
+        if (ai == null) return null;
+        return [
+          reviewField<String>(
+            key: "name",
+            label: t.nameLabel,
+            rules: found.name,
+            ai: ai.name,
+            show: (value) => value,
+            put: (value) => form.nameControl.value = value ?? "",
+            current: () => filledText(form.nameControl.value),
+            same: sameText,
+            close: closeText,
+          ),
+          reviewField<DateTime>(
+            key: "expires",
+            label: t.expiresLabel,
+            rules: found.expires,
+            ai: ai.expires,
+            show: formatDay,
+            put: (value) => expires.value = value,
+            current: () => expires.value,
+            same: sameDay,
+          ),
+        ];
+      });
     }
 
     Future<void> scanBox() async {
-      final photo = await scanner.scan(ScanSource.camera);
-      if (photo == null || !context.mounted) return;
-      pending.value = [...pending.value, photo.file];
-      applyBox(photo.text);
+      final scan = await scanner.scan(ScanSource.camera);
+      if (scan == null || !context.mounted) return;
+      pending.value = [...pending.value, scan.file];
+      applyBox(scan);
     }
 
     useEffect(() {
-      if (scanned case final photo?) WidgetsBinding.instance.addPostFrameCallback((_) => applyBox(photo.text));
+      if (scanned case final scan?) WidgetsBinding.instance.addPostFrameCallback((_) => applyBox(scan));
       return null;
     }, const <Object?>[]);
 
@@ -151,6 +185,7 @@ class MedicineSheet extends HookConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
+            AiReviewCard(running: review.running, fields: review.fields, usingAi: review.usingAi, onPick: review.pick),
             if (medicine == null && scanner.isSupported) ...[
               AppButton(
                 label: t.scan,

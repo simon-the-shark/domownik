@@ -20,12 +20,16 @@ abstract class Settings with _$Settings {
 
     /// Light vibrations on taps; some people find them annoying.
     @Default(true) bool haptics,
+
+    /// The on-device assistant checks what a photo's text gave (once its model is downloaded).
+    @Default(true) bool aiReview,
   }) = _Settings;
 }
 
 const _themeKey = "settings.theme";
 const _localeKey = "settings.locale";
 const _hapticsKey = "settings.haptics";
+const _aiReviewKey = "settings.aiReview";
 
 /// What was stored on this phone, read once in `app/bootstrap.dart` before the first frame (applies the language
 /// too). Without a stored language the phone's language stays.
@@ -41,6 +45,7 @@ Future<Settings> loadStoredSettings() async {
     locale: LocaleSettings.currentLocale,
     followDevice: locale == null,
     haptics: haptics,
+    aiReview: prefs.getBool(_aiReviewKey) ?? true,
   );
 }
 
@@ -65,6 +70,12 @@ class SettingsNotifier extends _$SettingsNotifier {
     state = state.copyWith(haptics: enabled);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_hapticsKey, enabled);
+  }
+
+  Future<void> setAiReview({required bool enabled}) async {
+    state = state.copyWith(aiReview: enabled);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_aiReviewKey, enabled);
   }
 
   /// A language picked by hand; null goes back to the phone's language.
