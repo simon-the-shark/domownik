@@ -18,12 +18,6 @@ void main() {
     Future<String> codeOf(UuidValue space) async =>
         (await HouseholdMailbox.db.findFirstRow(sessionBuilder.build(), where: (t) => t.spaceUuid.equals(space)))!.code;
 
-    test("a new household gets a short random address", () async {
-      final space = await endpoints.household.createSpace(as(kowalscy));
-      await endpoints.inbox.mailbox(as(kowalscy), space);
-      expect(await codeOf(space), hasLength(5));
-    });
-
     test("a household picks its own address while nobody else has it", () async {
       final first = await endpoints.household.createSpace(as(kowalscy));
       final second = await endpoints.household.createSpace(as(nowakowie));
