@@ -15,16 +15,21 @@ import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_segmented_control.dart";
+import "../../../widgets/app_sheet.dart";
+import "../widgets/about_card.dart";
+import "../widgets/about_sheet.dart";
 import "../widgets/export_card.dart";
 import "../widgets/household_card.dart";
 
 /// Ustawienia: how the app looks and speaks on this phone, the household, the connected services, board mode, the
-/// data export and signing out.
+/// data export, the app's version (with its licenses and hidden logs) and signing out.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({
     required this.onBack,
     required this.onOpenRatios,
     required this.onOpenBoard,
+    required this.onOpenLicenses,
+    required this.onOpenLogs,
     this.connections = const [],
     super.key,
   });
@@ -34,6 +39,12 @@ class SettingsScreen extends ConsumerWidget {
 
   /// The Today screen as a full-screen board for a tablet.
   final VoidCallback onOpenBoard;
+
+  /// The open source licenses, from the "O aplikacji" sheet.
+  final VoidCallback onOpenLicenses;
+
+  /// The app's log, hidden behind taps on the version number.
+  final VoidCallback onOpenLogs;
 
   /// Cards of other features (household e-mail, Google Calendar, Cookidoo), composed in the route.
   final List<Widget> connections;
@@ -116,6 +127,22 @@ class SettingsScreen extends ConsumerWidget {
         ),
         const SliverGap(AppSpacing.md),
         const SliverToBoxAdapter(child: ExportCard()),
+        const SliverGap(AppSpacing.md),
+        SliverToBoxAdapter(
+          child: AboutCard(
+            onOpenLogs: onOpenLogs,
+            onOpenAbout: () => showAppSheet<void>(
+              context,
+              title: t.about.title,
+              builder: (sheetContext) => AboutSheet(
+                onOpenLicenses: () {
+                  Navigator.of(sheetContext).pop();
+                  onOpenLicenses();
+                },
+              ),
+            ),
+          ),
+        ),
         const SliverGap(AppSpacing.md),
         SliverToBoxAdapter(
           child: AppButton(

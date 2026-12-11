@@ -149,9 +149,10 @@ class GoogleCalendar extends _$GoogleCalendar {
     try {
       await GoogleCalendarSync(ref, ref.read(googleCalendarApiProvider), email: status.email).run();
     } on GoogleCalendarException catch (e, stackTrace) {
-      appLogger.info("Google Calendar sync stopped", e, stackTrace);
+      appLogger.warning("Google Calendar sync stopped: $e", e, stackTrace);
       error = switch (e) {
         GoogleCalendarException(unauthorized: true) => GoogleSyncError.authorization,
+        GoogleCalendarException(apiDisabled: true) => GoogleSyncError.apiDisabled,
         GoogleCalendarException(status: 0) => GoogleSyncError.offline,
         _ => GoogleSyncError.failed,
       };
@@ -247,7 +248,7 @@ class GoogleCalendarSync {
         await _api.subscribe(home);
       } on GoogleCalendarException catch (e) {
         // Not shared with this account yet: the founder's phone does it after this person's e-mail syncs.
-        if (!e.notFound && !e.unauthorized) rethrow;
+        if (!e.notFound && !e.forbidden) rethrow;
         home = null;
       }
     }
