@@ -1,0 +1,3 @@
+exception: ApartmentException
+fields:
+  reason: ApartmentError

@@ -1,0 +1,9 @@
+enum: ApartmentNoticeKind
+serialized: byName
+values:
+  ### A resolution waiting for the vote.
+  - resolution
+  ### A message of the property manager.
+  - announcement
+  ### A meeting of the community (also in the calendar).
+  - meeting

@@ -14,6 +14,7 @@ rules:
       - tasks
       - deadlines
       - trips
+      - apartment
       - expenses
       - inbox
       - settlement

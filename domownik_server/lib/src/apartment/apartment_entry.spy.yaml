@@ -1,0 +1,19 @@
+### A line of the apartment ledger (kartoteka) or of the current monthly charge, from ToMojDom. Written by the server
+### only. Amount in grosze from the household's side: positive = payment, refund or overpayment; negative = charge.
+class: ApartmentEntry
+table: apartment_entry
+database: sync
+fields:
+  kind: ApartmentEntryKind
+  ### First day of the month the line belongs to (the date the current charge applies from).
+  month: DateTime
+  title: String
+  amount: int
+  ### Day of a payment or end of an interest period.
+  entryOn: DateTime?
+  note: String?
+  ### Stable id of the line within the household, so a sync updates rows instead of duplicating them.
+  key: String
+indexes:
+  apartment_entry_month_idx:
+    fields: month

@@ -1,0 +1,20 @@
+### One settlement account with the manager (rozrachunek), from ToMojDom. Written by the server only.
+### Amounts in grosze; positive = overpaid, negative = arrears.
+class: ApartmentBalance
+table: apartment_balance
+database: sync
+fields:
+  ### ToMojDom's id of the account.
+  accountKey: String
+  community: String
+  ### The individual bank account for payments (26 digits).
+  bankAccount: String?
+  ### What the account covers ("eksploatacja, fundusz remontowy").
+  titles: String?
+  ### Balance today.
+  balance: int
+  ### Dues not yet payable (negative) or refunds to come (positive).
+  upcoming: int
+  lastPaymentOn: DateTime?
+  lastStatementOn: DateTime?
+  syncedAt: DateTime

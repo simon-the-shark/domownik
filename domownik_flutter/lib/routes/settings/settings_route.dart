@@ -1,6 +1,7 @@
 import "package:flutter/widgets.dart";
 import "package:go_router/go_router.dart";
 
+import "../../features/apartment/apartment.dart";
 import "../../features/calendar/calendar.dart";
 import "../../features/inbox/inbox.dart";
 import "../../features/settings/settings.dart";
@@ -17,6 +18,6 @@ class SettingsRoute extends GoRouteData with $SettingsRoute {
     onBack: () => context.canPop() ? context.pop() : const MoreRoute().go(context),
     onOpenRatios: () => const SplitRulesRoute().go(context),
     onOpenBoard: () => const BoardRoute().go(context),
-    connections: const [GoogleCalendarCard(), MailboxSettingsCard(), CookidooCard()],
+    connections: const [GoogleCalendarCard(), MailboxSettingsCard(), CookidooCard(), TomojdomCard()],
   );
 }

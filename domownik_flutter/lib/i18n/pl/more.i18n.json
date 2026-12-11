@@ -8,7 +8,8 @@
     "report": "Raport miesiąca",
     "inbox": "Do przejrzenia",
     "settings": "Ustawienia",
-    "trips": "Wyjazdy"
+    "trips": "Wyjazdy",
+    "apartment": "Mieszkanie"
   },
   "inboxBadge(param=n)": {
     "one": "{n} do przejrzenia",

@@ -17,6 +17,7 @@ void main() {
         onOpenTrips: () => opened.add("trips"),
         onOpenDeadlines: () => opened.add("deadlines"),
         onOpenCharges: () => opened.add("charges"),
+        onOpenApartment: () => opened.add("apartment"),
         onOpenReport: () => opened.add("report"),
         onOpenInbox: () => opened.add("inbox"),
         onOpenSettings: () => opened.add("settings"),
@@ -27,8 +28,9 @@ void main() {
     spot<MoreScreen>().spotText(t.more.title).existsOnce();
     await act.tap(spotText(t.more.modules.medicine));
     await act.tap(spotText(t.more.modules.charges));
+    await act.tap(spotText(t.more.modules.apartment));
     await act.tap(spotText(t.more.modules.inbox));
     await act.tap(spotText(t.more.modules.settings));
-    expect(opened, ["medicine", "charges", "inbox", "settings"]);
+    expect(opened, ["medicine", "charges", "apartment", "inbox", "settings"]);
   });
 }

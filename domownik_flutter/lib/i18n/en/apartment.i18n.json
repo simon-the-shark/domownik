@@ -1,0 +1,88 @@
+{
+  "title": "Apartment",
+  "subtitle": "Housing community from ToMojDom",
+  "notConnected": "Connect ToMojDom in the settings to see the balance, the ledger and news from the community here.",
+  "openSettings": "Go to settings",
+  "balance": {
+    "title": "Balance",
+    "overpaid": "Overpaid",
+    "arrears": "Arrears",
+    "settled": "Settled",
+    "upcoming": "Dues not yet payable: {amount}",
+    "lastPayment": "Last payment: {day}",
+    "lastStatement": "Payments posted until: {day}",
+    "account": "Account for payments",
+    "copy": "Copy account number",
+    "copied": "Account number copied",
+    "synced": "As of {when}"
+  },
+  "current": {
+    "title": "Current charge",
+    "since": "Since {month}",
+    "total": "Total per month"
+  },
+  "ledger": {
+    "title": "Ledger",
+    "empty": "Nothing this year.",
+    "opening": "Opening balance",
+    "kinds": {
+      "opening": "Opening balance",
+      "charge": "Charge",
+      "interest": "Interest",
+      "payment": "Payment",
+      "other": "Other",
+      "settlement": "Settlement"
+    },
+    "monthTotal": "Month total: {amount}"
+  },
+  "notices": {
+    "title": "From the community",
+    "empty": "Nothing new from the manager.",
+    "kinds": {
+      "resolution": "Resolution to vote on",
+      "announcement": "Manager's announcement",
+      "meeting": "Meeting"
+    },
+    "copyLink": "Copy link",
+    "copied": "Link copied",
+    "portal": "Voting and full texts are on tomojdom.pl."
+  },
+  "card": {
+    "arrears": "Apartment arrears: {amount}",
+    "overpaid": "Apartment overpaid: {amount}",
+    "settled": "Apartment settled",
+    "monthly": "Rent {amount} a month",
+    "news(param=n)": {
+      "one": "{n} new message from the community",
+      "other": "{n} new messages from the community"
+    }
+  },
+  "notification": {
+    "resolution": "New resolution to vote on",
+    "announcement": "New announcement from the manager",
+    "meeting": "Community meeting"
+  },
+  "connection": {
+    "title": "ToMojDom",
+    "hint": "The residents' portal of your housing community. Domownik reads the balance, the ledger, rent, payment dates, meetings and resolutions. The password goes to ToMojDom once and is not stored.",
+    "userNumber": "User number",
+    "password": "Password",
+    "connect": "Connect",
+    "connected": "Connected as {number}",
+    "community": "Community",
+    "lastSynced": "Last read: {when}",
+    "never": "Nothing read yet",
+    "syncNow": "Read now",
+    "disconnect": "Disconnect",
+    "needsInternet": "Connecting ToMojDom needs the internet.",
+    "errors": {
+      "notConnected": "ToMojDom is not connected.",
+      "signInFailed": "ToMojDom did not accept the number or the password.",
+      "passwordChangeRequired": "ToMojDom asks for a new password. Change it on tomojdom.pl and connect again.",
+      "sessionExpired": "The ToMojDom session expired. Connect again.",
+      "noCommunity": "This account has no housing community in ToMojDom.",
+      "unreachable": "ToMojDom is not answering. We will try again later.",
+      "notMember": "You are not a member of this household."
+    }
+  }
+}

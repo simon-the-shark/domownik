@@ -3,6 +3,7 @@ import "dart:io";
 import "package:serverpod_auth_idp_server/core.dart";
 import "package:serverpod_auth_idp_server/providers/google.dart";
 
+import "src/apartment/apartment_poller.dart";
 import "src/attachments/attachment_storage.dart";
 import "src/cache_busting.dart";
 import "src/generated/serverpod.dart";
@@ -69,4 +70,7 @@ Future<void> run(List<String> args) async {
   // Only the monolith (or a single maintenance-free instance) reads mail, so a message is delivered once.
   final mailConfig = MailConfig.fromPasswords(pod);
   if (mailConfig != null && pod.config.role.name == "monolith") InboxPoller(pod, mailConfig).start();
+
+  // ToMojDom (the property manager's residents' portal): keeps the households' tokens alive and syncs their data.
+  if (pod.config.role.name == "monolith") ApartmentPoller(pod).start();
 }

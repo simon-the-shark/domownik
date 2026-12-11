@@ -1,0 +1,23 @@
+### The household's ToMojDom login (one per household). Server only. The password is never stored: only the token
+### ToMojDom issues, refreshed before it expires. When it stops working, someone signs in again from the settings.
+class: TomojdomAccount
+table: tomojdom_account
+database: server
+fields:
+  spaceUuid: UuidValue
+  ### The ToMojDom user number the household signs in with.
+  userNumber: int
+  token: String
+  expiresAt: DateTime
+  ### The community (WId) whose data the household follows.
+  communityId: int
+  communityName: String
+  ### Member whose identity the server uses to write into the household space (the one who connected).
+  ownerUserId: UuidValue
+  lastError: String?
+  lastSyncedAt: DateTime?
+  updatedAt: DateTime
+indexes:
+  tomojdom_account_space_idx:
+    fields: spaceUuid
+    unique: true

@@ -20,6 +20,7 @@ class MoreScreen extends ConsumerWidget {
     required this.onOpenTrips,
     required this.onOpenDeadlines,
     required this.onOpenCharges,
+    required this.onOpenApartment,
     required this.onOpenReport,
     required this.onOpenInbox,
     required this.onOpenSettings,
@@ -31,6 +32,9 @@ class MoreScreen extends ConsumerWidget {
   final VoidCallback onOpenTrips;
   final VoidCallback onOpenDeadlines;
   final VoidCallback onOpenCharges;
+
+  /// The apartment with its housing community (ToMojDom).
+  final VoidCallback onOpenApartment;
   final VoidCallback onOpenReport;
 
   /// "Do przejrzenia": what came to the household e-mail.
@@ -54,6 +58,7 @@ class MoreScreen extends ConsumerWidget {
                 _ModuleLink(icon: AppIcons.suitcaseRolling, label: t.modules.trips, onTap: onOpenTrips),
                 _ModuleLink(icon: AppIcons.shieldCheck, label: t.modules.deadlines, onTap: onOpenDeadlines),
                 _ModuleLink(icon: AppIcons.repeat, label: t.modules.charges, onTap: onOpenCharges),
+                _ModuleLink(icon: AppIcons.buildingApartment, label: t.modules.apartment, onTap: onOpenApartment),
                 _ModuleLink(icon: AppIcons.chartBar, label: t.modules.report, onTap: onOpenReport),
               ],
             ),

@@ -1,0 +1,5 @@
+### A housing community (wspólnota) of the ToMojDom account.
+class: ApartmentCommunity
+fields:
+  id: int
+  name: String

@@ -35,6 +35,7 @@ void main() {
           onCamera: () => camera++,
           calendarSlot: const Text("calendar slot"),
           tripSlot: const SizedBox.shrink(),
+          apartmentSlot: const SizedBox.shrink(),
         ),
         overrides: [
           ...widgetTestOverrides(),
