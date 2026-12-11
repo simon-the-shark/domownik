@@ -1,6 +1,7 @@
 import "dart:async";
 
 import "package:flutter/foundation.dart";
+import "package:flutter/widgets.dart" show AppLifecycleListener;
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 import "package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart"
@@ -38,30 +39,69 @@ Future<OfflineSyncDatabaseSession> syncSession(Ref ref) async {
   final status = ref.read(syncStatusProvider.notifier);
   var disposed = false;
   OfflineSyncSubscription? subscription;
+  // Completes to cut the pause between attempts short (the app came back to the foreground).
+  var wake = Completer<void>()..complete();
+  // The stream was closed on purpose to reconnect at once.
+  var reconnecting = false;
 
   Future<void> syncLoop() async {
+    var attempt = 0;
     while (!disposed) {
+      attempt++;
+      subscription = null;
       status.report(SyncStatus.pending);
-      final current = client.offlineSync.syncContinuously(
-        session,
-        onMergeSuccess: (_) => status.report(SyncStatus.synced),
-      );
-      subscription = current;
       try {
+        // A finite round first: it ends once both sides have each other's changes, so "synced" is known for sure
+        // (a continuous stream stays silent while nothing changes).
+        await client.offlineSync.syncOnce(session);
+        if (disposed) return;
+        status.report(SyncStatus.synced);
+        if (attempt > 1) appLogger.info("Sync is back after $attempt attempts");
+        attempt = 0;
+        final current = client.offlineSync.syncContinuously(
+          session,
+          onMergeSuccess: (_) => status.report(SyncStatus.synced),
+        );
+        subscription = current;
         await current.done;
-      } on Exception catch (error, stackTrace) {
-        appLogger.warning("Sync stream closed", error, stackTrace);
+        appLogger.info("Sync stream ended");
+      } on Object catch (error, stackTrace) {
+        // Not only Exceptions: an Error here must not stop syncing for good.
+        appLogger.warning("Sync failed (attempt $attempt, ${error.runtimeType})", error, stackTrace);
       }
       if (disposed) return;
+      if (reconnecting) {
+        reconnecting = false;
+        continue;
+      }
       status.report(SyncStatus.offline);
-      await Future<void>.delayed(SyncConfig.retryDelay);
+      wake = Completer<void>();
+      await Future.any([Future<void>.delayed(SyncConfig.retryDelay), wake.future]);
     }
   }
 
   unawaited(syncLoop());
 
+  // iOS closes the connection while the app is in the background; reconnect as soon as it is back instead of waiting
+  // for a dead stream to notice.
+  final lifecycle = AppLifecycleListener(
+    onResume: () {
+      if (disposed) return;
+      if (!wake.isCompleted) {
+        wake.complete();
+        return;
+      }
+      final current = subscription;
+      if (current == null) return;
+      reconnecting = true;
+      unawaited(current.cancel());
+    },
+  );
+
   ref.onDispose(() {
     disposed = true;
+    lifecycle.dispose();
+    if (!wake.isCompleted) wake.complete();
     unawaited(() async {
       await subscription?.cancel();
       await session.close();
