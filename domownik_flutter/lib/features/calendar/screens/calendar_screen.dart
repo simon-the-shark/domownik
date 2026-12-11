@@ -158,6 +158,24 @@ class CalendarScreen extends HookConsumerWidget {
           (suggestion, task),
     ];
     final visibleTasks = tasksOnList(data.tasks, ownerOf(list.value));
+    final doneTasks = doneTasksOnList(data.tasks, ownerOf(list.value));
+
+    Widget taskRow(Task task) => TaskRow(
+      key: ValueKey(task.id),
+      task: task,
+      household: household,
+      pending: switch (data.suggestionFor(task)) {
+        final suggestion? when suggestion.requestedBy == me?.id => suggestion,
+        _ => null,
+      },
+      onChecked: (checked) => unawaited(
+        checked
+            ? tasksRepository.complete(task).then((requested) => requested ? requestSent(task) : null)
+            : tasksRepository.reopen(task),
+      ),
+      onTap: () => openTask(task),
+      onTake: task.ownerId == null ? () => unawaited(tasksRepository.take(task)) : null,
+    );
 
     return AppScreen(
       title: t.title,
@@ -245,36 +263,68 @@ class CalendarScreen extends HookConsumerWidget {
         const SliverGap(AppSpacing.sm),
         if (tasks case AsyncError(:final error, :final stackTrace))
           SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace))
-        else if (visibleTasks.isEmpty)
-          SliverToBoxAdapter(
-            child: EmptyState(message: t.tasks.empty, icon: AppIcons.listChecks),
-          )
         else
           SliverToBoxAdapter(
-            child: AppCard(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
-              child: Column(
-                children: [
-                  for (final task in visibleTasks)
-                    TaskRow(
-                      key: ValueKey(task.id),
-                      task: task,
-                      household: household,
-                      pending: switch (data.suggestionFor(task)) {
-                        final suggestion? when suggestion.requestedBy == me?.id => suggestion,
-                        _ => null,
-                      },
-                      onChecked: (checked) => unawaited(
-                        checked
-                            ? tasksRepository.complete(task).then((requested) => requested ? requestSent(task) : null)
-                            : tasksRepository.reopen(task),
-                      ),
-                      onTap: () => openTask(task),
-                      onTake: task.ownerId == null ? () => unawaited(tasksRepository.take(task)) : null,
-                    ),
-                ],
-              ),
-            ),
+            child: _TaskSection(open: visibleTasks, done: doneTasks, row: taskRow),
+          ),
+      ],
+    );
+  }
+}
+
+/// The open tasks of a list (or an empty state), then the ones checked lately.
+class _TaskSection extends StatelessWidget {
+  const _TaskSection({required this.open, required this.done, required this.row});
+
+  final List<Task> open;
+  final List<Task> done;
+  final Widget Function(Task task) row;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (open.isEmpty)
+        EmptyState(message: context.t.calendar.tasks.empty, icon: AppIcons.listChecks)
+      else
+        AppCard(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+          child: Column(children: [for (final task in open) row(task)]),
+        ),
+      if (done.isNotEmpty) ...[
+        const Gap(AppSpacing.sm),
+        _DoneTasks(children: [for (final task in done) row(task)]),
+      ],
+    ],
+  );
+}
+
+/// Tasks checked lately, folded under "Zrobione (n)": a checked task leaves the list at once, here it can be unchecked.
+class _DoneTasks extends HookWidget {
+  const _DoneTasks({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final open = useState(false);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: AppButton(
+            label: context.t.calendar.tasks.doneCount(n: children.length),
+            icon: open.value ? AppIcons.caretUp : AppIcons.caretDown,
+            variant: AppButtonVariant.text,
+            size: AppButtonSize.small,
+            onPressed: () => open.value = !open.value,
+          ),
+        ),
+        if (open.value)
+          AppCard(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+            child: Column(children: children),
           ),
       ],
     );

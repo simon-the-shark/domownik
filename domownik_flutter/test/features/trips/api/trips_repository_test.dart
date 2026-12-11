@@ -63,6 +63,14 @@ void main() {
     await repository.restore(trip, history);
     expect(await TripList.db.count(fake.session), 1);
     expect(await TripItem.db.count(fake.session), 1);
+
+    // "Nie pakuję się": my list and its changes go, the partner's would stay; undo brings them back.
+    final cancelled = await repository.cancelList(trip, fake.me.id!);
+    expect(await _until(container, mine, (lines) => lines == null), isNull);
+    expect(await TripList.db.count(fake.session), 0);
+    await repository.restoreList(cancelled);
+    expect(await TripList.db.count(fake.session), 1);
+    expect(await TripItem.db.count(fake.session), 1);
   });
 }
 

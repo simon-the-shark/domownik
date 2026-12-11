@@ -7,14 +7,15 @@ import "../generated/protocol.dart";
 // ToMojDom (tomojdom.pl, the residents' portal of the Weles3 property management system) has no public API. This
 // client speaks the one its web app uses, read from the app's public scripts (tomojdom.pl/jsnew/es/): a password
 // login on the main server returns a JWT; the token names the manager's server (claim `url`) and every call is a
-// POST there with the token as a bearer. It can stop working whenever Weles changes the portal; callers treat every
+// POST there with the token as a bearer and the cookies the login set (the token's `fingerprint` is checked against
+// one of them, so without them every call is a 401). It can stop working whenever Weles changes the portal; callers treat every
 // failure as "ToMojDom unavailable" and the household's own data keeps working without it.
 
 /// Where the web app signs in before it knows the manager's server.
 const tomojdomLoginBase = "https://main.tomojdom.pl";
 
-/// One HTTP response, as much of it as the client reads.
-typedef TomojdomResponse = ({int status, String body});
+/// One HTTP response, as much of it as the client reads: `cookies` are those it set (name → value).
+typedef TomojdomResponse = ({int status, String body, Map<String, String> cookies});
 
 /// Sends one POST. Replaced by a fake in tests.
 typedef TomojdomTransport = Future<TomojdomResponse> Function(Uri url, Map<String, String> headers, String body);
@@ -29,9 +30,11 @@ class TomojdomApiException implements Exception {
   String toString() => "TomojdomApiException(${reason.name}${detail == null ? "" : ": $detail"})";
 }
 
-/// A token issued by ToMojDom. Never log [raw].
+/// A token issued by ToMojDom, with the cookies of its session. Never log [raw] or [cookies].
 class TomojdomToken {
-  TomojdomToken(this.raw, {required DateTime issuedAt}) : claims = _payload(raw) {
+  TomojdomToken(this.raw, {required DateTime issuedAt, Map<String, String> cookies = const {}})
+    : claims = _payload(raw),
+      cookies = {...cookies} {
     // The web app counts the lifetime from the `ttl` claim (minutes) when it stores the token; `exp`, when there is
     // one, is the server's own limit.
     final ttl = int.tryParse("${claims["ttl"]}");
@@ -46,6 +49,19 @@ class TomojdomToken {
   final String raw;
   final Map<String, Object?> claims;
   late final DateTime expiresAt;
+
+  /// The session's cookies (name → value), sent with every call and updated by every answer. The web app sends
+  /// them too (`withCredentials`); the server matches the token's fingerprint against one.
+  final Map<String, String> cookies;
+
+  /// [cookies] as a Cookie header, also how they are stored with the account.
+  String get cookieHeader => cookieHeaderOf(cookies);
+
+  /// The cookies of a stored [cookieHeader].
+  static Map<String, String> parseCookies(String? header) => {
+    for (final part in (header ?? "").split(";"))
+      if (part.indexOf("=") case final i when i > 0) part.substring(0, i).trim(): part.substring(i + 1).trim(),
+  };
 
   /// The manager's server, e.g. https://taurus.tomojdom.pl.
   Uri get apiBase {
@@ -71,6 +87,10 @@ class TomojdomToken {
   }
 }
 
+/// Cookies (name → value) as a Cookie header.
+String cookieHeaderOf(Map<String, String> cookies) =>
+    [for (final MapEntry(:key, :value) in cookies.entries) "$key=$value"].join("; ");
+
 /// Hosts of ToMojDom and its e-adm twin.
 bool isTomojdomHost(String host) => RegExp(r"^([a-z0-9-]+\.)*(tomojdom|e-adm)\.pl$").hasMatch(host);
 
@@ -85,23 +105,26 @@ class TomojdomApi {
 
   /// Signs in with the ToMojDom user number and password; the password is used once and never kept.
   Future<TomojdomToken> login(int userNumber, String password) async {
-    final json = await _post(Uri.parse("$tomojdomLoginBase/login/OsLogInPass"), {
-      "User": userNumber,
-      "Pass": password,
-    }, null);
+    final cookies = <String, String>{};
+    final json = await _post(
+      Uri.parse("$tomojdomLoginBase/login/OsLogInPass"),
+      {"User": userNumber, "Pass": password},
+      null,
+      cookies: cookies,
+    );
     // [?, manager server, token, password change required, password hint]
     if (json is! List || json.length < 3 || json[2] is! String) {
       throw const TomojdomApiException(ApartmentError.unreachable, "login response");
     }
     if (json.length > 3 && json[3] == true) throw const TomojdomApiException(ApartmentError.passwordChangeRequired);
-    return TomojdomToken(json[2] as String, issuedAt: _now());
+    return TomojdomToken(json[2] as String, issuedAt: _now(), cookies: cookies);
   }
 
   /// A new token for [token], before it expires.
   Future<TomojdomToken> refresh(TomojdomToken token) async {
     final json = await call(token, "Token");
     if (json is! String) throw const TomojdomApiException(ApartmentError.sessionExpired, "refresh");
-    return TomojdomToken(json, issuedAt: _now());
+    return TomojdomToken(json, issuedAt: _now(), cookies: token.cookies);
   }
 
   /// Ends the token on ToMojDom's side.
@@ -109,7 +132,7 @@ class TomojdomApi {
 
   /// One method of the residents' API. Most take the community id (WId) as the whole body.
   Future<Object?> call(TomojdomToken token, String method, [Object? body]) =>
-      _post(token.apiBase.resolve("/app/api/$method"), body, token);
+      _post(token.apiBase.resolve("/app/api/$method"), body, token, cookies: token.cookies);
 
   Future<TomojdomPerson> person(TomojdomToken token) async => parsePerson(DataNode.list(await call(token, "WmsOsoby")));
 
@@ -131,16 +154,22 @@ class TomojdomApi {
   Future<List<TomojdomAnnouncement>> announcements(TomojdomToken token, int communityId) async =>
       parseAnnouncements(await call(token, "FirmaKomunikaty", communityId));
 
-  Future<Object?> _post(Uri url, Object? body, TomojdomToken? token) async {
+  /// One POST. [cookies] are sent and updated with what the answer sets, as a browser would.
+  Future<Object?> _post(Uri url, Object? body, TomojdomToken? token, {required Map<String, String> cookies}) async {
     final response = await _send(url, {
       HttpHeaders.contentTypeHeader: "application/json",
       HttpHeaders.acceptHeader: "application/json",
       if (token != null) HttpHeaders.authorizationHeader: "Bearer ${token.raw}",
       if (token != null) "Test": "0",
+      if (cookies.isNotEmpty) HttpHeaders.cookieHeader: cookieHeaderOf(cookies),
       "x-weles-seq": "${++_seq}",
     }, jsonEncode(body));
+    cookies.addAll(response.cookies);
     if (response.status == HttpStatus.unauthorized) {
-      throw TomojdomApiException(token == null ? ApartmentError.signInFailed : ApartmentError.sessionExpired);
+      throw TomojdomApiException(
+        token == null ? ApartmentError.signInFailed : ApartmentError.sessionExpired,
+        token == null ? null : "${url.path} 401",
+      );
     }
     if (response.status == HttpStatus.forbidden) {
       throw TomojdomApiException(token == null ? ApartmentError.signInFailed : ApartmentError.sessionExpired, "403");
@@ -422,7 +451,7 @@ Future<TomojdomResponse> tomojdomIoTransport(Uri url, Map<String, String> header
         .transform(const Utf8Decoder(allowMalformed: true))
         .join()
         .timeout(const Duration(seconds: 30));
-    return (status: response.statusCode, body: text);
+    return (status: response.statusCode, body: text, cookies: {for (final c in response.cookies) c.name: c.value});
   } on SocketException catch (error) {
     throw TomojdomApiException(ApartmentError.unreachable, error.message);
   } on TimeoutException {

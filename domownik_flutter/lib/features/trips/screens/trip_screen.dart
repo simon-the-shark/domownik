@@ -32,6 +32,7 @@ import "../../../widgets/undo_snackbar.dart";
 import "../api/packing_provider.dart";
 import "../api/trips_provider.dart";
 import "../api/trips_repository.dart";
+import "../hooks/use_weather_refresh.dart";
 import "../models/trip_view.dart";
 import "../utils/packing.dart";
 import "../utils/trip_labels.dart";
@@ -66,10 +67,7 @@ class TripScreen extends HookConsumerWidget {
     final loadingWeather = useState(false);
     final addItem = useTextEditingController();
 
-    useEffect(() {
-      if (view != null) unawaited(repository.refreshWeatherIfStale(view));
-      return null;
-    }, [view?.trip.id, view?.trip.destination, view?.trip.weatherUpdatedAt == null]);
+    final destination = useWeatherRefresh(view, repository);
 
     if (viewAsync case AsyncError(:final error, :final stackTrace)) {
       return AppScreen(
@@ -113,7 +111,7 @@ class TripScreen extends HookConsumerWidget {
           showUndoSnackbar(
             context,
             message: e.reason == WebFetchError.notFound
-                ? t.trips.weather.notFound(place: trip.destination ?? "")
+                ? t.trips.weather.notFound(place: destination ?? "")
                 : t.trips.weather.failed,
           );
         }
@@ -179,7 +177,7 @@ class TripScreen extends HookConsumerWidget {
     final mine = owner == me;
     return AppScreen(
       title: trip.title,
-      subtitle: [tripDatesLabel(view.start, view.end), ?trip.destination].join(" · "),
+      subtitle: [tripDatesLabel(view.start, view.end), ?destination].join(" · "),
       leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: t.common.back, onPressed: onBack),
       trailing: [AppIconButton(icon: AppIcons.pencilSimple, tooltip: t.trips.sheet.editTitle, onPressed: edit)],
       slivers: [
@@ -188,7 +186,7 @@ class TripScreen extends HookConsumerWidget {
             trip: trip,
             days: days,
             loading: loadingWeather.value,
-            onRefresh: trip.destination == null ? null : () => unawaited(refreshWeather()),
+            onRefresh: destination == null ? null : () => unawaited(refreshWeather()),
             onSetManually: setWeather,
           ),
         ),
@@ -254,6 +252,9 @@ class TripScreen extends HookConsumerWidget {
               onPressed: onOpenRules,
             ),
           ),
+          SliverToBoxAdapter(
+            child: _CancelListButton(tripId: id, trip: trip, memberId: me.id!),
+          ),
         ],
       ],
     );
@@ -274,6 +275,13 @@ class TripScreen extends HookConsumerWidget {
     final repository = ref.read(tripsRepositoryProvider.notifier);
     final lines = ref.watch(packingListProvider(id, ownerId));
     final list = ref.watch(tripPackingProvider(id)).value?.lists.where((list) => list.memberId == ownerId).firstOrNull;
+    Widget row(PackingLine line) => PackingLineRow(
+      key: ValueKey(line.key),
+      line: line,
+      onPacked: mine ? (packed) => unawaited(repository.changeLine(trip, ownerId, line, packed: packed)) : null,
+      onTap: mine ? () => _openLine(context, ref, trip, ownerId, line) : null,
+    );
+
     return switch (lines) {
       AsyncError(:final error, :final stackTrace) => [
         SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace)),
@@ -309,6 +317,7 @@ class TripScreen extends HookConsumerWidget {
             (:final packed, :final total) => t.today.progress(packed: packed, total: total),
           }, style: context.typo.section),
         ),
+        if (mine) SliverToBoxAdapter(child: Text(t.listHint, style: context.typo.secondary)),
         const SliverGap(AppSpacing.sm),
         for (final category in PackingCategory.values)
           if (lines.where((line) => line.category == category).toList() case final inCategory
@@ -346,14 +355,20 @@ class TripScreen extends HookConsumerWidget {
                 child: Column(
                   children: [
                     for (final line in inCategory)
-                      PackingLineRow(
-                        key: ValueKey(line.key),
-                        line: line,
-                        onPacked: mine
-                            ? (packed) => unawaited(repository.changeLine(trip, ownerId, line, packed: packed))
-                            : null,
-                        onTap: mine ? () => _openLine(context, ref, trip, ownerId, line) : null,
-                      ),
+                      if (mine && !line.skipped)
+                        Dismissible(
+                          key: ValueKey(line.key),
+                          direction: DismissDirection.endToStart,
+                          background: const _RemoveBackground(),
+                          // The row leaves (or is struck through) once the change is stored, so it never dismisses itself.
+                          confirmDismiss: (_) async {
+                            unawaited(_removeLine(context, ref, trip, ownerId, line));
+                            return false;
+                          },
+                          child: row(line),
+                        )
+                      else
+                        row(line),
                   ],
                 ),
               ),
@@ -414,18 +429,33 @@ class TripScreen extends HookConsumerWidget {
               ? () => unawaited(repository.resetQuantity(item))
               : null,
           onDelete: item != null && line.reason is ManualReason
-              ? () async {
-                  await repository.deleteItem(item);
-                  if (!context.mounted) return;
-                  showUndoSnackbar(
-                    context,
-                    message: context.t.common.deleted(name: line.name),
-                    onUndo: () => unawaited(repository.restoreItem(item)),
-                  );
-                }
+              ? () => _removeLine(context, ref, trip, me, line)
               : null,
         ),
       ),
+    );
+  }
+
+  /// Swiped away: an item added by hand is deleted, any other line is left out. Both can be undone.
+  Future<void> _removeLine(BuildContext context, WidgetRef ref, Trip trip, UuidValue me, PackingLine line) async {
+    final repository = ref.read(tripsRepositoryProvider.notifier);
+    final item = line.item;
+    if (item != null && line.reason is ManualReason) {
+      await repository.deleteItem(item);
+      if (!context.mounted) return;
+      showUndoSnackbar(
+        context,
+        message: context.t.common.deleted(name: line.name),
+        onUndo: () => unawaited(repository.restoreItem(item)),
+      );
+      return;
+    }
+    await repository.changeLine(trip, me, line, skipped: true);
+    if (!context.mounted) return;
+    showUndoSnackbar(
+      context,
+      message: context.t.trips.learn.skipped(name: line.name),
+      onUndo: () => unawaited(repository.changeLine(trip, me, line, skipped: false)),
     );
   }
 
@@ -453,6 +483,52 @@ class TripScreen extends HookConsumerWidget {
         // The rule now puts it on this list too.
         await repository.deleteItem(item);
         if (context.mounted) showUndoSnackbar(context, message: t.learn.learned);
+      },
+    );
+  }
+}
+
+/// Behind a line swiped to the left: what letting go does.
+class _RemoveBackground extends StatelessWidget {
+  const _RemoveBackground();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return ColoredBox(
+      color: c.dangerSoft,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        child: Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: Icon(AppIcons.trash, color: c.onDangerSoft, size: AppSizes.icon),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Nie pakuję się": drops my packing list, with undo. Nothing while I have no list.
+class _CancelListButton extends ConsumerWidget {
+  const _CancelListButton({required this.tripId, required this.trip, required this.memberId});
+
+  final String tripId;
+  final Trip trip;
+  final UuidValue memberId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(packingListProvider(tripId, memberId)).value == null) return const SizedBox.shrink();
+    final t = context.t.trips;
+    final repository = ref.watch(tripsRepositoryProvider.notifier);
+    return AppButton(
+      label: t.cancelList,
+      icon: AppIcons.x,
+      variant: AppButtonVariant.text,
+      onPressed: () async {
+        final history = await repository.cancelList(trip, memberId);
+        if (!context.mounted) return;
+        showUndoSnackbar(context, message: t.listCancelled, onUndo: () => unawaited(repository.restoreList(history)));
       },
     );
   }

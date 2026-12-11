@@ -72,6 +72,7 @@
     "reject": "Odrzuć",
     "requestSent": "Wysłano prośbę, decyduje {name}",
     "done": "Zrobione",
+    "doneCount": "Zrobione ({n})",
     "doneBy": "zrobił(a) {name}",
     "sheet": {
       "title": "Zadanie",

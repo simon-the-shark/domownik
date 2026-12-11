@@ -17,6 +17,7 @@ import "../providers/settings_provider.dart";
 import "../providers/sync_session_provider.dart";
 import "../routes/router.dart";
 import "app.dart";
+import "boot_splash.dart";
 import "early_deep_link.dart";
 import "incoming.dart";
 
@@ -26,8 +27,9 @@ late final ProviderContainer appContainer;
 /// Init order: env → Sentry → stored server address → serverpod client → sync session → router.
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Before any await: a cold-start link on iOS arrives while the rest of this runs.
+  // Before any await: a cold-start link on iOS arrives while the rest of this runs, and only after a first frame.
   final earlyLink = EarlyDeepLink();
+  runApp(const BootSplash());
   await LocaleSettings.useDeviceLocale();
   final settings = await loadStoredSettings();
 

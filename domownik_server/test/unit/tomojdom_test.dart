@@ -9,6 +9,9 @@ import "package:test/test.dart";
 String _jwt(Map<String, Object?> claims) =>
     "e30.${base64Url.encode(utf8.encode(jsonEncode(claims))).replaceAll("=", "")}.sig";
 
+TomojdomResponse _response(int status, String body, {Map<String, String> cookies = const {}}) =>
+    (status: status, body: body, cookies: cookies);
+
 /// A scripted ToMojDom: the login on the main server, then the manager's server behind the token.
 class _FakeTomojdom {
   static const password = "secret";
@@ -23,16 +26,21 @@ class _FakeTomojdom {
     calls.add((url: url, headers: headers, body: json));
     if (url.toString() == "https://main.tomojdom.pl/login/OsLogInPass") {
       if (json case {"User": 123456, "Pass": password}) {
-        return (status: 200, body: jsonEncode([123456, "https://taurus.tomojdom.pl", token(), false, "hint"]));
+        return _response(
+          200,
+          jsonEncode([123456, "https://taurus.tomojdom.pl", token(), false, "hint"]),
+          cookies: {"fp": "abc"},
+        );
       }
-      return (status: 401, body: jsonEncode({"error": "Błędne hasło"}));
+      return _response(401, jsonEncode({"error": "Błędne hasło"}));
     }
-    if (url.host != "taurus.tomojdom.pl") return (status: 404, body: "");
-    if (headers["authorization"] == null) return (status: 401, body: "");
+    if (url.host != "taurus.tomojdom.pl") return _response(404, "");
+    // The token's fingerprint is checked against the cookie the login set, as on the real portal.
+    if (headers["authorization"] == null || headers["cookie"] != "fp=abc") return _response(401, "");
     final method = url.pathSegments.last;
-    if (method == "Token") return (status: 200, body: jsonEncode(token()));
-    if (!responses.containsKey(method)) return (status: 500, body: "");
-    return (status: 200, body: jsonEncode(responses[method]));
+    if (method == "Token") return _response(200, jsonEncode(token()));
+    if (!responses.containsKey(method)) return _response(500, "");
+    return _response(200, jsonEncode(responses[method]));
   }
 }
 
@@ -57,7 +65,9 @@ void main() {
       final call = fake.calls.last;
       expect(call.url.toString(), "https://taurus.tomojdom.pl/app/api/AdminKontakt");
       expect(call.headers["authorization"], "Bearer ${token.raw}");
+      expect(call.headers["cookie"], "fp=abc", reason: "the session cookie set by the login goes along");
       expect(call.body, 333);
+      expect(TomojdomToken.parseCookies(token.cookieHeader), {"fp": "abc"});
     });
 
     test("a wrong password is a failed sign-in", () async {

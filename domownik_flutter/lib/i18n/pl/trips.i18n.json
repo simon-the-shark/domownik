@@ -135,6 +135,9 @@
   },
   "addItem": "Dodaj coś od siebie",
   "customize": "Dostosuj reguły",
+  "listHint": "Dotknij rzeczy, żeby zmienić ilość. Przesuń ją w lewo, żeby usunąć.",
+  "cancelList": "Nie pakuję się: usuń moją listę",
+  "listCancelled": "Usunięto Twoją listę do pakowania",
   "sheet": {
     "newTitle": "Nowy wyjazd",
     "editTitle": "Wyjazd",

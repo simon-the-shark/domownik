@@ -8,6 +8,8 @@ fields:
   ### The ToMojDom user number the household signs in with.
   userNumber: int
   token: String
+  ### The cookies ToMojDom set with the token (a Cookie header): its fingerprint is checked against them.
+  cookies: String?
   expiresAt: DateTime
   ### The community (WId) whose data the household follows.
   communityId: int

@@ -1,22 +1,22 @@
 import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 
-/// Tasks on one list (owner null = shared): open ones by due date, then those done within the last day.
-List<Task> tasksOnList(Iterable<Task> tasks, UuidValue? ownerId) {
-  final cutoff = clock.now().toUtc().subtract(_keepDone);
-  final list = tasks.where((task) => task.ownerId == ownerId).toList();
-  final open = list.where((task) => task.doneAt == null).toList()
-    ..sort((a, b) {
+import "../../../config/calendar_config.dart";
+
+/// Open tasks on one list (owner null = shared), by due date. A checked task leaves the list at once.
+List<Task> tasksOnList(Iterable<Task> tasks, UuidValue? ownerId) =>
+    tasks.where((task) => task.ownerId == ownerId && task.doneAt == null).toList()..sort((a, b) {
       final (dueA, dueB) = (a.dueOn, b.dueOn);
       if (dueA == null && dueB == null) return a.createdAt.compareTo(b.createdAt);
       if (dueA == null) return 1;
       if (dueB == null) return -1;
       return dueA.compareTo(dueB);
     });
-  final done = list.where((task) => task.doneAt?.isAfter(cutoff) ?? false).toList()
-    ..sort((a, b) => b.doneAt!.compareTo(a.doneAt!));
-  return [...open, ...done];
-}
 
-/// Checked tasks disappear from the list after a day; the history stays in the database.
-const _keepDone = Duration(days: 1);
+/// Tasks on one list checked within [CalendarConfig.doneTasksKept], newest first: the "Done" section, to uncheck one.
+/// Older ones stay only in the database.
+List<Task> doneTasksOnList(Iterable<Task> tasks, UuidValue? ownerId) {
+  final cutoff = clock.now().toUtc().subtract(CalendarConfig.doneTasksKept);
+  return tasks.where((task) => task.ownerId == ownerId && (task.doneAt?.isAfter(cutoff) ?? false)).toList()
+    ..sort((a, b) => b.doneAt!.compareTo(a.doneAt!));
+}

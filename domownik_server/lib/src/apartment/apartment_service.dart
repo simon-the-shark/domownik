@@ -21,15 +21,19 @@ class ApartmentService {
   Future<(TomojdomAccount, TomojdomToken)> freshToken(Session session, TomojdomAccount account) async {
     final now = DateTime.now().toUtc();
     if (!account.expiresAt.isAfter(now)) throw const TomojdomApiException(ApartmentError.sessionExpired, "expired");
-    final stored = TomojdomToken(account.token, issuedAt: account.updatedAt);
+    final stored = storedToken(account);
     if (account.expiresAt.isAfter(now.add(tokenRefreshMargin))) return (account, stored);
     final token = await api.refresh(stored);
     final saved = await TomojdomAccount.db.updateRow(
       session,
-      account.copyWith(token: token.raw, expiresAt: token.expiresAt, updatedAt: now),
+      account.copyWith(token: token.raw, cookies: token.cookieHeader, expiresAt: token.expiresAt, updatedAt: now),
     );
     return (saved, token);
   }
+
+  /// The account's token with the cookies of its session.
+  static TomojdomToken storedToken(TomojdomAccount account) =>
+      TomojdomToken(account.token, issuedAt: account.updatedAt, cookies: TomojdomToken.parseCookies(account.cookies));
 
   /// Reads the community and writes it into the household. Errors are stored on the account and rethrown.
   Future<TomojdomAccount> sync(Session session, TomojdomAccount account) async {
@@ -45,7 +49,8 @@ class ApartmentService {
       final now = DateTime.now().toUtc();
       return await TomojdomAccount.db.updateRow(
         session,
-        current.copyWith(communityName: community.name, lastSyncedAt: now, updatedAt: now)..lastError = null,
+        current.copyWith(communityName: community.name, cookies: token.cookieHeader, lastSyncedAt: now, updatedAt: now)
+          ..lastError = null,
       );
     } on TomojdomApiException catch (error) {
       session.log("ToMojDom sync failed: $error", level: LogLevel.info);

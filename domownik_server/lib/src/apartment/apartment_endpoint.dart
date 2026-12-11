@@ -42,6 +42,7 @@ class ApartmentEndpoint extends Endpoint {
       spaceUuid: space,
       userNumber: userNumber,
       token: token.raw,
+      cookies: token.cookieHeader,
       expiresAt: token.expiresAt,
       communityId: community.id,
       communityName: community.name,
@@ -94,7 +95,7 @@ class ApartmentEndpoint extends Endpoint {
     final account = await _account(session, space);
     if (account != null) {
       try {
-        await ApartmentService().api.logout(TomojdomToken(account.token, issuedAt: account.updatedAt));
+        await ApartmentService().api.logout(ApartmentService.storedToken(account));
       } on TomojdomApiException {
         // The token is dropped either way.
       }
