@@ -1,0 +1,19 @@
+### A deadline category of the household. Built-in categories (one per [DeadlineType] kind) exist without a row: a row
+### with [kind] renames, re-icons, reorders or hides one. A row without [kind] is a category the household added.
+class: DeadlineCategory
+table: deadline_category
+database: sync
+fields:
+  ### The built-in category this row changes; null for the household's own category.
+  kind: DeadlineType?
+  ### Null keeps the built-in name.
+  name: String?
+  ### Key of the icon in the app's category icon set; null keeps the built-in icon.
+  icon: String?
+  ### Order in the list; null keeps the built-in order.
+  position: int?
+  ### Days before a deadline to remind, comma separated, e.g. "30,7,1". Empty: none. Null: the defaults.
+  daysBefore: String?
+  ### A built-in category the household removed.
+  hiddenAt: DateTime?
+  createdAt: DateTime

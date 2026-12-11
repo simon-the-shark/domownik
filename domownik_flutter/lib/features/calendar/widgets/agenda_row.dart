@@ -1,10 +1,14 @@
 import "package:domownik_client/domownik_client.dart";
+import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/widgets.dart";
 import "package:gap/gap.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
 
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
+import "../../../models/deadline_category_info.dart";
 import "../../../models/household_state.dart";
+import "../../../providers/deadline_categories_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
@@ -18,7 +22,7 @@ import "../utils/entry_style.dart";
 
 /// An event (in its person's colour, "Dom" in mustard) or a task due that day. A multi-day event says which of its
 /// days [day] is.
-class AgendaRow extends StatelessWidget {
+class AgendaRow extends ConsumerWidget {
   const AgendaRow({required this.entry, required this.day, required this.household, required this.onTap, super.key});
 
   final AgendaEntry entry;
@@ -29,8 +33,9 @@ class AgendaRow extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.calendar;
+    final categories = ref.watch(deadlineCategoriesProvider).value ?? const IListConst<DeadlineCategoryInfo>([]);
     final c = context.appColors;
     final (Color color, Color onColor, String time, String title, String detail, Widget? trailing) = switch (entry) {
       AgendaEvent(:final event) => () {
@@ -67,8 +72,8 @@ class AgendaRow extends StatelessWidget {
         c.onMustardSoft,
         t.allDay,
         deadline.title,
-        "${deadlineTypeName(deadline.type)} · ${t.home}",
-        Icon(deadlineTypeIcon(deadline.type), size: AppSizes.iconSmall, color: c.onMustardSoft),
+        "${deadlineCategoryName(deadline, categories)} · ${t.home}",
+        Icon(deadlineCategoryIcon(deadline, categories), size: AppSizes.iconSmall, color: c.onMustardSoft),
       ),
       AgendaMedicine(:final medicine, :final prescription) => (
         c.sageSoft,

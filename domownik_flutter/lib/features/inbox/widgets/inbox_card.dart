@@ -1,4 +1,5 @@
 import "package:domownik_client/domownik_client.dart";
+import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/widgets.dart";
 import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
@@ -6,7 +7,9 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "../../../config/currency_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
+import "../../../models/deadline_category_info.dart";
 import "../../../providers/attachments_provider.dart";
+import "../../../providers/deadline_categories_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
@@ -38,6 +41,7 @@ class InboxCard extends ConsumerWidget {
     final c = context.appColors;
     final id = document.id;
     final files = id == null ? null : ref.watch(recordAttachmentsProvider(id.uuid)).value;
+    final categories = ref.watch(deadlineCategoriesProvider).value ?? const IListConst<DeadlineCategoryInfo>([]);
     final amount = document.amount;
     final due = document.dueOn;
     final (icon, label, tone) = switch (document.kind) {
@@ -95,7 +99,7 @@ class InboxCard extends ConsumerWidget {
                 if (document.category case final category?)
                   _Fact(icon: expenseCategoryIcon(category), text: expenseCategoryName(category)),
                 if (document.deadlineType case final type? when prefersDeadline)
-                  _Fact(icon: deadlineTypeIcon(type), text: deadlineTypeName(type)),
+                  _Fact(icon: deadlineKindLabel(type, categories).icon, text: deadlineKindLabel(type, categories).name),
               ],
             ),
           ],

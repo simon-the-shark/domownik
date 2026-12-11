@@ -84,6 +84,9 @@
     "pickDate": "Pick a date",
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
+    "pickMonth": "Pick month and year",
     "noDate": "No date",
     "clear": "Clear",
     "onWeekday": [
@@ -97,11 +100,9 @@
     ]
   },
   "deadlineTypes": {
-    "carInsurance": "Car insurance",
+    "carInsurance": "Insurance",
     "carInspection": "Car inspection",
-    "idCard": "ID card",
-    "passport": "Passport",
-    "drivingLicence": "Driving licence",
+    "idCard": "ID documents",
     "warranty": "Warranty",
     "lease": "Lease",
     "internetPhone": "Internet & phone",
