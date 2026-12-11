@@ -6,6 +6,8 @@
   "serverHelp": "Adres serwera Domownika, na którym mieszkają dane Waszego domu.",
   "serverInvalid": "To nie wygląda na adres serwera",
   "error": "Nie udało się. Sprawdź adres serwera i połączenie, potem spróbuj jeszcze raz.",
+  "googleCanceled": "Logowanie przez Google zostało przerwane.",
+  "errorDetails": "Szczegóły: {details}",
   "google": "Kontynuuj z Google",
   "googleMissing": "Ta wersja aplikacji nie ma skonfigurowanego logowania Google."
 }
