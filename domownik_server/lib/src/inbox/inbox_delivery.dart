@@ -7,6 +7,8 @@ import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart
 
 import "../attachments/attachment_storage.dart";
 import "../generated/protocol.dart";
+import "mail_ai.dart";
+import "mail_ai_review.dart";
 import "mail_classifier.dart";
 import "mail_config.dart";
 import "mail_reader.dart";
@@ -19,7 +21,7 @@ enum DeliveryResult { delivered, duplicate, noMailbox, senderRejected, unreadabl
 /// domain), and only when the mailbox host confirmed the From address (DMARC / DKIM / SPF), so a forged From does
 /// not. Files go to private storage first, then the [InboxDocument] and its [Attachment] rows are written into
 /// the household space as one of its members, so both phones get them on their next sync.
-Future<DeliveryResult> deliverMail(Session session, MailParts mail, MailConfig config) async {
+Future<DeliveryResult> deliverMail(Session session, MailParts mail, MailConfig config, {MailAi? ai}) async {
   final codes = mail.recipients.map(config.codeOf).nonNulls.toSet();
   if (codes.isEmpty) return DeliveryResult.noMailbox;
   final mailbox = await HouseholdMailbox.db.findFirstRow(session, where: (t) => t.code.inSet(codes));
@@ -45,13 +47,24 @@ Future<DeliveryResult> deliverMail(Session session, MailParts mail, MailConfig c
   );
   if (already > 0) return DeliveryResult.duplicate;
 
-  final proposal = classifyMail(
+  final rules = classifyMail(
     senderName: mail.senderName,
     senderAddress: mail.senderAddress,
     subject: mail.subject,
     text: mail.text,
     fileNames: [for (final file in mail.files) file.name],
     sentAt: mail.sentAt,
+  );
+  final proposal = await refineProposal(
+    ai,
+    mail,
+    rules,
+    onError: (error, stackTrace) => session.log(
+      "Household e-mail: the model failed, keeping the rules' proposal",
+      level: LogLevel.warning,
+      exception: error,
+      stackTrace: stackTrace,
+    ),
   );
   final now = DateTime.now().toUtc();
   final documentId = const Uuid().v7obj();
