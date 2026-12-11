@@ -208,6 +208,38 @@ void main() {
     });
   });
 
+  group("connecting again", () {
+    final ala = const Uuid().v4obj();
+    final olek = const Uuid().v4obj();
+    BankConnection connection(int id, UuidValue owner) => BankConnection(
+      id: id,
+      spaceUuid: const Uuid().v4obj(),
+      aspspName: "mBank",
+      sessionId: "s$id",
+      validUntil: DateTime.utc(2027),
+      ownerUserId: owner,
+      createdAt: DateTime.utc(2026, 12),
+    );
+    BankAccount account(int connectionId, String? hash) =>
+        _account(ibanHash: hash).copyWith(connectionId: connectionId);
+
+    test("replaces only the connection that shares an account; the other person's stays", () {
+      final alas = connection(1, ala);
+      final oleks = connection(2, olek);
+      final accounts = [account(1, "a1"), account(1, "a2"), account(2, "o1")];
+      expect(replacedConnections([alas, oleks], accounts, newHashes: {"a2", "a3"}, userId: ala), [alas]);
+      // Olek's first mBank consent replaces nothing of Ala's.
+      expect(replacedConnections([alas], accounts, newHashes: {"o1"}, userId: olek), isEmpty);
+    });
+
+    test("without account numbers the same person's connection is replaced", () {
+      final alas = connection(1, ala);
+      final oleks = connection(2, olek);
+      final accounts = [account(1, null), account(2, null)];
+      expect(replacedConnections([alas, oleks], accounts, newHashes: {}, userId: olek), [oleks]);
+    });
+  });
+
   group("config", () {
     test("off without keys, a redirect URL or households", () {
       const key = "-----BEGIN PRIVATE KEY-----\nx\n-----END PRIVATE KEY-----";

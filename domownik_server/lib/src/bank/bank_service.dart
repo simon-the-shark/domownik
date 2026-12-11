@@ -65,7 +65,8 @@ class BankService {
   }
 
   /// Finishes a consent when the bank sends the person back with [state] and [code]. The state is used once.
-  /// A new consent at the same bank replaces the household's old one.
+  /// A new consent replaces the household's earlier one for the same accounts (see [replacedConnections]); other
+  /// connections at the same bank, e.g. the other person's, stay.
   Future<BankConnection> finishConnection(Session session, String state, String code) async {
     final now = DateTime.now().toUtc();
     final pending = await BankAuthState.db.findFirstRow(session, where: (t) => t.state.equals(state));
@@ -76,13 +77,22 @@ class BankService {
 
     final created = await api.createSession(code);
     final payer = await _memberOf(session, pending.spaceUuid, pending.userId);
-    final earlier = await BankConnection.db.find(
+    final sameBank = await BankConnection.db.find(
       session,
       where: (t) => t.spaceUuid.equals(pending.spaceUuid) & t.aspspName.equals(pending.aspspName),
     );
-    final previousAccounts = earlier.isEmpty
+    final sameBankAccounts = sameBank.isEmpty
         ? <BankAccount>[]
-        : await BankAccount.db.find(session, where: (t) => t.connectionId.inSet({for (final c in earlier) c.id!}));
+        : await BankAccount.db.find(session, where: (t) => t.connectionId.inSet({for (final c in sameBank) c.id!}));
+    final newHashes = {
+      for (final account in created.accounts)
+        if (account.iban case final iban?) ibanHash(iban),
+    };
+    final earlier = replacedConnections(sameBank, sameBankAccounts, newHashes: newHashes, userId: pending.userId);
+    final previousAccounts = [
+      for (final account in sameBankAccounts)
+        if (earlier.any((c) => c.id == account.connectionId)) account,
+    ];
     for (final old in earlier) {
       await _endSession(session, old);
       await BankConnection.db.deleteRow(session, old);
@@ -230,6 +240,26 @@ class BankService {
     final random = Random.secure();
     return base64Url.encode([for (var i = 0; i < 32; i++) random.nextInt(256)]).replaceAll("=", "");
   }
+}
+
+/// The household's connections at the same bank that a new consent replaces: those sharing an account with it
+/// (connecting again), or, when the bank gives no account numbers, those of the same person. Connections of the
+/// other person at the same bank stay, so each person can connect their own accounts there.
+List<BankConnection> replacedConnections(
+  List<BankConnection> sameBank,
+  List<BankAccount> sameBankAccounts, {
+  required Set<String> newHashes,
+  required UuidValue userId,
+}) => [
+  for (final connection in sameBank)
+    if (_replaces(connection, sameBankAccounts.where((a) => a.connectionId == connection.id), newHashes, userId))
+      connection,
+];
+
+bool _replaces(BankConnection old, Iterable<BankAccount> oldAccounts, Set<String> newHashes, UuidValue userId) {
+  final oldHashes = {for (final account in oldAccounts) ?account.ibanHash};
+  if (oldHashes.isNotEmpty && newHashes.isNotEmpty) return oldHashes.any(newHashes.contains);
+  return old.ownerUserId == userId;
 }
 
 /// A member with write access to [space], [prefer] when it still has it. The server writes as them.
