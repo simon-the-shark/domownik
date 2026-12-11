@@ -96,7 +96,14 @@ class RecordAttachments extends ConsumerWidget {
 
 Future<PendingAttachment?> _photo() async {
   try {
-    final photo = await ImagePicker().pickImage(source: ImageSource.gallery);
+    // Scaled down and re-encoded as JPEG: full-size phone photos are large and may come as HEIC.
+    final photo = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: AttachmentConfig.maxPhotoSide,
+      maxHeight: AttachmentConfig.maxPhotoSide,
+      imageQuality: AttachmentConfig.photoQuality,
+      requestFullMetadata: false,
+    );
     if (photo == null) return null;
     return PendingAttachment(fileName: photo.name, mimeType: "image/jpeg", bytes: await photo.readAsBytes());
   } on MissingPluginException catch (error, stackTrace) {

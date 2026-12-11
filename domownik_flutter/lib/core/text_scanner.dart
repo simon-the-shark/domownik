@@ -4,6 +4,7 @@ import "package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart
 import "package:image_picker/image_picker.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 
+import "../config/scan_config.dart";
 import "logger.dart";
 import "sentry.dart";
 
@@ -19,14 +20,31 @@ class TextScanner {
       !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
 
   /// The photo's text, or null when cancelled, unsupported or unreadable.
+  ///
+  /// The photo is scaled down before reading: a full-size iPhone photo (up to 48 Mpx) made ML Kit run out of memory
+  /// and the system closed the app. Text on a receipt or a box stays readable at [ScanConfig.maxPhotoSide].
   Future<String?> scan(ScanSource source) async {
     if (!isSupported) return null;
+    final XFile? photo;
+    try {
+      photo = await ImagePicker().pickImage(
+        source: source == ScanSource.camera ? ImageSource.camera : ImageSource.gallery,
+        maxWidth: ScanConfig.maxPhotoSide,
+        maxHeight: ScanConfig.maxPhotoSide,
+        imageQuality: ScanConfig.photoQuality,
+        requestFullMetadata: false,
+      );
+    } on MissingPluginException catch (e, stackTrace) {
+      appLogger.warning("The camera is not available here", e, stackTrace);
+      return null;
+    } on PlatformException catch (e, stackTrace) {
+      reportError(e, stackTrace, message: "Taking a photo failed");
+      return null;
+    }
+    if (photo == null) return null;
+    appLogger.info("Reading a photo (${source.name})");
     final recognizer = TextRecognizer();
     try {
-      final photo = await ImagePicker().pickImage(
-        source: source == ScanSource.camera ? ImageSource.camera : ImageSource.gallery,
-      );
-      if (photo == null) return null;
       final recognized = await recognizer.processImage(InputImage.fromFilePath(photo.path));
       return recognized.text;
     } on MissingPluginException catch (e, stackTrace) {

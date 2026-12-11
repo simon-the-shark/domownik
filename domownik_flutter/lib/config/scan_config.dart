@@ -1,5 +1,11 @@
 /// What the photo readers look for on a receipt or a medicine box.
 abstract class ScanConfig {
+  /// Longest side of a photo before its text is read, in pixels. Enough for receipts; full-size photos crashed iOS.
+  static const maxPhotoSide = 2048.0;
+
+  /// JPEG quality of the scaled-down photo (0-100).
+  static const photoQuality = 85;
+
   /// Store chains recognised on a receipt (the legal name on top often differs: Biedronka is "Jeronimo Martins").
   static const stores = [
     "Biedronka",
