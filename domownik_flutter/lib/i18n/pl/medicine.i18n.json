@@ -1,10 +1,10 @@
 {
   "title": "Apteczka",
   "subtitleDiabetes": "{name} · leczenie cukrzycy",
-  "subtitleShared": "Cukrzyca i pozostałe leki",
+  "subtitleShared": "Cukrzyca i leki",
   "tabs": {
     "diabetes": "Cukrzyca",
-    "medicines": "Pozostałe leki · {n}"
+    "medicines": "Leki · {n}"
   },
   "add": "Dodaj",
   "next": {

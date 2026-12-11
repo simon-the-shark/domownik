@@ -1,10 +1,10 @@
 {
   "title": "Medicine cabinet",
   "subtitleDiabetes": "{name} · diabetes care",
-  "subtitleShared": "Diabetes and other medicines",
+  "subtitleShared": "Diabetes and medicines",
   "tabs": {
     "diabetes": "Diabetes",
-    "medicines": "Other medicines · {n}"
+    "medicines": "Medicines · {n}"
   },
   "add": "Add",
   "next": {
