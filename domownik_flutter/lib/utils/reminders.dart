@@ -14,7 +14,7 @@ List<Reminder> plannedReminders({
   required Iterable<Medicine> medicines,
   required UuidValue? me,
   required DateTime now,
-  required Map<DeadlineType, Iterable<int>> deadlineDays,
+  required Iterable<int> Function(Deadline deadline) deadlineDays,
   required int shoppingItems,
 }) {
   final r = t.reminders;
@@ -31,7 +31,7 @@ List<Reminder> plannedReminders({
 
   for (final deadline in deadlines) {
     if (deadline.doneAt != null || !mine(deadline.memberId)) continue;
-    for (final days in deadlineDays[deadline.type] ?? ReminderConfig.deadlineDaysBefore) {
+    for (final days in deadlineDays(deadline)) {
       on(
         deadline.dueOn,
         days,

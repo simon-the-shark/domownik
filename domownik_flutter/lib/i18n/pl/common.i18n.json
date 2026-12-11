@@ -84,6 +84,9 @@
     "pickDate": "Wybierz datę",
     "previousMonth": "Poprzedni miesiąc",
     "nextMonth": "Następny miesiąc",
+    "previousYear": "Poprzedni rok",
+    "nextYear": "Następny rok",
+    "pickMonth": "Wybierz miesiąc i rok",
     "noDate": "Bez daty",
     "clear": "Wyczyść",
     "onWeekday": [
@@ -97,11 +100,9 @@
     ]
   },
   "deadlineTypes": {
-    "carInsurance": "OC i AC",
+    "carInsurance": "Ubezpieczenia",
     "carInspection": "Przegląd auta",
-    "idCard": "Dowód osobisty",
-    "passport": "Paszport",
-    "drivingLicence": "Prawo jazdy",
+    "idCard": "Dokumenty tożsamości",
     "warranty": "Gwarancja",
     "lease": "Umowa najmu",
     "internetPhone": "Internet i telefon",

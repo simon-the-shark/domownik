@@ -13,9 +13,11 @@ import "../../../config/spacing_config.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../hooks/use_single_run.dart";
 import "../../../i18n/strings.g.dart";
+import "../../../models/deadline_category_info.dart";
 import "../../../models/household_state.dart";
 import "../../../models/pending_attachment.dart";
 import "../../../providers/attachments_provider.dart";
+import "../../../providers/deadline_categories_provider.dart";
 import "../../../providers/inbox_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
@@ -24,14 +26,17 @@ import "../../../utils/deadline_labels.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_date_picker.dart";
+import "../../../widgets/app_sheet.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../../../widgets/record_attachments.dart";
 import "../api/deadlines_repository.dart";
 import "../models/deadline_form.dart";
 import "../utils/deadline_repeat_name.dart";
 import "../utils/document_text.dart";
+import "deadline_categories_sheet.dart";
 
-/// Add or edit a deadline. Picking a type fills in the name while it is still empty or the previous type's name.
+/// Add or edit a deadline. Picking a category fills in the name while it is still empty or the previous category's
+/// name.
 class DeadlineSheet extends HookConsumerWidget {
   const DeadlineSheet({
     required this.deadline,
@@ -78,19 +83,27 @@ class DeadlineSheet extends HookConsumerWidget {
       null,
       null,
     );
-    final type = useState(deadline?.type ?? scan?.type ?? DeadlineType.carInsurance);
+    final categories = ref.watch(deadlineCategoriesProvider).value ?? const IListConst<DeadlineCategoryInfo>([]);
+    final visible = categories.where((category) => !category.hidden).toList();
+    final initial = _initialCategory(deadline, scan?.type, categories);
+    final picked = useState<DeadlineCategoryInfo?>(null);
+    final category = switch (picked.value) {
+      final chosen? => visible.where((category) => category.isSameAs(chosen)).firstOrNull ?? initial,
+      null => initial,
+    };
     final due = useState(deadline == null ? scan?.due ?? today() : readDay(deadline.dueOn));
     final whose = useState<UuidValue?>(deadline?.memberId);
     final repeat = useState(deadline?.repeat ?? DeadlineRepeat.yearly);
     final pending = useState<List<PendingAttachment>>([?photo]);
     final repository = ref.watch(deadlinesRepositoryProvider.notifier);
 
-    void pickType(DeadlineType value) {
+    void pickCategory(DeadlineCategoryInfo value) {
       final title = form.titleControl.value?.trim() ?? "";
-      if (title.isEmpty || title == deadlineTypeName(type.value)) {
-        form.titleControl.value = deadlineTypeName(value);
-      }
-      type.value = value;
+      final scanned = scan?.type;
+      // The name filled in so far: the category's, or the scanned type's before the categories loaded.
+      final previous = {?category?.name, if (deadline == null && scanned != null) deadlineTypeName(scanned)};
+      if (title.isEmpty || previous.contains(title)) form.titleControl.value = value.name;
+      picked.value = value;
     }
 
     Future<void> save() async {
@@ -103,19 +116,20 @@ class DeadlineSheet extends HookConsumerWidget {
           (deadline ??
                   Deadline(
                     title: "",
-                    type: type.value,
+                    type: category?.type ?? DeadlineType.other,
                     dueOn: storeDay(due.value),
                     repeat: repeat.value,
                     createdAt: clock.now().toUtc(),
                   ))
               .copyWith(
                 title: form.model.title.trim(),
-                type: type.value,
+                type: category?.type ?? deadline?.type ?? DeadlineType.other,
                 dueOn: storeDay(due.value),
                 memberId: whose.value,
                 repeat: repeat.value,
                 notes: notes.isEmpty ? null : notes,
-              );
+              )
+            ..categoryId = category?.id ?? (category == null ? deadline?.categoryId : null);
       final saved = await repository.save(row);
       final id = saved.id;
       if (id != null) {
@@ -141,19 +155,7 @@ class DeadlineSheet extends HookConsumerWidget {
           children: [
             Text(t.typeLabel, style: context.typo.secondary),
             const Gap(AppSpacing.xs),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                for (final value in DeadlineType.values)
-                  AppChip(
-                    label: deadlineTypeName(value),
-                    icon: deadlineTypeIcon(value),
-                    selected: type.value == value,
-                    onTap: () => pickType(value),
-                  ),
-              ],
-            ),
+            _CategoryChips(categories: visible, selected: category, onPick: pickCategory),
             const Gap(AppSpacing.md),
             ReactiveAppTextField<String>(formControl: form.titleControl, label: t.titleLabel, hint: t.titleHint),
             const Gap(AppSpacing.md),
@@ -242,4 +244,56 @@ class DeadlineSheet extends HookConsumerWidget {
       ),
     );
   }
+}
+
+/// The category of the deadline being edited, the one a scanned type goes to, or the first one.
+DeadlineCategoryInfo? _initialCategory(
+  Deadline? deadline,
+  DeadlineType? scanned,
+  IList<DeadlineCategoryInfo> categories,
+) {
+  final visible = categories.where((category) => !category.hidden);
+  return switch ((deadline, scanned)) {
+        (final Deadline existing, _) => deadlineCategoryOf(existing, categories),
+        (null, final DeadlineType type) =>
+          visible.where((category) => category.kind == canonicalDeadlineKind(type)).firstOrNull,
+        _ => null,
+      } ??
+      visible.firstOrNull;
+}
+
+/// The categories to pick from, and a chip to edit them.
+class _CategoryChips extends StatelessWidget {
+  const _CategoryChips({required this.categories, required this.selected, required this.onPick});
+
+  final List<DeadlineCategoryInfo> categories;
+  final DeadlineCategoryInfo? selected;
+  final ValueChanged<DeadlineCategoryInfo> onPick;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: AppSpacing.xs,
+    runSpacing: AppSpacing.xs,
+    children: [
+      for (final value in categories)
+        AppChip(
+          label: value.name,
+          icon: deadlineIcon(value.icon),
+          selected: selected?.isSameAs(value) ?? false,
+          onTap: () => onPick(value),
+        ),
+      AppChip(
+        label: context.t.deadlines.sheet.editCategories,
+        icon: AppIcons.pencilSimple,
+        selected: false,
+        onTap: () => unawaited(
+          showAppSheet<void>(
+            context,
+            title: context.t.deadlines.categories.title,
+            builder: (_) => const DeadlineCategoriesSheet(),
+          ),
+        ),
+      ),
+    ],
+  );
 }

@@ -1,6 +1,7 @@
 import "dart:async";
 
 import "package:domownik_client/domownik_client.dart";
+import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
@@ -10,13 +11,16 @@ import "package:skeletonizer/skeletonizer.dart";
 import "../../../config/spacing_config.dart";
 import "../../../hooks/use_photo_on_open.dart";
 import "../../../i18n/strings.g.dart";
+import "../../../models/deadline_category_info.dart";
 import "../../../models/pending_attachment.dart";
 import "../../../providers/active_deadlines_provider.dart";
+import "../../../providers/deadline_categories_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/inbox_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/deadline_labels.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_chip.dart";
@@ -53,6 +57,7 @@ class DeadlinesScreen extends HookConsumerWidget {
     final household = ref.watch(householdStateProvider).value;
     final repository = ref.watch(deadlinesRepositoryProvider.notifier);
     final deadlines = ref.watch(activeDeadlinesProvider);
+    final categories = ref.watch(deadlineCategoriesProvider).value ?? const IListConst<DeadlineCategoryInfo>([]);
 
     void open(Deadline? deadline, {DocumentScan? scan, PendingAttachment? photo, InboxDocument? inbox}) => unawaited(
       showAppSheet<void>(
@@ -128,6 +133,7 @@ class DeadlinesScreen extends HookConsumerWidget {
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                   child: DeadlineRow(
                     deadline: deadline,
+                    category: deadlineCategoryOf(deadline, categories),
                     household: household,
                     onTap: interactive ? () => open(deadline) : () {},
                     onDone: interactive ? () => unawaited(done(deadline)) : () {},

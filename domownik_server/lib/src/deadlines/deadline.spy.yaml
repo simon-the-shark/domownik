@@ -4,6 +4,7 @@ table: deadline
 database: sync
 fields:
   title: String
+  ### Built-in category; [categoryId] wins when it names one of the household's own categories.
   type: DeadlineType
   dueOn: DateTime
   memberId: UuidValue?
@@ -18,3 +19,5 @@ fields:
   ### The event was deleted in Google: the deadline waits for confirmation instead of disappearing.
   deletedInGoogleAt: DateTime?
   createdAt: DateTime
+  ### One of the household's own categories (DeadlineCategory without a kind); null: the built-in [type].
+  categoryId: UuidValue?
