@@ -100,7 +100,7 @@ Lokalnie Xcode podpisuje automatycznie; lane `internal` przełącza cele na prof
 
 ## 4. Sekrety w GitHubie
 
-Settings → Environments → **continuous delivery** (powstaje przy pierwszym uruchomieniu; możesz dodać tam
+Settings → Environments → **cd** (powstaje przy pierwszym uruchomieniu; możesz dodać tam
 wymaganie akceptacji) albo Settings → Secrets and variables → Actions:
 
 | Sekret | Zawartość |
