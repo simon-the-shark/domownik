@@ -121,3 +121,14 @@ wymaganie akceptacji) albo Settings → Secrets and variables → Actions:
 1. Podnieś `version:` w `domownik_flutter/pubspec.yaml` (np. `0.1.0+1` → `0.1.1+2`) i zmerguj do `main`.
 2. Workflow „CD” wyśle build do Google Play (internal) i TestFlight. Testerzy dostaną aktualizację w Play Store
    i w aplikacji TestFlight.
+
+## 6. Aktualizacje w apce (Android)
+
+`core/app_update.dart` (`in_app_update`) przy starcie pyta Google Play o nowszy build. Jeśli jest, Play pokazuje
+pytanie o aktualizację, pobiera ją w tle, a apka instaluje ją, gdy następnym razem zejdzie do tła (albo od razu przy
+kolejnym starcie). Działa tylko w buildzie release zainstalowanym z Play (też ze ścieżki testów wewnętrznych); przy
+`flutter run` i ręcznie wgranym APK tylko loguje ostrzeżenie. Na iOS o nowym buildzie powiadamia TestFlight.
+
+Testowanie: Play Console → Test and release → Internal app sharing (albo dwa kolejne buildy na ścieżce
+wewnętrznej), zainstaluj starszy, wydaj nowszy, otwórz apkę. Play czasem potrzebuje kilku minut i otwarcia strony
+apki w Sklepie Play, zanim zgłosi aktualizację.

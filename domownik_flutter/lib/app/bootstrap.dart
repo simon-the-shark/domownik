@@ -6,6 +6,7 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart";
 import "package:talker_riverpod_logger/talker_riverpod_logger.dart";
 
+import "../core/app_update.dart";
 import "../core/logger.dart";
 import "../core/sentry.dart";
 import "../core/serverpod_client.dart";
@@ -65,6 +66,7 @@ Future<void> bootstrap() async {
 
     final router = createRouter(appContainer);
     unawaited(Incoming(appContainer, router).start());
+    unawaited(AppUpdate.start());
 
     runApp(
       UncontrolledProviderScope(
