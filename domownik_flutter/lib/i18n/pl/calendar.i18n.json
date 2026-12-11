@@ -125,6 +125,7 @@
     "disconnect": "Odłącz",
     "errors": {
       "authorization": "Google prosi o ponowne zalogowanie.",
+      "apiDisabled": "Google Calendar API jest wyłączone w projekcie Google Cloud tej apki. Ponowne logowanie nie pomoże: osoba, która stawiała serwer, musi je włączyć w konsoli Google Cloud.",
       "offline": "Brak połączenia z Google. Zmiany poczekają.",
       "failed": "Synchronizacja się nie udała. Spróbujemy ponownie.",
       "connect": "Nie udało się połączyć z Google."
