@@ -2,7 +2,7 @@ name: domownik
 description: Domownik, a shared household app for two.
 publish_to: none
 
-version: 0.6.0+12
+version: 0.6.1+13
 
 environment:
   sdk: ^3.14.0
