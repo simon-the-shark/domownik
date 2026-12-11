@@ -7,6 +7,9 @@ enum GoogleSyncError {
   /// Google wants the person to allow access again.
   authorization,
 
+  /// The Google Calendar API is off in the app's Google Cloud project (whoever runs the server has to enable it).
+  apiDisabled,
+
   /// No internet or Google did not answer; the next sync tries again.
   offline,
 

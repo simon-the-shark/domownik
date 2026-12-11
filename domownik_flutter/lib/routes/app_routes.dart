@@ -28,6 +28,9 @@ import "recipes/recipe_route.dart";
 import "recipes/recipes_route.dart";
 import "reports/report_route.dart";
 import "search/search_route.dart";
+import "settings/licenses_route.dart";
+import "settings/logs_route.dart";
+import "settings/package_license_route.dart";
 import "settings/settings_route.dart";
 import "shopping/shopping_route.dart";
 import "today/today_route.dart";
@@ -104,7 +107,16 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
             ),
             TypedGoRoute<ApartmentRoute>(path: "apartment"),
             TypedGoRoute<InboxRoute>(path: "inbox"),
-            TypedGoRoute<SettingsRoute>(path: "settings"),
+            TypedGoRoute<SettingsRoute>(
+              path: "settings",
+              routes: [
+                TypedGoRoute<LicensesRoute>(
+                  path: "licenses",
+                  routes: [TypedGoRoute<PackageLicenseRoute>(path: ":name")],
+                ),
+                TypedGoRoute<LogsRoute>(path: "logs"),
+              ],
+            ),
           ],
         ),
       ],

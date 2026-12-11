@@ -54,6 +54,12 @@ android {
         versionName = flutter.versionName
     }
 
+    // Release builds skip lint: lint crashes analysing plugin modules (image_picker_android) on CI and
+    // `flutter analyze` covers our code. Run `./gradlew lint` by hand when needed.
+    lint {
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         release {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

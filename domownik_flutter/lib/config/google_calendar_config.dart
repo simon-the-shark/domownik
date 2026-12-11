@@ -15,6 +15,9 @@ abstract class GoogleCalendarConfig {
   /// While the app is open, Google is asked for changes this often.
   static const pullInterval = Duration(minutes: 5);
 
+  /// How long a Google access token is reused before asking for a new one (Google's last an hour).
+  static const accessTokenLifetime = Duration(minutes: 50);
+
   /// Google colour of deadlines in "Dom" ("5" is banana), so they stand apart from timed events.
   static const deadlineColorId = "5";
 

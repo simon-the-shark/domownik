@@ -18,7 +18,8 @@ Future<T?> showAppSheet<T>(BuildContext context, {required WidgetBuilder builder
   );
 }
 
-/// The sheet surface used by [showAppSheet]; also usable inline (Widgetbook, tests).
+/// The sheet surface used by [showAppSheet]; also usable inline (Widgetbook, tests). The keyboard needs no padding
+/// here: the app's builder already lifts every route above it.
 class AppSheet extends StatelessWidget {
   const AppSheet({required this.child, required this.title, super.key});
 
@@ -35,7 +36,7 @@ class AppSheet extends StatelessWidget {
           AppSpacing.xl,
           AppSpacing.md,
           AppSpacing.xl,
-          AppSpacing.xl + MediaQuery.viewInsetsOf(context).bottom + MediaQuery.paddingOf(context).bottom,
+          AppSpacing.xl + MediaQuery.paddingOf(context).bottom,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

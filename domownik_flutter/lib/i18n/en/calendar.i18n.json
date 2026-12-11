@@ -125,6 +125,7 @@
     "disconnect": "Disconnect",
     "errors": {
       "authorization": "Google asks you to sign in again.",
+      "apiDisabled": "The Google Calendar API is disabled in this app's Google Cloud project. Signing in again won't help: whoever set up the server has to enable it in the Google Cloud console.",
       "offline": "No connection to Google. Changes will wait.",
       "failed": "Sync failed. We'll try again.",
       "connect": "Could not connect to Google."

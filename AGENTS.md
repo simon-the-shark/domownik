@@ -124,6 +124,7 @@ Use these; ask before adding anything else.
 | Material plumbing | `material_ui` | replaces `package:flutter/material.dart` (deprecated in Flutter 3.50): `MaterialApp.router`, `ThemeData`, localizations. Never import `flutter/material.dart` |
 | Spacing | `gap` | `Gap(AppSpacing.md)` instead of `SizedBox` spacers |
 | Icons | `phosphor_flutter` | approved 2026-12-02. Fonts only: its Dart classes extend `IconData`, which is `final` since Flutter 3.50, so icons are declared in `theme/app_icons.dart` (`AppIcons.house`). Never import `package:phosphor_flutter` |
+| App version | `package_info_plus` | approved 2026-12-11; only in `providers/app_version_provider.dart` |
 | Local DB path | `path_provider`, `path` | only in `utils/resolve_database_path.dart` |
 | HTTP (third-party APIs) | `dio` | approved 2026-12-06; Google Calendar REST in `core/google_calendar_api.dart`. Serverpod calls stay on the generated client |
 | Google account (Calendar scope) | `google_sign_in` | approved 2026-12-06; only through `core/google_account.dart` |
@@ -194,7 +195,7 @@ Check the exact generated names (`<Model>Form`, `formElements`, builder widget) 
 - No `--dart-define`, `String.fromEnvironment`, `Platform.environment` or hardcoded URLs/keys.
 - Obfuscation is not security: anything in the app can be extracted. Real secrets (client secrets, privileged API keys) stay on the server in `config/passwords.yaml`.
 
-**Logging (talker).** `core/logger.dart` exposes one `Talker` instance (`appLogger`). Use `appLogger.info/warning/error/handle(e, st)`, never `print` or `debugPrint`. `TalkerRiverpodObserver` is registered on the root `ProviderContainer` (debug/profile only for provider state logs). A `TalkerScreen` is reachable from a hidden debug menu in non-release builds. Errors also go to Sentry through `core/sentry.dart` (`reportError`).
+**Logging (talker).** `core/logger.dart` exposes one `Talker` instance (`appLogger`). Use `appLogger.info/warning/error/handle(e, st)`, never `print` or `debugPrint`. `TalkerRiverpodObserver` is registered on the root `ProviderContainer` (debug/profile only for provider state logs). The history is shown by our own log viewer (`features/settings/screens/logs_screen.dart`, route `/settings/logs`), opened by tapping the version in Settings `AboutConfig.tapsToLogs` (15) times, in release builds too: logs must stay free of personal data. Talker's `TalkerScreen` is not used (it is built on `flutter/material.dart`). Errors also go to Sentry through `core/sentry.dart` (`reportError`).
 
 **Time (clock).** Production code calls `clock.now()` (package `clock`), never `DateTime.now()`. Tests freeze time with `withClock(Clock.fixed(DateTime(2026, 10, 17, 12)), () { ... })`.
 
