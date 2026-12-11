@@ -316,7 +316,8 @@ Future<void> writeApartment(Session session, TomojdomAccount account, ApartmentS
             amount: rent.amount,
             dayOfMonth: rent.day,
             category: ExpenseCategory.bills,
-            payerId: me?.id,
+            // Only A and B settle the expenses; rent set up by anyone else is paid from the joint account.
+            payerId: me?.slot == MemberSlot.other ? null : me?.id,
             split: SplitKind.household,
             variable: false,
             active: true,
