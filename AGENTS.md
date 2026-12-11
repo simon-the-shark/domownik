@@ -132,6 +132,7 @@ Use these; ask before adding anything else.
 | In-app updates (Android) | `in_app_update` | approved 2026-12-11; Google Play flexible updates, only through `core/app_update.dart` (started in `app/bootstrap.dart`). iOS testers get updates from TestFlight |
 | On-device AI (Gemma) | `flutter_edge_ai`, `flutter_edge_ai_litertlm` | approved 2026-12-11; Gemma 4 E2B on LiteRT-LM, downloaded from Settings. Only through `core/local_ai.dart` (`LocalAi`, `aiAssistantProvider`); see On-device AI |
 | Server mail (IMAP), hashing | `enough_mail`, `crypto` (server) | household e-mail poller in `domownik_server/lib/src/inbox/` |
+| Cloud AI for the household e-mail (server) | none: Gemini REST over `dart:io` | approved 2026-12-11; `inbox/mail_ai.dart` (`MailAi`, `GeminiMailAi`), on only with `geminiApiKey`. The rules propose first, the model's answer is validated field by field (`mail_ai_review.dart`); a failure keeps the rules' proposal |
 | Tests | `flutter_test`, `spot`, `mocktail`, `patrol` (E2E) | |
 | Scaffolding (dev tool) | `mason` | bricks in `bricks/`, e.g. `mason make feature` |
 | Agent tooling | Serverpod MCP (`serverpod mcp-server`) + Dart & Flutter MCP (`dart mcp-server`) | migrations, hot reload, logs, analyzer, tests |
