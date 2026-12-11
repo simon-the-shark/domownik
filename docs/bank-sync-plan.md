@@ -1,6 +1,15 @@
 # Plan: transakcje z banku przez Enable Banking (tryb testowy, jedno gospodarstwo)
 
-Stan: plan, nic nie jest zaimplementowane. Data: 2026-12-11.
+Stan: zaimplementowane (kroki 1–6), czeka na krok 0 (konfiguracja) i krok 7 (sprawdzenie na prawdziwych danych). Data: 2026-12-11.
+
+Różnice względem pierwotnego planu, wprowadzone przy implementacji:
+- Zamiast osobnej trasy `/more/settings/bank` jest karta „Bank” w Ustawieniach → Połączenia (jak ToMojDom i Cookidoo); URL-e się nie zmieniają.
+- Rozłączenie działa od razu, jak przy ToMojDom (bez paska Cofnij): wycofanie zgody w banku jest nieodwracalne, a ponowne połączenie to dwa kliknięcia.
+- Dopasowanie do wydatku: ±3 dni (płatności kartą księgują się do 3 dni później), ten sam płacący, ta sama kwota i waluta.
+- Klucz konfiguracji `enableBankingRedirectUrl` (adres powrotu musi być identyczny z zarejestrowanym w Enable Banking); trasa `/bank/callback` jest montowana pod jego ścieżką.
+- Modele serwerowe (`BankConnection`, `BankAccount`, `BankAuthState`) mają `serverOnly: true`, więc nie trafiają nawet do wygenerowanego klienta.
+- Strona powrotu z banku ma przyciski `domownik://app/more/settings` (apka) i `/more/settings` (web).
+- Nowa zależność apki: `url_launcher` (otwarcie strony banku), tylko przez `core/open_url.dart`.
 
 ## Cel i zakres
 
@@ -50,7 +59,7 @@ Do sprawdzenia w kroku 0 na prawdziwym koncie (dokumentacja nie mówi tego jedno
 
 1. Załóż konto na enablebanking.com i w panelu (Control Panel) utwórz aplikację w środowisku **Production** (tryb Restricted).
 2. Wygeneruj klucz i pobierz plik `.pem` z kluczem prywatnym. Zapisz go w menedżerze haseł, nie w repo.
-3. Dodaj Redirect URL: `https://<adres serwera>/bank/callback`, a do testów lokalnych też `http://localhost:8082/bank/callback`.
+3. Dodaj Redirect URL: `https://<adres serwera>/bank/callback` (ten sam adres wpisz jako `enableBankingRedirectUrl`).
 4. Podłącz w panelu konta obu osób („Link accounts”): każde zatwierdza w aplikacji swojego banku.
 5. Wpisz do `domownik_server/config/passwords.yaml` (lokalnie i na serwerze):
    ```yaml
@@ -59,6 +68,7 @@ Do sprawdzenia w kroku 0 na prawdziwym koncie (dokumentacja nie mówi tego jedno
      enableBankingPrivateKey: |
        -----BEGIN PRIVATE KEY-----
        …
+     enableBankingRedirectUrl: "https://<adres serwera>/bank/callback"
      # Gospodarstwa (spaceId), które widzą funkcję. Puste = nikt.
      bankSyncSpaceIds: "<uuid naszego gospodarstwa>"
    ```

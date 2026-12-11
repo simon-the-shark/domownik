@@ -131,6 +131,7 @@ Use these; ask before adding anything else.
 | Icon shortcuts, home widgets, share into the app | `quick_actions`, `home_widget`, `receive_sharing_intent` | approved 2026-12-06; wired only in `app/incoming.dart` and `core/home_widgets.dart`. Native setup: `docs/native-setup.md` |
 | In-app updates (Android) | `in_app_update` | approved 2026-12-11; Google Play flexible updates, only through `core/app_update.dart` (started in `app/bootstrap.dart`). iOS testers get updates from TestFlight |
 | Server mail (IMAP), hashing | `enough_mail`, `crypto` (server) | household e-mail poller in `domownik_server/lib/src/inbox/` |
+| Bank sync (Enable Banking) | `dart_jsonwebtoken` (server), `url_launcher` (app) | added 2026-12-11 for bank sync: RS256 API tokens in `domownik_server/lib/src/bank/`; the bank's consent page opens only through `core/open_url.dart` |
 | Tests | `flutter_test`, `spot`, `mocktail`, `patrol` (E2E) | |
 | Scaffolding (dev tool) | `mason` | bricks in `bricks/`, e.g. `mason make feature` |
 | Agent tooling | Serverpod MCP (`serverpod mcp-server`) + Dart & Flutter MCP (`dart mcp-server`) | migrations, hot reload, logs, analyzer, tests |
