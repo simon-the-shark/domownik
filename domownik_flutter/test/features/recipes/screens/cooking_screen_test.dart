@@ -46,4 +46,43 @@ void main() {
     spotText(t.recipes.cooking.timerDone).existsOnce();
     spotText(t.recipes.cooking.finish).existsOnce();
   });
+
+  testWidgets("cooks from the notes when the recipe has no steps", (tester) async {
+    usePhoneSize(tester);
+    final detail = RecipeDetail(
+      recipe: Recipe(
+        id: _id,
+        title: "Rosół",
+        servings: 5,
+        tags: "",
+        notes: "Gotuj na małym ogniu 3 godziny.",
+        favorite: false,
+        createdAt: _at,
+        updatedAt: _at,
+      ),
+    );
+    await pumpApp(
+      tester,
+      CookingScreen(id: _id, servings: null, onClose: () {}),
+      overrides: [...widgetTestOverrides(), recipeDetailProvider(_id).overrideWith((ref) => Stream.value(detail))],
+    );
+    await tester.pump();
+    spotText("Gotuj na małym ogniu 3 godziny.").existsOnce();
+    spotText(t.recipes.notes).existsOnce();
+    spotText(t.recipes.cooking.finish).existsOnce();
+  });
+
+  testWidgets("says what is missing when the recipe is empty", (tester) async {
+    usePhoneSize(tester);
+    final detail = RecipeDetail(
+      recipe: Recipe(id: _id, title: "Rosół", servings: 5, tags: "", favorite: false, createdAt: _at, updatedAt: _at),
+    );
+    await pumpApp(
+      tester,
+      CookingScreen(id: _id, servings: null, onClose: () {}),
+      overrides: [...widgetTestOverrides(), recipeDetailProvider(_id).overrideWith((ref) => Stream.value(detail))],
+    );
+    await tester.pump();
+    spotText(t.recipes.cooking.empty).existsOnce();
+  });
 }
