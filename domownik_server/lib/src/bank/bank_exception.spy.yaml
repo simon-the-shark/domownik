@@ -1,0 +1,3 @@
+exception: BankException
+fields:
+  reason: BankError

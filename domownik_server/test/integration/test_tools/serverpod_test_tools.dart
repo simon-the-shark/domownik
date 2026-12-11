@@ -16,6 +16,8 @@ import 'dart:io' as _idi;
 import 'dart:typed_data' as _idt;
 
 import 'package:domownik_server/src/generated/apartment/apartment_status.dart' as _ijwqo5z4;
+import 'package:domownik_server/src/generated/bank/bank_info.dart' as _iluc1uyn;
+import 'package:domownik_server/src/generated/bank/bank_status.dart' as _isoo8ex8;
 import 'package:domownik_server/src/generated/cookidoo/cookidoo_change.dart' as _ih3me55p;
 import 'package:domownik_server/src/generated/cookidoo/cookidoo_list.dart' as _itrsy25c;
 import 'package:domownik_server/src/generated/cookidoo/cookidoo_status.dart' as _i5pgesex;
@@ -167,6 +169,8 @@ class TestEndpoints {
 
   late final _JwtRefreshEndpoint jwtRefresh;
 
+  late final _BankEndpoint bank;
+
   late final _CookidooEndpoint cookidoo;
 
   late final _HouseholdEndpoint household;
@@ -187,6 +191,7 @@ class _InternalTestEndpoints extends TestEndpoints implements _ist.InternalTestE
     attachment = _AttachmentEndpoint(endpoints, serializationManager);
     googleIdp = _GoogleIdpEndpoint(endpoints, serializationManager);
     jwtRefresh = _JwtRefreshEndpoint(endpoints, serializationManager);
+    bank = _BankEndpoint(endpoints, serializationManager);
     cookidoo = _CookidooEndpoint(endpoints, serializationManager);
     household = _HouseholdEndpoint(endpoints, serializationManager);
     inbox = _InboxEndpoint(endpoints, serializationManager);
@@ -570,6 +575,179 @@ class _JwtRefreshEndpoint {
           _localUniqueSession,
           _localCallContext.arguments,
         ) as _ida.Future<_iacs.AuthSuccess>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _BankEndpoint {
+  _BankEndpoint(this._endpointDispatch, this._serializationManager);
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_isoo8ex8.BankStatus> status(_ist.TestSessionBuilder sessionBuilder, _is.UuidValue space) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'bank',
+        method: 'status',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'bank',
+          methodName: 'status',
+          parameters: _ist.testObjectToJson({'space': space}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_isoo8ex8.BankStatus>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_iluc1uyn.BankInfo>> banks(_ist.TestSessionBuilder sessionBuilder, _is.UuidValue space) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'bank',
+        method: 'banks',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'bank',
+          methodName: 'banks',
+          parameters: _ist.testObjectToJson({'space': space}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<List<_iluc1uyn.BankInfo>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<String> connect(_ist.TestSessionBuilder sessionBuilder, _is.UuidValue space, String bankName) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'bank',
+        method: 'connect',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'bank',
+          methodName: 'connect',
+          parameters: _ist.testObjectToJson({'space': space, 'bankName': bankName}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<String>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_isoo8ex8.BankStatus> setAccount(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue space,
+    int accountId,
+    _is.UuidValue? payerId,
+    bool enabled,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'bank',
+        method: 'setAccount',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'bank',
+          methodName: 'setAccount',
+          parameters: _ist.testObjectToJson({
+            'space': space,
+            'accountId': accountId,
+            'payerId': payerId,
+            'enabled': enabled,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_isoo8ex8.BankStatus>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_isoo8ex8.BankStatus> syncNow(_ist.TestSessionBuilder sessionBuilder, _is.UuidValue space) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'bank',
+        method: 'syncNow',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'bank',
+          methodName: 'syncNow',
+          parameters: _ist.testObjectToJson({'space': space}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_isoo8ex8.BankStatus>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_isoo8ex8.BankStatus> disconnect(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue space,
+    int connectionId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'bank',
+        method: 'disconnect',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'bank',
+          methodName: 'disconnect',
+          parameters: _ist.testObjectToJson({'space': space, 'connectionId': connectionId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_isoo8ex8.BankStatus>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

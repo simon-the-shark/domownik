@@ -1,0 +1,8 @@
+class: BankConnectionInfo
+fields:
+  id: int
+  bankName: String
+  validUntil: DateTime
+  lastSyncedAt: DateTime?
+  error: BankError?
+  accounts: List<BankAccountInfo>

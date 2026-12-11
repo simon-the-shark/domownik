@@ -1,0 +1,5 @@
+### A bank that can be connected.
+class: BankInfo
+fields:
+  name: String
+  logoUrl: String?

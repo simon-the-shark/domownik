@@ -1,0 +1,25 @@
+### One account of a bank connection. Server only: the full account number is never stored, only its hash (to skip
+### transfers between the household's own accounts) and its last four digits.
+class: BankAccount
+table: bank_account
+database: server
+serverOnly: true
+fields:
+  connectionId: int, relation(parent=bank_connection, onDelete=Cascade)
+  ### Enable Banking's id of the account within the session.
+  accountUid: String
+  ### SHA-256 of the normalised IBAN, or null when the bank did not give one.
+  ibanHash: String?
+  ### "•• 1234".
+  maskedNumber: String
+  name: String?
+  currency: String?
+  ### Member (Member.id) who pays from this account; null is the joint account (outside the balance).
+  payerId: UuidValue?
+  ### Whether transactions of this account are read.
+  enabled: bool
+  ### Transactions booked before this day are not read.
+  syncedFrom: DateTime
+indexes:
+  bank_account_connection_idx:
+    fields: connectionId
