@@ -24,6 +24,8 @@
     "settled": "You are settled",
     "owesYou": "{name} owes you",
     "youOwe": "You owe {name}",
+    "othersSettled": "{a} and {b} are settled",
+    "othersOwe": "{from} pays back {to}",
     "monthSoFar(param=n)": {
       "one": "{month} so far · {n} expense",
       "other": "{month} so far · {n} expenses"

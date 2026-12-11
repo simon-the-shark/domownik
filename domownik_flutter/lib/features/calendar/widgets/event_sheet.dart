@@ -2,6 +2,7 @@ import "dart:async";
 
 import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
+import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
@@ -25,7 +26,7 @@ import "../api/events_repository.dart";
 import "../models/event_form.dart";
 import "date_field.dart";
 
-/// Add or edit an event. "Whose": mine, the partner's or the shared "Dom" calendar. An occurrence of a series (as
+/// Add or edit an event. "Whose": mine, another person's or the shared "Dom" calendar. An occurrence of a series (as
 /// unfolded by `expandEvents`) is changed either alone, as an exception of the series, or as the whole series.
 class EventSheet extends HookConsumerWidget {
   const EventSheet({
@@ -153,7 +154,6 @@ class EventSheet extends HookConsumerWidget {
     }
 
     final me = household?.me;
-    final partner = household?.partner;
     final eventId = event?.id;
     return SingleChildScrollView(
       child: ReactiveForm(
@@ -277,15 +277,12 @@ class EventSheet extends HookConsumerWidget {
               const Gap(AppSpacing.xs),
               Wrap(
                 spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
                 children: [
                   if (me != null)
                     AppChip(label: me.name, selected: whose.value == me.id, onTap: () => whose.value = me.id),
-                  if (partner != null)
-                    AppChip(
-                      label: partner.name,
-                      selected: whose.value == partner.id,
-                      onTap: () => whose.value = partner.id,
-                    ),
+                  for (final other in household?.others ?? const IListConst<Member>([]))
+                    AppChip(label: other.name, selected: whose.value == other.id, onTap: () => whose.value = other.id),
                   AppChip(
                     label: context.t.calendar.home,
                     icon: AppIcons.house,

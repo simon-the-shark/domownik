@@ -16,8 +16,11 @@
     "title": "Gospodarstwo",
     "newInvite": "Nowy kod zaproszenia",
     "inviteError": "Do kodu potrzebny jest internet.",
-    "householdFull": "Gospodarstwo ma już dwie osoby. Na razie Domownik wspiera tylko taki skład.",
+    "householdFull": "Gospodarstwo jest pełne: mieści najwyżej {max} osób.",
     "waitingForPartner": "Druga osoba jeszcze nie dołączyła.",
+    "inviteMore": "Zaproś kolejnych domowników, np. dzieci albo rodziców. Wszystko będzie wspólne, a wydatki dalej rozliczacie tylko {a} i {b}.",
+    "settles": "Rozlicza wydatki",
+    "outsideSettlement": "Domownik, poza rozliczeniem",
     "ratio": "Podział wspólnych wydatków",
     "changeRatio": "Zmień"
   },
@@ -29,7 +32,7 @@
   },
   "export": {
     "title": "Eksport danych",
-    "hint": "Wszystko w jednym pliku ZIP: dane w JSON oraz zdjęcia i PDF-y. Wydatki osobiste drugiej osoby zostają poza eksportem.",
+    "hint": "Wszystko w jednym pliku ZIP: dane w JSON oraz zdjęcia i PDF-y. Cudze wydatki osobiste zostają poza eksportem.",
     "button": "Eksportuj wszystko",
     "working": "Pakuję pliki: {done} z {total}",
     "failed": "Nie udało się przygotować eksportu.",

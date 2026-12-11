@@ -113,7 +113,7 @@
       "notes": "notatka"
     },
     "title": "Kalendarz Google",
-    "hint": "Twoje wydarzenia i wspólny kalendarz „Dom” w obie strony. „Dom” powstaje na koncie osoby, która założyła gospodarstwo, i jest udostępniany drugiej osobie, gdy połączy swoje konto. Terminy z sejfu trafiają do „Domu” jako całodniowe. Każde z Was łączy swoje konto na swoim telefonie.",
+    "hint": "Twoje wydarzenia i wspólny kalendarz „Dom” w obie strony. „Dom” powstaje na koncie osoby, która założyła gospodarstwo, i jest udostępniany pozostałym domownikom, gdy połączą swoje konta. Terminy z sejfu trafiają do „Domu” jako całodniowe. Każde z Was łączy swoje konto na swoim telefonie.",
     "unavailable": "Logowanie Google nie jest skonfigurowane w tej wersji apki.",
     "connect": "Połącz z Google",
     "connected": "Połączono: {email}",

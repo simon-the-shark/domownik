@@ -8,6 +8,7 @@ import "../../../config/report_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
+import "../../../models/person_slot.dart";
 import "../../../providers/active_deadlines_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/medicines_provider.dart";
@@ -181,13 +182,18 @@ class _BalanceHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.today.balance;
     final c = context.appColors;
-    final meIsA = household.me?.slot != MemberSlot.b;
-    final mine = meIsA ? balanceA : -balanceA;
+    final a = household.memberBySlot(MemberSlot.a)?.name ?? "A";
+    final b = household.memberBySlot(MemberSlot.b)?.name ?? "B";
     final partner = household.partner?.name ?? "";
-    final label = switch (mine) {
-      0 => t.settled,
-      > 0 => t.owesYou(name: partner),
-      _ => t.youOwe(name: partner),
+    // Someone outside the settlement sees the balance between A and B.
+    final (mine, label) = switch (household.slotOf(household.me?.id)) {
+      null when balanceA == 0 => (0, t.othersSettled(a: a, b: b)),
+      null => (balanceA, balanceA > 0 ? t.othersOwe(from: b, to: a) : t.othersOwe(from: a, to: b)),
+      final slot => switch (slot == PersonSlot.b ? -balanceA : balanceA) {
+        0 => (0, t.settled),
+        final value when value > 0 => (value, t.owesYou(name: partner)),
+        final value => (value, t.youOwe(name: partner)),
+      },
     };
     return AppCard(
       color: c.cobaltSoft,

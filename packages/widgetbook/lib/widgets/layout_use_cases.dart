@@ -1,4 +1,5 @@
 import "package:domownik/theme/app_icons.dart";
+import "package:domownik/widgets/app_choice_picker.dart";
 import "package:domownik/widgets/app_screen.dart";
 import "package:domownik/widgets/app_segmented_control.dart";
 import "package:domownik/widgets/empty_state.dart";
@@ -45,3 +46,17 @@ Widget buildTabShellUseCase(BuildContext context) => TabShell(
   onSelect: (_) {},
   child: const Center(child: Text("Treść zakładki")),
 );
+
+@widgetbook.UseCase(name: "Default", type: AppChoicePicker)
+Widget buildAppChoicePickerUseCase(BuildContext context) {
+  const names = ["Moje", "Ola", "Kuba", "Babcia", "Wspólne"];
+  final count = context.knobs.int.slider(label: "options", initialValue: 3, min: 2, max: names.length);
+  return Padding(
+    padding: const EdgeInsets.all(16),
+    child: AppChoicePicker<int>(
+      segments: [for (var i = 0; i < count; i++) (i, names[i])],
+      selected: context.knobs.int.slider(label: "selected", max: count - 1),
+      onChanged: (_) {},
+    ),
+  );
+}

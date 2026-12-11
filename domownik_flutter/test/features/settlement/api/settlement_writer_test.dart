@@ -61,4 +61,40 @@ void main() {
     await writer.reopen(closed);
     expect(await Settlement.db.count(fake.session), 0);
   });
+
+  test("only A and B settle: a third member's approval neither counts nor closes the month", () async {
+    final fake = await FakeHousehold.create();
+    final writer = fake.container().read(settlementWriterProvider.notifier);
+    final kid = await Member.db.insertRow(
+      fake.session,
+      Member(userId: const Uuid().v7obj(), name: "Kuba", slot: MemberSlot.other, joinedAt: DateTime.utc(2027)),
+    );
+    await SettlementApproval.db.insertRow(
+      fake.session,
+      SettlementApproval(month: "2026-11", memberId: kid.id!, balanceA: 6200, approvedAt: DateTime.utc(2026)),
+    );
+
+    expect(await writer.approve(month: "2026-11", balanceA: 6200, ratioA: 6000, correctionA: 0), isNull);
+    expect(await Settlement.db.count(fake.session), 0);
+
+    await SettlementApproval.db.insertRow(
+      fake.session,
+      SettlementApproval(month: "2026-11", memberId: fake.partner.id!, balanceA: 6200, approvedAt: DateTime.utc(2026)),
+    );
+    expect(await writer.approve(month: "2026-11", balanceA: 6200, ratioA: 6000, correctionA: 0), isNotNull);
+  });
+
+  test("a member outside the settlement cannot approve", () async {
+    final fake = await FakeHousehold.create();
+    // The signed-in person is not A here: turn them into a member outside the settlement.
+    await Member.db.updateRow(fake.session, fake.me.copyWith(slot: MemberSlot.other));
+    await Member.db.insertRow(
+      fake.session,
+      Member(userId: const Uuid().v7obj(), name: "Ania", slot: MemberSlot.a, joinedAt: DateTime.utc(2026)),
+    );
+    final writer = fake.container().read(settlementWriterProvider.notifier);
+
+    expect(await writer.approve(month: "2026-11", balanceA: 0, ratioA: 6000, correctionA: 0), isNull);
+    expect(await SettlementApproval.db.count(fake.session), 0);
+  });
 }

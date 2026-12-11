@@ -46,10 +46,11 @@ class TodayCalendar extends ConsumerWidget {
     final tasks = todayTasks(data.tasks, day);
     final done = tasks.where((task) => task.doneAt != null).length;
 
-    void requestSent() {
-      final partner = household?.partner;
-      if (partner == null || !context.mounted) return;
-      showUndoSnackbar(context, message: t.tasks.requestSent(name: partner.name));
+    /// Checking off someone else's task went to its owner as a request.
+    void requestSent(Task task) {
+      final owner = household?.memberById(task.ownerId);
+      if (owner == null || !context.mounted) return;
+      showUndoSnackbar(context, message: t.tasks.requestSent(name: owner.name));
     }
 
     return Column(
@@ -109,7 +110,7 @@ class TodayCalendar extends ConsumerWidget {
                     },
                     onChecked: (checked) => unawaited(
                       checked
-                          ? repository.complete(task).then((requested) => requested ? requestSent() : null)
+                          ? repository.complete(task).then((requested) => requested ? requestSent(task) : null)
                           : repository.reopen(task),
                     ),
                     onTap: onOpenCalendar,

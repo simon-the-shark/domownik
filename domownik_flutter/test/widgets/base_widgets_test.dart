@@ -1,4 +1,4 @@
-import "package:domownik/models/person_slot.dart";
+import "package:domownik/models/person_tone.dart";
 import "package:domownik/theme/app_colors.dart";
 import "package:domownik/theme/app_icons.dart";
 import "package:domownik/widgets/app_button.dart";
@@ -107,9 +107,9 @@ void main() {
           tester,
           Column(
             children: [
-              const PersonAvatar(slot: PersonSlot.b, initial: "O"),
+              const PersonAvatar(tone: PersonTone.b, initial: "O"),
               PersonAvatarPair(initialA: "S", initialB: "O", ringColor: AppColors.light.surface),
-              const PersonDot(slot: PersonSlot.a),
+              const PersonDot(tone: PersonTone.a),
               const AppCard(child: Text("Karta")),
               const Oczko(size: 40),
               const AppSheet(title: "Tytuł", child: Text("Treść")),

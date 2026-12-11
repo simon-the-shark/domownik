@@ -20,7 +20,7 @@ Nice to have: analiza cen, porównanie z inflacją, dodatkowe raporty.
 Wypadło: inwentarz pudeł, spiżarnia i lodówka, liczniki i rachunki, instrukcja mieszkania i zużywki.
 Zasady ogólne
 Domownik działa offline first: wszystko da się przeglądać i dodawać bez internetu, a zmiany synchronizują się między Wami, gdy wróci sieć.
-• Gospodarstwo dla dwóch osób. Zakłada je jedna osoba, druga dołącza z zaproszenia. Logowanie kontem Google.
+• Gospodarstwo do 8 osób. Zakłada je jedna osoba, pozostałe dołączają z zaproszenia. Wydatki rozliczają dwie osoby: zakładająca (A) i pierwsza, która dołączyła (B). Kolejni domownicy (np. dzieci, rodzice) mają wspólne wszystko poza rozliczeniem: widzą saldo A i B, ale go nie zatwierdzają, a cudze wydatki osobiste widzą tylko jako sumę. Logowanie kontem Google.
 • Offline first. Lista zakupów w sklepie bez zasięgu, przepisy w kuchni, apteczka w nocy: wszystko działa bez sieci. Zmiany z obu telefonów łączą się bez gubienia danych.
 • Wspólne domyślnie. Wszystko widzicie oboje, poza szczegółami wydatków osobistych (sekcja Otwarte pytania).
 • Dane ze zdjęć i maili do potwierdzenia. Apka wypełnia formularz, a człowiek zatwierdza przed zapisem.

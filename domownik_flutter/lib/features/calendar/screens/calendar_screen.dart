@@ -21,9 +21,9 @@ import "../../../utils/dates.dart";
 import "../../../utils/recurrence.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
+import "../../../widgets/app_choice_picker.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
-import "../../../widgets/app_segmented_control.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/app_text_field.dart";
 import "../../../widgets/empty_state.dart";
@@ -41,7 +41,13 @@ import "../widgets/task_row.dart";
 import "../widgets/task_sheet.dart";
 import "../widgets/week_strip.dart";
 
-enum _TaskList { mine, partner, shared }
+/// The task list on screen: mine, another person's (`owner`) or the shared one. A record, so it compares by value.
+typedef _TaskList = ({_ListKind kind, UuidValue? owner});
+
+enum _ListKind { mine, person, shared }
+
+const _TaskList _mine = (kind: _ListKind.mine, owner: null);
+const _TaskList _shared = (kind: _ListKind.shared, owner: null);
 
 /// The week with both people's events and the "Dom" calendar, and the three task lists.
 class CalendarScreen extends HookConsumerWidget {
@@ -66,7 +72,7 @@ class CalendarScreen extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.calendar;
     final day = useState(today());
-    final list = useState(_TaskList.mine);
+    final list = useState(_mine);
     final quickAdd = useTextEditingController();
     final household = ref.watch(householdStateProvider).value;
     final events = ref.watch(eventsRepositoryProvider);
@@ -75,19 +81,20 @@ class CalendarScreen extends HookConsumerWidget {
     final medicines = ref.watch(medicinesProvider).value ?? const IListConst<Medicine>([]);
     final data = tasks.value ?? const TasksData();
     final me = household?.me;
-    final partner = household?.partner;
     final tasksRepository = ref.watch(tasksRepositoryProvider.notifier);
     final eventsRepository = ref.watch(eventsRepositoryProvider.notifier);
 
-    UuidValue? ownerOf(_TaskList value) => switch (value) {
-      _TaskList.mine => me?.id,
-      _TaskList.partner => partner?.id,
-      _TaskList.shared => null,
+    UuidValue? ownerOf(_TaskList value) => switch (value.kind) {
+      _ListKind.mine => me?.id,
+      _ListKind.person => value.owner,
+      _ListKind.shared => null,
     };
 
-    void requestSent() {
-      if (partner == null || !context.mounted) return;
-      showUndoSnackbar(context, message: t.tasks.requestSent(name: partner.name));
+    /// A change to someone else's task went to its owner as a request.
+    void requestSent(Task task) {
+      final owner = household?.memberById(task.ownerId);
+      if (owner == null || !context.mounted) return;
+      showUndoSnackbar(context, message: t.tasks.requestSent(name: owner.name));
     }
 
     void openEvent(CalendarEvent? event) => unawaited(
@@ -119,7 +126,7 @@ class CalendarScreen extends HookConsumerWidget {
           task: task,
           household: household,
           onResult: (task, {required deleted, required requested}) {
-            if (requested) return requestSent();
+            if (requested) return requestSent(task);
             if (!deleted || !context.mounted) return;
             showUndoSnackbar(
               context,
@@ -214,11 +221,12 @@ class CalendarScreen extends HookConsumerWidget {
           const SliverGap(AppSpacing.sm),
         ],
         SliverToBoxAdapter(
-          child: AppSegmentedControl(
+          child: AppChoicePicker(
             segments: [
-              (_TaskList.mine, t.tasks.mine),
-              if (partner != null) (_TaskList.partner, t.tasks.partner(name: partner.name)),
-              (_TaskList.shared, t.tasks.shared),
+              (_mine, t.tasks.mine),
+              for (final other in household?.others ?? const IListConst<Member>([]))
+                ((kind: _ListKind.person, owner: other.id), t.tasks.partner(name: other.name)),
+              (_shared, t.tasks.shared),
             ],
             selected: list.value,
             onChanged: (value) => list.value = value,
@@ -257,7 +265,7 @@ class CalendarScreen extends HookConsumerWidget {
                       },
                       onChecked: (checked) => unawaited(
                         checked
-                            ? tasksRepository.complete(task).then((requested) => requested ? requestSent() : null)
+                            ? tasksRepository.complete(task).then((requested) => requested ? requestSent(task) : null)
                             : tasksRepository.reopen(task),
                       ),
                       onTap: () => openTask(task),

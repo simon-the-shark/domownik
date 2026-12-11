@@ -16,16 +16,16 @@
   },
   "join": {
     "title": "Dołącz do gospodarstwa",
-    "subtitle": "Wpisz kod, który dostałeś od drugiej osoby.",
+    "subtitle": "Wpisz kod, który dostałeś od kogoś z gospodarstwa.",
     "codeLabel": "Kod zaproszenia",
     "codeHint": "K7Q2PX",
     "join": "Dołącz",
     "back": "Załóż nowe gospodarstwo",
     "errors": {
       "invalidCode": "Nie ma takiego kodu. Sprawdź, czy dobrze go przepisałeś.",
-      "codeUsed": "Ten kod został już użyty. Poproś drugą osobę o nowy.",
-      "codeExpired": "Ten kod wygasł. Poproś drugą osobę o nowy.",
-      "householdFull": "To gospodarstwo ma już dwie osoby. Na razie Domownik wspiera tylko taki skład."
+      "codeUsed": "Ten kod został już użyty. Poproś o nowy.",
+      "codeExpired": "Ten kod wygasł. Poproś o nowy.",
+      "householdFull": "To gospodarstwo jest pełne: mieści najwyżej {max} osób."
     }
   },
   "invite": {

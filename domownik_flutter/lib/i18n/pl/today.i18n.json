@@ -28,6 +28,8 @@
     "settled": "Jesteście rozliczeni",
     "owesYou": "{name} oddaje Ci",
     "youOwe": "Oddajesz: {name}",
+    "othersSettled": "{a} i {b} są rozliczeni",
+    "othersOwe": "{from} oddaje: {to}",
     "monthSoFar(param=n)": {
       "one": "{month} do dziś · {n} wydatek",
       "few": "{month} do dziś · {n} wydatki",

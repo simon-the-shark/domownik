@@ -5,7 +5,7 @@ import "package:gap/gap.dart";
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
-import "../../../models/person_slot.dart";
+import "../../../models/person_tone.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
@@ -32,16 +32,21 @@ class AgendaRow extends StatelessWidget {
         final member = household?.memberById(event.memberId);
         final endsAt = event.endsAt;
         final whose = member == null ? t.home : t.calendarOf(name: member.name);
-        final (background, foreground) = member?.personSlot == PersonSlot.a && !event.allDay
-            ? (c.cobaltSoft, c.onCobaltSoft)
-            : (c.mustardSoft, c.onMustardSoft);
+        final tone = member == null ? null : household?.toneOf(member);
+        final (background, foreground) = switch (tone) {
+          _ when event.allDay => (c.mustardSoft, c.onMustardSoft),
+          PersonTone.a => (c.cobaltSoft, c.onCobaltSoft),
+          PersonTone.c => (c.claySoft, c.onClaySoft),
+          PersonTone.d => (c.sageSoft, c.onSageSoft),
+          PersonTone.b || null => (c.mustardSoft, c.onMustardSoft),
+        };
         return (
           background,
           foreground,
           event.allDay ? t.allDay : formatTime(event.startsAt),
           event.busyOnly ? t.event.busy : event.title,
           [if (!event.allDay && endsAt != null) t.until(time: formatTime(endsAt)), ?event.place, whose].join(" · "),
-          member == null ? null : PersonDot(slot: member.personSlot),
+          tone == null ? null : PersonDot(tone: tone),
         );
       }(),
       AgendaDeadline(:final deadline) => (

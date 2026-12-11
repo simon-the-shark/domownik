@@ -30,13 +30,17 @@ void main() {
     spot<SettingsScreen>().spotText(t.settings.title).existsOnce();
     spotText("Dom").existsOnce();
     spotText("mail card").existsOnce();
+    // Szymon and Ola settle; there is room to invite more people.
+    spotText(t.settings.household.inviteMore(a: "Szymon", b: "Ola")).existsOnce();
+    spotText(t.settings.household.newInvite).existsOnce();
 
     await act.tap(spotText(t.settings.appearance.themeDark));
     final element = tester.element(find.byType(SettingsScreen));
     expect(ProviderScope.containerOf(element).read(settingsProvider).themeMode, ThemeMode.dark);
 
     await act.tap(spotText(t.settings.household.changeRatio));
-    await tester.dragUntilVisible(find.text(t.settings.board.open), find.byType(Scrollable), const Offset(0, -200));
+    await tester.ensureVisible(find.text(t.settings.board.open));
+    await tester.pumpAndSettle();
     await act.tap(spotText(t.settings.board.open));
     expect(opened, ["ratios", "board"]);
   });

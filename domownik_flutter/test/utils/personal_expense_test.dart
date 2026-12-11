@@ -42,4 +42,22 @@ void main() {
     expect(isPartnerPersonal(mineForHer, household), isFalse);
     expect(partnerPersonalTotal([hers, mineForHer], household), (sum: 2500, name: "Ola"));
   });
+
+  test("a member outside the settlement sees the personal expenses of both A and B only as a sum", () {
+    final kidUser = UuidValue.fromString("01900000-0000-7000-8000-000000000005");
+    final asKid = household.copyWith(
+      userId: kidUser,
+      members: [
+        ...household.members,
+        Member(userId: kidUser, name: "Kuba", slot: MemberSlot.other, joinedAt: DateTime.utc(2026, 2)),
+      ].toIList(),
+    );
+    final mine = expense(payer: me, split: SplitKind.onlyA, amount: 700);
+    final hers = expense(payer: partner, split: SplitKind.onlyB, amount: 2500);
+    final shared = expense(payer: partner, split: SplitKind.household, amount: 900);
+    expect(isPartnerPersonal(mine, asKid), isTrue);
+    expect(isPartnerPersonal(hers, asKid), isTrue);
+    expect(isPartnerPersonal(shared, asKid), isFalse);
+    expect(partnerPersonalTotal([mine, hers, shared], asKid), (sum: 3200, name: "Szymon, Ola"));
+  });
 }

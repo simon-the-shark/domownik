@@ -25,7 +25,7 @@
     "snooze": "Przypomnij jutro"
   },
   "tasksChannel": "Zadania",
-  "tasksChannelDescription": "Zadania i prośby od drugiej osoby",
+  "tasksChannelDescription": "Zadania i prośby od domowników",
   "taskForYou": "{name}: nowe zadanie dla Ciebie",
   "suggestion": {
     "complete": "{name} prosi o odhaczenie zadania",

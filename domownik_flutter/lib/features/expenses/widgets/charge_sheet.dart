@@ -54,7 +54,7 @@ class ChargeSheet extends HookConsumerWidget {
       null,
       null,
     );
-    final payer = useState<UuidValue?>(charge == null ? household?.me?.id : charge.payerId);
+    final payer = useState<UuidValue?>(charge == null ? household?.defaultPayerId : charge.payerId);
     final split = useState(charge?.split ?? SplitKind.household);
     final customRatioA = useState(charge?.customRatioA ?? household?.ratioA ?? HouseholdConfig.defaultRatioA);
     final category = useState(charge?.category ?? ExpenseCategory.bills);

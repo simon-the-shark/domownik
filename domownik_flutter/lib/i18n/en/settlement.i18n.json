@@ -92,7 +92,8 @@
     "waiting": "Waiting for approval: {name}",
     "approved": "{name}: approved",
     "stale": "{name} approved {amount}, but the balance has changed",
-    "both": "You have both approved the balance. Close the month."
+    "both": "You have both approved the balance. Close the month.",
+    "onlySettling": "{a} and {b} approve and settle the balance."
   },
   "openReport": "Monthly report"
 }

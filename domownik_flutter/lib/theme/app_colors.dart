@@ -31,6 +31,10 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.personAFill,
     required this.personB,
     required this.personBFill,
+    required this.personC,
+    required this.personCFill,
+    required this.personD,
+    required this.personDFill,
     required this.warning,
     required this.warningSoft,
     required this.onWarningSoft,
@@ -72,6 +76,10 @@ class AppColors extends ThemeExtension<AppColors> {
     personAFill: AppPalette.lightPersonAFill,
     personB: AppPalette.lightPersonB,
     personBFill: AppPalette.lightPersonBFill,
+    personC: AppPalette.lightPersonC,
+    personCFill: AppPalette.lightPersonCFill,
+    personD: AppPalette.lightPersonD,
+    personDFill: AppPalette.lightPersonDFill,
     warning: AppPalette.lightWarning,
     warningSoft: AppPalette.lightWarningSoft,
     onWarningSoft: AppPalette.lightOnWarningSoft,
@@ -113,6 +121,10 @@ class AppColors extends ThemeExtension<AppColors> {
     personAFill: AppPalette.darkPersonAFill,
     personB: AppPalette.darkPersonB,
     personBFill: AppPalette.darkPersonBFill,
+    personC: AppPalette.darkPersonC,
+    personCFill: AppPalette.darkPersonCFill,
+    personD: AppPalette.darkPersonD,
+    personDFill: AppPalette.darkPersonDFill,
     warning: AppPalette.darkWarning,
     warningSoft: AppPalette.darkWarningSoft,
     onWarningSoft: AppPalette.darkOnWarningSoft,
@@ -153,6 +165,12 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color personAFill;
   final Color personB;
   final Color personBFill;
+
+  /// Household members outside the settlement alternate between C (clay) and D (sage).
+  final Color personC;
+  final Color personCFill;
+  final Color personD;
+  final Color personDFill;
   final Color warning;
   final Color warningSoft;
   final Color onWarningSoft;
@@ -199,6 +217,10 @@ class AppColors extends ThemeExtension<AppColors> {
       personAFill: Color.lerp(personAFill, other.personAFill, t)!,
       personB: Color.lerp(personB, other.personB, t)!,
       personBFill: Color.lerp(personBFill, other.personBFill, t)!,
+      personC: Color.lerp(personC, other.personC, t)!,
+      personCFill: Color.lerp(personCFill, other.personCFill, t)!,
+      personD: Color.lerp(personD, other.personD, t)!,
+      personDFill: Color.lerp(personDFill, other.personDFill, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
       warningSoft: Color.lerp(warningSoft, other.warningSoft, t)!,
       onWarningSoft: Color.lerp(onWarningSoft, other.onWarningSoft, t)!,

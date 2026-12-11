@@ -1,23 +1,25 @@
 import "package:flutter/widgets.dart";
 
 import "../config/spacing_config.dart";
-import "../models/person_slot.dart";
+import "../models/person_tone.dart";
 import "../theme/theme_context.dart";
 
 /// Circle with a person's initial in their colour (docs/design/components/PersonAvatar.md).
 class PersonAvatar extends StatelessWidget {
-  const PersonAvatar({required this.slot, required this.initial, this.size = AppSizes.avatar, super.key});
+  const PersonAvatar({required this.tone, required this.initial, this.size = AppSizes.avatar, super.key});
 
-  final PersonSlot slot;
+  final PersonTone tone;
   final String initial;
   final double size;
 
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
-    final (fill, onFill) = switch (slot) {
-      PersonSlot.a => (c.personAFill, c.onCobalt),
-      PersonSlot.b => (c.personBFill, c.onMustard),
+    final (fill, onFill) = switch (tone) {
+      PersonTone.a => (c.personAFill, c.onCobalt),
+      PersonTone.b => (c.personBFill, c.onMustard),
+      PersonTone.c => (c.personCFill, c.onClaySoft),
+      PersonTone.d => (c.personDFill, c.onSageSoft),
     };
     return SizedBox.square(
       dimension: size,
@@ -69,10 +71,10 @@ class PersonAvatarPair extends StatelessWidget {
         height: outer,
         child: Stack(
           children: [
-            ringed(PersonAvatar(slot: PersonSlot.a, initial: initialA, size: size)),
+            ringed(PersonAvatar(tone: PersonTone.a, initial: initialA, size: size)),
             Positioned(
               left: outer - AppSpacing.sm,
-              child: ringed(PersonAvatar(slot: PersonSlot.b, initial: initialB, size: size)),
+              child: ringed(PersonAvatar(tone: PersonTone.b, initial: initialB, size: size)),
             ),
           ],
         ),
@@ -83,18 +85,26 @@ class PersonAvatarPair extends StatelessWidget {
 
 /// 8 px dot in a person's colour. Always next to a name or initial.
 class PersonDot extends StatelessWidget {
-  const PersonDot({required this.slot, super.key});
+  const PersonDot({required this.tone, super.key});
 
-  final PersonSlot slot;
+  final PersonTone tone;
 
   @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: AppSizes.personDot,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: slot == PersonSlot.a ? context.appColors.personA : context.appColors.personB,
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return SizedBox.square(
+      dimension: AppSizes.personDot,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: switch (tone) {
+            PersonTone.a => c.personA,
+            PersonTone.b => c.personB,
+            PersonTone.c => c.personC,
+            PersonTone.d => c.personD,
+          },
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

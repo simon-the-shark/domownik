@@ -1,4 +1,4 @@
-import "package:domownik/models/person_slot.dart";
+import "package:domownik/models/person_tone.dart";
 import "package:domownik/theme/theme_context.dart";
 import "package:domownik/widgets/person_avatar.dart";
 import "package:flutter/widgets.dart";
@@ -8,7 +8,7 @@ import "package:widgetbook_annotation/widgetbook_annotation.dart" as widgetbook;
 @widgetbook.UseCase(name: "Single", type: PersonAvatar)
 Widget buildPersonAvatarUseCase(BuildContext context) => Center(
   child: PersonAvatar(
-    slot: context.knobs.object.dropdown(label: "slot", options: PersonSlot.values),
+    tone: context.knobs.object.dropdown(label: "tone", options: PersonTone.values),
     initial: context.knobs.string(label: "initial", initialValue: "O"),
     size: context.knobs.double.slider(label: "size", initialValue: 28, min: 20, max: 64),
   ),
@@ -27,6 +27,6 @@ Widget buildPersonAvatarPairUseCase(BuildContext context) => Center(
 @widgetbook.UseCase(name: "Dot", type: PersonDot)
 Widget buildPersonDotUseCase(BuildContext context) => Center(
   child: PersonDot(
-    slot: context.knobs.object.dropdown(label: "slot", options: PersonSlot.values),
+    tone: context.knobs.object.dropdown(label: "tone", options: PersonTone.values),
   ),
 );

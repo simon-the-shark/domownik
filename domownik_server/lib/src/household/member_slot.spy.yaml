@@ -1,5 +1,9 @@
+### A member's role. A (founder) and B (the first to join) settle the expenses between them; everyone else is a household
+### member outside the settlement (children, grandparents, a flatmate who doesn't share costs).
 enum: MemberSlot
 serialized: byName
 values:
   - a
   - b
+  ### Joined after A and B: shares the calendar, tasks, shopping and medicine, but not the settlement.
+  - other

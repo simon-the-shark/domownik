@@ -23,7 +23,7 @@
     "snooze": "Remind me tomorrow"
   },
   "tasksChannel": "Tasks",
-  "tasksChannelDescription": "Tasks and requests from the other person",
+  "tasksChannelDescription": "Tasks and requests from the household",
   "taskForYou": "{name}: a new task for you",
   "suggestion": {
     "complete": "{name} asks to tick off a task",

@@ -50,7 +50,8 @@ class OnboardingRepository extends _$OnboardingRepository {
     await prefs.remove(pendingKey);
   }
 
-  /// Joins with the code from the other person and adds you as person B.
+  /// Joins with a code from someone in the household. The first to join becomes person B and settles the expenses with
+  /// A; everyone after that is a household member outside the settlement.
   Future<void> join({required String code, required String myName}) async {
     final client = ref.read(serverpodClientProvider);
     final session = await ref.read(syncSessionProvider.future);
@@ -60,10 +61,18 @@ class OnboardingRepository extends _$OnboardingRepository {
     await client.offlineSync.syncOnce(session);
     // A retry after the member was written already.
     if (await Member.db.findFirstRow(session, where: (t) => t.userId.equals(userId)) != null) return;
+    // The members came with the sync above. Two people joining at once may both see no B: the household keeps the
+    // earlier one as B (HouseholdState.memberBySlot) and treats the other as a member outside the settlement.
+    final hasB = await Member.db.findFirstRow(session, where: (t) => t.slot.equals(MemberSlot.b)) != null;
     await session.db.transactionForUser(userId, spaceId: space, (transaction) async {
       await Member.db.insertRow(
         session,
-        Member(userId: userId, name: myName.trim(), slot: MemberSlot.b, joinedAt: clock.now().toUtc()),
+        Member(
+          userId: userId,
+          name: myName.trim(),
+          slot: hasB ? MemberSlot.other : MemberSlot.b,
+          joinedAt: clock.now().toUtc(),
+        ),
         transaction: transaction,
       );
     });

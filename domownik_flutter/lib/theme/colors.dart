@@ -27,6 +27,10 @@ abstract class AppPalette {
   static const lightPersonAFill = lightCobalt;
   static const lightPersonB = Color(0xFF8E5C00);
   static const lightPersonBFill = lightMustard;
+  static const lightPersonC = lightClay;
+  static const lightPersonCFill = lightClaySoft;
+  static const lightPersonD = lightSage;
+  static const lightPersonDFill = lightSageSoft;
   static const lightWarning = Color(0xFFA34A00);
   static const lightWarningSoft = Color(0xFFFADDC6);
   static const lightOnWarningSoft = Color(0xFF3D1A00);
@@ -66,6 +70,10 @@ abstract class AppPalette {
   static const darkPersonAFill = darkCobalt;
   static const darkPersonB = Color(0xFFE8AD38);
   static const darkPersonBFill = darkMustard;
+  static const darkPersonC = darkClay;
+  static const darkPersonCFill = darkClaySoft;
+  static const darkPersonD = darkSage;
+  static const darkPersonDFill = darkSageSoft;
   static const darkWarning = Color(0xFFFFB37A);
   static const darkWarningSoft = Color(0xFF4A2A14);
   static const darkOnWarningSoft = Color(0xFFFFD9BF);

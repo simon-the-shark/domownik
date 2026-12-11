@@ -273,7 +273,11 @@ class _RecipeView extends HookConsumerWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      PersonAvatar(slot: member.personSlot, initial: member.initial, size: AppSizes.avatarSmall),
+                      PersonAvatar(
+                        tone: household?.toneOf(member) ?? member.tone,
+                        initial: member.initial,
+                        size: AppSizes.avatarSmall,
+                      ),
                       const Gap(AppSpacing.xs),
                       Text(
                         t.recipes.rating(name: member.name, rating: rating),

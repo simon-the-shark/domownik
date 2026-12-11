@@ -94,7 +94,8 @@
     "waiting": "Czeka na zatwierdzenie: {name}",
     "approved": "{name}: zatwierdzone",
     "stale": "{name} zatwierdza {amount}, ale saldo się zmieniło",
-    "both": "Oboje zatwierdziliście saldo. Zamknijcie miesiąc."
+    "both": "Oboje zatwierdziliście saldo. Zamknijcie miesiąc.",
+    "onlySettling": "Saldo zatwierdzają i rozliczają {a} i {b}."
   },
   "openReport": "Raport miesiąca"
 }
