@@ -556,6 +556,10 @@ These are deliberate; don't "upgrade" them without checking the reason still hol
 - Pre-commit runs `melos analyze` (`dart analyze --fatal-infos` in every package). Don't bypass with `--no-verify`.
 - One logical change per PR; PR title in the same format.
 - Never commit `.env`, `passwords.yaml`, keystores or git-crypt-protected files.
+- Every PR that ships to testers (merged to `main`, which deploys to TestFlight and Google Play) bumps `version` in `domownik_flutter/pubspec.yaml`, both parts:
+  - the build number after `+` by one, always (stores reject a number they already have);
+  - the version string (semver, `0.MINOR.PATCH` while in beta): PATCH for fixes only, MINOR when the PR adds a feature. Testers see this string, so it tells releases apart.
+  - Do it in a separate `chore(app): bump version to X+N` commit at the end of the PR.
 
 ## When unsure
 
