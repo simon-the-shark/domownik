@@ -143,15 +143,17 @@ Iterable<CalendarEvent> _occurrences(
   final seriesId = series.googleEventId ?? googleIdOf(series.id!);
   final start = series.allDay ? readDay(series.startsAt) : series.startsAt.toLocal();
   final endsAt = series.endsAt;
-  final length = endsAt == null ? null : (series.allDay ? readDay(endsAt) : endsAt.toLocal()).difference(start);
+  // All-day lengths in calendar days (a DST change inside the event must not move its last day).
+  final length = endsAt == null || series.allDay ? null : endsAt.toLocal().difference(start);
+  final days = endsAt == null || !series.allDay ? null : endsAt.difference(series.startsAt).inDays;
   for (final occurrence in occurrenceStarts(recurrence, start, from, to)) {
     final stored = series.allDay ? storeDay(occurrence) : occurrence.toUtc();
     if (replaced.contains((seriesId, stored))) continue;
-    final end = length == null ? null : occurrence.add(length);
-    yield series.copyWith(
-      startsAt: stored,
-      endsAt: end == null ? null : (series.allDay ? storeDay(end) : end.toUtc()),
-      originalStartsAt: stored,
-    );
+    final end = switch ((length, days)) {
+      (final length?, _) => occurrence.add(length).toUtc(),
+      (_, final days?) => storeDay(addDays(occurrence, days)),
+      _ => null,
+    };
+    yield series.copyWith(startsAt: stored, endsAt: end, originalStartsAt: stored);
   }
 }

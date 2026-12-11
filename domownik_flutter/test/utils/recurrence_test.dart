@@ -77,4 +77,22 @@ void main() {
     expect(shown.first.endsAt?.toLocal(), DateTime(2026, 12, 7, 19));
     expect(shown.first.originalStartsAt, isNotNull);
   });
+
+  test("expandEvents keeps a multi-day all-day series its length in days", () {
+    final series = CalendarEvent(
+      id: UuidValue.fromString("01938a2c-7b1e-7c3d-9f00-0123456789ac"),
+      title: "Weekend",
+      startsAt: DateTime.utc(2026, 10, 24),
+      endsAt: DateTime.utc(2026, 10, 26),
+      allDay: true,
+      recurrence: "RRULE:FREQ=WEEKLY",
+      createdAt: DateTime.utc(2026),
+    );
+    // The last Sunday of October moves the clocks back in Poland; the occurrence must still end on a Monday.
+    final shown = expandEvents([series], DateTime(2026, 10, 20), DateTime(2026, 11, 2));
+    expect(shown.map((e) => (e.startsAt, e.endsAt)), [
+      (DateTime.utc(2026, 10, 24), DateTime.utc(2026, 10, 26)),
+      (DateTime.utc(2026, 10, 31), DateTime.utc(2026, 11, 2)),
+    ]);
+  });
 }
