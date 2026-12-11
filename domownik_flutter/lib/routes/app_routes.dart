@@ -1,9 +1,12 @@
 import "package:flutter/widgets.dart";
 import "package:go_router/go_router.dart";
 
+import "../features/apartment/apartment.dart";
 import "../features/auth/auth.dart";
 import "../features/calendar/calendar.dart";
+import "../features/inbox/inbox.dart";
 import "../features/onboarding/onboarding.dart";
+import "../features/shopping/shopping.dart";
 import "../features/today/today.dart";
 import "../i18n/strings.g.dart";
 import "../theme/app_icons.dart";
@@ -157,8 +160,13 @@ class OnboardingRoute extends GoRouteData with $OnboardingRoute {
   const OnboardingRoute();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) =>
-      OnboardingScreen(onDone: () => const TodayRoute().go(context));
+  Widget build(BuildContext context, GoRouterState state) => OnboardingScreen(
+    onDone: () => const TodayRoute().go(context),
+    calendarSlot: const GoogleCalendarCard(),
+    cookidooSlot: const CookidooCard(),
+    apartmentSlot: const TomojdomCard(),
+    mailboxSlot: const MailboxSettingsCard(),
+  );
 }
 
 /// Board mode: Today full screen, above the tabs, for a tablet on the wall.

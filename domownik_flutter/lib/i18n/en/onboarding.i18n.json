@@ -6,6 +6,7 @@
   "myNameLabel": "What's your name?",
   "myNameHint": "Sam",
   "error": "That didn't work. This step needs the internet, try again.",
+  "skipHint": "You can skip this and connect it later in the settings.",
   "household": {
     "title": "Your shared home in one app",
     "subtitle": "Recipes, shopping, medicine, deadlines and settlements. Works offline too.",
@@ -45,6 +46,16 @@
     "title": "Cookidoo",
     "subtitle": "Ingredients from Cookidoo land on the shopping list.",
     "later": "You'll add the Cookidoo account in settings, one per household. The shopping list works without it."
+  },
+  "apartment": {
+    "title": "ToMojDom",
+    "subtitle": "Notices from the building manager, statements and fees for the flat in one place.",
+    "later": "You'll add the ToMojDom account in settings, one per household."
+  },
+  "mailbox": {
+    "title": "Domownik e-mail",
+    "subtitle": "Forward invoices and e-receipts here and they land in “To review”. Pick a short address that is easy to remember.",
+    "later": "You'll find the household e-mail address in the settings."
   },
   "ratio": {
     "title": "How do you split shared expenses?",

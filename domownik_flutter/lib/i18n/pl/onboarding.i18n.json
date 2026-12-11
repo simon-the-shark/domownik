@@ -6,6 +6,7 @@
   "myNameLabel": "Jak masz na imię?",
   "myNameHint": "Szymon",
   "error": "Nie udało się. Do tego kroku potrzebny jest internet, spróbuj jeszcze raz.",
+  "skipHint": "Możesz to pominąć i podłączyć później w ustawieniach.",
   "household": {
     "title": "Wasz wspólny dom w jednej apce",
     "subtitle": "Przepisy, zakupy, apteczka, terminy i rozliczenia. Działa też bez zasięgu.",
@@ -45,6 +46,16 @@
     "title": "Cookidoo",
     "subtitle": "Składniki z Cookidoo same trafią na listę zakupów.",
     "later": "Konto Cookidoo podasz w ustawieniach, jedno na gospodarstwo. Lista zakupów działa bez niego."
+  },
+  "apartment": {
+    "title": "ToMojDom",
+    "subtitle": "Komunikaty zarządcy, rozliczenia i opłaty za mieszkanie w jednym miejscu.",
+    "later": "Konto ToMojDom podasz w ustawieniach, jedno na gospodarstwo."
+  },
+  "mailbox": {
+    "title": "E-mail Domownika",
+    "subtitle": "Przekazuj tu faktury i e-paragony, a trafią do „Do przejrzenia”. Wybierz krótki adres, który łatwo zapamiętać.",
+    "later": "Adres e-mail gospodarstwa znajdziesz w ustawieniach."
   },
   "ratio": {
     "title": "Jak dzielicie wspólne wydatki?",

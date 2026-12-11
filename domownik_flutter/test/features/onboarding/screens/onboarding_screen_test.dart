@@ -1,3 +1,4 @@
+import "package:domownik/config/household_config.dart";
 import "package:domownik/features/onboarding/onboarding.dart";
 import "package:domownik/i18n/strings.g.dart";
 import "package:domownik/widgets/app_button.dart";
@@ -13,7 +14,7 @@ void main() {
     await pumpApp(tester, OnboardingScreen(onDone: () {}), overrides: widgetTestOverrides(withHousehold: false));
 
     spotText(t.onboarding.household.title).existsOnce();
-    spotText(t.onboarding.step(current: 1, count: 5)).existsOnce();
+    spotText(t.onboarding.step(current: 1, count: HouseholdConfig.onboardingSteps)).existsOnce();
 
     await act.tap(spot<AppButton>().withChild(spotText(t.onboarding.household.create)));
     await tester.pump();
