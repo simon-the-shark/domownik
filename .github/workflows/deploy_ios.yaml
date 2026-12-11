@@ -31,7 +31,8 @@ jobs:
           dart pub global activate melos "$(awk '/^  melos:/{f=1} f && /version:/{gsub(/"/,"",$2); print $2; exit}' pubspec.lock)"
           echo "${PUB_CACHE:-$HOME/.pub-cache}/bin" >> "$GITHUB_PATH"
           dart install serverpod_cli@$SERVERPOD_VERSION
-          echo "${XDG_STATE_HOME:-$HOME/.local/state}/Dart/install/bin" >> "$GITHUB_PATH"
+          # `dart install` puts executables here on macOS (~/.local/state/Dart/install/bin on Linux).
+          echo "$HOME/Library/Application Support/Dart/install/bin" >> "$GITHUB_PATH"
 
       - name: App .env
         env:
