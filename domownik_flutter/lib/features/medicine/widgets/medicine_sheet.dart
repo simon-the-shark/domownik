@@ -16,6 +16,7 @@ import "../../../hooks/use_single_run.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../models/pending_attachment.dart";
+import "../../../models/scanned_photo.dart";
 import "../../../providers/attachments_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
@@ -37,14 +38,14 @@ class MedicineSheet extends HookConsumerWidget {
     required this.kind,
     required this.household,
     required this.onDeleted,
-    this.scannedText,
+    this.scanned,
     super.key,
   });
 
   final Medicine? medicine;
 
-  /// The text of a box photo taken before the sheet opened (the camera button).
-  final String? scannedText;
+  /// A box photo taken before the sheet opened (the camera button): fills the form and is attached on save.
+  final ScannedPhoto? scanned;
 
   /// Section of a new item; an existing one keeps its own.
   final MedicineKind kind;
@@ -82,6 +83,7 @@ class MedicineSheet extends HookConsumerWidget {
     final repository = ref.watch(medicineRepositoryProvider.notifier);
     final scanner = ref.watch(textScannerProvider);
     final scanNote = useState<String?>(null);
+    final pending = useState<List<PendingAttachment>>([?scanned?.file]);
     final diabetes = kind.value == MedicineKind.diabetes;
 
     String? text(String value) => value.trim().isEmpty ? null : value.trim();
@@ -95,16 +97,16 @@ class MedicineSheet extends HookConsumerWidget {
     }
 
     Future<void> scanBox() async {
-      final text = await scanner.scan(ScanSource.camera);
-      if (text != null && context.mounted) applyBox(text);
+      final photo = await scanner.scan(ScanSource.camera);
+      if (photo == null || !context.mounted) return;
+      pending.value = [...pending.value, photo.file];
+      applyBox(photo.text);
     }
 
     useEffect(() {
-      if (scannedText case final text?) WidgetsBinding.instance.addPostFrameCallback((_) => applyBox(text));
+      if (scanned case final photo?) WidgetsBinding.instance.addPostFrameCallback((_) => applyBox(photo.text));
       return null;
     }, const <Object?>[]);
-
-    final pending = useState<List<PendingAttachment>>([]);
 
     Future<void> save() async {
       if (!form.form.valid) {

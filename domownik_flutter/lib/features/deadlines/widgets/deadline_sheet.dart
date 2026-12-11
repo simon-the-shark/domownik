@@ -38,6 +38,7 @@ class DeadlineSheet extends HookConsumerWidget {
     required this.household,
     required this.onDeleted,
     this.scan,
+    this.photo,
     this.inbox,
     super.key,
   });
@@ -46,6 +47,9 @@ class DeadlineSheet extends HookConsumerWidget {
 
   /// What a document photo told about a new deadline (the camera button).
   final DocumentScan? scan;
+
+  /// The document photo itself (the camera button), attached to the new deadline on save.
+  final PendingAttachment? photo;
 
   /// The household e-mail message a new deadline is made from; its files move to the deadline on save.
   final InboxDocument? inbox;
@@ -78,7 +82,7 @@ class DeadlineSheet extends HookConsumerWidget {
     final due = useState(deadline == null ? scan?.due ?? today() : readDay(deadline.dueOn));
     final whose = useState<UuidValue?>(deadline?.memberId);
     final repeat = useState(deadline?.repeat ?? DeadlineRepeat.yearly);
-    final pending = useState<List<PendingAttachment>>([]);
+    final pending = useState<List<PendingAttachment>>([?photo]);
     final repository = ref.watch(deadlinesRepositoryProvider.notifier);
 
     void pickType(DeadlineType value) {

@@ -1,3 +1,5 @@
+import "dart:typed_data";
+
 import "package:clock/clock.dart";
 import "package:domownik/config/motion_config.dart";
 import "package:domownik/core/text_scanner.dart";
@@ -8,6 +10,9 @@ import "package:domownik/features/expenses/api/store_history_provider.dart";
 import "package:domownik/features/expenses/expenses.dart";
 import "package:domownik/features/expenses/widgets/line_sheet.dart";
 import "package:domownik/i18n/strings.g.dart";
+import "package:domownik/models/pending_attachment.dart";
+import "package:domownik/models/scanned_photo.dart";
+import "package:domownik/providers/attachments_provider.dart";
 import "package:domownik/providers/category_ratios_provider.dart";
 import "package:domownik/providers/month_expenses_provider.dart";
 import "package:domownik_client/domownik_client.dart";
@@ -33,12 +38,37 @@ class _FakeWriter extends ExpensesWriter {
   }
 }
 
+/// Gives a saved expense an id, as the real writer does, so its files are stored.
+class _SavingWriter extends _FakeWriter {
+  _SavingWriter(super.saved);
+
+  @override
+  Future<Expense> save(Expense expense, {required List<ExpenseItem> items}) async =>
+      (await super.save(expense, items: items)).copyWith(id: const Uuid().v7obj());
+}
+
+class _FakeAttachments extends AttachmentWriter {
+  _FakeAttachments(this.added);
+
+  final List<PendingAttachment> added;
+
+  @override
+  Future<void> addPending({
+    required AttachmentOwner kind,
+    required UuidValue ownerId,
+    required List<PendingAttachment> pending,
+  }) async => added.addAll(pending);
+}
+
 class _FakeScanner extends TextScanner {
   @override
   bool get isSupported => true;
 
   @override
-  Future<String?> scan(ScanSource source) async => "Lidl sp. z o.o.\n2026-12-04\nSUMA PLN 23,10";
+  Future<ScannedPhoto?> scan(ScanSource source) async => (
+    text: "Lidl sp. z o.o.\n2026-12-04\nSUMA PLN 23,10",
+    file: PendingAttachment(fileName: "paragon.jpg", mimeType: "image/jpeg", bytes: Uint8List(1)),
+  );
 }
 
 void main() {
@@ -202,9 +232,12 @@ void main() {
     });
   });
 
-  testWidgets("opened from the camera button, the receipt photo fills amount, store and date", (tester) async {
+  testWidgets("opened from the camera button, the receipt photo fills amount, store and date and is attached", (
+    tester,
+  ) async {
     usePhoneSize(tester);
     final saved = <Expense>[];
+    final attached = <PendingAttachment>[];
     await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
       await pumpApp(
         tester,
@@ -212,7 +245,8 @@ void main() {
         overrides: [
           ...widgetTestOverrides(),
           textScannerProvider.overrideWithValue(_FakeScanner()),
-          expensesWriterProvider.overrideWith(() => _FakeWriter(saved)),
+          expensesWriterProvider.overrideWith(() => _SavingWriter(saved)),
+          attachmentWriterProvider.overrideWith(() => _FakeAttachments(attached)),
           monthExpensesProvider("2026-12").overrideWith((ref) => Stream.value(const IListConst([]))),
           storeHistoryProvider.overrideWith((ref) => Future.syncValue(const IListConst([]))),
           categoryRatiosProvider.overrideWith((ref) => Stream.value(const IMapConst({}))),
@@ -221,6 +255,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       spotText(t.expenses.scan.check).existsOnce();
+      expect(find.textContaining("paragon.jpg"), findsOneWidget);
 
       await tester.ensureVisible(find.text(t.expenses.edit.save));
       await tester.pumpAndSettle();
@@ -228,6 +263,7 @@ void main() {
       await tester.pump();
       final expense = saved.single;
       expect((expense.amount, expense.store, expense.spentOn), (2310, "Lidl", DateTime.utc(2026, 12, 4)));
+      expect(attached.map((file) => file.fileName), ["paragon.jpg"]);
       await tester.pump(MotionConfig.undoVisible * 2);
     });
   });

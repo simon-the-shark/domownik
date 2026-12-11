@@ -15,6 +15,7 @@ import "../../../hooks/use_form_group.dart";
 import "../../../hooks/use_photo_on_open.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/pending_attachment.dart";
+import "../../../models/scanned_photo.dart";
 import "../../../providers/attachments_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
@@ -141,8 +142,9 @@ class _RecipeEditForm extends HookConsumerWidget {
     });
 
     final scanner = ref.watch(textScannerProvider);
-    void applyPhoto(String text) {
-      final photo = parseRecipePhoto(text);
+    void applyPhoto(ScannedPhoto scanned) {
+      pending.value = [...pending.value, scanned.file];
+      final photo = parseRecipePhoto(scanned.text);
       form.updateValue(
         form.model.copyWith(
           title: photo.title ?? form.model.title,
@@ -155,11 +157,11 @@ class _RecipeEditForm extends HookConsumerWidget {
     }
 
     Future<void> scanPhoto() async {
-      final text = await scanner.scan(ScanSource.camera);
-      if (text != null && context.mounted) applyPhoto(text);
+      final photo = await scanner.scan(ScanSource.camera);
+      if (photo != null && context.mounted) applyPhoto(photo);
     }
 
-    usePhotoOnOpen(ref, enabled: scanOnOpen, onText: applyPhoto);
+    usePhotoOnOpen(ref, enabled: scanOnOpen, onPhoto: applyPhoto);
 
     useEffect(() {
       // After the first frame: starting the action marks the screen busy.

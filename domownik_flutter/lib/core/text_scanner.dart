@@ -5,6 +5,8 @@ import "package:image_picker/image_picker.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 
 import "../config/scan_config.dart";
+import "../models/pending_attachment.dart";
+import "../models/scanned_photo.dart";
 import "logger.dart";
 import "sentry.dart";
 
@@ -13,17 +15,18 @@ part "text_scanner.g.dart";
 /// Where the photo to read comes from.
 enum ScanSource { camera, gallery }
 
-/// Reads the text of a photo on the phone (ML Kit, offline; Android and iOS only). The text never leaves the phone.
+/// Reads the text of a photo on the phone (ML Kit, offline; Android and iOS only). The text never leaves the phone; the
+/// photo itself goes with the scan, so the form can keep it as an attachment of the record.
 class TextScanner {
   /// ML Kit runs only on Android and iOS.
   bool get isSupported =>
       !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
 
-  /// The photo's text, or null when cancelled, unsupported or unreadable.
+  /// The photo's text and the photo, or null when cancelled, unsupported or unreadable.
   ///
   /// The photo is scaled down before reading: a full-size iPhone photo (up to 48 Mpx) made ML Kit run out of memory
   /// and the system closed the app. Text on a receipt or a box stays readable at [ScanConfig.maxPhotoSide].
-  Future<String?> scan(ScanSource source) async {
+  Future<ScannedPhoto?> scan(ScanSource source) async {
     if (!isSupported) return null;
     final XFile? photo;
     try {
@@ -46,7 +49,9 @@ class TextScanner {
     final recognizer = TextRecognizer();
     try {
       final recognized = await recognizer.processImage(InputImage.fromFilePath(photo.path));
-      return recognized.text;
+      // Re-encoded as JPEG by the picker (ScanConfig.photoQuality), so the type holds even for a HEIC original.
+      final file = PendingAttachment(fileName: photo.name, mimeType: "image/jpeg", bytes: await photo.readAsBytes());
+      return (text: recognized.text, file: file);
     } on MissingPluginException catch (e, stackTrace) {
       appLogger.warning("Text recognition is not available here", e, stackTrace);
       return null;

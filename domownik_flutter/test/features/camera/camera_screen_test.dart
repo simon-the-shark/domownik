@@ -1,7 +1,11 @@
+import "dart:typed_data";
+
 import "package:domownik/core/text_scanner.dart";
 import "package:domownik/features/camera/camera.dart";
 import "package:domownik/i18n/strings.g.dart";
+import "package:domownik/models/pending_attachment.dart";
 import "package:domownik/models/photo_kind.dart";
+import "package:domownik/models/scanned_photo.dart";
 import "package:domownik/providers/pending_photo_provider.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
@@ -19,7 +23,8 @@ class _FakeScanner extends TextScanner {
   bool get isSupported => true;
 
   @override
-  Future<String?> scan(ScanSource source) async => text;
+  Future<ScannedPhoto?> scan(ScanSource source) async =>
+      (text: text, file: PendingAttachment(fileName: "photo.jpg", mimeType: "image/jpeg", bytes: Uint8List(1)));
 }
 
 void main() {
@@ -36,10 +41,12 @@ void main() {
     return (kinds, ProviderScope.containerOf(tester.element(find.byType(CameraScreen))));
   }
 
-  testWidgets("a receipt goes straight to the expense form, its text waiting there", (tester) async {
+  testWidgets("a receipt goes straight to the expense form, its text and the photo waiting there", (tester) async {
     final (kinds, container) = await open(tester, "PARAGON FISKALNY\nSUMA PLN 12,00");
     expect(kinds, [PhotoKind.receipt]);
-    expect(container.read(pendingPhotoProvider), contains("SUMA PLN"));
+    final photo = container.read(pendingPhotoProvider);
+    expect(photo?.text, contains("SUMA PLN"));
+    expect(photo?.file.fileName, "photo.jpg");
   });
 
   testWidgets("when the text doesn't tell, asks what it is", (tester) async {

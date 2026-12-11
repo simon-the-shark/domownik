@@ -19,11 +19,13 @@ import "../../../widgets/app_screen.dart";
 import "../../../widgets/empty_state.dart";
 
 /// One camera for everything: takes a photo, reads its text and sends it to the right form (a receipt, a medicine
-/// box, a document with a deadline, a recipe). When the text doesn't tell, asks what it is.
+/// box, a document with a deadline, a recipe), where the photo is attached to the new record. When the text doesn't
+/// tell, asks what it is.
 class CameraScreen extends HookConsumerWidget {
   const CameraScreen({required this.onKind, required this.onCancel, super.key});
 
-  /// The photo's text waits in `pendingPhotoProvider` for the form opened for [PhotoKind].
+  /// The photo (its text and the file) waits in `pendingPhotoProvider` for the form opened for [PhotoKind], which
+  /// fills itself from the text and attaches the photo.
   final ValueChanged<PhotoKind> onKind;
   final VoidCallback onCancel;
 
@@ -35,11 +37,11 @@ class CameraScreen extends HookConsumerWidget {
 
     Future<void> take() async {
       asking.value = false;
-      final text = await scanner.scan(ScanSource.camera);
+      final photo = await scanner.scan(ScanSource.camera);
       if (!context.mounted) return;
-      if (text == null) return onCancel();
-      ref.read(pendingPhotoProvider.notifier).put(text);
-      final kind = classifyPhotoText(text);
+      if (photo == null) return onCancel();
+      ref.read(pendingPhotoProvider.notifier).put(photo);
+      final kind = classifyPhotoText(photo.text);
       if (kind == null) {
         asking.value = true;
       } else {

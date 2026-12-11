@@ -21,6 +21,7 @@ import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../models/pending_attachment.dart";
 import "../../../models/person_slot.dart";
+import "../../../models/scanned_photo.dart";
 import "../../../providers/attachments_provider.dart";
 import "../../../providers/category_ratios_provider.dart";
 import "../../../providers/household_provider.dart";
@@ -374,8 +375,9 @@ class _ExpenseEditForm extends HookConsumerWidget {
     }
 
     final scanner = ref.watch(textScannerProvider);
-    void applyReceipt(String text) {
-      final found = parseReceipt(text);
+    void applyReceipt(ScannedPhoto photo) {
+      pending.value = [...pending.value, photo.file];
+      final found = parseReceipt(photo.text);
       if (found.total case final total?) form.amountControl.value = formatMoneyInput(total);
       if (found.store case final name?) form.storeControl.value = name;
       if (found.day case final scanned?) day.value = scanned;
@@ -384,11 +386,11 @@ class _ExpenseEditForm extends HookConsumerWidget {
     }
 
     Future<void> scanReceipt() async {
-      final text = await scanner.scan(ScanSource.camera);
-      if (text != null && context.mounted) applyReceipt(text);
+      final photo = await scanner.scan(ScanSource.camera);
+      if (photo != null && context.mounted) applyReceipt(photo);
     }
 
-    usePhotoOnOpen(ref, enabled: scanOnOpen, onText: applyReceipt);
+    usePhotoOnOpen(ref, enabled: scanOnOpen, onPhoto: applyReceipt);
 
     void delete(Expense expense) {
       final deleted = writer.delete(expense);
