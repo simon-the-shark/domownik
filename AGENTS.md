@@ -554,7 +554,8 @@ These are deliberate; don't "upgrade" them without checking the reason still hol
 - Conventional Commits enforced by commitlint (husky `commit-msg`): `feat(notes): add tag filters`, `fix(sync): close session after cancelling subscription`.
 - Scope must be in `commitlint.yaml` → `scope-enum`; scopes = feature folder names plus infrastructure scopes (`app`, `server`, `sync`, `auth`, `theme`, `widgets`, `i18n`, `routes`, `deps`, `ci`, `tooling`, `docs`). New feature → add its scope in the same PR.
 - Pre-commit runs `melos analyze` (`dart analyze --fatal-infos` in every package). Don't bypass with `--no-verify`.
-- One logical change per PR; PR title in the same format.
+- One logical change per PR.
+- PR titles must follow Conventional Commits too, with a scope from `scope-enum`: `feat(camera): attach the scanned photo to the record`, not `Attach scanned photos to records`. Squash merges use the PR title as the commit on `main`. Fix the title whenever a PR is opened with another one, also one created from a tool's UI.
 - Never commit `.env`, `passwords.yaml`, keystores or git-crypt-protected files.
 - Every PR that ships to testers (merged to `main`, which deploys to TestFlight and Google Play) bumps `version` in `domownik_flutter/pubspec.yaml`, both parts:
   - the build number after `+` by one, always (stores reject a number they already have);
