@@ -1,16 +1,22 @@
 import "dart:async";
 
 import "package:flutter_hooks/flutter_hooks.dart";
+import "package:google_sign_in/google_sign_in.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart";
 
 import "../../../core/logger.dart";
 import "../../../core/serverpod_client.dart";
+import "../utils/sign_in_error_details.dart";
 
 typedef GoogleSignInAction = ({bool busy, Object? error, Future<void> Function(String serverUrl) signIn});
 
 /// Google sign-in against the server the person typed. A new address replaces the client first, so a fresh
 /// [GoogleAuthController] is made for every attempt (an old one would log in to the previous server).
+///
+/// The controller drops Google's `canceled` errors as if the person closed the dialog, but Android also
+/// reports an OAuth client that doesn't match the app's signing key that way. Google's own errors are
+/// therefore caught from [GoogleSignIn.authenticationEvents] too, so the screen can show what happened.
 GoogleSignInAction useGoogleSignIn(WidgetRef ref) {
   final busy = useState(false);
   final error = useState<Object?>(null);
@@ -21,6 +27,13 @@ GoogleSignInAction useGoogleSignIn(WidgetRef ref) {
     busy.value = true;
     error.value = null;
     GoogleAuthController? controller;
+    GoogleSignInException? googleError;
+    final googleErrors = GoogleSignIn.instance.authenticationEvents.listen(
+      null,
+      onError: (Object e) {
+        if (e is GoogleSignInException) googleError = e;
+      },
+    );
     try {
       await ref.read(serverUrlProvider.notifier).set(serverUrl);
       final client = ref.read(serverpodClientProvider);
@@ -28,11 +41,14 @@ GoogleSignInAction useGoogleSignIn(WidgetRef ref) {
       controller = GoogleAuthController(client: client);
       await _ready(controller);
       await controller.signIn();
-      if (context.mounted) error.value = controller.error;
+      final failure = controller.error ?? googleError;
+      if (failure != null) appLogger.warning("Google sign-in failed: ${signInErrorDetails(failure)}");
+      if (context.mounted) error.value = failure;
     } on Object catch (e, stackTrace) {
       appLogger.warning("Google sign-in failed", e, stackTrace);
       if (context.mounted) error.value = e;
     } finally {
+      await googleErrors.cancel();
       controller?.dispose();
       if (context.mounted) busy.value = false;
     }
