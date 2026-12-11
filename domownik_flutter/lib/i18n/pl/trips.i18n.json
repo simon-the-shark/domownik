@@ -234,5 +234,36 @@
     "backpack": "Plecak na szlak",
     "hikingBoots": "Buty trekkingowe",
     "beachTowel": "Ręcznik plażowy"
+  },
+  "assistant": {
+    "button": "Asystent AI",
+    "title": "Zmień reguły z asystentem",
+    "hint": "Napisz, co zmienić, np. „na narty zawsze kask i gogle” albo „krem z filtrem dopiero od 25°C”. Asystent działa na telefonie i niczego nie zapisze, zanim nie zatwierdzisz zmian.",
+    "requestLabel": "Co zmienić?",
+    "requestHint": "Na narty zawsze kask i gogle",
+    "propose": "Zaproponuj zmiany",
+    "again": "Zaproponuj inaczej",
+    "thinking": "Asystent myśli… To może potrwać do minuty.",
+    "failed": "Asystent nie odpowiedział. Spróbuj jeszcze raz albo zmień reguły ręcznie.",
+    "nothing": "Asystent nie znalazł nic do zmiany.",
+    "apply(param=n)": {
+      "one": "Zastosuj {n} zmianę",
+      "few": "Zastosuj {n} zmiany",
+      "many": "Zastosuj {n} zmian",
+      "other": "Zastosuj {n} zmiany"
+    },
+    "applied(param=n)": {
+      "one": "Zmieniono {n} regułę",
+      "few": "Zmieniono {n} reguły",
+      "many": "Zmieniono {n} reguł",
+      "other": "Zmieniono {n} reguły"
+    },
+    "actions": {
+      "add": "Nowa",
+      "change": "Zmiana",
+      "disable": "Wyłącz",
+      "enable": "Włącz"
+    },
+    "before": "Było: {value}"
   }
 }

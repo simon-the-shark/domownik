@@ -84,5 +84,18 @@
     "clear": "Clear",
     "stackTrace": "Stack trace"
   },
-  "signOut": "Sign out"
+  "signOut": "Sign out",
+  "ai": {
+    "title": "On-device AI assistant",
+    "hint": "The Gemma model runs entirely on your phone: it checks what the app read from photos (receipts, medicines, documents, recipes), fixes mistakes and helps you change the packing rules. Photos never leave the phone. Needs a phone with at least 6 GB of RAM.",
+    "size": "One-time download: {size} GB, best over Wi-Fi.",
+    "download": "Download the model",
+    "downloading": "Downloading… {percent}%",
+    "cancel": "Cancel",
+    "failed": "The model couldn't be downloaded. Try again.",
+    "ready": "The model is on this phone.",
+    "remove": "Remove the model",
+    "on": "Use it",
+    "off": "Don't use it"
+  }
 }

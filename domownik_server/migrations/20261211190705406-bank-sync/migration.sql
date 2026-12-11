@@ -130,9 +130,9 @@ ALTER TABLE ONLY "bank_transaction"
 -- MIGRATION VERSION FOR domownik
 --
 INSERT INTO "serverpod_migrations" ("module", "version", "timestamp")
-    VALUES ('domownik', '20261211164222615-bank-sync', now())
+    VALUES ('domownik', '20261211190705406-bank-sync', now())
     ON CONFLICT ("module")
-    DO UPDATE SET "version" = '20261211164222615-bank-sync', "timestamp" = now();
+    DO UPDATE SET "version" = '20261211190705406-bank-sync', "timestamp" = now();
 
 --
 -- MIGRATION VERSION FOR serverpod

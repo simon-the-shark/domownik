@@ -70,7 +70,9 @@
       "unreachable": "Couldn't open this page.",
       "offline": "Getting a recipe needs the internet."
     },
-    "photo": "Recipe from a photo"
+    "photo": "Recipe from a photo",
+    "aiIngredients": "Ingredients",
+    "aiSteps": "Steps"
   },
   "cooking": {
     "stepOf": "Step {current} of {total}",

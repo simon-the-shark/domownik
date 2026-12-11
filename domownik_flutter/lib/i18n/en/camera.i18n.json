@@ -8,5 +8,7 @@
     "medicine": "Medicine box",
     "document": "Document with a deadline (policy, inspection, ID)",
     "recipe": "Recipe"
-  }
+  },
+  "aiThinking": "AI is checking what this is…",
+  "aiGuess": "AI: probably this"
 }

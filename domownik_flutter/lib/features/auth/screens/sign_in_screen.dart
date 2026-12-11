@@ -3,6 +3,7 @@ import "dart:async";
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:gap/gap.dart";
+import "package:google_sign_in/google_sign_in.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:reactive_forms/reactive_forms.dart";
 
@@ -19,6 +20,7 @@ import "../../../widgets/oczko.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../hooks/use_google_sign_in.dart";
 import "../models/sign_in_form.dart";
+import "../utils/sign_in_error_details.dart";
 
 /// Sign-in: the address of the household's server, then Google (the only sign-in method).
 class SignInScreen extends HookConsumerWidget {
@@ -69,9 +71,16 @@ class SignInScreen extends HookConsumerWidget {
                 ),
                 const Gap(AppSpacing.xs),
                 Text(t.serverHelp, style: context.typo.secondary),
-                if (google.error != null) ...[
+                if (google.error case final error?) ...[
                   const Gap(AppSpacing.sm),
-                  Text(t.error, style: context.typo.secondary.copyWith(color: context.appColors.danger)),
+                  Text(
+                    error is GoogleSignInException && error.code == GoogleSignInExceptionCode.canceled
+                        ? t.googleCanceled
+                        : t.error,
+                    style: context.typo.secondary.copyWith(color: context.appColors.danger),
+                  ),
+                  const Gap(AppSpacing.xs),
+                  Text(t.errorDetails(details: signInErrorDetails(error)), style: context.typo.caption),
                 ],
                 const Gap(AppSpacing.xl),
                 AppButton(

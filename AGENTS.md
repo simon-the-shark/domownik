@@ -130,6 +130,7 @@ Use these; ask before adding anything else.
 | Google account (Calendar scope) | `google_sign_in` | approved 2026-12-06; only through `core/google_account.dart` |
 | Icon shortcuts, home widgets, share into the app | `quick_actions`, `home_widget`, `receive_sharing_intent` | approved 2026-12-06; wired only in `app/incoming.dart` and `core/home_widgets.dart`. Native setup: `docs/native-setup.md` |
 | In-app updates (Android) | `in_app_update` | approved 2026-12-11; Google Play flexible updates, only through `core/app_update.dart` (started in `app/bootstrap.dart`). iOS testers get updates from TestFlight |
+| On-device AI (Gemma) | `flutter_edge_ai`, `flutter_edge_ai_litertlm` | approved 2026-12-11; Gemma 4 E2B on LiteRT-LM, downloaded from Settings. Only through `core/local_ai.dart` (`LocalAi`, `aiAssistantProvider`); see On-device AI |
 | Server mail (IMAP), hashing | `enough_mail`, `crypto` (server) | household e-mail poller in `domownik_server/lib/src/inbox/` |
 | Bank sync (Enable Banking) | `dart_jsonwebtoken` (server), `url_launcher` (app) | added 2026-12-11 for bank sync: RS256 API tokens in `domownik_server/lib/src/bank/`; the bank's consent page opens only through `core/open_url.dart` |
 | Tests | `flutter_test`, `spot`, `mocktail`, `patrol` (E2E) | |
@@ -230,6 +231,12 @@ Check the exact generated names (`<Model>Form`, `formElements`, builder widget) 
 - `.mcp.json` (+ its `.cursor/mcp.json` copy) is the only MCP setup. Don't install the Flutter agent plugin (it duplicates the `dart` server and brings rules that conflict with this file).
 
 The runner: `serverpod start` (in `domownik_server`) runs codegen, the server and the Flutter app (`lib/driver.dart`) with hot reload. If nothing is running, start it with `serverpod runner start`, which returns once the server is up and leaves it running; `serverpod runner status` prints its state and addresses. If it fails, fix the cause it reports (build error, port in use) instead of retrying. Leave it running; `serverpod runner stop` only when asked. To let the Flutter driver type, set `enableTextEntryEmulation: true` in `lib/driver.dart` and `hot_restart`.
+
+**On-device AI.** `core/local_ai.dart` is the only file that talks to `flutter_edge_ai`; everything else uses the `LocalAi` interface (`ask(instruction, prompt, schema, photo)` → a JSON object or null). Watch `aiAssistantProvider` (null when the model isn't downloaded, is switched off in Settings, or can't run here: web, desktop) and never make the UI wait on it.
+
+- Photo forms: the rules (`parseReceipt`, `parseDocument`, …) fill the form at once; the assistant checks the result in the background (`useAiReview` + `reviewField` + `AiReviewCard`). It fills empty fields and small corrections only while the person hasn't touched the field; a real disagreement shows both versions, the rules' one selected.
+- Agents that change data (the packing rules assistant) only propose: the person ticks the changes to apply, and the save gets an undo snackbar.
+- Prompts in English, answers constrained by a JSON schema (`objectSchema`, `enumSchema` in `utils/ai_review.dart`); check every value the model returns before using it. Tests use a fake `LocalAi`, never the model.
 
 **Widgetbook.** Every widget in `widgets/` gets a use case in `packages/widgetbook` with `@widgetbook.UseCase(name: ..., type: ...)`; knobs for each public parameter. Run with `melos widgetbook`.
 
@@ -555,7 +562,8 @@ These are deliberate; don't "upgrade" them without checking the reason still hol
 - Conventional Commits enforced by commitlint (husky `commit-msg`): `feat(notes): add tag filters`, `fix(sync): close session after cancelling subscription`.
 - Scope must be in `commitlint.yaml` → `scope-enum`; scopes = feature folder names plus infrastructure scopes (`app`, `server`, `sync`, `auth`, `theme`, `widgets`, `i18n`, `routes`, `deps`, `ci`, `tooling`, `docs`). New feature → add its scope in the same PR.
 - Pre-commit runs `melos analyze` (`dart analyze --fatal-infos` in every package). Don't bypass with `--no-verify`.
-- One logical change per PR; PR title in the same format.
+- One logical change per PR.
+- PR titles must follow Conventional Commits too, with a scope from `scope-enum`: `feat(camera): attach the scanned photo to the record`, not `Attach scanned photos to records`. Squash merges use the PR title as the commit on `main`. Fix the title whenever a PR is opened with another one, also one created from a tool's UI.
 - Never commit `.env`, `passwords.yaml`, keystores or git-crypt-protected files.
 - Every PR that ships to testers (merged to `main`, which deploys to TestFlight and Google Play) bumps `version` in `domownik_flutter/pubspec.yaml`, both parts:
   - the build number after `+` by one, always (stores reject a number they already have);

@@ -1,7 +1,11 @@
+import "dart:typed_data";
+
 import "package:clock/clock.dart";
 import "package:domownik/features/deadlines/api/deadlines_repository.dart";
 import "package:domownik/features/deadlines/deadlines.dart";
 import "package:domownik/i18n/strings.g.dart";
+import "package:domownik/models/pending_attachment.dart";
+import "package:domownik/models/scanned_photo.dart";
 import "package:domownik/providers/active_deadlines_provider.dart";
 import "package:domownik/providers/pending_photo_provider.dart";
 import "package:domownik_client/domownik_client.dart";
@@ -30,7 +34,8 @@ class _Photo extends PendingPhoto {
   final String text;
 
   @override
-  String? build() => text;
+  ScannedPhoto? build() =>
+      (text: text, file: PendingAttachment(fileName: "polisa.jpg", mimeType: "image/jpeg", bytes: Uint8List(1)));
 }
 
 Deadline _deadline(String title, DateTime dueOn) => Deadline(
@@ -77,7 +82,7 @@ void main() {
     });
   });
 
-  testWidgets("opened from a policy photo: a new deadline with the type and the end date", (tester) async {
+  testWidgets("opened from a policy photo: a new deadline with the type, the end date and the photo", (tester) async {
     usePhoneSize(tester);
     await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
       await pumpApp(
@@ -92,6 +97,7 @@ void main() {
       await tester.pumpAndSettle();
       spotText(t.deadlines.sheet.newTitle).existsOnce();
       expect(find.text("10 stycznia 2027"), findsOneWidget);
+      expect(find.textContaining("polisa.jpg"), findsOneWidget);
     });
   });
 }

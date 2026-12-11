@@ -90,5 +90,18 @@
     "clear": "Wyczyść",
     "stackTrace": "Stos wywołań"
   },
-  "signOut": "Wyloguj"
+  "signOut": "Wyloguj",
+  "ai": {
+    "title": "Asystent AI na telefonie",
+    "hint": "Model Gemma działa w całości na telefonie: sprawdza, co aplikacja odczytała ze zdjęć (paragony, leki, dokumenty, przepisy), poprawia błędy i pomaga zmieniać reguły pakowania. Zdjęcia nie wychodzą z telefonu. Potrzebuje telefonu z co najmniej 6 GB RAM.",
+    "size": "Do pobrania jednorazowo: {size} GB, najlepiej przez Wi-Fi.",
+    "download": "Pobierz model",
+    "downloading": "Pobieranie… {percent}%",
+    "cancel": "Anuluj",
+    "failed": "Nie udało się pobrać modelu. Spróbuj jeszcze raz.",
+    "ready": "Model jest na telefonie.",
+    "remove": "Usuń model",
+    "on": "Używaj",
+    "off": "Nie używaj"
+  }
 }

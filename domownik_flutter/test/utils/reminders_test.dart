@@ -1,3 +1,4 @@
+import "package:domownik/config/reminder_config.dart";
 import "package:domownik/i18n/strings.g.dart";
 import "package:domownik/utils/reminders.dart";
 import "package:domownik_client/domownik_client.dart";
@@ -29,7 +30,7 @@ void main() {
       medicines: const [],
       me: _me,
       now: now,
-      deadlineDays: const {},
+      deadlineDays: (_) => ReminderConfig.deadlineDaysBefore,
       shoppingItems: 0,
     );
     final oc = planned.where((reminder) => reminder.title == "OC").map((reminder) => reminder.at);
@@ -63,7 +64,7 @@ void main() {
       ],
       me: _me,
       now: now,
-      deadlineDays: const {},
+      deadlineDays: (_) => ReminderConfig.deadlineDaysBefore,
       shoppingItems: 0,
     );
     String titled(DateTime at) => planned.where((reminder) => reminder.at == at).map((r) => r.title).join("|");
@@ -82,9 +83,7 @@ void main() {
       medicines: [Medicine(name: "Apap", kind: MedicineKind.medicine, createdAt: _created)],
       me: _me,
       now: now,
-      deadlineDays: const {
-        DeadlineType.carInsurance: [14, 0],
-      },
+      deadlineDays: (deadline) => deadline.type == DeadlineType.carInsurance ? const [14, 0] : const [],
       shoppingItems: 6,
     );
     final oc = planned.where((reminder) => reminder.title == "OC").toList();

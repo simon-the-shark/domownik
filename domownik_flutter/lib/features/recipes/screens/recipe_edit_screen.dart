@@ -10,15 +10,21 @@ import "package:reactive_forms/reactive_forms.dart";
 
 import "../../../config/spacing_config.dart";
 import "../../../core/text_scanner.dart";
+import "../../../hooks/use_ai_review.dart";
 import "../../../hooks/use_async_action.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../hooks/use_photo_on_open.dart";
 import "../../../i18n/strings.g.dart";
+import "../../../models/ai_field.dart";
 import "../../../models/pending_attachment.dart";
+import "../../../models/scanned_photo.dart";
 import "../../../providers/attachments_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/ai_review.dart";
 import "../../../utils/format_quantity.dart";
+import "../../../utils/review_field.dart";
+import "../../../widgets/ai_review_card.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
@@ -36,6 +42,7 @@ import "../models/recipe_detail.dart";
 import "../models/recipe_form.dart";
 import "../utils/parse_recipe_text.dart";
 import "../utils/recipe_photo_text.dart";
+import "../utils/recipe_review.dart";
 import "../utils/split_tags.dart";
 import "../utils/web_recipe_form.dart";
 
@@ -141,25 +148,72 @@ class _RecipeEditForm extends HookConsumerWidget {
     });
 
     final scanner = ref.watch(textScannerProvider);
-    void applyPhoto(String text) {
-      final photo = parseRecipePhoto(text);
+    final review = useAiReview(ref);
+    void applyPhoto(ScannedPhoto scan) {
+      pending.value = [...pending.value, scan.file];
+      final photo = parseRecipePhoto(scan.text);
+      final before = form.model;
       form.updateValue(
-        form.model.copyWith(
-          title: photo.title ?? form.model.title,
-          servings: photo.servings?.toString() ?? form.model.servings,
-          minutes: photo.minutes?.toString() ?? form.model.minutes,
+        before.copyWith(
+          title: photo.title ?? before.title,
+          servings: photo.servings?.toString() ?? before.servings,
+          minutes: photo.minutes?.toString() ?? before.minutes,
           ingredients: photo.ingredients,
           steps: photo.steps,
         ),
       );
+      final lines = context.t.common.ai.lines;
+      review.start((reviewer) async {
+        final ai = await reviewRecipePhoto(reviewer, scan, photo);
+        if (ai == null) return null;
+        String count(String text) => lines(n: text.split("\n").length);
+        AiField text(String key, String label, String? rules, String? found, FormControl<String> control) =>
+            reviewField<String>(
+              key: key,
+              label: label,
+              rules: filledText(rules),
+              ai: filledText(found),
+              show: key == "title" ? (value) => value : count,
+              put: (value) => control.value = value ?? "",
+              current: () => filledText(control.value),
+              same: sameText,
+              close: closeText,
+            );
+        AiField number(
+          String key,
+          String label,
+          int? rules,
+          int? found,
+          String fallback,
+          FormControl<String> control,
+        ) => reviewField<int>(
+          key: key,
+          label: label,
+          rules: rules,
+          ai: found,
+          show: (value) => "$value",
+          put: (value) => control.value = value?.toString() ?? fallback,
+          current: () {
+            final now = control.value?.trim() ?? "";
+            return rules == null && now == fallback.trim() ? null : int.tryParse(now);
+          },
+        );
+        return [
+          text("title", t.titleLabel, photo.title, ai.title, form.titleControl),
+          number("servings", t.servingsLabel, photo.servings, ai.servings, before.servings, form.servingsControl),
+          number("minutes", t.minutesLabel, photo.minutes, ai.minutes, before.minutes, form.minutesControl),
+          text("ingredients", t.aiIngredients, photo.ingredients, ai.ingredients, form.ingredientsControl),
+          text("steps", t.aiSteps, photo.steps, ai.steps, form.stepsControl),
+        ];
+      });
     }
 
     Future<void> scanPhoto() async {
-      final text = await scanner.scan(ScanSource.camera);
-      if (text != null && context.mounted) applyPhoto(text);
+      final scan = await scanner.scan(ScanSource.camera);
+      if (scan != null && context.mounted) applyPhoto(scan);
     }
 
-    usePhotoOnOpen(ref, enabled: scanOnOpen, onText: applyPhoto);
+    usePhotoOnOpen(ref, enabled: scanOnOpen, onPhoto: applyPhoto);
 
     useEffect(() {
       // After the first frame: starting the action marks the screen busy.
@@ -237,6 +291,12 @@ class _RecipeEditForm extends HookConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                AiReviewCard(
+                  running: review.running,
+                  fields: review.fields,
+                  usingAi: review.usingAi,
+                  onPick: review.pick,
+                ),
                 if (detail == null)
                   _ImportCard(
                     link: link,

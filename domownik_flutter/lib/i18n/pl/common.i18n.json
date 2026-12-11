@@ -84,6 +84,9 @@
     "pickDate": "Wybierz datę",
     "previousMonth": "Poprzedni miesiąc",
     "nextMonth": "Następny miesiąc",
+    "previousYear": "Poprzedni rok",
+    "nextYear": "Następny rok",
+    "pickMonth": "Wybierz miesiąc i rok",
     "noDate": "Bez daty",
     "clear": "Wyczyść",
     "onWeekday": [
@@ -97,11 +100,9 @@
     ]
   },
   "deadlineTypes": {
-    "carInsurance": "OC i AC",
+    "carInsurance": "Ubezpieczenia",
     "carInspection": "Przegląd auta",
-    "idCard": "Dowód osobisty",
-    "passport": "Paszport",
-    "drivingLicence": "Prawo jazdy",
+    "idCard": "Dokumenty tożsamości",
     "warranty": "Gwarancja",
     "lease": "Umowa najmu",
     "internetPhone": "Internet i telefon",
@@ -146,5 +147,23 @@
     "travel": "Podróże",
     "other": "Inne"
   },
-  "copy": "Kopiuj"
+  "copy": "Kopiuj",
+  "ai": {
+    "title": "AI sprawdziło zdjęcie",
+    "checking": "AI sprawdza zdjęcie…",
+    "allConfirmed": "AI sprawdziło: wszystko się zgadza",
+    "confirmed": "Zgadza się: {fields}",
+    "filled": "{field}: AI uzupełniło",
+    "corrected": "{field}: AI poprawiło",
+    "conflict": "{field}: dwie wersje, wybierz",
+    "fromText": "Z tekstu: {value}",
+    "fromAi": "AI: {value}",
+    "empty": "brak",
+    "lines(param=n)": {
+      "one": "{n} linia",
+      "few": "{n} linie",
+      "many": "{n} linii",
+      "other": "{n} linii"
+    }
+  }
 }

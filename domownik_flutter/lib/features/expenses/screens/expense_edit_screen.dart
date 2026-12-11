@@ -14,6 +14,7 @@ import "../../../config/currency_config.dart";
 import "../../../config/household_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../core/text_scanner.dart";
+import "../../../hooks/use_ai_review.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../hooks/use_photo_on_open.dart";
 import "../../../hooks/use_single_run.dart";
@@ -21,6 +22,7 @@ import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../models/pending_attachment.dart";
 import "../../../models/person_slot.dart";
+import "../../../models/scanned_photo.dart";
 import "../../../providers/attachments_provider.dart";
 import "../../../providers/bank_transactions_provider.dart";
 import "../../../providers/category_ratios_provider.dart";
@@ -29,6 +31,7 @@ import "../../../providers/inbox_provider.dart";
 import "../../../providers/month_expenses_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/ai_review.dart";
 import "../../../utils/category_ratio.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/expense_duplicates.dart";
@@ -37,6 +40,8 @@ import "../../../utils/expense_split.dart";
 import "../../../utils/money.dart";
 import "../../../utils/month_key.dart";
 import "../../../utils/personal_expense.dart";
+import "../../../utils/review_field.dart";
+import "../../../widgets/ai_review_card.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_chip.dart";
@@ -58,6 +63,7 @@ import "../api/store_history_provider.dart";
 import "../models/expense_form.dart";
 import "../models/receipt_line.dart";
 import "../utils/convert_currency.dart";
+import "../utils/receipt_review.dart";
 import "../utils/receipt_text.dart";
 import "../utils/scheme_summary.dart";
 import "../utils/store_hints.dart";
@@ -438,21 +444,60 @@ class _ExpenseEditForm extends HookConsumerWidget {
     }
 
     final scanner = ref.watch(textScannerProvider);
-    void applyReceipt(String text) {
-      final found = parseReceipt(text);
+    final review = useAiReview(ref);
+    void applyReceipt(ScannedPhoto scan) {
+      pending.value = [...pending.value, scan.file];
+      final found = parseReceipt(scan.text);
       if (found.total case final total?) form.amountControl.value = formatMoneyInput(total);
       if (found.store case final name?) form.storeControl.value = name;
       if (found.day case final scanned?) day.value = scanned;
       final nothing = found.total == null && found.store == null && found.day == null;
       showUndoSnackbar(context, message: nothing ? t.expenses.scan.nothing : t.expenses.scan.check);
+      final scannedDay = day.value;
+      review.start((reviewer) async {
+        final ai = await reviewReceipt(reviewer, scan, found);
+        if (ai == null) return null;
+        return [
+          reviewField<int>(
+            key: "total",
+            label: t.expenses.edit.amountLabel,
+            rules: found.total,
+            ai: ai.total,
+            show: formatMoney,
+            put: (value) => form.amountControl.value = value == null ? "" : formatMoneyInput(value),
+            current: () => parseMoney(form.amountControl.value ?? ""),
+          ),
+          reviewField<String>(
+            key: "store",
+            label: t.expenses.edit.storeLabel,
+            rules: found.store,
+            ai: ai.store,
+            show: (value) => value,
+            put: (value) => form.storeControl.value = value ?? "",
+            current: () => filledText(form.storeControl.value),
+            same: sameText,
+            close: closeText,
+          ),
+          reviewField<DateTime>(
+            key: "day",
+            label: t.expenses.edit.dateLabel,
+            rules: found.day,
+            ai: ai.day,
+            show: formatDay,
+            put: (value) => day.value = value ?? scannedDay,
+            current: () => found.day == null && sameDay(day.value, scannedDay) ? null : day.value,
+            same: sameDay,
+          ),
+        ];
+      });
     }
 
     Future<void> scanReceipt() async {
-      final text = await scanner.scan(ScanSource.camera);
-      if (text != null && context.mounted) applyReceipt(text);
+      final scan = await scanner.scan(ScanSource.camera);
+      if (scan != null && context.mounted) applyReceipt(scan);
     }
 
-    usePhotoOnOpen(ref, enabled: scanOnOpen, onText: applyReceipt);
+    usePhotoOnOpen(ref, enabled: scanOnOpen, onPhoto: applyReceipt);
 
     void delete(Expense expense) {
       final deleted = writer.delete(expense);
@@ -516,6 +561,12 @@ class _ExpenseEditForm extends HookConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                AiReviewCard(
+                  running: review.running,
+                  fields: review.fields,
+                  usingAi: review.usingAi,
+                  onPick: review.pick,
+                ),
                 ReactiveAppTextField<String>(
                   formControl: form.amountControl,
                   label: t.expenses.edit.amountLabel,

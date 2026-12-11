@@ -2,9 +2,9 @@
 /// Merging: resolve registry conflicts the same as migration_registry.txt.
 part of '../migration_registry.dart';
 
-class _Migration20261211164222615_bank_sync implements MigrationVersionSql {
+class _Migration20261211190705406_bank_sync implements MigrationVersionSql {
   @override
-  String get version => '20261211164222615-bank-sync';
+  String get version => '20261211190705406-bank-sync';
 
   @override
   String get moduleName => 'domownik';
@@ -96,6 +96,10 @@ INSERT INTO "serverpod_sqlite_schema" VALUES
     ('deadline', 'googleSyncedAt', 'timestampWithoutTimeZone', NULL),
     ('deadline', 'deletedInGoogleAt', 'timestampWithoutTimeZone', NULL),
     ('deadline', 'createdAt', 'timestampWithoutTimeZone', NULL),
+    ('deadline', 'categoryId', 'uuid', NULL),
+    ('deadline_category', 'id', 'uuid', NULL),
+    ('deadline_category', 'hiddenAt', 'timestampWithoutTimeZone', NULL),
+    ('deadline_category', 'createdAt', 'timestampWithoutTimeZone', NULL),
     ('deadline_reminder', 'id', 'uuid', NULL),
     ('expense', 'id', 'uuid', NULL),
     ('expense', 'spentOn', 'timestampWithoutTimeZone', NULL),
@@ -320,9 +324,9 @@ INSERT INTO "serverpod_sqlite_schema" VALUES
 -- MIGRATION VERSION FOR domownik
 --
 INSERT INTO "serverpod_migrations" ("module", "version", "timestamp")
-    VALUES ('domownik', '20261211164222615-bank-sync', (unixepoch('now', 'subsecond') * 1000))
+    VALUES ('domownik', '20261211190705406-bank-sync', (unixepoch('now', 'subsecond') * 1000))
     ON CONFLICT ("module")
-    DO UPDATE SET "version" = '20261211164222615-bank-sync', "timestamp" = (unixepoch('now', 'subsecond') * 1000);
+    DO UPDATE SET "version" = '20261211190705406-bank-sync', "timestamp" = (unixepoch('now', 'subsecond') * 1000);
 
 --
 -- MIGRATION VERSION FOR serverpod
@@ -549,7 +553,25 @@ CREATE TABLE "deadline" (
     "googleSyncedAt" INTEGER,
     "deletedInGoogleAt" INTEGER,
     "createdAt" INTEGER NOT NULL,
+    "categoryId" BLOB,
     CONSTRAINT "deadline_fk_0" FOREIGN KEY ("spaceId") REFERENCES "offline_sync_spaces" ("id") ON DELETE CASCADE ON UPDATE NO ACTION
+) STRICT;
+
+
+--
+-- Class DeadlineCategory as table deadline_category
+--
+CREATE TABLE "deadline_category" (
+    "id" BLOB PRIMARY KEY DEFAULT (unhex(printf('%012x', CAST(unixepoch('now', 'subsecond') * 1000 AS INTEGER)) || '7' || substr(hex(randomblob(2)), 2, 3) || substr('89AB', 1 + (abs(random()) % 4), 1) || substr(hex(randomblob(8)), 2, 15))),
+    "spaceId" INTEGER,
+    "kind" TEXT,
+    "name" TEXT,
+    "icon" TEXT,
+    "position" INTEGER,
+    "daysBefore" TEXT,
+    "hiddenAt" INTEGER,
+    "createdAt" INTEGER NOT NULL,
+    CONSTRAINT "deadline_category_fk_0" FOREIGN KEY ("spaceId") REFERENCES "offline_sync_spaces" ("id") ON DELETE CASCADE ON UPDATE NO ACTION
 ) STRICT;
 
 
@@ -1916,6 +1938,10 @@ INSERT INTO "serverpod_sqlite_schema" VALUES
     ('deadline', 'googleSyncedAt', 'timestampWithoutTimeZone', NULL),
     ('deadline', 'deletedInGoogleAt', 'timestampWithoutTimeZone', NULL),
     ('deadline', 'createdAt', 'timestampWithoutTimeZone', NULL),
+    ('deadline', 'categoryId', 'uuid', NULL),
+    ('deadline_category', 'id', 'uuid', NULL),
+    ('deadline_category', 'hiddenAt', 'timestampWithoutTimeZone', NULL),
+    ('deadline_category', 'createdAt', 'timestampWithoutTimeZone', NULL),
     ('deadline_reminder', 'id', 'uuid', NULL),
     ('expense', 'id', 'uuid', NULL),
     ('expense', 'spentOn', 'timestampWithoutTimeZone', NULL),
@@ -2140,9 +2166,9 @@ INSERT INTO "serverpod_sqlite_schema" VALUES
 -- MIGRATION VERSION FOR domownik
 --
 INSERT INTO "serverpod_migrations" ("module", "version", "timestamp")
-    VALUES ('domownik', '20261211164222615-bank-sync', (unixepoch('now', 'subsecond') * 1000))
+    VALUES ('domownik', '20261211190705406-bank-sync', (unixepoch('now', 'subsecond') * 1000))
     ON CONFLICT ("module")
-    DO UPDATE SET "version" = '20261211164222615-bank-sync', "timestamp" = (unixepoch('now', 'subsecond') * 1000);
+    DO UPDATE SET "version" = '20261211190705406-bank-sync', "timestamp" = (unixepoch('now', 'subsecond') * 1000);
 
 --
 -- MIGRATION VERSION FOR serverpod

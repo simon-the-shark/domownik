@@ -84,6 +84,9 @@
     "pickDate": "Pick a date",
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
+    "pickMonth": "Pick month and year",
     "noDate": "No date",
     "clear": "Clear",
     "onWeekday": [
@@ -97,11 +100,9 @@
     ]
   },
   "deadlineTypes": {
-    "carInsurance": "Car insurance",
+    "carInsurance": "Insurance",
     "carInspection": "Car inspection",
-    "idCard": "ID card",
-    "passport": "Passport",
-    "drivingLicence": "Driving licence",
+    "idCard": "ID documents",
     "warranty": "Warranty",
     "lease": "Lease",
     "internetPhone": "Internet & phone",
@@ -142,5 +143,21 @@
     "travel": "Travel",
     "other": "Other"
   },
-  "copy": "Copy"
+  "copy": "Copy",
+  "ai": {
+    "title": "AI checked the photo",
+    "checking": "AI is checking the photo…",
+    "allConfirmed": "AI checked: everything matches",
+    "confirmed": "Matches: {fields}",
+    "filled": "{field}: filled in by AI",
+    "corrected": "{field}: corrected by AI",
+    "conflict": "{field}: two versions, pick one",
+    "fromText": "From the text: {value}",
+    "fromAi": "AI: {value}",
+    "empty": "none",
+    "lines(param=n)": {
+      "one": "{n} line",
+      "other": "{n} lines"
+    }
+  }
 }
