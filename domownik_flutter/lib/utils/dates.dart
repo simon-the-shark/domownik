@@ -77,3 +77,13 @@ String formatTime(DateTime time) {
 
 /// [day] moved by [days] calendar days (local date, safe across DST changes).
 DateTime addDays(DateTime day, int days) => DateTime(day.year, day.month, day.day + days);
+
+/// The first day of [day]'s month.
+DateTime startOfMonth(DateTime day) => DateTime(day.year, day.month);
+
+/// [day] moved by [months] months, clamped to the last day of a shorter month (31 January + 1 → 28 February).
+DateTime addMonths(DateTime day, int months) {
+  final first = DateTime(day.year, day.month + months);
+  final length = DateTime(first.year, first.month + 1, 0).day;
+  return DateTime(first.year, first.month, day.day > length ? length : day.day);
+}

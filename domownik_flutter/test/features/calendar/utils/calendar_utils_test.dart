@@ -1,6 +1,7 @@
 import "package:clock/clock.dart";
 import "package:domownik/features/calendar/models/agenda_entry.dart";
 import "package:domownik/features/calendar/utils/agenda.dart";
+import "package:domownik/features/calendar/utils/month.dart";
 import "package:domownik/features/calendar/utils/next_due.dart";
 import "package:domownik/features/calendar/utils/task_labels.dart";
 import "package:domownik/features/calendar/utils/task_lists.dart";
@@ -120,5 +121,16 @@ void main() {
       _task("Zrobione wczoraj", doneAt: DateTime(2026, 12, 4, 8).toUtc()),
     ], day);
     expect(tasks.map((task) => task.title), ["Zaległe", "Zrobione dziś"]);
+  });
+
+  test("month grid: whole weeks from the week of the 1st to the week of the last day", () {
+    final december = monthGridDays(DateTime(2026, 12, 11));
+    expect(december.first, DateTime(2026, 11, 30));
+    expect(december.last, DateTime(2027, 1, 3));
+    expect(december.length, 5 * DateTime.daysPerWeek);
+    // February 2027 starts on a Monday and ends on a Sunday: exactly four weeks.
+    expect(monthGridDays(DateTime(2027, 2)).length, 4 * DateTime.daysPerWeek);
+    // March 2026 starts on a Sunday: six weeks.
+    expect(monthGridDays(DateTime(2026, 3, 10)).length, 6 * DateTime.daysPerWeek);
   });
 }

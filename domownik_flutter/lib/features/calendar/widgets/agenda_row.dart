@@ -5,7 +5,6 @@ import "package:gap/gap.dart";
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
-import "../../../models/person_tone.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
@@ -15,6 +14,7 @@ import "../../../widgets/person_avatar.dart";
 import "../../../widgets/status_badge.dart";
 import "../models/agenda_entry.dart";
 import "../utils/agenda.dart";
+import "../utils/entry_style.dart";
 
 /// An event (in its person's colour, "Dom" in mustard) or a task due that day. A multi-day event says which of its
 /// days [day] is.
@@ -38,13 +38,7 @@ class AgendaRow extends StatelessWidget {
         final endsAt = event.endsAt;
         final whose = member == null ? t.home : t.calendarOf(name: member.name);
         final tone = member == null ? null : household?.toneOf(member);
-        final (background, foreground) = switch (tone) {
-          _ when event.allDay => (c.mustardSoft, c.onMustardSoft),
-          PersonTone.a => (c.cobaltSoft, c.onCobaltSoft),
-          PersonTone.c => (c.claySoft, c.onClaySoft),
-          PersonTone.d => (c.sageSoft, c.onSageSoft),
-          PersonTone.b || null => (c.mustardSoft, c.onMustardSoft),
-        };
+        final (:background, :foreground) = entryColors(entry, household, c);
         final span = spanOf(event, day);
         final firstDay = span == null || span.n == 1;
         final lastDay = span == null || span.n == span.count;
