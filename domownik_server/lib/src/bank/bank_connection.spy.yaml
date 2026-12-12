@@ -1,0 +1,22 @@
+### The household's consent at one bank, through Enable Banking. Server only: sessionId reads the account history,
+### so it never goes to the phones.
+class: BankConnection
+table: bank_connection
+database: server
+serverOnly: true
+fields:
+  spaceUuid: UuidValue
+  ### The bank's name as Enable Banking lists it ("PKO BP", "mBank").
+  aspspName: String
+  sessionId: String
+  ### When the consent ends; the household connects again after that.
+  validUntil: DateTime
+  ### Member whose identity the server uses to write into the household space (the one who connected).
+  ownerUserId: UuidValue
+  lastSyncedAt: DateTime?
+  ### BankError name of the last failed read.
+  lastError: String?
+  createdAt: DateTime
+indexes:
+  bank_connection_space_idx:
+    fields: spaceUuid

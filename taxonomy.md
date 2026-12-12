@@ -17,6 +17,7 @@ One name per domain entity across models, providers, folders, routes and commit 
 | `inbox` | Do przejrzenia | E-mail Domownika | `/inbox` |
 | `trips` | Wyjazdy | Pakowanie na wyjazdy z kalendarza (poza v1) | `/more/trips`, `/more/trips/:id`, rules `/more/trips/rules` |
 | `apartment` | Mieszkanie | Czynsz i komunikaty wspólnoty z ToMojDom (poza v1) | `/more/apartment`; connection in `/settings` |
+| `bank` | Bank | Płatności z banku (Enable Banking, tryb testowy; poza v1) | connection in `/more/settings`; payments in `/more/inbox` |
 | `settlement` | Rozliczenie | Rozliczenie miesiąca | `/settlement/:month` |
 | `reports` | Raport miesiąca, Statystyki | Raporty | `/reports/…` |
 | `auth` | Logowanie | Zasady ogólne: logowanie | `/sign-in` |
@@ -46,6 +47,8 @@ One name per domain entity across models, providers, folders, routes and commit 
 | `PackingRule` | Reguła pakowania | Built-in rules live in the app (`builtInKey`); a row changes or switches one off, per person (`memberId`), or is an own rule. Diabetes supplies come from `Medicine`. |
 | `ApartmentBalance`, `ApartmentEntry`, `ApartmentNotice` | Saldo mieszkania, pozycja kartoteki, komunikat wspólnoty | Read-only copies from ToMojDom, written by the server. Rent becomes a `RecurringCharge`, payment dates `Deadline`s, meetings `CalendarEvent`s in "Dom". |
 | `TomojdomAccount`, `TomojdomLink` | Połączenie z ToMojDom | Server only: one per household (user number + token, never the password); links map ToMojDom keys to the rows they created. |
+| `BankTransaction` | Płatność z banku | Outgoing payment read by the server from a connected bank, waiting in "Do przejrzenia"; becomes an `Expense` only through the expense form. One matching an existing expense is delivered as saved. |
+| `BankConnection`, `BankAccount`, `BankAuthState` | Połączenie z bankiem, konto | Server only (`serverOnly`): the Enable Banking session (consent), accounts (masked number, payer, read or not) and the single-use state of a consent being given. |
 | `Settlement`, `SettlementAdjustment` | Rozliczenie, korekta | One per month; ratio + category exceptions. |
 
 ## Ways in from outside the app

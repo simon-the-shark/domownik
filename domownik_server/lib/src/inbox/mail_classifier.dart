@@ -200,6 +200,12 @@ _Vendor? _knownVendor(String haystack) {
   return null;
 }
 
+/// A known supplier's name and category in free text (a bank transfer's counterparty and title).
+({String name, ExpenseCategory category})? knownVendor(String text) => _knownVendor(text);
+
+/// The category [text] suggests: a known supplier's, or one read from words like "prąd" or "apteka".
+ExpenseCategory? categoryHint(String text) => _knownVendor(text)?.category ?? _category(text.toLowerCase());
+
 ExpenseCategory? _category(String lower) => switch (lower) {
   _ when _has(lower, ["prąd", "energi", "gaz ", "paliwa gazowego", "woda", "wody", "ścieki", "czynsz", "wspólnota"]) =>
     ExpenseCategory.bills,

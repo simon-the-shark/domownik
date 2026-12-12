@@ -6,6 +6,10 @@ import "package:serverpod_auth_idp_server/providers/google.dart";
 
 import "src/apartment/apartment_poller.dart";
 import "src/attachments/attachment_storage.dart";
+import "src/bank/bank_callback_route.dart";
+import "src/bank/bank_config.dart";
+import "src/bank/bank_poller.dart";
+import "src/bank/bank_service.dart";
 import "src/cache_busting.dart";
 import "src/generated/serverpod.dart";
 import "src/inbox/inbox_poller.dart";
@@ -33,6 +37,11 @@ Future<void> run(List<String> args) async {
       if (pod.getPassword("googleClientSecret") != null) GoogleIdpConfigFromPasswords(),
     ],
   );
+
+  // Bank sync (Enable Banking): the bank sends the person back here after the consent. Only when configured in
+  // passwords.yaml; see config/passwords.example.yaml.
+  final bankConfig = BankConfig.fromPasswords(pod);
+  if (bankConfig != null) pod.webServer.addRoute(bankCallbackRoute(bankConfig), bankConfig.redirectUrl.path);
 
   // Serve all files in the web/static relative directory under /web.
   // These are used by the default web page.
@@ -75,6 +84,9 @@ Future<void> run(List<String> args) async {
 
   // ToMojDom (the property manager's residents' portal): keeps the households' tokens alive and syncs their data.
   if (pod.config.role.name == "monolith") ApartmentPoller(pod).start();
+
+  // Bank sync: reads the test households' accounts every few hours and delivers payments to "Do przejrzenia".
+  if (bankConfig != null && pod.config.role.name == "monolith") BankPoller(pod, BankService(bankConfig)).start();
 
   // The register of medicinal products (barcode lookups): downloaded now, so the first scan does not wait for it.
   unawaited(MedicineRegistry.instance.packs().then((_) {}, onError: (_) {}));

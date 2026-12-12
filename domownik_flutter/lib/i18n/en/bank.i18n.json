@@ -1,0 +1,45 @@
+{
+  "connection": {
+    "title": "Bank",
+    "hint": "Domownik reads payments from your accounts (read-only, through Enable Banking) and shows them in “To review”. Bank passwords never come here: you approve the consent in your bank's app.",
+    "needsInternet": "Connect to the internet to manage the bank.",
+    "addBank": "Add a bank",
+    "chooseBank": "Choose a bank. Its sign-in page opens.",
+    "noBanks": "Could not load the list of banks.",
+    "validUntil": "Consent valid until {day}",
+    "lastSynced": "Read {when}",
+    "never": "Not read yet",
+    "payer": "Who pays from this account",
+    "joint": "Joint account",
+    "read": "Read",
+    "syncNow": "Read now",
+    "reconnect": "Connect again",
+    "disconnect": "Disconnect",
+    "opening": "Approve the consent on the bank's page, then come back to Domownik.",
+    "errors": {
+      "notAvailable": "The bank is not enabled for this household.",
+      "notMember": "You are not a member of this household.",
+      "notConnected": "This connection is gone.",
+      "authFailed": "The connection expired. Start again.",
+      "consentExpired": "The bank consent expired. Connect the bank again.",
+      "unreachable": "The bank or Enable Banking is not answering. Try again in a moment.",
+      "cannotOpen": "Could not open the bank's page."
+    }
+  },
+  "review": {
+    "title(param=n)": {
+      "one": "From the bank: {n} payment",
+      "other": "From the bank: {n} payments"
+    },
+    "hint": "Payments that are not in your expenses yet. Those matching a receipt or an invoice are skipped.",
+    "saveExpense": "As an expense",
+    "dismiss": "Skip",
+    "dismissAll": "Skip all",
+    "dismissed": "Payment skipped",
+    "dismissedAll(param=n)": {
+      "one": "Skipped {n} payment",
+      "other": "Skipped {n} payments"
+    },
+    "unknownCounterparty": "Payment"
+  }
+}

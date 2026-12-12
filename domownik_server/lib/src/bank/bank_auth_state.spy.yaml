@@ -1,0 +1,15 @@
+### A bank consent being given: the random state sent to the bank comes back with the person. Single use, short-lived.
+class: BankAuthState
+table: bank_auth_state
+database: server
+serverOnly: true
+fields:
+  state: String
+  spaceUuid: UuidValue
+  userId: UuidValue
+  aspspName: String
+  expiresAt: DateTime
+indexes:
+  bank_auth_state_idx:
+    fields: state
+    unique: true

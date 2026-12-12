@@ -96,6 +96,8 @@ dependencies:
   # On-device assistant (Gemma), only through core/local_ai.dart.
   flutter_edge_ai: ^2.8.0
   flutter_edge_ai_litertlm: ^1.23.1
+  # Opens the bank's consent page in the browser (core/open_url.dart).
+  url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:

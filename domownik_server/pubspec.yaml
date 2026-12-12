@@ -9,6 +9,8 @@ resolution: workspace
 
 dependencies:
   crypto: ^3.0.8
+  # Signs the Enable Banking API tokens (RS256) for bank sync (lib/src/bank/).
+  dart_jsonwebtoken: ^3.4.1
   enough_mail: ^3.0.0
   serverpod: 4.2.0
   serverpod_auth_idp_server: 4.2.0
