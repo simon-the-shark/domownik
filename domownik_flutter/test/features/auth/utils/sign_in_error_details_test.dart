@@ -22,6 +22,9 @@ void main() {
   });
 
   test("says when the flow ended signed out without an error", () {
-    expect(signInErrorDetails(const SignInNotFinishedException()), "Google sign-in ended without signing in");
+    expect(
+      signInErrorDetails(const SignInNotFinishedException(SignInStep.session)),
+      "Google sign-in ended without signing in (session)",
+    );
   });
 }
