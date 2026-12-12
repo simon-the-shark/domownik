@@ -99,6 +99,7 @@
       "many": "{n} gwiazdek",
       "other": "{n} gwiazdki"
     },
-    "saveCooked": "Zapisz, że gotowaliśmy"
+    "saveCooked": "Zapisz, że gotowaliśmy",
+    "empty": "Ten przepis nie ma jeszcze składników ani kroków. Dopisz je w edycji przepisu, a tryb gotowania poprowadzi krok po kroku."
   }
 }

@@ -1,4 +1,5 @@
 import "package:domownik/features/auth/utils/sign_in_error_details.dart";
+import "package:domownik/features/auth/utils/sign_in_not_finished.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:google_sign_in/google_sign_in.dart";
 
@@ -18,5 +19,9 @@ void main() {
 
   test("falls back to the error's text", () {
     expect(signInErrorDetails(const FormatException("bad")), "FormatException: bad");
+  });
+
+  test("says when the flow ended signed out without an error", () {
+    expect(signInErrorDetails(const SignInNotFinishedException()), "Google sign-in ended without signing in");
   });
 }

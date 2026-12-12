@@ -1,0 +1,16 @@
+### A medicine package from the Polish register of medicinal products (Rejestr Produktów Leczniczych), found by the
+### barcode on its box. Not stored: the server looks it up in the register it keeps in memory.
+class: MedicinePack
+fields:
+  ### The package's GTIN, 14 digits.
+  gtin: String
+  ### Trade name, e.g. "Apap".
+  name: String
+  ### Active substances, joined with " + ".
+  substance: String?
+  ### e.g. "500 mg".
+  strength: String?
+  ### Pharmaceutical form, e.g. "tabletki powlekane".
+  form: String?
+  ### What is in the box, e.g. "24 tabl.".
+  contents: String?

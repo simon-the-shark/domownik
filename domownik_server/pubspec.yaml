@@ -19,6 +19,8 @@ dependencies:
   # Custom endpoint (Garage locally, any S3-compatible store in production).
   serverpod_cloud_storage_s3_compat: 4.2.0
   serverpod_offline_sync_server: 4.2.0
+  # The register of medicinal products (medicine/medicine_registry.dart), read as a stream of XML events.
+  xml: ^7.0.1
 
 dev_dependencies:
   solvro_config: ^1.11.0

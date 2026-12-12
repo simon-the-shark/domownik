@@ -131,6 +131,7 @@ Use these; ask before adding anything else.
 | Icon shortcuts, home widgets, share into the app | `quick_actions`, `home_widget`, `receive_sharing_intent` | approved 2026-12-06; wired only in `app/incoming.dart` and `core/home_widgets.dart`. Native setup: `docs/native-setup.md` |
 | In-app updates (Android) | `in_app_update` | approved 2026-12-11; Google Play flexible updates, only through `core/app_update.dart` (started in `app/bootstrap.dart`). iOS testers get updates from TestFlight |
 | On-device AI (Gemma) | `flutter_edge_ai`, `flutter_edge_ai_litertlm` | approved 2026-12-11; Gemma 4 E2B on LiteRT-LM, downloaded from Settings. Only through `core/local_ai.dart` (`LocalAi`, `aiAssistantProvider`); see On-device AI |
+| Medicine barcodes | `mobile_scanner` (app), `xml` (server) | approved 2026-12-11; the camera only through `core/barcode_scanner.dart` (`BarcodeCamera`). The server keeps the register of medicinal products (RPL, `medicine/medicine_registry.dart`) in memory and answers `medicineRegistry.lookup(gtin)` |
 | Server mail (IMAP), hashing | `enough_mail`, `crypto` (server) | household e-mail poller in `domownik_server/lib/src/inbox/` |
 | Bank sync (Enable Banking) | `dart_jsonwebtoken` (server), `url_launcher` (app) | added 2026-12-11 for bank sync: RS256 API tokens in `domownik_server/lib/src/bank/`; the bank's consent page opens only through `core/open_url.dart` |
 | Tests | `flutter_test`, `spot`, `mocktail`, `patrol` (E2E) | |

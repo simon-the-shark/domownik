@@ -2,7 +2,7 @@ name: domownik
 description: Domownik, a shared household app for two.
 publish_to: none
 
-version: 0.6.1+13
+version: 0.7.0+15
 
 environment:
   sdk: ^3.14.0
@@ -75,6 +75,8 @@ dependencies:
   share_plus: ^13.3.1
   image_picker: ^1.2.4
   google_mlkit_text_recognition: ^1.0.3
+  # Barcodes on medicine boxes (EAN-13, GS1 DataMatrix), only through core/barcode_scanner.dart.
+  mobile_scanner: ^7.5.1
   # Photos and PDFs kept with an expense, deadline, medicine or recipe.
   file_picker: ^13.5.0
   # Zip container for the settlement workbook. The `excel` package cannot sit next to Serverpod: it

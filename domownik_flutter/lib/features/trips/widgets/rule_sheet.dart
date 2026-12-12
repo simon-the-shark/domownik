@@ -26,11 +26,21 @@ import "../utils/trip_labels.dart";
 /// Add a rule of my own or change one: what, how many, and when it applies. A built-in rule changed here becomes my
 /// own version of it; the built-in one stays for the other person.
 class RuleSheet extends HookConsumerWidget {
-  const RuleSheet({required this.rule, required this.memberId, this.onReset, this.onDelete, super.key});
+  const RuleSheet({
+    required this.rule,
+    required this.memberId,
+    required this.tags,
+    this.onReset,
+    this.onDelete,
+    super.key,
+  });
 
   /// Null for a new rule.
   final EffectiveRule? rule;
   final UuidValue memberId;
+
+  /// The tags to pick from (see [tagChoices]); a new one can still be typed.
+  final List<String> tags;
 
   /// Back to the built-in rule (deletes my change).
   final VoidCallback? onReset;
@@ -65,6 +75,14 @@ class RuleSheet extends HookConsumerWidget {
     );
     final category = useState(row?.category ?? PackingCategory.other);
     final rain = useState(row?.rain ?? false);
+    bool sameTag(String a, String b) => a.toLowerCase() == b.toLowerCase();
+    final known = switch (row?.tag) {
+      final tag? when tags.any((own) => sameTag(own, tag)) => tag,
+      _ => null,
+    };
+    // A tag from the list, or null; [typing] means a new one is typed into the tag field instead.
+    final pickedTag = useState(known);
+    final typing = useState(row?.tag != null && known == null);
     final snow = useState(row?.snow ?? false);
     final numberMessages = {WholeNumberValidator.key: (_) => t.number};
     final onReset = this.onReset;
@@ -81,7 +99,7 @@ class RuleSheet extends HookConsumerWidget {
         final rule? => ownRuleRow(rule, memberId, now),
         null => PackingRule(name: "", category: category.value, amount: 1, memberId: memberId, updatedAt: now),
       };
-      final tag = model.tag.trim();
+      final tag = typing.value ? model.tag.trim() : pickedTag.value ?? "";
       final saved = base.copyWith(
         name: model.name.trim(),
         category: category.value,
@@ -170,15 +188,36 @@ class RuleSheet extends HookConsumerWidget {
               ],
             ),
             const Gap(AppSpacing.md),
-            Row(
+            number(form.minNightsControl, t.minNights),
+            const Gap(AppSpacing.md),
+            Text(t.tag, style: context.typo.secondary),
+            const Gap(AppSpacing.xs),
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
               children: [
-                Expanded(child: number(form.minNightsControl, t.minNights)),
-                const Gap(AppSpacing.sm),
-                Expanded(
-                  child: ReactiveAppTextField<String>(formControl: form.tagControl, label: t.tag),
+                for (final tag in tags)
+                  AppChip(
+                    label: tag,
+                    selected: !typing.value && pickedTag.value != null && sameTag(pickedTag.value!, tag),
+                    onTap: () {
+                      final picked = pickedTag.value;
+                      pickedTag.value = !typing.value && picked != null && sameTag(picked, tag) ? null : tag;
+                      typing.value = false;
+                    },
+                  ),
+                AppChip(
+                  label: t.otherTag,
+                  icon: AppIcons.plus,
+                  selected: typing.value,
+                  onTap: () => typing.value = !typing.value,
                 ),
               ],
             ),
+            if (typing.value) ...[
+              const Gap(AppSpacing.sm),
+              ReactiveAppTextField<String>(formControl: form.tagControl, label: t.newTag),
+            ],
             const Gap(AppSpacing.lg),
             AppButton(label: context.t.common.save, onPressed: () => unawaited(save())),
             if (onReset != null)

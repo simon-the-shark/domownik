@@ -1,10 +1,10 @@
 {
   "title": "Medicine cabinet",
   "subtitleDiabetes": "{name} · diabetes care",
-  "subtitleShared": "Diabetes and other medicines",
+  "subtitleShared": "Diabetes and medicines",
   "tabs": {
     "diabetes": "Diabetes",
-    "medicines": "Other medicines · {n}"
+    "medicines": "Medicines · {n}"
   },
   "add": "Add",
   "next": {
@@ -92,7 +92,13 @@
     "countError": "Enter a number of pieces or days",
     "scan": "Scan the box",
     "scanCheck": "Box read. Check the name and expiry date.",
-    "scanNothing": "Couldn't read the box. Enter it by hand."
+    "scanNothing": "Couldn't read the box. Enter it by hand.",
+    "barcodeLooking": "Looking the medicine up in the register…",
+    "barcodeFound": "Filled in from the register of medicines. Check and save.",
+    "barcodeUnknown": "This code is not in the register of medicines. Type the details in.",
+    "barcodeUnknownExpiry": "This code is not in the register of medicines. The expiry date was read from the code; type the rest in.",
+    "barcodeOffline": "Could not reach the register of medicines. Type the details in.",
+    "barcodeOfflineExpiry": "Could not reach the register of medicines. The expiry date was read from the code; type the rest in."
   },
   "purchase": {
     "title": "Record purchase",
@@ -126,5 +132,12 @@
     "progress": "Reviewed: {done} of {all}",
     "keep": "Keep",
     "discard": "Thrown away"
+  },
+  "barcode": {
+    "title": "Code on the box",
+    "scan": "Scan the code on the box",
+    "hint": "Point the camera at the barcode or the square 2D code on the medicine box.",
+    "notMedicine": "This is not a medicine code. Try the barcode or the square 2D code on the box.",
+    "unavailable": "The camera is not available. Allow the app to use the camera in the phone's settings."
   }
 }

@@ -1,10 +1,10 @@
 {
   "title": "Apteczka",
   "subtitleDiabetes": "{name} · leczenie cukrzycy",
-  "subtitleShared": "Cukrzyca i pozostałe leki",
+  "subtitleShared": "Cukrzyca i leki",
   "tabs": {
     "diabetes": "Cukrzyca",
-    "medicines": "Pozostałe leki · {n}"
+    "medicines": "Leki · {n}"
   },
   "add": "Dodaj",
   "next": {
@@ -96,7 +96,13 @@
     "countError": "Wpisz liczbę sztuk albo dni",
     "scan": "Zeskanuj opakowanie",
     "scanCheck": "Odczytano opakowanie. Sprawdź nazwę i datę ważności.",
-    "scanNothing": "Nie udało się odczytać opakowania. Wpisz dane ręcznie."
+    "scanNothing": "Nie udało się odczytać opakowania. Wpisz dane ręcznie.",
+    "barcodeLooking": "Szukam leku w rejestrze…",
+    "barcodeFound": "Uzupełniono z rejestru leków. Sprawdź dane i zapisz.",
+    "barcodeUnknown": "Tego kodu nie ma w rejestrze leków. Wpisz dane ręcznie.",
+    "barcodeUnknownExpiry": "Tego kodu nie ma w rejestrze leków. Datę ważności odczytano z kodu, resztę wpisz ręcznie.",
+    "barcodeOffline": "Nie udało się połączyć z rejestrem leków. Wpisz dane ręcznie.",
+    "barcodeOfflineExpiry": "Nie udało się połączyć z rejestrem leków. Datę ważności odczytano z kodu, resztę wpisz ręcznie."
   },
   "purchase": {
     "title": "Zapisz wykup",
@@ -134,5 +140,12 @@
     "progress": "Przejrzane: {done} z {all}",
     "keep": "Zostaje",
     "discard": "Wyrzucony"
+  },
+  "barcode": {
+    "title": "Kod z opakowania",
+    "scan": "Zeskanuj kod z opakowania",
+    "hint": "Skieruj aparat na kod kreskowy albo kwadratowy kod 2D na pudełku leku.",
+    "notMedicine": "To nie jest kod leku. Spróbuj kodu kreskowego albo kwadratowego kodu 2D na pudełku.",
+    "unavailable": "Aparat jest niedostępny. Pozwól aplikacji używać aparatu w ustawieniach telefonu."
   }
 }

@@ -185,6 +185,8 @@
       "hotFrom": "Tylko od (°C)",
       "minNights": "Tylko od ilu nocy",
       "tag": "Tylko z tagiem",
+      "otherTag": "Inny",
+      "newTag": "Nowy tag",
       "category": "Dział",
       "conditions": "Kiedy",
       "rain": "Gdy pada",

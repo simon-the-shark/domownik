@@ -162,13 +162,11 @@ class TripScreen extends HookConsumerWidget {
       unawaited(repository.save(trip.copyWith(tags: next.isEmpty ? null : next.join("\n"))));
     }
 
-    final ruleTags = ref.watch(packingRulesProvider).value ?? const IListConst<PackingRule>([]);
-    final tagChoices = <String>{
-      ...TripsConfig.tags,
-      for (final rule in ruleTags)
-        if (rule.tag case final tag? when rule.memberId == null || rule.memberId == me?.id) tag,
-      ...tags,
-    };
+    final choices = tagChoices(
+      ref.watch(packingRulesProvider).value ?? const IListConst<PackingRule>([]),
+      me?.id,
+      tags,
+    );
 
     final owner = switch (shownOwner.value) {
       null => me,
@@ -198,7 +196,7 @@ class TripScreen extends HookConsumerWidget {
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,
             children: [
-              for (final tag in tagChoices)
+              for (final tag in choices)
                 AppChip(
                   label: tag,
                   selected: tags.any((own) => own.toLowerCase() == tag.toLowerCase()),
