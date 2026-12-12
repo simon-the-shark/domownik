@@ -13,16 +13,14 @@ import "../utils/sign_in_not_finished.dart";
 
 typedef GoogleSignInAction = ({bool busy, Object? error, Future<void> Function(String serverUrl) signIn});
 
-/// Google sign-in against the server the person typed. A new address replaces the client first, so a fresh
-/// [GoogleAuthController] is made for every attempt (an old one would log in to the previous server).
+/// Google sign-in against the server the person typed. A new address replaces the client first, so every attempt
+/// signs in with the current client.
 ///
-/// The server only needs Google's ID token (it carries the e-mail, name and picture), so on Android and iOS no
-/// extra scopes are asked for. With scopes the controller runs a second, authorization step after the account
-/// picker; on Android that step fails with `canceled: [16] Account reauth failed` when the OAuth client doesn't
-/// match the app's signing key, and the controller drops it as if the person closed the dialog.
-///
-/// Errors from the account picker are caught from [GoogleSignIn.authenticationEvents]; a flow that still ends
-/// signed out with no error reports [SignInNotFinishedException], so the screen never stays silent.
+/// On Android and iOS the steps run here, not in Serverpod's [GoogleAuthController]: that controller treats some
+/// of Google's failures as if the person closed the dialog and ends signed out without an error. Here every step
+/// throws its own error, which the screen shows: the account picker ([GoogleSignIn.authenticate]), the ID token,
+/// the server's login and saving the session. The server only needs the ID token (it carries the e-mail, name and
+/// picture), so no extra scopes are asked for. The web keeps the controller's OAuth2 redirect flow.
 GoogleSignInAction useGoogleSignIn(WidgetRef ref) {
   final busy = useState(false);
   final error = useState<Object?>(null);
@@ -32,31 +30,24 @@ GoogleSignInAction useGoogleSignIn(WidgetRef ref) {
     if (busy.value) return;
     busy.value = true;
     error.value = null;
-    GoogleAuthController? controller;
-    GoogleSignInException? googleError;
-    final googleErrors = GoogleSignIn.instance.authenticationEvents.listen(
-      null,
-      onError: (Object e) {
-        if (e is GoogleSignInException) googleError = e;
-      },
-    );
     try {
       await ref.read(serverUrlProvider.notifier).set(serverUrl);
       final client = ref.read(serverpodClientProvider);
       await initializeGoogleSignIn(client);
-      controller = GoogleAuthController(client: client, scopes: kIsWeb ? GoogleAuthController.defaultScopes : const []);
-      await _ready(controller);
-      await controller.signIn();
-      final failure =
-          controller.error ?? googleError ?? (controller.isAuthenticated ? null : const SignInNotFinishedException());
-      if (failure != null) appLogger.warning("Google sign-in failed: ${signInErrorDetails(failure)}");
-      if (context.mounted) error.value = failure;
+      if (kIsWeb) {
+        await _signInWeb(client);
+      } else {
+        final account = await GoogleSignIn.instance.authenticate();
+        final idToken = account.authentication.idToken;
+        if (idToken == null) throw const SignInNotFinishedException(SignInStep.idToken);
+        final session = await client.googleIdp.login(idToken: idToken, accessToken: null);
+        await client.auth.updateSignedInUser(session);
+      }
+      if (!client.auth.isAuthenticated) throw const SignInNotFinishedException(SignInStep.session);
     } on Object catch (e, stackTrace) {
-      appLogger.warning("Google sign-in failed", e, stackTrace);
+      appLogger.warning("Google sign-in failed: ${signInErrorDetails(e)}", e, stackTrace);
       if (context.mounted) error.value = e;
     } finally {
-      await googleErrors.cancel();
-      controller?.dispose();
       if (context.mounted) busy.value = false;
     }
   }
@@ -64,18 +55,13 @@ GoogleSignInAction useGoogleSignIn(WidgetRef ref) {
   return (busy: busy.value, error: error.value, signIn: signIn);
 }
 
-/// Waits until the controller listens to Google's sign-in events, or failed to set up.
-Future<void> _ready(GoogleAuthController controller) async {
-  if (controller.state != GoogleAuthState.initializing) return;
-  final done = Completer<void>();
-  void listener() {
-    if (controller.state != GoogleAuthState.initializing && !done.isCompleted) done.complete();
-  }
-
-  controller.addListener(listener);
+/// The OAuth2 redirect flow of [GoogleAuthController], the only Google sign-in on the web.
+Future<void> _signInWeb(ServerpodClientShared client) async {
+  final controller = GoogleAuthController(client: client);
   try {
-    await done.future;
+    await controller.signIn();
+    if (controller.error case final failure?) Error.throwWithStackTrace(failure, StackTrace.current);
   } finally {
-    controller.removeListener(listener);
+    controller.dispose();
   }
 }
