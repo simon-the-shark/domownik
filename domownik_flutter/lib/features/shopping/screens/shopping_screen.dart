@@ -46,6 +46,7 @@ class ShoppingScreen extends HookConsumerWidget {
     required this.onCamera,
     this.addOnOpen,
     this.onAddedOnOpen,
+    this.focusAddOnOpen = false,
     super.key,
   });
 
@@ -60,6 +61,9 @@ class ShoppingScreen extends HookConsumerWidget {
 
   /// Called once [addOnOpen] is on the list, so the link is not applied again.
   final VoidCallback? onAddedOnOpen;
+
+  /// Puts the cursor in the quick add field once the screen is shown (the widget's "Dodaj" button).
+  final bool focusAddOnOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -89,6 +93,10 @@ class ShoppingScreen extends HookConsumerWidget {
       );
       return null;
     }, [addOnOpen]);
+    useEffect(() {
+      if (focusAddOnOpen) WidgetsBinding.instance.addPostFrameCallback((_) => quickAddFocus.requestFocus());
+      return null;
+    }, [focusAddOnOpen]);
     useEffect(() {
       unawaited(ref.read(cookidooProvider.future).then((_) => ref.read(cookidooProvider.notifier).sync()));
       return null;

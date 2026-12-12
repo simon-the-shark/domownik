@@ -11,16 +11,28 @@
       "one": "and {n} more item",
       "other": "and {n} more items"
     },
-    "tasks": "Today's tasks",
-    "tasksEmpty": "Nothing for today",
     "overdue": "overdue",
-    "supplies": "Diabetes supplies",
-    "suppliesEmpty": "No purchases planned",
     "purchase": "buy {when}",
     "balance": "Balance: {month}",
     "deadlines": "Next deadlines",
     "deadlinesEmpty": "Nothing in the safe",
-    "newExpense": "New expense"
+    "newExpense": "New expense",
+    "add": "Add",
+    "todayEmpty": "Nothing for today",
+    "next": "Next: {label}, {when}",
+    "dueToday": "Today",
+    "days(param=n)": {
+      "one": "day",
+      "other": "days"
+    },
+    "daysLate(param=n)": {
+      "one": "day overdue",
+      "other": "days overdue"
+    },
+    "moreDeadlines(param=n)": {
+      "one": "+{n} more",
+      "other": "+{n} more"
+    }
   },
   "share": {
     "sender": "Shared from the phone",

@@ -13,16 +13,34 @@
       "many": "i jeszcze {n} pozycji",
       "other": "i jeszcze {n} pozycji"
     },
-    "tasks": "Zadania na dziś",
-    "tasksEmpty": "Na dziś nic",
     "overdue": "zaległe",
-    "supplies": "Sprzęt cukrzycowy",
-    "suppliesEmpty": "Brak zaplanowanych wykupów",
     "purchase": "wykup {when}",
     "balance": "Saldo: {month}",
     "deadlines": "Najbliższe terminy",
     "deadlinesEmpty": "Nic w sejfie",
-    "newExpense": "Nowy wydatek"
+    "newExpense": "Nowy wydatek",
+    "add": "Dodaj",
+    "todayEmpty": "Na dziś nic",
+    "next": "Najbliżej: {label}, {when}",
+    "dueToday": "Dziś",
+    "days(param=n)": {
+      "one": "dzień",
+      "few": "dni",
+      "many": "dni",
+      "other": "dnia"
+    },
+    "daysLate(param=n)": {
+      "one": "dzień po terminie",
+      "few": "dni po terminie",
+      "many": "dni po terminie",
+      "other": "dnia po terminie"
+    },
+    "moreDeadlines(param=n)": {
+      "one": "+{n} kolejny",
+      "few": "+{n} kolejne",
+      "many": "+{n} kolejnych",
+      "other": "+{n} kolejnego"
+    }
   },
   "share": {
     "sender": "Udostępnione z telefonu",

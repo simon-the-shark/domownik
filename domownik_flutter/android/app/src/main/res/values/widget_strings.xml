@@ -3,9 +3,11 @@
     <!-- Shown only in the launcher's widget picker; everything inside the widgets is worded by the app (slang). -->
     <string name="widget_shopping_label">Lista zakupów</string>
     <string name="widget_today_label">Dziś</string>
+    <string name="widget_deadlines_label">Terminy</string>
     <string name="widget_balance_label">Saldo</string>
     <string name="widget_shopping_description">Lista zakupów z odhaczaniem</string>
-    <string name="widget_today_description">Zadania na dziś, sprzęt cukrzycowy i najbliższe terminy</string>
+    <string name="widget_today_description">Zadania na dziś, a do tego wykupy sprzętu i terminy z najbliższego tygodnia</string>
+    <string name="widget_deadlines_description">Ile dni zostało do najbliższego terminu z sejfu</string>
     <string name="widget_balance_description">Saldo miesiąca i szybki wydatek</string>
     <string name="widget_loading">Domownik</string>
     <string name="assistant_add_to_list">Dodaj do listy zakupów</string>

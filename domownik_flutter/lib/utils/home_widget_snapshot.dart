@@ -15,6 +15,7 @@ import "money.dart";
 /// Deep links the widget buttons open (`domownik://app` + a route location), built by the app layer from its routes.
 typedef HomeWidgetLinks = ({
   String shopping,
+  String addToShopping,
   String calendar,
   String medicine,
   String settlement,
@@ -32,22 +33,20 @@ typedef HomeWidgetInputs = ({
   HouseholdState? household,
 });
 
-/// What the home-screen widgets show, already worded in the app's language: the native side only lays it out.
-/// Sections: shopping (rows with ids, so a row can be ticked off), tasks for today, diabetes supplies, the month's
-/// balance and the nearest deadlines; plus links for the buttons.
+/// What the home-screen widgets show, already worded in the app's language: the native side only lays it out and
+/// picks how many rows fit.
+///
+/// - `shopping`: rows with ids (a row can be ticked off on the widget), the count and an "add" link;
+/// - `today`: one list, most pressing first: tasks due today or overdue, then supplies to buy and deadlines within
+///   [ShortcutsConfig.todayHorizonDays]; when it is empty, `next` names the nearest thing after that;
+/// - `deadlines`: the nearest deadline as a big number of days, then the ones after it;
+/// - `balance`: the month's balance, `settled` when nobody owes anything;
+/// - `expense`: the quick expense button.
 String homeWidgetSnapshot(HomeWidgetInputs inputs, HomeWidgetLinks links) {
   final (:shopping, :tasks, :medicines, :deadlines, :monthExpenses, :household) = inputs;
   final w = t.shortcuts.widgets;
   final day = today();
   final open = shopping.where((item) => item.checkedAt == null).toList();
-  final todays = [
-    for (final task in tasks)
-      if (task.doneAt == null && task.dueOn != null && daysFromToday(readDay(task.dueOn!)) <= 0) task,
-  ];
-  final supplies = [
-    for (final medicine in medicines)
-      if (medicine.kind == MedicineKind.diabetes && medicine.nextPurchaseOn != null) medicine,
-  ]..sort((a, b) => a.nextPurchaseOn!.compareTo(b.nextPurchaseOn!));
   final balance = household == null ? null : _balance(monthExpenses, household);
   return jsonEncode({
     "updatedAt": formatTime(clock.now()),
@@ -61,42 +60,127 @@ String homeWidgetSnapshot(HomeWidgetInputs inputs, HomeWidgetLinks links) {
       ],
       "more": open.length > ShortcutsConfig.shoppingRows ? w.more(n: open.length - ShortcutsConfig.shoppingRows) : "",
       "open": links.shopping,
+      "add": {"label": w.add, "open": links.addToShopping},
     },
-    "tasks": {
-      "title": w.tasks,
-      "empty": w.tasksEmpty,
-      "rows": [
-        for (final task in todays.take(ShortcutsConfig.taskRows))
-          {"label": task.title, "detail": daysFromToday(readDay(task.dueOn!)) < 0 ? w.overdue : ""},
-      ],
-      "open": links.calendar,
-    },
-    "supplies": {
-      "title": w.supplies,
-      "empty": w.suppliesEmpty,
-      "rows": [
-        for (final medicine in supplies.take(ShortcutsConfig.supplyRows))
-          {"label": medicine.name, "detail": w.purchase(when: _inDays(readDay(medicine.nextPurchaseOn!)))},
-      ],
-      "open": links.medicine,
-    },
+    "today": _today(tasks, medicines, deadlines, links),
+    "deadlines": _deadlines(deadlines, links),
     "balance": {
       "title": w.balance(month: t.common.dates.months[day.month - 1]),
       "label": balance?.label ?? "",
       "amount": balance?.amount ?? "",
+      "settled": balance?.settled ?? false,
       "open": links.settlement,
-    },
-    "deadlines": {
-      "title": w.deadlines,
-      "empty": w.deadlinesEmpty,
-      "rows": [
-        for (final deadline in deadlines.where((item) => item.doneAt == null).take(ShortcutsConfig.deadlineRows))
-          {"label": deadline.title, "detail": _inDays(readDay(deadline.dueOn))},
-      ],
-      "open": links.deadlines,
     },
     "expense": {"label": w.newExpense, "open": links.newExpense},
   });
+}
+
+/// Something on the "Dziś" widget: a task, a supply to buy or a deadline.
+typedef _Due = ({String label, String detail, String kind, DateTime day, String open});
+
+Map<String, Object?> _today(
+  List<Task> tasks,
+  List<Medicine> medicines,
+  List<Deadline> deadlines,
+  HomeWidgetLinks links,
+) {
+  final w = t.shortcuts.widgets;
+  final day = today();
+  final todays = [
+    for (final task in tasks)
+      if (task.doneAt == null && task.dueOn != null && daysFromToday(readDay(task.dueOn!)) <= 0)
+        (
+          label: task.title,
+          detail: daysFromToday(readDay(task.dueOn!)) < 0 ? w.overdue : "",
+          kind: "task",
+          day: readDay(task.dueOn!),
+          open: links.calendar,
+        ),
+  ]..sort((a, b) => a.day.compareTo(b.day));
+  final later = <_Due>[
+    for (final medicine in medicines)
+      if (medicine.kind == MedicineKind.diabetes && medicine.nextPurchaseOn != null)
+        (
+          label: medicine.name,
+          detail: w.purchase(when: _inDays(readDay(medicine.nextPurchaseOn!))),
+          kind: "supply",
+          day: readDay(medicine.nextPurchaseOn!),
+          open: links.medicine,
+        ),
+    for (final deadline in deadlines)
+      if (deadline.doneAt == null)
+        (
+          label: deadline.title,
+          detail: _inDays(readDay(deadline.dueOn)),
+          kind: "deadline",
+          day: readDay(deadline.dueOn),
+          open: links.deadlines,
+        ),
+  ]..sort((a, b) => a.day.compareTo(b.day));
+  final soon = [
+    for (final item in later)
+      if (daysFromToday(item.day) <= ShortcutsConfig.todayHorizonDays) item,
+  ];
+  final rows = [...todays, ...soon];
+  final next = rows.isEmpty ? later.firstOrNull : null;
+  return {
+    "title": t.common.dates.today,
+    "date": "${t.common.dates.weekdaysLong[day.weekday - 1]}, ${formatDay(day)}",
+    "empty": w.todayEmpty,
+    "next": next == null ? "" : w.next(label: next.label, when: _inDays(next.day)),
+    "rows": [
+      for (final item in rows.take(ShortcutsConfig.todayRows))
+        {
+          "label": item.label,
+          "detail": item.detail,
+          "kind": item.kind,
+          "urgent": daysFromToday(item.day) < 0,
+          "open": item.open,
+        },
+    ],
+    "open": links.calendar,
+  };
+}
+
+Map<String, Object?> _deadlines(List<Deadline> deadlines, HomeWidgetLinks links) {
+  final w = t.shortcuts.widgets;
+  final active = deadlines.where((item) => item.doneAt == null).toList()..sort((a, b) => a.dueOn.compareTo(b.dueOn));
+  final nearest = active.firstOrNull;
+  final rest = active.skip(1).toList();
+  final shown = rest.take(ShortcutsConfig.deadlineRows).toList();
+  return {
+    "title": w.deadlines,
+    "empty": w.deadlinesEmpty,
+    "nearest": nearest == null ? null : _countdown(nearest),
+    "rows": [
+      for (final deadline in shown)
+        {
+          "label": deadline.title,
+          "detail": _inDays(readDay(deadline.dueOn)),
+          "urgent": daysFromToday(readDay(deadline.dueOn)) < 0,
+        },
+    ],
+    "more": rest.isEmpty ? "" : w.moreDeadlines(n: rest.length),
+    "open": links.deadlines,
+  };
+}
+
+/// The nearest deadline as the "Terminy" widget draws it: a big value ("54"), its unit ("dni") and the title.
+Map<String, Object?> _countdown(Deadline deadline) {
+  final w = t.shortcuts.widgets;
+  final days = daysFromToday(readDay(deadline.dueOn));
+  final (value, unit) = switch (days) {
+    0 => (w.dueToday, ""),
+    < 0 => ("${-days}", w.daysLate(n: -days)),
+    _ => ("$days", w.days(n: days)),
+  };
+  return {
+    "value": value,
+    "unit": unit,
+    "label": deadline.title,
+    "detail": _inDays(readDay(deadline.dueOn)),
+    "urgent": days < 0,
+  };
 }
 
 String _inDays(DateTime day) => switch (daysFromToday(day)) {
@@ -105,7 +189,7 @@ String _inDays(DateTime day) => switch (daysFromToday(day)) {
   final n => t.common.inDays(n: n),
 };
 
-({String label, String amount}) _balance(List<Expense> expenses, HouseholdState household) {
+({String label, String amount, bool settled}) _balance(List<Expense> expenses, HouseholdState household) {
   final b = t.today.balance;
   final balance = balanceA(expenses, household.slotOf);
   final nameA = household.memberBySlot(MemberSlot.a)?.name ?? "A";
@@ -121,5 +205,5 @@ String _inDays(DateTime day) => switch (daysFromToday(day)) {
       final value => (value, b.youOwe(name: partner)),
     },
   };
-  return (label: label, amount: formatMoney(mine.abs()));
+  return (label: label, amount: formatMoney(mine.abs()), settled: mine == 0);
 }

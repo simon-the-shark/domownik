@@ -11,4 +11,13 @@
     <dimen name="widget_amount">24sp</dimen>
     <dimen name="widget_row_height">36dp</dimen>
     <dimen name="widget_check">18dp</dimen>
+    <!-- Height of one "Dziś" / "Terminy" row and of a widget header, to work out how many rows fit. -->
+    <dimen name="widget_line_height">24dp</dimen>
+    <dimen name="widget_header_height">28dp</dimen>
+    <dimen name="widget_dot">6dp</dimen>
+    <dimen name="widget_add">28dp</dimen>
+    <dimen name="widget_countdown">40sp</dimen>
+    <dimen name="widget_done">32dp</dimen>
+    <!-- From this width the "Terminy" widget lists the deadlines after the nearest one. -->
+    <dimen name="widget_deadlines_list_width">220dp</dimen>
 </resources>
