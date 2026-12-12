@@ -3,9 +3,10 @@ import SwiftUI
 import WidgetKit
 
 // Home-screen widgets (WidgetKit extension target "DomownikWidgets", see docs/native-setup.md). The app writes what
-// they show as JSON, already worded in its language (lib/utils/home_widget_snapshot.dart); here it is only laid out.
+// they show as JSON, already worded in its language (lib/utils/home_widget_snapshot.dart); here it is only laid out,
+// with as many rows as fit each size.
 // Colours: asset catalog colours named after the tokens in docs/design/tokens.json (Surface, Ink, InkMuted, Cobalt,
-// OnCobalt, CobaltSoft, OnCobaltSoft), each with a dark appearance.
+// OnCobalt, CobaltSoft, OnCobaltSoft, Mustard, MustardSoft, OnMustardSoft, Sage, Danger), each with a dark appearance.
 
 private let group = "group.dev.kowalinski.domownik"
 private let snapshotKey = "domownik.snapshot"
@@ -15,13 +16,49 @@ struct Row: Decodable, Hashable {
   let id: String?
   let label: String
   let detail: String
+  /// "task", "supply" or "deadline" (the "Dziś" widget).
+  let kind: String?
+  let urgent: Bool?
+  let open: String?
 }
 
-struct Section: Decodable {
+struct ActionLink: Decodable {
+  let label: String
+  let open: String
+}
+
+struct Shopping: Decodable {
+  let title: String
+  let empty: String
+  let count: Int?
+  let rows: [Row]?
+  let more: String?
+  let open: String?
+  let add: ActionLink?
+}
+
+struct Today: Decodable {
+  let title: String
+  let date: String?
+  let empty: String
+  let next: String?
+  let rows: [Row]?
+  let open: String?
+}
+
+struct Countdown: Decodable {
+  let value: String
+  let unit: String
+  let label: String
+  let detail: String
+  let urgent: Bool?
+}
+
+struct Deadlines: Decodable {
   let title: String
   let empty: String?
+  let nearest: Countdown?
   let rows: [Row]?
-  let count: Int?
   let more: String?
   let open: String?
 }
@@ -30,19 +67,15 @@ struct Balance: Decodable {
   let title: String
   let label: String
   let amount: String
+  let settled: Bool?
   let open: String
 }
 
-struct ActionLink: Decodable {
-  let label: String
-  let open: String
-}
-
+/// A snapshot written by an older app version has no `today`: that widget waits until the app publishes again.
 struct Snapshot: Decodable {
-  let shopping: Section
-  let tasks: Section
-  let supplies: Section
-  let deadlines: Section
+  let shopping: Shopping
+  let today: Today?
+  let deadlines: Deadlines?
   let balance: Balance
   let expense: ActionLink
 
@@ -104,57 +137,167 @@ struct CheckShoppingItemIntent: AppIntent {
   }
 }
 
-struct RowsView: View {
-  let section: Section
-  let limit: Int
+// MARK: - Layout helpers
 
-  var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
-      Text(section.title).font(.subheadline.bold()).foregroundStyle(Color("Ink"))
-      let rows = section.rows ?? []
-      if rows.isEmpty {
-        Text(section.empty ?? "").font(.caption).foregroundStyle(Color("InkMuted"))
-      }
-      ForEach(rows.prefix(limit), id: \.self) { row in
-        HStack {
-          Text(row.label).font(.footnote).foregroundStyle(Color("Ink")).lineLimit(1)
-          Spacer()
-          Text(row.detail).font(.caption).foregroundStyle(Color("InkMuted")).lineLimit(1)
-        }
-      }
+/// How many rows a widget shows in each size: the header and paddings take the rest. Rows that do not fit are
+/// summed up as "+N" in place of the last row.
+enum RowLimit {
+  static func today(_ family: WidgetFamily) -> Int {
+    switch family {
+    case .systemSmall: return 3
+    case .systemMedium: return 4
+    default: return 11
+    }
+  }
+
+  static func shopping(_ family: WidgetFamily) -> Int {
+    switch family {
+    case .systemSmall: return 3
+    case .systemMedium: return 3
+    default: return 8
     }
   }
 }
 
+/// The lock-screen sizes (iOS 16), without naming them where they do not exist.
+enum Accessory {
+  case circular, rectangular, inline
+
+  init?(_ family: WidgetFamily) {
+    guard #available(iOSApplicationExtension 16.0, *) else { return nil }
+    switch family {
+    case .accessoryCircular: self = .circular
+    case .accessoryRectangular: self = .rectangular
+    case .accessoryInline: self = .inline
+    default: return nil
+    }
+  }
+}
+
+/// The rows that fit in [limit], and how many are left out ("+N" takes the place of the last one).
+func fitting(_ rows: [Row], limit: Int, total: Int? = nil) -> (rows: [Row], hidden: Int) {
+  let all = total ?? rows.count
+  if all <= limit { return (Array(rows.prefix(limit)), 0) }
+  let shown = Array(rows.prefix(max(limit - 1, 0)))
+  return (shown, all - shown.count)
+}
+
+func url(_ link: String?) -> URL? { link.flatMap { URL(string: $0) } }
+
+/// Pinned to the top: content taller than the widget is cut at the bottom, never at the title.
+extension View {
+  func pinnedTop() -> some View {
+    frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+  }
+}
+
+struct Placeholder: View {
+  let color: Color
+
+  var body: some View {
+    Text("Domownik").font(.footnote).foregroundStyle(color)
+  }
+}
+
+struct MoreLabel: View {
+  let hidden: Int
+  let color: Color
+
+  var body: some View {
+    if hidden > 0 {
+      Text("+\(hidden)").font(.caption.bold()).foregroundStyle(color)
+    }
+  }
+}
+
+/// A pill-shaped button that opens the app at [link] (in the small size the whole widget is the button).
+struct PillLink: View {
+  let label: String
+  let link: String?
+  let fill: Color
+  let ink: Color
+
+  var body: some View {
+    let pill = Text(label)
+      .font(.footnote.bold())
+      .lineLimit(1)
+      .frame(maxWidth: .infinity)
+      .padding(.vertical, 8)
+      .foregroundStyle(ink)
+      .background(fill, in: Capsule())
+    if let target = url(link) {
+      Link(destination: target) { pill }
+    } else {
+      pill
+    }
+  }
+}
+
+// MARK: - Lista zakupów
+
 struct ShoppingView: View {
+  @Environment(\.widgetFamily) private var family
   let entry: Entry
 
   var body: some View {
     if let shopping = entry.snapshot?.shopping {
-      VStack(alignment: .leading, spacing: 6) {
-        HStack {
-          Text(shopping.title).font(.subheadline.bold()).foregroundStyle(Color("Ink"))
-          Spacer()
-          if let count = shopping.count, count > 0 {
-            Text("\(count)").font(.caption).foregroundStyle(Color("InkMuted"))
+      if let accessory = Accessory(family) {
+        ShoppingAccessory(shopping: shopping, accessory: accessory)
+      } else {
+        content(shopping)
+          .widgetURL(url(family == .systemSmall && (shopping.count ?? 0) == 0 ? shopping.add?.open : shopping.open))
+      }
+    } else {
+      Placeholder(color: Color("InkMuted"))
+    }
+  }
+
+  @ViewBuilder private func content(_ shopping: Shopping) -> some View {
+    let count = shopping.count ?? 0
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(alignment: .firstTextBaseline) {
+        Text(shopping.title).font(.subheadline.bold()).foregroundStyle(Color("Ink")).lineLimit(1)
+        Spacer(minLength: 4)
+        if count > 0 {
+          Text("\(count)").font(.subheadline.bold()).foregroundStyle(Color("Cobalt"))
+        }
+        if family != .systemSmall, count > 0, let add = shopping.add, let target = url(add.open) {
+          Link(destination: target) {
+            Image(systemName: "plus.circle.fill").font(.title3).foregroundStyle(Color("Cobalt"))
           }
+          .accessibilityLabel(add.label)
         }
-        let rows = shopping.rows ?? []
-        if rows.isEmpty {
-          Text(shopping.empty ?? "").font(.footnote).foregroundStyle(Color("InkMuted"))
-        }
-        ForEach(rows, id: \.self) { row in
+      }
+      if count == 0 {
+        ShoppingEmptyView(shopping: shopping, small: family == .systemSmall)
+      } else {
+        let fit = fitting(shopping.rows ?? [], limit: RowLimit.shopping(family), total: count)
+        ForEach(fit.rows, id: \.self) { row in
           ShoppingRowView(row: row)
         }
-        if let more = shopping.more, !more.isEmpty {
-          Text(more).font(.caption).foregroundStyle(Color("InkMuted"))
-        }
-        Spacer(minLength: 0)
+        MoreLabel(hidden: fit.hidden, color: Color("InkMuted"))
       }
-      .widgetURL(URL(string: shopping.open ?? ""))
-    } else {
-      Text("Domownik").foregroundStyle(Color("InkMuted"))
     }
+    .pinnedTop()
+  }
+}
+
+/// "Wszystko kupione": a tick, the text and a button that opens the list ready to type.
+struct ShoppingEmptyView: View {
+  let shopping: Shopping
+  let small: Bool
+
+  var body: some View {
+    VStack(spacing: 8) {
+      Spacer(minLength: 0)
+      Image(systemName: "checkmark.circle").font(small ? .title2 : .title).foregroundStyle(Color("Sage"))
+      Text(shopping.empty).font(.footnote).foregroundStyle(Color("InkMuted")).multilineTextAlignment(.center)
+      Spacer(minLength: 0)
+      if let add = shopping.add {
+        PillLink(label: add.label, link: small ? nil : add.open, fill: Color("Cobalt"), ink: Color("OnCobalt"))
+      }
+    }
+    .frame(maxWidth: .infinity)
   }
 }
 
@@ -163,10 +306,10 @@ struct ShoppingRowView: View {
 
   var body: some View {
     let label = HStack(spacing: 8) {
-      Image(systemName: "square").foregroundStyle(Color("InkMuted"))
+      Image(systemName: "square").font(.footnote).foregroundStyle(Color("InkMuted"))
       Text(row.label).font(.footnote).foregroundStyle(Color("Ink")).lineLimit(1)
-      Spacer()
-      Text(row.detail).font(.caption).foregroundStyle(Color("InkMuted"))
+      Spacer(minLength: 4)
+      Text(row.detail).font(.caption).foregroundStyle(Color("InkMuted")).lineLimit(1)
     }
     if #available(iOS 17.0, *), let id = row.id {
       Button(intent: CheckShoppingItemIntent(id: id)) { label }.buttonStyle(.plain)
@@ -176,28 +319,256 @@ struct ShoppingRowView: View {
   }
 }
 
-struct TodayView: View {
-  let entry: Entry
+@available(iOSApplicationExtension 16.0, *)
+struct ShoppingAccessoryCircle: View {
+  let count: Int
 
   var body: some View {
-    if let snapshot = entry.snapshot {
-      VStack(alignment: .leading, spacing: 10) {
-        Link(destination: URL(string: snapshot.tasks.open ?? "domownik://app/")!) {
-          RowsView(section: snapshot.tasks, limit: 4)
-        }
-        Link(destination: URL(string: snapshot.supplies.open ?? "domownik://app/")!) {
-          RowsView(section: snapshot.supplies, limit: 2)
-        }
-        Link(destination: URL(string: snapshot.deadlines.open ?? "domownik://app/")!) {
-          RowsView(section: snapshot.deadlines, limit: 3)
-        }
-        Spacer(minLength: 0)
+    ZStack {
+      AccessoryWidgetBackground()
+      VStack(spacing: 0) {
+        Image(systemName: count == 0 ? "checkmark" : "cart").font(.caption)
+        if count > 0 { Text("\(count)").font(.title3.bold()) }
       }
-    } else {
-      Text("Domownik").foregroundStyle(Color("InkMuted"))
     }
   }
 }
+
+struct ShoppingAccessory: View {
+  let shopping: Shopping
+  let accessory: Accessory
+
+  var body: some View {
+    let count = shopping.count ?? 0
+    Group {
+      switch accessory {
+      case .circular:
+        if #available(iOSApplicationExtension 16.0, *) { ShoppingAccessoryCircle(count: count) }
+      case .rectangular:
+        VStack(alignment: .leading, spacing: 1) {
+          Text(count > 0 ? "\(shopping.title) · \(count)" : shopping.title).font(.headline).lineLimit(1)
+          if count == 0 {
+            Text(shopping.empty).font(.caption).lineLimit(1)
+          }
+          ForEach((shopping.rows ?? []).prefix(2), id: \.self) { row in
+            Text(row.label).font(.caption).lineLimit(1)
+          }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+      case .inline:
+        Text(count > 0 ? "\(shopping.title): \(count)" : shopping.empty)
+      }
+    }
+    .widgetURL(url(shopping.open))
+  }
+}
+
+// MARK: - Dziś
+
+struct TodayView: View {
+  @Environment(\.widgetFamily) private var family
+  let entry: Entry
+
+  var body: some View {
+    if let today = entry.snapshot?.today {
+      content(today).widgetURL(url(today.open))
+    } else {
+      Placeholder(color: Color("InkMuted"))
+    }
+  }
+
+  private func content(_ today: Today) -> some View {
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(alignment: .firstTextBaseline, spacing: 6) {
+        Text(today.title).font(.subheadline.bold()).foregroundStyle(Color("Cobalt"))
+        if family != .systemSmall, let date = today.date {
+          Text(date).font(.caption).foregroundStyle(Color("InkMuted")).lineLimit(1)
+        }
+      }
+      let rows = today.rows ?? []
+      if rows.isEmpty {
+        Spacer(minLength: 0)
+        Text(today.empty).font(.headline).foregroundStyle(Color("Ink"))
+        if let next = today.next, !next.isEmpty {
+          Text(next).font(.footnote).foregroundStyle(Color("InkMuted")).lineLimit(2)
+        }
+        Spacer(minLength: 0)
+      } else {
+        let fit = fitting(rows, limit: RowLimit.today(family))
+        ForEach(fit.rows, id: \.self) { row in
+          if family == .systemSmall {
+            TodayRowView(row: row, compact: true)
+          } else if let target = url(row.open) {
+            Link(destination: target) { TodayRowView(row: row, compact: false) }
+          } else {
+            TodayRowView(row: row, compact: false)
+          }
+        }
+        MoreLabel(hidden: fit.hidden, color: Color("InkMuted"))
+      }
+    }
+    .pinnedTop()
+  }
+}
+
+struct TodayRowView: View {
+  let row: Row
+  let compact: Bool
+
+  private var dot: Color {
+    switch row.kind ?? "" {
+    case "supply": return Color("Sage")
+    case "deadline": return Color("Mustard")
+    default: return Color("Cobalt")
+    }
+  }
+
+  var body: some View {
+    HStack(spacing: 8) {
+      Circle().fill(dot).frame(width: 6, height: 6)
+      Text(row.label).font(.footnote).foregroundStyle(Color("Ink")).lineLimit(1)
+      if !compact {
+        Spacer(minLength: 4)
+        Text(row.detail)
+          .font(.caption)
+          .foregroundStyle(Color(row.urgent == true ? "Danger" : "InkMuted"))
+          .lineLimit(1)
+      }
+    }
+  }
+}
+
+// MARK: - Terminy
+
+struct DeadlinesView: View {
+  @Environment(\.widgetFamily) private var family
+  let entry: Entry
+
+  var body: some View {
+    if let deadlines = entry.snapshot?.deadlines {
+      Group {
+        if let accessory = Accessory(family) {
+          DeadlinesAccessory(deadlines: deadlines, accessory: accessory)
+        } else if family == .systemSmall {
+          CountdownView(deadlines: deadlines).pinnedTop()
+        } else {
+          HStack(alignment: .top, spacing: 16) {
+            CountdownView(deadlines: deadlines).frame(maxWidth: 130, alignment: .leading)
+            DeadlineListView(deadlines: deadlines)
+          }
+          .pinnedTop()
+        }
+      }
+      .widgetURL(url(deadlines.open))
+    } else {
+      Placeholder(color: Color("OnMustardSoft"))
+    }
+  }
+}
+
+/// The nearest deadline: a big number of days, its unit and the title.
+struct CountdownView: View {
+  @Environment(\.widgetFamily) private var family
+  let deadlines: Deadlines
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Text(deadlines.title).font(.caption.bold()).foregroundStyle(Color("OnMustardSoft")).lineLimit(1)
+      if let nearest = deadlines.nearest {
+        Spacer(minLength: 0)
+        Text(nearest.value)
+          .font(.system(size: 40, weight: .bold, design: .rounded))
+          .minimumScaleFactor(0.5)
+          .lineLimit(1)
+          .foregroundStyle(Color(nearest.urgent == true ? "Danger" : "OnMustardSoft"))
+        if !nearest.unit.isEmpty {
+          Text(nearest.unit).font(.caption).foregroundStyle(Color("OnMustardSoft")).lineLimit(1)
+        }
+        Text(nearest.label).font(.footnote.bold()).foregroundStyle(Color("OnMustardSoft")).lineLimit(2)
+        if family == .systemSmall, let more = deadlines.more, !more.isEmpty {
+          Text(more).font(.caption).foregroundStyle(Color("OnMustardSoft").opacity(0.8)).lineLimit(1)
+        }
+      } else {
+        Spacer(minLength: 0)
+        Text(deadlines.empty ?? "").font(.footnote).foregroundStyle(Color("OnMustardSoft"))
+        Spacer(minLength: 0)
+      }
+    }
+  }
+}
+
+/// The deadlines after the nearest one.
+struct DeadlineListView: View {
+  let deadlines: Deadlines
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      ForEach((deadlines.rows ?? []).prefix(3), id: \.self) { row in
+        VStack(alignment: .leading, spacing: 0) {
+          Text(row.label).font(.footnote).foregroundStyle(Color("OnMustardSoft")).lineLimit(1)
+          Text(row.detail)
+            .font(.caption)
+            .foregroundStyle(Color(row.urgent == true ? "Danger" : "OnMustardSoft").opacity(0.85))
+            .lineLimit(1)
+        }
+      }
+    }
+    .padding(.top, 18)
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
+@available(iOSApplicationExtension 16.0, *)
+struct CountdownCircle: View {
+  let nearest: Countdown
+
+  var body: some View {
+    ZStack {
+      AccessoryWidgetBackground()
+      VStack(spacing: -2) {
+        Text(nearest.value).font(.title3.bold()).minimumScaleFactor(0.5).lineLimit(1)
+        Text(nearest.unit).font(.system(size: 9)).lineLimit(1)
+      }
+      .padding(4)
+    }
+  }
+}
+
+struct DeadlinesAccessory: View {
+  let deadlines: Deadlines
+  let accessory: Accessory
+
+  var body: some View {
+    switch accessory {
+    case .circular:
+      if #available(iOSApplicationExtension 16.0, *) {
+        if let nearest = deadlines.nearest { CountdownCircle(nearest: nearest) }
+      }
+    case .rectangular:
+      VStack(alignment: .leading, spacing: 1) {
+        if let nearest = deadlines.nearest {
+          Text(nearest.label).font(.headline).lineLimit(1)
+          Text(nearest.detail).font(.caption).lineLimit(1)
+          if let next = deadlines.rows?.first {
+            Text("\(next.label) · \(next.detail)").font(.caption).lineLimit(1)
+          }
+        } else {
+          Text(deadlines.title).font(.headline).lineLimit(1)
+          Text(deadlines.empty ?? "").font(.caption).lineLimit(1)
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+    case .inline:
+      if let nearest = deadlines.nearest {
+        Text("\(nearest.label) \(nearest.detail)")
+      } else {
+        Text(deadlines.empty ?? deadlines.title)
+      }
+    }
+  }
+}
+
+// MARK: - Saldo
 
 struct BalanceView: View {
   let entry: Entry
@@ -205,33 +576,77 @@ struct BalanceView: View {
   var body: some View {
     if let snapshot = entry.snapshot {
       VStack(alignment: .leading, spacing: 4) {
-        Text(snapshot.balance.title).font(.caption).foregroundStyle(Color("OnCobaltSoft"))
-        Text(snapshot.balance.label).font(.footnote.bold()).foregroundStyle(Color("OnCobaltSoft")).lineLimit(1)
-        Text(snapshot.balance.amount).font(.title2.bold()).foregroundStyle(Color("Cobalt"))
+        Text(snapshot.balance.title).font(.caption).foregroundStyle(Color("OnCobaltSoft")).lineLimit(1)
         Spacer(minLength: 0)
-        Link(destination: URL(string: snapshot.expense.open)!) {
-          Text(snapshot.expense.label)
+        if snapshot.balance.settled == true {
+          // Settled: a tick and the words, no "0,00 zł" saying the same thing again.
+          Image(systemName: "checkmark.circle.fill").font(.title2).foregroundStyle(Color("Cobalt"))
+          Text(snapshot.balance.label)
             .font(.footnote.bold())
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
-            .foregroundStyle(Color("OnCobalt"))
-            .background(Color("Cobalt"), in: RoundedRectangle(cornerRadius: 16))
+            .foregroundStyle(Color("OnCobaltSoft"))
+            .lineLimit(2)
+        } else {
+          Text(snapshot.balance.label)
+            .font(.footnote.bold())
+            .foregroundStyle(Color("OnCobaltSoft"))
+            .lineLimit(1)
+          Text(snapshot.balance.amount)
+            .font(.title2.bold())
+            .minimumScaleFactor(0.6)
+            .lineLimit(1)
+            .foregroundStyle(Color("Cobalt"))
         }
+        Spacer(minLength: 0)
+        PillLink(
+          label: snapshot.expense.label,
+          link: snapshot.expense.open,
+          fill: Color("Cobalt"),
+          ink: Color("OnCobalt")
+        )
       }
-      .widgetURL(URL(string: snapshot.balance.open))
+      .pinnedTop()
+      .widgetURL(url(snapshot.balance.open))
     } else {
-      Text("Domownik").foregroundStyle(Color("OnCobaltSoft"))
+      Placeholder(color: Color("OnCobaltSoft"))
+    }
+  }
+}
+
+// MARK: - Widgets
+
+/// The container background on iOS 17; before that a padded background, none on the lock screen.
+struct WidgetBackground: ViewModifier {
+  @Environment(\.widgetFamily) private var family
+  let color: Color
+
+  @ViewBuilder func body(content: Content) -> some View {
+    if #available(iOSApplicationExtension 17.0, *) {
+      content.containerBackground(color, for: .widget)
+    } else if Accessory(family) != nil {
+      content
+    } else {
+      content.padding().background(color)
     }
   }
 }
 
 extension View {
-  @ViewBuilder func widgetBackground(_ color: Color) -> some View {
-    if #available(iOS 17.0, *) {
-      containerBackground(color, for: .widget)
-    } else {
-      padding().background(color)
+  func widgetBackground(_ color: Color) -> some View { modifier(WidgetBackground(color: color)) }
+}
+
+enum Families {
+  static var shopping: [WidgetFamily] {
+    if #available(iOSApplicationExtension 16.0, *) {
+      return [.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular, .accessoryInline]
     }
+    return [.systemSmall, .systemMedium, .systemLarge]
+  }
+
+  static var deadlines: [WidgetFamily] {
+    if #available(iOSApplicationExtension 16.0, *) {
+      return [.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline]
+    }
+    return [.systemSmall, .systemMedium]
   }
 }
 
@@ -241,8 +656,8 @@ struct ShoppingWidget: Widget {
       ShoppingView(entry: entry).widgetBackground(Color("Surface"))
     }
     .configurationDisplayName("Lista zakupów")
-    .description("Lista zakupów z odhaczaniem.")
-    .supportedFamilies([.systemMedium, .systemLarge])
+    .description("Lista zakupów z odhaczaniem. Na ekranie blokady: ile zostało do kupienia.")
+    .supportedFamilies(Families.shopping)
   }
 }
 
@@ -252,8 +667,19 @@ struct TodayWidget: Widget {
       TodayView(entry: entry).widgetBackground(Color("Surface"))
     }
     .configurationDisplayName("Dziś")
-    .description("Zadania na dziś, sprzęt cukrzycowy i najbliższe terminy.")
-    .supportedFamilies([.systemMedium, .systemLarge])
+    .description("Zadania na dziś, a do tego wykupy sprzętu i terminy z najbliższego tygodnia.")
+    .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+  }
+}
+
+struct DeadlinesWidget: Widget {
+  var body: some WidgetConfiguration {
+    StaticConfiguration(kind: "DeadlinesWidget", provider: Provider()) { entry in
+      DeadlinesView(entry: entry).widgetBackground(Color("MustardSoft"))
+    }
+    .configurationDisplayName("Terminy")
+    .description("Ile dni zostało do najbliższego terminu z sejfu.")
+    .supportedFamilies(Families.deadlines)
   }
 }
 
@@ -273,6 +699,7 @@ struct DomownikWidgetBundle: WidgetBundle {
   var body: some Widget {
     ShoppingWidget()
     TodayWidget()
+    DeadlinesWidget()
     BalanceWidget()
   }
 }

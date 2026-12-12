@@ -8,6 +8,7 @@ import "package:flutter_test/flutter_test.dart";
 void main() {
   const links = (
     shopping: "domownik://app/shopping",
+    addToShopping: "domownik://app/shopping?focus=true",
     calendar: "domownik://app/calendar",
     medicine: "domownik://app/medicine",
     settlement: "domownik://app/expenses/settlement",
@@ -67,12 +68,65 @@ void main() {
         "detail": "2 l",
       });
       expect(shopping["more"], isNotEmpty);
-      final tasks = (snapshot["tasks"]! as Map<String, Object?>)["rows"]! as List;
-      expect([for (final row in tasks) (row as Map)["label"]], ["Śmieci", "Pranie"]);
-      final supplies = (snapshot["supplies"]! as Map<String, Object?>)["rows"]! as List;
-      expect((supplies.single as Map)["label"], "Sensor");
+      expect((shopping["add"]! as Map)["open"], links.addToShopping);
+      final today = snapshot["today"]! as Map<String, Object?>;
+      final rows = [for (final row in today["rows"]! as List) row as Map<String, Object?>];
+      // Overdue task first, then today's, then the supply and the deadline of the coming week.
+      expect([for (final row in rows) row["label"]], ["Pranie", "Śmieci", "Sensor", "OC"]);
+      expect([for (final row in rows) row["kind"]], ["task", "task", "supply", "deadline"]);
+      expect(rows.first["urgent"], isTrue);
+      expect(today["next"], "");
+      final deadlines = snapshot["deadlines"]! as Map<String, Object?>;
+      expect(deadlines["nearest"], containsPair("value", "7"));
+      expect(deadlines["nearest"], containsPair("label", "OC"));
+      expect(deadlines["rows"], isEmpty);
+      expect(deadlines["more"], "");
       expect((snapshot["expense"]! as Map)["open"], links.newExpense);
       expect((snapshot["balance"]! as Map)["label"], "");
+      expect((snapshot["balance"]! as Map)["settled"], isFalse);
+    });
+  });
+
+  test("an empty day names what comes next, and the countdown handles today and overdue", () {
+    withClock(Clock.fixed(DateTime(2026, 12, 6, 12)), () {
+      final created = DateTime.utc(2026, 12);
+      Deadline deadline(String title, DateTime dueOn) => Deadline(
+        title: title,
+        type: DeadlineType.other,
+        dueOn: dueOn,
+        repeat: DeadlineRepeat.once,
+        createdAt: created,
+      );
+      HomeWidgetInputs inputs(List<Deadline> deadlines) => (
+        shopping: const [],
+        tasks: const [],
+        medicines: const [],
+        deadlines: deadlines,
+        monthExpenses: const [],
+        household: null,
+      );
+      Map<String, Object?> snapshot(List<Deadline> deadlines) =>
+          jsonDecode(homeWidgetSnapshot(inputs(deadlines), links)) as Map<String, Object?>;
+
+      final far = snapshot([deadline("PIT", DateTime.utc(2027, 4, 30)), deadline("Ekuz", DateTime.utc(2027, 1, 29))]);
+      final today = far["today"]! as Map<String, Object?>;
+      expect(today["rows"], isEmpty);
+      expect(today["next"], allOf(contains("Ekuz"), contains("54")));
+      final deadlines = far["deadlines"]! as Map<String, Object?>;
+      expect(deadlines["nearest"], containsPair("value", "54"));
+      expect(deadlines["nearest"], containsPair("label", "Ekuz"));
+      expect([for (final row in deadlines["rows"]! as List) (row as Map)["label"]], ["PIT"]);
+      expect(deadlines["more"], isNotEmpty);
+      expect((far["shopping"]! as Map)["count"], 0);
+
+      final due = snapshot([deadline("OC", DateTime.utc(2026, 12, 6))])["deadlines"]! as Map<String, Object?>;
+      expect(due["nearest"], containsPair("unit", ""));
+      final late = snapshot([deadline("OC", DateTime.utc(2026, 12, 3))])["deadlines"]! as Map<String, Object?>;
+      expect(late["nearest"], allOf(containsPair("value", "3"), containsPair("urgent", true)));
+
+      final none = snapshot(const []);
+      expect((none["deadlines"]! as Map)["nearest"], isNull);
+      expect((none["today"]! as Map)["next"], "");
     });
   });
 }
