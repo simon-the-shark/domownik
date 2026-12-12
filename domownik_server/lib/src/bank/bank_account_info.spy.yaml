@@ -1,0 +1,8 @@
+class: BankAccountInfo
+fields:
+  id: int
+  ### "mBank •• 1234" or the account's own name.
+  label: String
+  maskedNumber: String
+  payerId: UuidValue?
+  enabled: bool

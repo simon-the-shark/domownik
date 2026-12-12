@@ -24,6 +24,7 @@ import "../../../models/pending_attachment.dart";
 import "../../../models/person_slot.dart";
 import "../../../models/scanned_photo.dart";
 import "../../../providers/attachments_provider.dart";
+import "../../../providers/bank_transactions_provider.dart";
 import "../../../providers/category_ratios_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/inbox_provider.dart";
@@ -80,6 +81,7 @@ class ExpenseEditScreen extends ConsumerWidget {
     required this.scanOnOpen,
     required this.onDone,
     this.inboxId,
+    this.bankTransactionId,
     super.key,
   });
 
@@ -88,6 +90,9 @@ class ExpenseEditScreen extends ConsumerWidget {
 
   /// A new expense filled from a message of the household e-mail ("Do przejrzenia").
   final String? inboxId;
+
+  /// A new expense filled from a payment read from the household's bank ("Do przejrzenia").
+  final String? bankTransactionId;
 
   /// A new expense opened from the camera button starts by photographing the receipt.
   final bool scanOnOpen;
@@ -102,6 +107,26 @@ class ExpenseEditScreen extends ConsumerWidget {
     final close = AppIconButton(icon: AppIcons.x, tooltip: t.common.cancel, onPressed: onDone);
     if (id == null) {
       final inboxId = this.inboxId;
+      final bankId = bankTransactionId;
+      if (bankId != null) {
+        return switch (ref.watch(bankTransactionProvider(bankId))) {
+          AsyncData(:final value) => _ExpenseEditForm(
+            key: ValueKey(bankId),
+            expense: null,
+            items: const [],
+            store: null,
+            scanOnOpen: false,
+            bank: value,
+            onDone: onDone,
+          ),
+          AsyncError(:final error, :final stackTrace) => AppScreen(
+            title: t.expenses.edit.newTitle,
+            leading: close,
+            slivers: [SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace))],
+          ),
+          _ => AppScreen(title: t.expenses.edit.newTitle, leading: close, slivers: const []),
+        };
+      }
       if (inboxId == null) {
         return _ExpenseEditForm(expense: null, items: const [], store: store, scanOnOpen: scanOnOpen, onDone: onDone);
       }
@@ -167,6 +192,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
     required this.scanOnOpen,
     required this.onDone,
     this.inbox,
+    this.bank,
     super.key,
   });
 
@@ -174,6 +200,9 @@ class _ExpenseEditForm extends HookConsumerWidget {
 
   /// The household e-mail message this new expense is made from.
   final InboxDocument? inbox;
+
+  /// The bank payment this new expense is made from.
+  final BankTransaction? bank;
 
   /// The receipt lines saved with [expense].
   final List<ExpenseItem> items;
@@ -186,6 +215,13 @@ class _ExpenseEditForm extends HookConsumerWidget {
     final t = context.t;
     final expense = this.expense;
     final inbox = this.inbox;
+    final bank = this.bank;
+    final bankForeign = bank != null && bank.currency != CurrencyConfig.home;
+    // Shops go to the store field (its history suggests the split); bills and the rest to the title.
+    final bankIsShop = switch (bank?.category) {
+      ExpenseCategory.groceries || ExpenseCategory.cosmetics || ExpenseCategory.clothes || ExpenseCategory.home => true,
+      _ => false,
+    };
     final inboxForeign = inbox?.currency != null && inbox?.currency != CurrencyConfig.home;
     final household = ref.watch(householdStateProvider).value;
     final history = ref.watch(storeHistoryProvider).value ?? const IListConst<Expense>([]);
@@ -195,40 +231,67 @@ class _ExpenseEditForm extends HookConsumerWidget {
       useFormGroup(
         () => ExpenseFormForm.formElements(
           ExpenseForm(
-            amount: switch ((expense, inbox?.amount)) {
+            amount: switch ((expense, inbox?.amount ?? bank?.amount)) {
               (final saved?, _) => formatMoneyInput(saved.originalAmount ?? saved.amount),
               (null, final proposed?) => formatMoneyInput(proposed),
               _ => "",
             },
-            title: expense?.title ?? (inbox?.kind == InboxKind.receipt ? "" : inbox?.title ?? ""),
-            store: expense?.store ?? store ?? (inbox?.kind == InboxKind.receipt ? inbox?.title ?? "" : ""),
-            notes: expense?.notes ?? inbox?.subject ?? "",
+            title:
+                expense?.title ??
+                (bank != null
+                    ? (bankIsShop ? "" : bank.counterparty ?? "")
+                    : inbox?.kind == InboxKind.receipt
+                    ? ""
+                    : inbox?.title ?? ""),
+            store:
+                expense?.store ??
+                store ??
+                (bank != null
+                    ? (bankIsShop ? bank.counterparty ?? "" : "")
+                    : inbox?.kind == InboxKind.receipt
+                    ? inbox?.title ?? ""
+                    : ""),
+            notes: expense?.notes ?? inbox?.subject ?? bank?.description ?? "",
           ),
         ),
       ),
       null,
       null,
     );
-    final day = useState(switch ((expense, inbox?.issuedOn)) {
+    final day = useState(switch ((expense, inbox?.issuedOn ?? bank?.bookedOn)) {
       (final saved?, _) => readDay(saved.spentOn),
       (null, final issued?) => readDay(issued),
       _ => today(),
     });
-    final currency = useState(expense?.currency ?? (inboxForeign ? inbox!.currency! : CurrencyConfig.home));
-    final payer = useState<UuidValue?>(expense == null ? household?.defaultPayerId : expense.payerId);
+    final currency = useState(
+      expense?.currency ??
+          (inboxForeign
+              ? inbox!.currency!
+              : bankForeign
+              ? bank.currency
+              : CurrencyConfig.home),
+    );
+    final payer = useState<UuidValue?>(switch ((expense, bank)) {
+      (final saved?, _) => saved.payerId,
+      // The account's owner, or the joint account.
+      (null, final payment?) => payment.payerId,
+      _ => household?.defaultPayerId,
+    });
     final split = useState(expense?.split ?? SplitKind.household);
     final customRatioA = useState(
       expense == null || expense.amount == 0
           ? household?.ratioA ?? HouseholdConfig.defaultRatioA
           : _roundToStep(expense.shareA * HouseholdConfig.ratioScale ~/ expense.amount),
     );
-    final category = useState(expense?.category ?? inbox?.category ?? ExpenseCategory.groceries);
+    final category = useState(expense?.category ?? inbox?.category ?? bank?.category ?? ExpenseCategory.groceries);
     final suggested = useState(false);
     final appliedScheme = useState<String?>(null);
     final lines = useState<List<ReceiptLine>>([for (final item in items) receiptLineOf(item)]);
     final pending = useState<List<PendingAttachment>>([]);
     final lineRules = useRef<String?>(null);
-    final categoryTouched = useRef(expense != null || inbox?.category != null);
+    final categoryTouched = useRef(
+      expense != null || inbox?.category != null || (bank?.category != null && !bankIsShop),
+    );
     final amountText = useStream(form.amountControl.valueChanges, initialData: form.amountControl.value).data ?? "";
     final storeText = useStream(form.storeControl.valueChanges, initialData: form.storeControl.value).data ?? "";
     final monthExpenses = ref.watch(monthExpensesProvider(monthKey(day.value))).value ?? const IListConst<Expense>([]);
@@ -337,6 +400,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
         await ref
             .read(attachmentWriterProvider.notifier)
             .addPending(kind: AttachmentOwner.expense, ownerId: id, pending: pending.value);
+        if (bank != null) await ref.read(bankTransactionActionsProvider.notifier).markSaved(bank, id);
         if (inbox != null) {
           final actions = ref.read(inboxActionsProvider.notifier);
           await actions.markSaved(inbox, kind: AttachmentOwner.expense, savedId: id);

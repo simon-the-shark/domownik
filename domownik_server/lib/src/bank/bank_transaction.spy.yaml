@@ -1,0 +1,33 @@
+### A payment read from the household's bank, waiting in "Do przejrzenia". Nothing becomes an expense until someone
+### approves it through the expense form.
+class: BankTransaction
+table: bank_transaction
+database: sync
+fields:
+  status: InboxStatus
+  ### Server key (hash of the account and the bank's reference), so a payment is delivered once.
+  externalKey: String
+  ### "mBank •• 1234".
+  accountLabel: String
+  ### Member who pays from the account; null is the joint account.
+  payerId: UuidValue?
+  ### Grosze (or the smallest unit of [currency]), always positive: only outgoing payments are delivered.
+  amount: int
+  currency: String
+  ### Booking day, UTC midnight (like Expense.spentOn).
+  bookedOn: DateTime
+  ### Who was paid.
+  counterparty: String?
+  ### The transfer title or card payment description, shortened.
+  description: String?
+  ### Suggested from the counterparty.
+  category: ExpenseCategory?
+  ### The expense it was saved as or matched to.
+  savedId: UuidValue?
+  createdAt: DateTime
+indexes:
+  bank_transaction_key_idx:
+    fields: spaceId, externalKey
+    unique: true
+  bank_transaction_booked_idx:
+    fields: bookedOn

@@ -68,6 +68,7 @@ class DataExporter extends _$DataExporter {
       "settlements": rows(await Settlement.db.find(session)),
       "settlement_approvals": rows(await SettlementApproval.db.find(session)),
       "inbox": rows(await InboxDocument.db.find(session)),
+      "bank_transactions": rows(await BankTransaction.db.find(session)),
       "apartment_balances": rows(await ApartmentBalance.db.find(session)),
       "apartment_entries": rows(await ApartmentEntry.db.find(session)),
       "apartment_notices": rows(await ApartmentNotice.db.find(session)),

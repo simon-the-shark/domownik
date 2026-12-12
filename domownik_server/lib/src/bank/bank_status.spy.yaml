@@ -1,0 +1,6 @@
+### The household's bank connections, for the settings.
+class: BankStatus
+fields:
+  ### Whether the server offers bank sync to this household at all.
+  available: bool
+  connections: List<BankConnectionInfo>

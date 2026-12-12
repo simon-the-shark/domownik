@@ -39,7 +39,7 @@ void main() {
     await repository.startList(trip, fake.me.id!);
     expect(await TripList.db.count(fake.session), 1);
 
-    final lines = await container.read(mine.future);
+    final lines = await _until(container, mine, (lines) => lines?.isNotEmpty ?? false);
     expect(lines, isNotEmpty);
     expect(await container.read(partners.future), isNull);
 

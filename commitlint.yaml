@@ -15,6 +15,7 @@ rules:
       - deadlines
       - trips
       - apartment
+      - bank
       - expenses
       - inbox
       - settlement

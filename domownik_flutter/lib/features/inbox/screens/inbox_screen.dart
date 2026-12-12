@@ -25,7 +25,13 @@ import "inbox_screen_fixtures.dart";
 /// "Do przejrzenia": what came to the household e-mail. Each message becomes an expense or a deadline only through
 /// its form, so a person checks every field before it is saved.
 class InboxScreen extends ConsumerWidget {
-  const InboxScreen({required this.onBack, required this.onExpense, required this.onDeadline, super.key});
+  const InboxScreen({
+    required this.onBack,
+    required this.onExpense,
+    required this.onDeadline,
+    this.bankPayments,
+    super.key,
+  });
 
   final VoidCallback onBack;
 
@@ -34,6 +40,9 @@ class InboxScreen extends ConsumerWidget {
 
   /// Opens the deadline form filled from the message with this id.
   final ValueChanged<String> onDeadline;
+
+  /// Payments from the household's bank waiting for review (a sliver), shown above the messages.
+  final Widget? bankPayments;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -74,6 +83,7 @@ class InboxScreen extends ConsumerWidget {
       slivers: [
         const SliverToBoxAdapter(child: _AddressCard()),
         const SliverGap(AppSpacing.md),
+        ?bankPayments,
         ...switch (inbox) {
           AsyncError(:final error, :final stackTrace) => [
             SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace)),

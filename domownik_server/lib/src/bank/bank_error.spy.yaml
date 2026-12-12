@@ -1,0 +1,13 @@
+enum: BankError
+serialized: byName
+values:
+  ### The server has no Enable Banking keys, or this household is not on the test list.
+  - notAvailable
+  - notMember
+  - notConnected
+  ### The return from the bank does not match a connection started here (wrong, used or expired state).
+  - authFailed
+  ### The bank consent ended or was withdrawn: connect the bank again.
+  - consentExpired
+  ### Enable Banking or the bank did not answer, or refused for now (rate limit).
+  - unreachable

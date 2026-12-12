@@ -1,0 +1,49 @@
+{
+  "connection": {
+    "title": "Bank",
+    "hint": "Domownik pobiera płatności z Waszych kont (tylko odczyt, przez Enable Banking) i pokazuje je w „Do przejrzenia”. Hasła do banku nigdy tu nie trafiają: zgodę zatwierdzasz w aplikacji banku.",
+    "needsInternet": "Połącz się z internetem, żeby zarządzać bankiem.",
+    "addBank": "Dodaj bank",
+    "chooseBank": "Wybierz bank. Otworzy się jego strona logowania.",
+    "noBanks": "Nie udało się pobrać listy banków.",
+    "validUntil": "Zgoda ważna do {day}",
+    "lastSynced": "Pobrano {when}",
+    "never": "Jeszcze nie pobrano",
+    "payer": "Kto płaci z tego konta",
+    "joint": "Wspólne konto",
+    "read": "Pobieraj",
+    "syncNow": "Pobierz teraz",
+    "reconnect": "Połącz ponownie",
+    "disconnect": "Rozłącz",
+    "opening": "Zatwierdź zgodę na stronie banku, potem wróć do Domownika.",
+    "errors": {
+      "notAvailable": "Bank nie jest włączony dla tego gospodarstwa.",
+      "notMember": "Nie należysz do tego gospodarstwa.",
+      "notConnected": "Tego połączenia już nie ma.",
+      "authFailed": "Połączenie wygasło. Zacznij jeszcze raz.",
+      "consentExpired": "Zgoda w banku wygasła. Połącz bank ponownie.",
+      "unreachable": "Bank albo Enable Banking nie odpowiada. Spróbuj za chwilę.",
+      "cannotOpen": "Nie udało się otworzyć strony banku."
+    }
+  },
+  "review": {
+    "title(param=n)": {
+      "one": "Z banku: {n} płatność",
+      "few": "Z banku: {n} płatności",
+      "many": "Z banku: {n} płatności",
+      "other": "Z banku: {n} płatności"
+    },
+    "hint": "Płatności, których nie ma jeszcze w wydatkach. Te pasujące do paragonu albo faktury są pomijane.",
+    "saveExpense": "Jako wydatek",
+    "dismiss": "Pomiń",
+    "dismissAll": "Pomiń wszystkie",
+    "dismissed": "Pominięto płatność",
+    "dismissedAll(param=n)": {
+      "one": "Pominięto {n} płatność",
+      "few": "Pominięto {n} płatności",
+      "many": "Pominięto {n} płatności",
+      "other": "Pominięto {n} płatności"
+    },
+    "unknownCounterparty": "Płatność"
+  }
+}

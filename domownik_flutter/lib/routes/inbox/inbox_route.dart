@@ -1,6 +1,7 @@
 import "package:flutter/widgets.dart";
 import "package:go_router/go_router.dart";
 
+import "../../features/bank/bank.dart";
 import "../../features/inbox/inbox.dart";
 import "../app_routes.dart";
 import "../deadlines/deadlines_route.dart";
@@ -16,5 +17,6 @@ class InboxRoute extends GoRouteData with $InboxRoute {
     onBack: () => context.canPop() ? context.pop() : const MoreRoute().go(context),
     onExpense: (id) => ExpenseNewRoute(inbox: id).push<void>(context),
     onDeadline: (id) => DeadlinesRoute(inbox: id).push<void>(context),
+    bankPayments: BankReviewSection(onExpense: (id) => ExpenseNewRoute(bank: id).push<void>(context)),
   );
 }
