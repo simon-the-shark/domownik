@@ -21,6 +21,7 @@ import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/category_ratio.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/expense_currency.dart";
 import "../../../utils/expense_labels.dart";
 import "../../../utils/expense_split.dart";
 import "../../../utils/money.dart";
@@ -117,12 +118,19 @@ class ExpensesScreen extends HookConsumerWidget {
     }
 
     final values = expenses.value;
-    final personal = partnerPersonalTotal(values ?? const [], household);
-    final total = values?.fold(0, (sum, expense) => sum + expense.amount);
+    final zloty = values == null ? null : zlotyExpenses(values).toList();
+    final personal = partnerPersonalTotal(zloty ?? const [], household);
+    final total = zloty == null
+        ? null
+        : [
+            formatMoney(zloty.fold(0, (sum, expense) => sum + expense.amount)),
+            for (final MapEntry(key: currency, value: sum) in foreignTotals(values!).entries)
+              formatMoney(sum, currency: currency),
+          ].join(" + ");
     final monthName = formatMonthYear(monthStart(month.value));
     return AppScreen(
       title: t.expenses.title,
-      subtitle: total == null ? monthName : t.expenses.monthTotal(month: monthName, amount: formatMoney(total)),
+      subtitle: total == null ? monthName : t.expenses.monthTotal(month: monthName, amount: total),
       trailing: [
         AppIconButton(icon: AppIcons.scales, tooltip: t.expenses.ratios.open, onPressed: onOpenRatios),
         AppIconButton(icon: AppIcons.repeat, tooltip: t.expenses.charges.open, onPressed: onOpenCharges),
@@ -153,11 +161,12 @@ class ExpensesScreen extends HookConsumerWidget {
           ),
         ),
         const SliverGap(AppSpacing.sm),
-        if (values != null) ...[
+        if (values != null && zloty != null) ...[
           SliverToBoxAdapter(
             child: BalanceCard(
-              balanceA: balanceA(values, (id) => household?.slotOf(id)),
-              joint: values.where((expense) => expense.payerId == null).fold(0, (sum, e) => sum + e.amount),
+              balanceA: balanceA(zloty, (id) => household?.slotOf(id)),
+              foreignA: foreignBalancesA(values, (id) => household?.slotOf(id)).lock,
+              joint: zloty.where((expense) => expense.payerId == null).fold(0, (sum, e) => sum + e.amount),
               household: household,
               onTap: () => onOpenSettlement(month.value),
             ),
@@ -246,7 +255,7 @@ List<Widget> _days(
                   icon: expenseCategoryIcon(expense.category),
                   title: expense.title,
                   detail: expenseDetail(expense, household),
-                  amount: formatMoney(expense.amount),
+                  amount: formatMoney(expense.amount, currency: expense.amountCurrency),
                   onTap: () => onOpen(expense.id!),
                 ),
             ],

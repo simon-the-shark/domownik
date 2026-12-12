@@ -16,6 +16,7 @@ import "../../../providers/month_expenses_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/expense_currency.dart";
 import "../../../utils/expense_duplicates.dart";
 import "../../../utils/expense_labels.dart";
 import "../../../utils/format_ratio.dart";
@@ -78,16 +79,26 @@ class SettlementScreen extends ConsumerWidget {
       );
     }
 
-    List<Widget> content(MonthBreakdown breakdown, List<Expense> all, {required bool interactive}) {
+    List<Widget> content(List<Expense> all, {required bool interactive}) {
+      // The settlement is in złoty; expenses kept in a foreign currency are settled apart, in that currency.
+      final zloty = zlotyExpenses(all).toList();
+      final breakdown = MonthBreakdown.of(zloty, (id) => household?.slotOf(id));
+      final foreignA = foreignBalancesA(all, (id) => household?.slotOf(id));
       final carried = settlement == null ? correction : settlement.correctionA ?? 0;
       final balance = settlement?.balanceA ?? breakdown.balanceA + carried;
-      final late = settlement == null ? 0 : lateChange(settlement, all, (id) => household?.slotOf(id));
+      final late = settlement == null ? 0 : lateChange(settlement, zloty, (id) => household?.slotOf(id));
       final reviews = duplicateCount(all);
       return [
         SliverToBoxAdapter(
           child: _Hero(balanceA: balance, household: household, settlement: settlement),
         ),
         const SliverGap(AppSpacing.md),
+        if (foreignA.isNotEmpty) ...[
+          SliverToBoxAdapter(
+            child: _Foreign(balancesA: foreignA, household: household),
+          ),
+          const SliverGap(AppSpacing.md),
+        ],
         if (late != 0) ...[
           SliverToBoxAdapter(
             child: AppCard(
@@ -144,7 +155,7 @@ class SettlementScreen extends ConsumerWidget {
             month: month,
             settlement: settlement,
             breakdown: breakdown,
-            expenses: all,
+            expenses: zloty,
             correctionA: carried,
             balanceA: balance,
             ratioA: ratioA,
@@ -177,18 +188,8 @@ class SettlementScreen extends ConsumerWidget {
         AsyncError(:final error, :final stackTrace) => [
           SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace)),
         ],
-        AsyncData(:final value) => content(
-          MonthBreakdown.of(value, (id) => household?.slotOf(id)),
-          value.reversed.toList(),
-          interactive: true,
-        ),
-        _ => [
-          Skeletonizer.sliver(
-            child: SliverMainAxisGroup(
-              slivers: content(MonthBreakdown.of(const [], (_) => null), const [], interactive: false),
-            ),
-          ),
-        ],
+        AsyncData(:final value) => content(value.reversed.toList(), interactive: true),
+        _ => [Skeletonizer.sliver(child: SliverMainAxisGroup(slivers: content(const [], interactive: false)))],
       },
     );
   }
@@ -241,6 +242,44 @@ class _Hero extends StatelessWidget {
               ],
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Balances of expenses kept in a foreign currency: outside the złoty settlement, one transfer per currency.
+class _Foreign extends StatelessWidget {
+  const _Foreign({required this.balancesA, required this.household});
+
+  /// Positive: B owes A, per currency.
+  final Map<String, int> balancesA;
+  final HouseholdState? household;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.settlement.foreign;
+    final c = context.appColors;
+    final a = household?.memberBySlot(MemberSlot.a)?.name ?? "A";
+    final b = household?.memberBySlot(MemberSlot.b)?.name ?? "B";
+    return AppCard(
+      color: c.cobaltSoft,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(t.title, style: context.typo.bodyStrong.copyWith(color: c.onCobaltSoft)),
+          const Gap(AppSpacing.xs),
+          for (final MapEntry(key: currency, value: balance) in balancesA.entries)
+            Text(
+              t.transfer(
+                from: balance >= 0 ? b : a,
+                to: balance >= 0 ? a : b,
+                amount: formatMoney(balance.abs(), currency: currency),
+              ),
+              style: context.typo.amount.copyWith(color: c.cobalt),
+            ),
+          const Gap(AppSpacing.xs),
+          Text(t.hint, style: context.typo.secondary.copyWith(color: c.onCobaltSoft)),
         ],
       ),
     );

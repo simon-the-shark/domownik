@@ -133,6 +133,7 @@
   },
   "shared": "wspólne",
   "money": "{amount} zł",
+  "moneyIn": "{amount} {currency}",
   "expenseCategories": {
     "groceries": "Spożywcze",
     "home": "Dom",

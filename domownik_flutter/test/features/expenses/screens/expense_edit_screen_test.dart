@@ -16,6 +16,7 @@ import "package:domownik/providers/attachments_provider.dart";
 import "package:domownik/providers/category_ratios_provider.dart";
 import "package:domownik/providers/month_expenses_provider.dart";
 import "package:domownik/utils/money.dart";
+import "package:domownik/widgets/app_checkbox.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/widgets.dart";
@@ -342,6 +343,42 @@ void main() {
       final expense = saved.single;
       expect((expense.amount, expense.originalAmount, expense.currency), (4251, 1000, "EUR"));
       expect(expense.shareA + expense.shareB, 4251);
+    });
+  });
+
+  testWidgets("an expense in euro kept without converting is saved in euro, offline too", (tester) async {
+    usePhoneSize(tester);
+    final saved = <Expense>[];
+    await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
+      await pumpApp(
+        tester,
+        ExpenseEditScreen(id: null, store: "Spar", scanOnOpen: false, onDone: () {}),
+        overrides: [
+          ...widgetTestOverrides(),
+          expensesWriterProvider.overrideWith(() => _FakeWriter(saved)),
+          monthExpensesProvider("2026-12").overrideWith((ref) => Stream.value(const IListConst([]))),
+          storeHistoryProvider.overrideWith((ref) => Future.syncValue(const IListConst([]))),
+          // No NBP rate (offline): only converting needs it.
+          exchangeRateProvider("EUR", DateTime(2026, 12, 5)).overrideWith((ref) => Future.error(Exception("offline"))),
+        ],
+      );
+      await tester.pump();
+      await tester.enterText(find.byType(EditableText).first, "10,00");
+      await act.tap(spotText("PLN"));
+      await tester.pumpAndSettle();
+      await act.tap(spotText("EUR"));
+      await tester.pumpAndSettle();
+      await act.tap(spot<AppCheckbox>());
+      await tester.pumpAndSettle();
+      spotText(t.expenses.currency.kept(currency: "EUR")).existsOnce();
+
+      await tester.ensureVisible(find.text(t.expenses.edit.save));
+      await tester.pumpAndSettle();
+      await act.tap(spotText(t.expenses.edit.save));
+      await tester.pump();
+      final expense = saved.single;
+      expect((expense.amount, expense.originalAmount, expense.currency), (1000, null, "EUR"));
+      expect(expense.shareA + expense.shareB, 1000);
     });
   });
 }

@@ -12,6 +12,7 @@
     "title": "Month balance",
     "settled": "You are settled",
     "transfer": "Transfer: {from} → {to}",
+    "transferIn": "Plus {amount}: {from} → {to}",
     "joint": "{amount} from the joint account, outside the balance",
     "open": "Settlement"
   },
@@ -127,7 +128,9 @@
     "title": "Currency",
     "converted": "= {amount} at the NBP rate {rate} of {day}",
     "loading": "Getting the NBP rate…",
-    "offline": "No NBP rate. Go online to save."
+    "offline": "No NBP rate. Go online to save.",
+    "convert": "Convert to złoty at the NBP rate",
+    "kept": "Not converted: what is owed is shown in {currency}"
   },
   "inbox": {
     "paymentTitle": "Payment: {name}"
