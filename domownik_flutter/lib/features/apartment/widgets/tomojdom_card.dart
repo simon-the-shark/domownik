@@ -3,6 +3,7 @@ import "dart:async";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
+import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:reactive_forms/reactive_forms.dart";
@@ -63,6 +64,15 @@ class TomojdomCard extends HookConsumerWidget {
 
     final current = status.value;
     final error = action.error ?? current?.error;
+    // ToMojDom no longer takes the stored token: sign in again (same account and community) instead of disconnecting.
+    final expired = current?.error == ApartmentError.sessionExpired;
+    final userNumber = current?.userNumber;
+    useEffect(() {
+      if (expired && userNumber != null && (form.userNumberControl.value ?? "").isEmpty) {
+        form.userNumberControl.value = "$userNumber";
+      }
+      return null;
+    }, [expired, userNumber]);
     final lastSynced = current?.lastSyncedAt?.toLocal();
     return AppCard(
       child: Column(
@@ -80,7 +90,7 @@ class TomojdomCard extends HookConsumerWidget {
           const Gap(AppSpacing.md),
           if (current == null && !status.isLoading)
             Text(t.needsInternet, style: context.typo.secondary)
-          else if (current?.connected ?? false) ...[
+          else if ((current?.connected ?? false) && !expired) ...[
             Text(t.connected(number: "${current!.userNumber ?? ""}"), style: context.typo.bodyStrong),
             if (current.community case final community?) Text(community.name, style: context.typo.body),
             Text(
@@ -153,10 +163,19 @@ class TomojdomCard extends HookConsumerWidget {
                   ),
                   const Gap(AppSpacing.md),
                   AppButton(
-                    label: t.connect,
+                    label: expired ? t.reconnect : t.connect,
                     icon: AppIcons.plugsConnected,
                     onPressed: action.busy ? null : () => unawaited(connect()),
                   ),
+                  if (expired) ...[
+                    const Gap(AppSpacing.xs),
+                    AppButton(
+                      label: t.disconnect,
+                      size: AppButtonSize.small,
+                      variant: AppButtonVariant.text,
+                      onPressed: action.busy ? null : () => unawaited(action.run(notifier.disconnect)),
+                    ),
+                  ],
                 ],
               ),
             ),

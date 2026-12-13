@@ -63,13 +63,14 @@ class ApartmentService {
   Future<void> tick(Session session) async {
     final now = DateTime.now().toUtc();
     for (final account in await TomojdomAccount.db.find(session)) {
-      if (account.lastError == ApartmentError.sessionExpired.name) continue;
       try {
-        final due = account.lastSyncedAt == null || now.difference(account.lastSyncedAt!) >= apartmentSyncInterval;
-        if (due) {
-          await sync(session, account);
-        } else {
-          await freshToken(session, account);
+        switch (tickStep(account, now)) {
+          case TickStep.skip:
+            continue;
+          case TickStep.sync:
+            await sync(session, account);
+          case TickStep.renew:
+            await freshToken(session, account);
         }
       } on TomojdomApiException catch (error) {
         if (error.reason == ApartmentError.sessionExpired) {
@@ -78,4 +79,17 @@ class ApartmentService {
       }
     }
   }
+}
+
+/// What one pass does with an account.
+enum TickStep { skip, sync, renew }
+
+/// A refused call (401/403) marks the session expired, but it may be the portal's passing trouble: until the stored
+/// token runs out the account is synced again every pass (a sync clears the error when it works). After that only
+/// signing in again helps.
+TickStep tickStep(TomojdomAccount account, DateTime now) {
+  final refused = account.lastError == ApartmentError.sessionExpired.name;
+  if (refused) return account.expiresAt.isAfter(now) ? TickStep.sync : TickStep.skip;
+  final lastSynced = account.lastSyncedAt;
+  return lastSynced == null || now.difference(lastSynced) >= apartmentSyncInterval ? TickStep.sync : TickStep.renew;
 }
