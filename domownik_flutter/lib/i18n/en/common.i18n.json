@@ -129,6 +129,7 @@
   },
   "shared": "shared",
   "money": "PLN {amount}",
+  "moneyIn": "{currency} {amount}",
   "expenseCategories": {
     "groceries": "Groceries",
     "home": "Home",

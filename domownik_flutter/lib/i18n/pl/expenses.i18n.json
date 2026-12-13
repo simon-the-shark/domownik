@@ -12,6 +12,7 @@
     "title": "Saldo miesiąca",
     "settled": "Jesteście rozliczeni",
     "transfer": "Przelew: {from} → {to}",
+    "transferIn": "Do tego {amount}: {from} → {to}",
     "joint": "Ze wspólnego konta {amount}, poza saldem",
     "open": "Rozliczenie"
   },
@@ -127,7 +128,9 @@
     "title": "Waluta",
     "converted": "= {amount} po kursie NBP {rate} z {day}",
     "loading": "Pobieram kurs NBP…",
-    "offline": "Brak kursu NBP. Połącz się z internetem, żeby zapisać."
+    "offline": "Brak kursu NBP. Połącz się z internetem, żeby zapisać.",
+    "convert": "Przelicz na złotówki po kursie NBP",
+    "kept": "Bez przeliczania: kto ile oddaje, pokażę w {currency}"
   },
   "inbox": {
     "paymentTitle": "Zapłata: {name}"

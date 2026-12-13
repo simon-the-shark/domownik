@@ -1,17 +1,20 @@
 import "package:intl/intl.dart";
 
+import "../config/currency_config.dart";
 import "../i18n/strings.g.dart";
 
 /// Grosze per złoty.
 const groszePerZloty = 100;
 
-/// 8647 → "86,47 zł" (amounts are kept in grosze).
-String formatMoney(int grosze) {
+/// 8647 → "86,47 zł" (amounts are kept in grosze); in a foreign [currency] (its cents) "86,47 EUR".
+String formatMoney(int grosze, {String currency = CurrencyConfig.home}) {
   final number = NumberFormat.decimalPatternDigits(
     locale: LocaleSettings.currentLocale.languageCode,
     decimalDigits: 2,
   ).format(grosze / groszePerZloty);
-  return t.common.money(amount: number);
+  return currency == CurrencyConfig.home
+      ? t.common.money(amount: number)
+      : t.common.moneyIn(amount: number, currency: currency);
 }
 
 /// "86,47", "86.47", "1 234,5" or "12" → grosze; null when it is not an amount.
