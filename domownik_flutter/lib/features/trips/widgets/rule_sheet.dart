@@ -16,6 +16,7 @@ import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
+import "../../../widgets/app_sheet_body.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../api/trips_repository.dart";
 import "../models/number_validator.dart";
@@ -126,7 +127,8 @@ class RuleSheet extends HookConsumerWidget {
       validationMessages: numberMessages,
     );
 
-    return SingleChildScrollView(
+    return AppSheetBody(
+      footer: AppButton(expand: true, label: context.t.common.save, onPressed: () => unawaited(save())),
       child: ReactiveForm(
         formGroup: form.form,
         child: Column(
@@ -218,8 +220,6 @@ class RuleSheet extends HookConsumerWidget {
               const Gap(AppSpacing.sm),
               ReactiveAppTextField<String>(formControl: form.tagControl, label: t.newTag),
             ],
-            const Gap(AppSpacing.lg),
-            AppButton(label: context.t.common.save, onPressed: () => unawaited(save())),
             if (onReset != null)
               AppButton(
                 label: context.t.trips.rules.reset,

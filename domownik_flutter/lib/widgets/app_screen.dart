@@ -16,6 +16,7 @@ class AppScreen extends StatelessWidget {
     this.titleColor,
     this.onRefresh,
     this.bottomPadding = AppSpacing.xxxl,
+    this.footer,
     super.key,
   });
 
@@ -32,6 +33,10 @@ class AppScreen extends StatelessWidget {
   /// Room below the content, e.g. for the undo snackbar.
   final double bottomPadding;
 
+  /// The screen's main action (e.g. "Zapisz"), pinned below the scrolling content so it never needs a scroll. The
+  /// app lifts every route above the keyboard, so it stays in reach while typing.
+  final Widget? footer;
+
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
@@ -39,7 +44,9 @@ class AppScreen extends StatelessWidget {
     final horizontal = width > AppSizes.contentMax + margin * 2 ? (width - AppSizes.contentMax) / 2 : margin;
     final subtitle = this.subtitle;
     final leading = this.leading;
-    return SafeArea(
+    final footer = this.footer;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final content = SafeArea(
       bottom: false,
       child: CustomScrollView(
         slivers: [
@@ -80,9 +87,27 @@ class AppScreen extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: horizontal),
               sliver: sliver,
             ),
-          SliverGap(bottomPadding + MediaQuery.paddingOf(context).bottom),
+          SliverGap(footer == null ? bottomPadding + bottomInset : bottomPadding),
         ],
       ),
+    );
+    if (footer == null) return content;
+    final c = context.appColors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: content),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: c.bg,
+            border: Border(top: BorderSide(color: c.line)),
+          ),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(horizontal, AppSpacing.md, horizontal, AppSpacing.md + bottomInset),
+            child: footer,
+          ),
+        ),
+      ],
     );
   }
 }

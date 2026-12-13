@@ -284,6 +284,11 @@ class _RecipeEditForm extends HookConsumerWidget {
         if (detail == null && scanner.isSupported)
           AppIconButton(icon: AppIcons.camera, tooltip: t.photo, onPressed: () => unawaited(scanPhoto())),
       ],
+      footer: AppButton(
+        label: context.t.common.save,
+        expand: true,
+        onPressed: action.busy ? null : () => unawaited(save()),
+      ),
       slivers: [
         SliverToBoxAdapter(
           child: ReactiveForm(
@@ -325,12 +330,6 @@ class _RecipeEditForm extends HookConsumerWidget {
                   pending: pending.value,
                   onAddPending: (file) => pending.value = [...pending.value, file],
                   onRemovePending: (file) => pending.value = [...pending.value]..remove(file),
-                ),
-                const Gap(AppSpacing.sm),
-                AppButton(
-                  label: context.t.common.save,
-                  expand: true,
-                  onPressed: action.busy ? null : () => unawaited(save()),
                 ),
                 if (detail != null) ...[
                   const Gap(AppSpacing.sm),

@@ -23,6 +23,7 @@ import "../../../utils/money.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_checkbox.dart";
 import "../../../widgets/app_chip.dart";
+import "../../../widgets/app_sheet_body.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../api/expenses_writer.dart";
 import "../models/charge_form.dart";
@@ -97,7 +98,8 @@ class ChargeSheet extends HookConsumerWidget {
       Navigator.of(context).pop();
     }
 
-    return SingleChildScrollView(
+    return AppSheetBody(
+      footer: AppButton(label: context.t.common.save, expand: true, onPressed: save),
       child: ReactiveForm(
         formGroup: form.form,
         child: Column(
@@ -152,8 +154,6 @@ class ChargeSheet extends HookConsumerWidget {
               const Gap(AppSpacing.md),
               _CheckRow(value: active.value, label: t.active, onChanged: (value) => active.value = value),
             ],
-            const Gap(AppSpacing.lg),
-            AppButton(label: context.t.common.save, expand: true, onPressed: save),
             if (charge != null) ...[
               const Gap(AppSpacing.sm),
               AppButton(

@@ -28,6 +28,7 @@ import "../../../utils/review_field.dart";
 import "../../../widgets/ai_review_card.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
+import "../../../widgets/app_sheet_body.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../../../widgets/record_attachments.dart";
 import "../api/medicine_repository.dart";
@@ -201,7 +202,8 @@ class MedicineSheet extends HookConsumerWidget {
 
     final presets = context.t.medicine.supplies.presets;
     final me = household?.me;
-    return SingleChildScrollView(
+    return AppSheetBody(
+      footer: AppButton(label: context.t.common.save, expand: true, onPressed: () => unawaited(saveOnce())),
       child: ReactiveForm(
         formGroup: form.form,
         child: Column(
@@ -384,8 +386,6 @@ class MedicineSheet extends HookConsumerWidget {
               onAddPending: (file) => pending.value = [...pending.value, file],
               onRemovePending: (file) => pending.value = [...pending.value]..remove(file),
             ),
-            const Gap(AppSpacing.lg),
-            AppButton(label: context.t.common.save, expand: true, onPressed: () => unawaited(saveOnce())),
             if (medicine != null) ...[
               const Gap(AppSpacing.sm),
               AppButton(
