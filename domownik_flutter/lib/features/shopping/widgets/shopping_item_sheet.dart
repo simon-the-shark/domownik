@@ -15,6 +15,7 @@ import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/format_quantity.dart";
 import "../../../widgets/app_button.dart";
+import "../../../widgets/app_sheet_body.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../api/shopping_repository.dart";
 import "../models/shopping_item_form.dart";
@@ -65,7 +66,8 @@ class ShoppingItemSheet extends HookConsumerWidget {
 
     return ReactiveForm(
       formGroup: form.form,
-      child: SingleChildScrollView(
+      child: AppSheetBody(
+        footer: AppButton(label: t.common.save, onPressed: save, expand: true),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -100,8 +102,6 @@ class ShoppingItemSheet extends HookConsumerWidget {
               const Gap(AppSpacing.md),
               Text(label, style: context.typo.secondary),
             ],
-            const Gap(AppSpacing.lg),
-            AppButton(label: t.common.save, onPressed: save, expand: true),
             const Gap(AppSpacing.sm),
             AppButton(
               label: t.common.delete,

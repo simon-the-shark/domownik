@@ -21,6 +21,7 @@ import "../../../utils/recurrence.dart";
 import "../../../utils/trip_detection.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
+import "../../../widgets/app_sheet_body.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../api/events_repository.dart";
 import "../models/event_form.dart";
@@ -176,7 +177,8 @@ class EventSheet extends HookConsumerWidget {
 
     final me = household?.me;
     final eventId = event?.id;
-    return SingleChildScrollView(
+    return AppSheetBody(
+      footer: AppButton(label: context.t.common.save, expand: true, onPressed: save),
       child: ReactiveForm(
         formGroup: form.form,
         child: Column(
@@ -351,8 +353,6 @@ class EventSheet extends HookConsumerWidget {
             ReactiveAppTextField<String>(formControl: form.placeControl, label: t.placeLabel),
             const Gap(AppSpacing.md),
             ReactiveAppTextField<String>(formControl: form.notesControl, label: t.notesLabel, maxLines: 4, minLines: 2),
-            const Gap(AppSpacing.lg),
-            AppButton(label: context.t.common.save, expand: true, onPressed: save),
             if (event != null) ...[
               const Gap(AppSpacing.sm),
               AppButton(

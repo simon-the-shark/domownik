@@ -494,6 +494,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
           ),
       ],
       bottomPadding: AppSpacing.xl,
+      footer: AppButton(label: t.expenses.edit.save, expand: true, onPressed: () => unawaited(saveOnce())),
       slivers: [
         SliverToBoxAdapter(
           child: ReactiveForm(
@@ -673,8 +674,6 @@ class _ExpenseEditForm extends HookConsumerWidget {
                   maxLines: 3,
                   minLines: 1,
                 ),
-                const Gap(AppSpacing.lg),
-                AppButton(label: t.expenses.edit.save, expand: true, onPressed: () => unawaited(saveOnce())),
                 if (expense != null) ...[
                   const Gap(AppSpacing.sm),
                   AppButton(
