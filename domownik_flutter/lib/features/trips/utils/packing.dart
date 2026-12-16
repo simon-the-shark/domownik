@@ -333,6 +333,10 @@ List<PackingLine> workOutPackingList(PackingInput input, String Function(String 
   return lines;
 }
 
+/// The lines still to pack: neither packed nor left out.
+List<PackingLine> leftToPack(Iterable<PackingLine> lines) =>
+    lines.where((line) => !line.packed && !line.skipped).toList();
+
 /// Packed lines and all lines that are not left out.
 ({int packed, int total}) packingProgress(Iterable<PackingLine> lines) {
   final taken = lines.where((line) => !line.skipped);

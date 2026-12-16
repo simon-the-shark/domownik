@@ -174,6 +174,18 @@ void main() {
     expect(packingProgress(lines).packed, 1);
   });
 
+  test("what is left to pack hides packed and left-out lines", () {
+    final items = [
+      TripItem(tripId: _me, memberId: _me, lineKey: "rule:socks", packed: true, updatedAt: _now),
+      TripItem(tripId: _me, memberId: _me, lineKey: "rule:pajamas", skipped: true, updatedAt: _now),
+    ];
+    final lines = _list(_trip(min: 5, max: 10), items: items);
+    final left = leftToPack(lines);
+    expect(left.map((line) => line.key), isNot(contains("rule:socks")));
+    expect(left.map((line) => line.key), isNot(contains("rule:pajamas")));
+    expect(left, hasLength(lines.length - 2));
+  });
+
   test("a learned quantity becomes my rule and keeps the pace", () {
     final trip = _trip(min: 5, max: 10);
     final underwear = _list(trip).singleWhere((line) => line.key == "rule:underwear");

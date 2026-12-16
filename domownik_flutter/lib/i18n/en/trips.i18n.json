@@ -125,6 +125,8 @@
   },
   "addItem": "Add something of your own",
   "customize": "Adjust rules",
+  "onlyLeft": "Only what is left",
+  "allPacked": "Everything is packed",
   "listHint": "Tap an item to change how many. Swipe it left to remove it.",
   "cancelList": "Not packing: remove my list",
   "listCancelled": "Your packing list was removed",
