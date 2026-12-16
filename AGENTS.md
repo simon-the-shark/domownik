@@ -133,6 +133,7 @@ Use these; ask before adding anything else.
 | On-device AI (Gemma) | `flutter_edge_ai`, `flutter_edge_ai_litertlm` | approved 2026-12-11; Gemma 4 E2B on LiteRT-LM, downloaded from Settings. Only through `core/local_ai.dart` (`LocalAi`, `aiAssistantProvider`); see On-device AI |
 | Medicine barcodes | `mobile_scanner` (app), `xml` (server) | approved 2026-12-11; the camera only through `core/barcode_scanner.dart` (`BarcodeCamera`). The server keeps the register of medicinal products (RPL, `medicine/medicine_registry.dart`) in memory and answers `medicineRegistry.lookup(gtin)` |
 | Server mail (IMAP), hashing | `enough_mail`, `crypto` (server) | household e-mail poller in `domownik_server/lib/src/inbox/` |
+| Cloud AI for the household e-mail (server) | none: Gemini REST over `dart:io` | approved 2026-12-11; `inbox/mail_ai.dart` (`MailAi`, `GeminiMailAi`), on only with `geminiApiKey`. The rules propose first, the model's answer is validated field by field (`mail_ai_review.dart`); a failure keeps the rules' proposal |
 | Tests | `flutter_test`, `spot`, `mocktail`, `patrol` (E2E) | |
 | Scaffolding (dev tool) | `mason` | bricks in `bricks/`, e.g. `mason make feature` |
 | Agent tooling | Serverpod MCP (`serverpod mcp-server`) + Dart & Flutter MCP (`dart mcp-server`) | migrations, hot reload, logs, analyzer, tests |

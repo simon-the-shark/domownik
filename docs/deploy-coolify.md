@@ -56,6 +56,9 @@ SERVERPOD_PASSWORD_googleClientSecret=<JSON klienta "web" z Google Cloud, jedna 
 - Opcjonalnie: załączniki na S3/R2/Garage (`SERVERPOD_PASSWORD_s3Bucket`, `…s3Region`, `…s3Endpoint`,
   `…AWSAccessKeyId`, `…AWSSecretKey`; bez nich trafiają do bazy) i E-mail Domownika (`…inboxImapHost`,
   `…inboxImapUser`, `…inboxImapPassword`, …). Opis kluczy: `domownik_server/config/passwords.example.yaml`.
+- Opcjonalnie: Gemini czytający maile z E-maila Domownika (`SERVERPOD_PASSWORD_geminiApiKey`, klucz z Google AI
+  Studio, z projektu z włączonymi płatnościami: na darmowym planie Google może używać treści do ulepszania modeli;
+  `…geminiModel` domyślnie `gemini-3.1-flash-lite`). Bez klucza działają same reguły.
 
 ## 4. Deploy
 
