@@ -21,28 +21,44 @@ import "../models/count_validator.dart";
 import "../models/purchase_form.dart";
 
 /// What the purchase sheet hands back to the screen, which writes it and offers undo.
-typedef PurchaseInput = ({Medicine medicine, DateTime purchasedOn, int coverageDays, String? quantity, int? units});
+typedef PurchaseInput = ({
+  Medicine medicine,
+  DateTime purchasedOn,
+  int coverageDays,
+  String? quantity,
+  int? units,
+  String? externalRef,
+});
+
+/// A purchase read from somewhere else (a Diabetyk24 order) for the person to check: day, pieces, coverage and
+/// the reference that keeps it from being imported twice.
+typedef PurchasePrefill = ({DateTime purchasedOn, int? units, int? coverageDays, String externalRef});
 
 /// Record a purchase of a diabetes supply: which one, when, for how long and how much.
 class PurchaseSheet extends HookWidget {
-  const PurchaseSheet({required this.supplies, required this.initial, required this.onSave, super.key});
+  const PurchaseSheet({required this.supplies, required this.initial, required this.onSave, this.prefill, super.key});
 
   /// Diabetes supplies to choose from (not empty).
   final List<Medicine> supplies;
   final Medicine initial;
   final ValueChanged<PurchaseInput> onSave;
+  final PurchasePrefill? prefill;
 
   @override
   Widget build(BuildContext context) {
     final t = context.t.medicine.purchase;
     final form = PurchaseFormForm(
-      useFormGroup(() => PurchaseFormForm.formElements(PurchaseForm(quantity: initial.quantity ?? ""))),
+      useFormGroup(
+        () => PurchaseFormForm.formElements(
+          PurchaseForm(quantity: initial.quantity ?? "", units: prefill?.units?.toString() ?? ""),
+        ),
+      ),
       null,
       null,
     );
     final selected = useState(initial);
-    final day = useState(today());
-    final months = useState(MedicineConfig.coverageMonths.first);
+    final day = useState(prefill?.purchasedOn ?? today());
+    final months = useState(_months(prefill?.coverageDays));
 
     void pick(Medicine medicine) {
       selected.value = medicine;
@@ -61,6 +77,7 @@ class PurchaseSheet extends HookWidget {
         coverageDays: months.value * MedicineConfig.daysPerMonth,
         quantity: quantity.isEmpty ? null : quantity,
         units: parseCount(form.model.units),
+        externalRef: prefill?.externalRef,
       ));
       Navigator.of(context).pop();
     }
@@ -138,4 +155,11 @@ class PurchaseSheet extends HookWidget {
       ),
     );
   }
+}
+
+/// The coverage preset closest to [days] (a repeated purchase), else the first one.
+int _months(int? days) {
+  if (days == null) return MedicineConfig.coverageMonths.first;
+  final months = (days / MedicineConfig.daysPerMonth).round();
+  return MedicineConfig.coverageMonths.contains(months) ? months : MedicineConfig.coverageMonths.first;
 }

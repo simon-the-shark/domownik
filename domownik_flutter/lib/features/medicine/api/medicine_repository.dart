@@ -65,13 +65,14 @@ class MedicineRepository extends _$MedicineRepository {
   }
 
   /// Records a purchase of a diabetes supply; the next purchase falls [coverageDays] after [purchasedOn].
-  /// [units] (sensors, pens, boxes) are added to the stock.
+  /// [units] (sensors, pens, boxes) are added to the stock. [externalRef] marks an imported order line.
   Future<RecordedPurchase> recordPurchase(
     Medicine medicine, {
     required DateTime purchasedOn,
     required int coverageDays,
     String? quantity,
     int? units,
+    String? externalRef,
   }) => writeInHousehold(ref, (session, transaction) async {
     final me = await myMemberId(ref, session, transaction: transaction);
     final purchase = await MedicinePurchase.db.insertRow(
@@ -83,6 +84,7 @@ class MedicineRepository extends _$MedicineRepository {
         units: units,
         coverageDays: coverageDays,
         purchasedBy: me,
+        externalRef: externalRef,
       ),
       transaction: transaction,
     );

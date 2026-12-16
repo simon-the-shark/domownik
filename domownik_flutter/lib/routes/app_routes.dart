@@ -22,6 +22,7 @@ import "expenses/recurring_charges_route.dart";
 import "expenses/settlement_route.dart";
 import "expenses/split_rules_route.dart";
 import "inbox/inbox_route.dart";
+import "medicine/diabetyk24_sign_in_route.dart";
 import "medicine/medicine_route.dart";
 import "more/more_route.dart";
 import "recipes/cooking_route.dart";
@@ -86,7 +87,10 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
           // The modules live in the More tab, so opening one (also from a Today tile) never shows another tab.
           routes: [
             TypedGoRoute<DeadlinesRoute>(path: "deadlines"),
-            TypedGoRoute<MedicineRoute>(path: "medicine"),
+            TypedGoRoute<MedicineRoute>(
+              path: "medicine",
+              routes: [TypedGoRoute<Diabetyk24SignInRoute>(path: "diabetyk24")],
+            ),
             TypedGoRoute<TripsRoute>(
               path: "trips",
               routes: [

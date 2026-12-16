@@ -31,7 +31,13 @@ void main() {
     expect(row.nextPurchaseOn, isNull);
     expect(await MedicinePurchase.db.count(fake.session), 0);
 
-    await repository.recordPurchase(row, purchasedOn: DateTime(2026, 12, 5), coverageDays: 30);
+    await repository.recordPurchase(
+      row,
+      purchasedOn: DateTime(2026, 12, 5),
+      coverageDays: 30,
+      externalRef: "diabetyk24:1000000002:sensor",
+    );
+    expect((await MedicinePurchase.db.find(fake.session)).single.externalRef, "diabetyk24:1000000002:sensor");
     row = (await Medicine.db.find(fake.session)).single;
     final history = await repository.delete(row);
     expect(history.purchases, hasLength(1));

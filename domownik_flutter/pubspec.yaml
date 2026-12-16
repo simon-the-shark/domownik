@@ -91,6 +91,11 @@ dependencies:
   receive_sharing_intent: ^1.9.0
   # Google Play in-app updates (core/app_update.dart).
   in_app_update: ^4.2.3
+  # Diabetyk24 order import: sign-in in a WebView (reCAPTCHA), the session cookies in the keychain/keystore,
+  # the account pages parsed from HTML (core/diabetyk24_*.dart).
+  flutter_inappwebview: ^6.1.5
+  flutter_secure_storage: ^10.0.0
+  html: ^0.15.8
 
 dev_dependencies:
   flutter_test:

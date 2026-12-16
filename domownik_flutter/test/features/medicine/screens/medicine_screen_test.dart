@@ -1,5 +1,7 @@
 import "package:clock/clock.dart";
+import "package:domownik/features/medicine/api/diabetyk24_repository.dart";
 import "package:domownik/features/medicine/medicine.dart";
+import "package:domownik/features/medicine/models/diabetyk24_order.dart";
 import "package:domownik/i18n/strings.g.dart";
 import "package:domownik/providers/medicines_provider.dart";
 import "package:domownik/widgets/app_button.dart";
@@ -18,9 +20,10 @@ void main() {
     await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
       await pumpApp(
         tester,
-        MedicineScreen(onBack: () {}),
+        MedicineScreen(onBack: () {}, onConnectDiabetyk24: () {}),
         overrides: [
           ...widgetTestOverrides(),
+          diabetyk24Provider.overrideWith(_SignedOutDiabetyk24.new),
           medicinesProvider.overrideWith(
             (ref) => Stream.value(
               [
@@ -66,6 +69,14 @@ void main() {
           .existsOnce();
       spotTextWhere((text) => text.contains(t.medicine.supplies.stock(n: 0))).existsOnce();
       spot<AppButton>().withChild(spotText(t.medicine.supplies.used)).existsOnce();
+      await tester.dragUntilVisible(
+        find.text(t.medicine.diabetyk24.connect),
+        find.byType(Scrollable).first,
+        const Offset(0, -200),
+      );
+      spot<AppButton>().withChild(spotText(t.medicine.diabetyk24.connect)).existsOnce();
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
+      await tester.pump();
 
       await act.tap(spotText(t.medicine.tabs.medicines(n: 2)));
       await tester.pump();
@@ -78,4 +89,18 @@ void main() {
       spotText("Apap").existsOnce();
     });
   });
+}
+
+class _SignedOutDiabetyk24 extends Diabetyk24 {
+  @override
+  Future<Diabetyk24Status> build() async => (
+    connected: false,
+    orders: const <Diabetyk24Order>[],
+    checkedAt: null,
+    problem: null,
+    dismissed: const ISetConst<String>({}),
+  );
+
+  @override
+  Future<void> refresh({bool force = false}) async {}
 }
