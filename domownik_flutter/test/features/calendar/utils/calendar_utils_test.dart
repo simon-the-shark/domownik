@@ -2,10 +2,10 @@ import "package:clock/clock.dart";
 import "package:domownik/features/calendar/models/agenda_entry.dart";
 import "package:domownik/features/calendar/utils/agenda.dart";
 import "package:domownik/features/calendar/utils/month.dart";
-import "package:domownik/features/calendar/utils/next_due.dart";
 import "package:domownik/features/calendar/utils/task_labels.dart";
 import "package:domownik/features/calendar/utils/task_lists.dart";
 import "package:domownik/features/calendar/widgets/today_calendar.dart";
+import "package:domownik/utils/next_due.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter_test/flutter_test.dart";
 

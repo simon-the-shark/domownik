@@ -11,7 +11,7 @@ abstract class ShortcutsConfig {
   static const snapshotKey = "domownik.snapshot";
 
   /// Widget kinds: Android `AppWidgetProvider` class names and iOS WidgetKit kinds.
-  static const widgetNames = ["ShoppingWidget", "TodayWidget", "DeadlinesWidget", "BalanceWidget"];
+  static const widgetNames = ["ShoppingWidget", "TodayWidget", "TasksWidget", "DeadlinesWidget", "BalanceWidget"];
 
   /// How long the widgets wait for the data to settle before they are redrawn.
   static const publishDelay = Duration(seconds: 2);
@@ -19,6 +19,7 @@ abstract class ShortcutsConfig {
   /// Rows each widget list gets at most; the widget shows as many as fit its size.
   static const shoppingRows = 8;
   static const todayRows = 10;
+  static const taskRows = 12;
 
   /// Deadlines the "Terminy" widget lists after the nearest one.
   static const deadlineRows = 3;

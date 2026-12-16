@@ -4,8 +4,17 @@ import "../generated/protocol.dart";
 import "apartment_sync.dart";
 import "tomojdom_api.dart";
 
-/// The token is renewed when it has less than this left.
+/// The token is renewed when it has less than this left, or less than half its lifetime when that is longer.
 const tokenRefreshMargin = Duration(minutes: 10);
+
+/// How long before [token] runs out it is renewed: half its lifetime (the `ttl` claim, minutes), at least
+/// [tokenRefreshMargin]. Renewing early leaves room for the poller's next passes when ToMojDom does not answer for a
+/// while; a token that runs out can only be replaced by signing in again.
+Duration renewBefore(TomojdomToken token) {
+  final ttl = int.tryParse("${token.claims["ttl"]}");
+  final half = ttl == null ? Duration.zero : Duration(minutes: ttl) ~/ 2;
+  return half > tokenRefreshMargin ? half : tokenRefreshMargin;
+}
 
 /// Data is read again after this long.
 const apartmentSyncInterval = Duration(hours: 3);
@@ -22,7 +31,7 @@ class ApartmentService {
     final now = DateTime.now().toUtc();
     if (!account.expiresAt.isAfter(now)) throw const TomojdomApiException(ApartmentError.sessionExpired, "expired");
     final stored = storedToken(account);
-    if (account.expiresAt.isAfter(now.add(tokenRefreshMargin))) return (account, stored);
+    if (account.expiresAt.isAfter(now.add(renewBefore(stored)))) return (account, stored);
     final token = await api.refresh(stored);
     final saved = await TomojdomAccount.db.updateRow(
       session,

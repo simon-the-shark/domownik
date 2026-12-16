@@ -28,8 +28,8 @@ class BalanceCard extends StatelessWidget {
   /// The same per foreign currency of expenses kept in it (not converted to złoty); settled ones are left out.
   final IMap<String, int> foreignA;
 
-  /// Spent from the joint account this month.
-  final int joint;
+  /// Spent from the joint account this month, per currency (see `jointTotals`).
+  final IMap<String, int> joint;
   final HouseholdState? household;
   final VoidCallback onTap;
 
@@ -67,9 +67,14 @@ class BalanceCard extends StatelessWidget {
           Text(money(main), style: context.typo.amount.copyWith(color: c.cobalt)),
           Text(line, style: context.typo.body.copyWith(color: c.onCobaltSoft)),
           for (final text in more) Text(text, style: context.typo.bodyStrong.copyWith(color: c.onCobaltSoft)),
-          if (joint > 0)
+          if (joint.isNotEmpty)
             Text(
-              t.joint(amount: formatMoney(joint)),
+              t.joint(
+                amount: [
+                  for (final MapEntry(key: currency, value: amount) in joint.entries)
+                    formatMoney(amount, currency: currency),
+                ].join(" + "),
+              ),
               style: context.typo.secondary.copyWith(color: c.onCobaltSoft),
             ),
         ],

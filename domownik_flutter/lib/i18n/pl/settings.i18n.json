@@ -18,6 +18,12 @@
     "on": "Włączone",
     "off": "Wyłączone"
   },
+  "tasksWidget": {
+    "title": "Widżet z zadaniami",
+    "hint": "Zadania bez terminu na widżecie „Zadania”.",
+    "always": "Zawsze pokazuj",
+    "datedOnly": "Tylko z terminem"
+  },
   "household": {
     "title": "Gospodarstwo",
     "newInvite": "Nowy kod zaproszenia",

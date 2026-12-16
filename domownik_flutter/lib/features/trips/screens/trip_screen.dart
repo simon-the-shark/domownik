@@ -38,6 +38,7 @@ import "../utils/packing.dart";
 import "../utils/trip_labels.dart";
 import "../widgets/line_sheet.dart";
 import "../widgets/manual_weather_sheet.dart";
+import "../widgets/outdoor_hours_sheet.dart";
 import "../widgets/packing_line_row.dart";
 import "../widgets/trip_sheet.dart";
 import "../widgets/weather_card.dart";
@@ -65,6 +66,8 @@ class TripScreen extends HookConsumerWidget {
     // Whose packing list is shown: null for mine, else another person's member id.
     final shownOwner = useState<UuidValue?>(null);
     final loadingWeather = useState(false);
+    // Only the lines still to pack: packed and left-out ones are hidden.
+    final onlyLeft = useState(false);
     final addItem = useTextEditingController();
 
     final destination = useWeatherRefresh(view, repository);
@@ -91,6 +94,7 @@ class TripScreen extends HookConsumerWidget {
                       loading: true,
                       onRefresh: null,
                       onSetManually: () {},
+                      onOutdoorHours: () {},
                     ),
                   )
                 : EmptyState(message: t.trips.notFound, icon: AppIcons.suitcaseRolling),
@@ -154,6 +158,18 @@ class TripScreen extends HookConsumerWidget {
       ),
     );
 
+    void setOutdoorHours() => unawaited(
+      showAppSheet<void>(
+        context,
+        title: t.trips.outdoor.title,
+        builder: (_) => OutdoorHoursSheet(
+          from: trip.outdoorFrom,
+          to: trip.outdoorTo,
+          onSave: (hours) => unawaited(repository.setOutdoorHours(view, hours)),
+        ),
+      ),
+    );
+
     final tags = tripTags(trip);
     void toggleTag(String tag) {
       final next = tags.any((own) => own.toLowerCase() == tag.toLowerCase())
@@ -186,6 +202,7 @@ class TripScreen extends HookConsumerWidget {
             loading: loadingWeather.value,
             onRefresh: destination == null ? null : () => unawaited(refreshWeather()),
             onSetManually: setWeather,
+            onOutdoorHours: setOutdoorHours,
           ),
         ),
         const SliverGap(AppSpacing.md),
@@ -226,7 +243,16 @@ class TripScreen extends HookConsumerWidget {
           const SliverGap(AppSpacing.md),
         ],
         if (owner?.id case final ownerId?)
-          ..._listSlivers(context, ref, view: view, ownerId: ownerId, owner: owner, mine: mine, household: household),
+          ..._listSlivers(
+            context,
+            ref,
+            view: view,
+            ownerId: ownerId,
+            owner: owner,
+            mine: mine,
+            household: household,
+            onlyLeft: onlyLeft,
+          ),
         if (mine && me != null) ...[
           const SliverGap(AppSpacing.md),
           SliverToBoxAdapter(
@@ -267,6 +293,7 @@ class TripScreen extends HookConsumerWidget {
     required Member? owner,
     required bool mine,
     required HouseholdState? household,
+    required ValueNotifier<bool> onlyLeft,
   }) {
     final t = context.t.trips;
     final trip = view.trip;
@@ -309,70 +336,90 @@ class TripScreen extends HookConsumerWidget {
           ),
         ),
       ],
-      AsyncData(value: final lines?) => [
+      AsyncData(value: final all?) => [
         SliverToBoxAdapter(
-          child: Text(switch (packingProgress(lines)) {
-            (:final packed, :final total) => t.today.progress(packed: packed, total: total),
-          }, style: context.typo.section),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(switch (packingProgress(all)) {
+                  (:final packed, :final total) => t.today.progress(packed: packed, total: total),
+                }, style: context.typo.section),
+              ),
+              const Gap(AppSpacing.sm),
+              AppChip(
+                label: t.onlyLeft,
+                icon: AppIcons.listChecks,
+                selected: onlyLeft.value,
+                onTap: () => onlyLeft.value = !onlyLeft.value,
+              ),
+            ],
+          ),
         ),
         if (mine) SliverToBoxAdapter(child: Text(t.listHint, style: context.typo.secondary)),
         const SliverGap(AppSpacing.sm),
-        for (final category in PackingCategory.values)
-          if (lines.where((line) => line.category == category).toList() case final inCategory
-              when inCategory.isNotEmpty) ...[
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                child: Text(
-                  categoryName(category).toUpperCase(),
-                  style: context.typo.caption.copyWith(color: context.appColors.inkMuted),
-                ),
-              ),
-            ),
-            if (mine && category == PackingCategory.diabetes && list != null)
+        if (onlyLeft.value && leftToPack(all).isEmpty) ...[
+          SliverToBoxAdapter(
+            child: EmptyState(message: t.allPacked, icon: AppIcons.checkCircle),
+          ),
+          const SliverGap(AppSpacing.md),
+        ],
+        for (final lines in [if (onlyLeft.value) leftToPack(all) else all])
+          for (final category in PackingCategory.values)
+            if (lines.where((line) => line.category == category).toList() case final inCategory
+                when inCategory.isNotEmpty) ...[
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                  child: Wrap(
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xs,
+                  child: Text(
+                    categoryName(category).toUpperCase(),
+                    style: context.typo.caption.copyWith(color: context.appColors.inkMuted),
+                  ),
+                ),
+              ),
+              if (mine && category == PackingCategory.diabetes && list != null)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                    child: Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        for (final reserve in TripsConfig.supplyReserves)
+                          AppChip(
+                            label: t.reserve(value: formatQuantity(reserve, null)),
+                            selected: list.supplyReserve == reserve,
+                            onTap: () => unawaited(repository.setReserve(list, reserve)),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              SliverToBoxAdapter(
+                child: AppCard(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+                  child: Column(
                     children: [
-                      for (final reserve in TripsConfig.supplyReserves)
-                        AppChip(
-                          label: t.reserve(value: formatQuantity(reserve, null)),
-                          selected: list.supplyReserve == reserve,
-                          onTap: () => unawaited(repository.setReserve(list, reserve)),
-                        ),
+                      for (final line in inCategory)
+                        if (mine && !line.skipped)
+                          Dismissible(
+                            key: ValueKey(line.key),
+                            direction: DismissDirection.endToStart,
+                            background: const _RemoveBackground(),
+                            // The row leaves (or is struck through) once the change is stored, so it never dismisses itself.
+                            confirmDismiss: (_) async {
+                              unawaited(_removeLine(context, ref, trip, ownerId, line));
+                              return false;
+                            },
+                            child: row(line),
+                          )
+                        else
+                          row(line),
                     ],
                   ),
                 ),
               ),
-            SliverToBoxAdapter(
-              child: AppCard(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-                child: Column(
-                  children: [
-                    for (final line in inCategory)
-                      if (mine && !line.skipped)
-                        Dismissible(
-                          key: ValueKey(line.key),
-                          direction: DismissDirection.endToStart,
-                          background: const _RemoveBackground(),
-                          // The row leaves (or is struck through) once the change is stored, so it never dismisses itself.
-                          confirmDismiss: (_) async {
-                            unawaited(_removeLine(context, ref, trip, ownerId, line));
-                            return false;
-                          },
-                          child: row(line),
-                        )
-                      else
-                        row(line),
-                  ],
-                ),
-              ),
-            ),
-            const SliverGap(AppSpacing.md),
-          ],
+              const SliverGap(AppSpacing.md),
+            ],
       ],
       _ => [
         Skeletonizer.sliver(

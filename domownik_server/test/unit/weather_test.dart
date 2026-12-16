@@ -54,4 +54,57 @@ void main() {
     expect(place.latitude, closeTo(49.299, 0.001));
     expect(parseGeocoding('{"generationtime_ms":0.5}'), isNull);
   });
+
+  group("outdoor hours", () {
+    test("none, or a whole day, means the daily summary", () {
+      expect(outdoorHours(null, 22), isNull);
+      expect(outdoorHours(8, 8), isNull);
+      expect(outdoorHours(0, 24), isNull);
+      expect(outdoorHours(8, 22), (from: 8, to: 22));
+      expect(outdoorHours(20, 2), (from: 20, to: 2));
+    });
+
+    test("an evening out spans midnight", () {
+      const hours = (from: 20, to: 2);
+      expect(isOutdoorHour(21, hours), isTrue);
+      expect(isOutdoorHour(1, hours), isTrue);
+      expect(isOutdoorHour(2, hours), isFalse);
+      expect(isOutdoorHour(12, hours), isFalse);
+    });
+
+    test("cold nights indoors are left out of the temperatures and the rain", () {
+      String hour(int day, int h) =>
+          '"2026-12-2$day'
+          'T${h.toString().padLeft(2, "0")}:00"';
+      final times = [
+        for (final day in [0, 1])
+          for (var h = 0; h < 24; h++) hour(day, h),
+      ];
+      // Nights (before 8) at -6 °C with rain at 3 am, days at 4 °C, evenings at 1 °C.
+      int temp(int h) => h < 8 ? -6 : (h < 18 ? 4 : 1);
+      int rainAt(int h) => h == 3 ? 5 : 0;
+      final temps = [
+        for (final _ in [0, 1])
+          for (var h = 0; h < 24; h++) temp(h),
+      ];
+      final rain = [
+        for (final _ in [0, 1])
+          for (var h = 0; h < 24; h++) rainAt(h),
+      ];
+      final body =
+          '{"hourly":{"time":[${times.join(",")}],"temperature_2m":[${temps.join(",")}],'
+          '"precipitation":[${rain.join(",")}],"snowfall":[${List.filled(48, 0).join(",")}]}}';
+      final day = summarizeHourlyWeather(body, (from: 8, to: 22))!;
+      expect(day.minTemp, 1);
+      expect(day.maxTemp, 4);
+      expect(day.rainDays, 0);
+      expect(day.days, 2);
+      final night = summarizeHourlyWeather(body, (from: 22, to: 6))!;
+      expect(night.minTemp, -6);
+      expect(night.rainDays, 1);
+      // The small hours of the first day belong to the night before the trip.
+      expect(night.days, 2);
+      expect(summarizeHourlyWeather("{}", (from: 8, to: 22)), isNull);
+    });
+  });
 }

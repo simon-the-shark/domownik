@@ -124,7 +124,7 @@ String? supplyWarning(PackingLine line) {
   return parts.isEmpty ? null : parts.join(" · ");
 }
 
-/// The conditions of a rule: "poniżej 5°C · gdy pada · tag: góry".
+/// The conditions of a rule: "poniżej 5°C · gdy pada · tag: góry · bez tagu: plaża".
 String ruleConditionsLabel(PackingRule rule) {
   final w = t.trips.rules.when;
   return [
@@ -133,8 +133,21 @@ String ruleConditionsLabel(PackingRule rule) {
     if (rule.rain) w.rain,
     if (rule.snow) w.snow,
     if (rule.tag case final tag?) w.tag(tag: tag),
+    if (rule.notTag case final tag?) w.notTag(tag: tag),
     if (rule.minNights case final n?) w.nights(n: n),
   ].join(" · ");
 }
 
 String _decimal(double value) => formatQuantity((value * 10).round() / 10, null);
+
+/// "8:00".
+String hourLabel(int hour) => "$hour:00";
+
+/// "Na dworze 8:00–22:00", or "Na dworze cały dzień" when no hours are set.
+String outdoorLabel(Trip trip) {
+  final o = t.trips.outdoor;
+  return switch ((trip.outdoorFrom, trip.outdoorTo)) {
+    (final from?, final to?) when from != to => o.hours(from: hourLabel(from), to: hourLabel(to)),
+    _ => o.allDay,
+  };
+}

@@ -18,7 +18,7 @@ import org.json.JSONObject
 /**
  * Home-screen widgets. The app writes what they show as JSON under [SNAPSHOT], already worded in its language
  * (lib/utils/home_widget_snapshot.dart); here it is only laid out. Taps open the app through `domownik://app/…`
- * links; ticking off a shopping row is written to the [QUEUE] the app applies when it next opens
+ * links; ticking off a shopping row or a task is written to the [QUEUE] the app applies when it next opens
  * (lib/providers/quick_commands_provider.dart).
  */
 object WidgetData {
@@ -263,6 +263,95 @@ class TodayWidget : SizedWidget() {
       }
       appWidgetManager.updateAppWidget(id, views)
     }
+  }
+}
+
+/**
+ * "Zadania": my and shared tasks still to do, overdue first, as many as fit; tapping a row ticks it off, the header
+ * opens the tasks. Tasks without a due date are listed only when the app's setting says so (decided by the app).
+ */
+class TasksWidget : SizedWidget() {
+  override fun onUpdate(
+      context: Context,
+      appWidgetManager: AppWidgetManager,
+      appWidgetIds: IntArray,
+      widgetData: SharedPreferences,
+  ) {
+    val tasks = WidgetData.snapshot(widgetData)?.optJSONObject("tasks")
+    for (id in appWidgetIds) {
+      val views = RemoteViews(context.packageName, R.layout.widget_tasks)
+      if (tasks != null) {
+        val count = tasks.optInt("count")
+        views.setTextViewText(R.id.title, tasks.optString("title"))
+        views.setTextViewText(R.id.count, if (count > 0) count.toString() else "")
+        views.setOnClickPendingIntent(R.id.widget_root, WidgetData.open(context, tasks.optString("open")))
+        views.setOnClickPendingIntent(R.id.header, WidgetData.open(context, tasks.optString("open")))
+        views.removeAllViews(R.id.rows)
+        if (count == 0) {
+          views.setViewVisibility(R.id.empty_box, View.VISIBLE)
+          views.setTextViewText(R.id.empty, tasks.optString("empty"))
+          WidgetData.more(views, R.id.more, 0)
+        } else {
+          views.setViewVisibility(R.id.empty_box, View.GONE)
+          val (_, height) = WidgetData.size(appWidgetManager, id)
+          val limit = WidgetData.rowsThatFit(context, height, R.dimen.widget_row_height, least = 2, fallback = 4)
+          val (rows, hidden) = WidgetData.fitting(tasks.optJSONArray("rows"), limit, count)
+          for (row in rows) {
+            val item = RemoteViews(context.packageName, R.layout.widget_row_check)
+            item.setTextViewText(R.id.label, row.optString("label"))
+            item.setTextViewText(R.id.detail, row.optString("detail"))
+            item.setTextColor(
+                R.id.detail,
+                context.getColor(
+                    if (row.optBoolean("urgent")) R.color.widget_danger else R.color.widget_ink_muted,
+                ),
+            )
+            item.setOnClickPendingIntent(R.id.row, doneIntent(context, row.optString("id")))
+            views.addView(R.id.rows, item)
+          }
+          WidgetData.more(views, R.id.more, hidden)
+        }
+      }
+      appWidgetManager.updateAppWidget(id, views)
+    }
+  }
+
+  override fun onReceive(context: Context, intent: Intent) {
+    if (intent.action != ACTION_DONE) return super.onReceive(context, intent)
+    val taskId = intent.getStringExtra(EXTRA_ID) ?: return
+    WidgetData.enqueue(context, JSONObject().put("op", "task.done").put("id", taskId))
+    // Drawn without the row at once; the app redraws from the database when it next opens.
+    val prefs = HomeWidgetPlugin.getData(context)
+    val snapshot = WidgetData.snapshot(prefs)
+    val tasks = snapshot?.optJSONObject("tasks")
+    val rows = tasks?.optJSONArray("rows")
+    if (snapshot != null && tasks != null && rows != null) {
+      val left = JSONArray()
+      for (i in 0 until rows.length()) {
+        val row = rows.optJSONObject(i) ?: continue
+        if (row.optString("id") != taskId) left.put(row)
+      }
+      tasks.put("rows", left)
+      tasks.put("count", maxOf(0, tasks.optInt("count") - (rows.length() - left.length())))
+      prefs.edit().putString(WidgetData.SNAPSHOT, snapshot.toString()).apply()
+    }
+    WidgetData.refresh(context, TasksWidget::class.java)
+  }
+
+  private fun doneIntent(context: Context, taskId: String): PendingIntent =
+      PendingIntent.getBroadcast(
+          context,
+          taskId.hashCode(),
+          Intent(context, TasksWidget::class.java).apply {
+            action = ACTION_DONE
+            putExtra(EXTRA_ID, taskId)
+          },
+          PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+      )
+
+  companion object {
+    const val ACTION_DONE = "dev.kowalinski.domownik.widget.TASK_DONE"
+    const val EXTRA_ID = "id"
   }
 }
 

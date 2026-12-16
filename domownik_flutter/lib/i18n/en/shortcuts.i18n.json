@@ -5,6 +5,9 @@
     "expense": "New expense"
   },
   "widgets": {
+    "tasks": "Tasks",
+    "tasksEmpty": "Nothing to do",
+    "noDate": "no date",
     "shopping": "Shopping list",
     "shoppingEmpty": "All bought",
     "more(param=n)": {

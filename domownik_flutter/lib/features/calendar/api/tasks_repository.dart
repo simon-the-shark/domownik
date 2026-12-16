@@ -7,8 +7,8 @@ import "package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart
 
 import "../../../providers/household_provider.dart";
 import "../../../providers/sync_session_provider.dart";
+import "../../../utils/next_due.dart";
 import "../models/tasks_data.dart";
-import "../utils/next_due.dart";
 
 part "tasks_repository.g.dart";
 

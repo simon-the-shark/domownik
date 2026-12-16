@@ -5,6 +5,9 @@
     "expense": "Nowy wydatek"
   },
   "widgets": {
+    "tasks": "Zadania",
+    "tasksEmpty": "Nic do zrobienia",
+    "noDate": "bez terminu",
     "shopping": "Lista zakupów",
     "shoppingEmpty": "Wszystko kupione",
     "more(param=n)": {
