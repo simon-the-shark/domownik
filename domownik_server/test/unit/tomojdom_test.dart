@@ -332,4 +332,13 @@ void main() {
       expect(tickStep(account(lastError: ApartmentError.unreachable.name, lastSyncedAt: synced), now), TickStep.renew);
     });
   });
+
+  test("a token is renewed with half its lifetime left, at least ten minutes before it runs out", () {
+    final now = DateTime.utc(2026, 12, 12, 18);
+    TomojdomToken token(String? ttl) =>
+        TomojdomToken(_jwt({"url": "https://taurus.tomojdom.pl", "ttl": ?ttl}), issuedAt: now);
+    expect(renewBefore(token("60")), const Duration(minutes: 30));
+    expect(renewBefore(token("15")), tokenRefreshMargin);
+    expect(renewBefore(token(null)), tokenRefreshMargin);
+  });
 }
