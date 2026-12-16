@@ -19,5 +19,6 @@ abstract class RuleForm with _$RuleForm {
     @RfControl(validators: [WholeNumberValidator(signed: true)]) @Default("") String hotFrom,
     @RfControl(validators: [WholeNumberValidator()]) @Default("") String minNights,
     @RfControl<String>() @Default("") String tag,
+    @RfControl<String>() @Default("") String notTag,
   }) = _RuleForm;
 }

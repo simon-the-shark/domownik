@@ -77,6 +77,20 @@ void main() {
     expect(_quantity(_list(_trip(min: 0, max: 5, tags: "Za granicą")), "rule:passport"), 1);
   });
 
+  test("a negative tag switches a rule off", () {
+    final rule = PackingRule(
+      name: "Parasol",
+      category: PackingCategory.gear,
+      amount: 1,
+      notTag: "Auto",
+      memberId: _me,
+      updatedAt: _now,
+    );
+    final key = "rule:${rule.id}";
+    expect(_quantity(_list(_trip(), rules: [rule]), key), 1);
+    expect(_quantity(_list(_trip(tags: "góry\nauto"), rules: [rule]), key), isNull);
+  });
+
   test("diabetes rules show only with diabetes supplies", () {
     final sensor = Medicine(
       id: UuidValue.fromString("0190a0a0-0000-7000-8000-0000000000a1"),

@@ -157,6 +157,7 @@
       "rain": "when raining",
       "snow": "when snowing",
       "tag": "tag: {tag}",
+      "notTag": "not tag: {tag}",
       "nights(param=n)": {
         "one": "from {n} night",
         "other": "from {n} nights"
@@ -173,6 +174,7 @@
       "hotFrom": "Only from (°C)",
       "minNights": "Only from how many nights",
       "tag": "Only with tag",
+      "notTag": "Never with tag",
       "otherTag": "Other",
       "newTag": "New tag",
       "category": "Section",

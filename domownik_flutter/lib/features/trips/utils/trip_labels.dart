@@ -124,7 +124,7 @@ String? supplyWarning(PackingLine line) {
   return parts.isEmpty ? null : parts.join(" · ");
 }
 
-/// The conditions of a rule: "poniżej 5°C · gdy pada · tag: góry".
+/// The conditions of a rule: "poniżej 5°C · gdy pada · tag: góry · bez tagu: plaża".
 String ruleConditionsLabel(PackingRule rule) {
   final w = t.trips.rules.when;
   return [
@@ -133,6 +133,7 @@ String ruleConditionsLabel(PackingRule rule) {
     if (rule.rain) w.rain,
     if (rule.snow) w.snow,
     if (rule.tag case final tag?) w.tag(tag: tag),
+    if (rule.notTag case final tag?) w.notTag(tag: tag),
     if (rule.minNights case final n?) w.nights(n: n),
   ].join(" · ");
 }

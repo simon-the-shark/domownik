@@ -158,7 +158,9 @@ List<String> tagChoices(Iterable<PackingRule> rules, UuidValue? memberId, [Itera
 
   TripsConfig.tags.forEach(add);
   for (final rule in rules) {
-    if (rule.tag case final tag? when rule.memberId == null || rule.memberId == memberId) add(tag);
+    if (rule.memberId != null && rule.memberId != memberId) continue;
+    if (rule.tag case final tag?) add(tag);
+    if (rule.notTag case final tag?) add(tag);
   }
   extra.forEach(add);
   return choices;
@@ -168,7 +170,10 @@ List<String> tagChoices(Iterable<PackingRule> rules, UuidValue? memberId, [Itera
 bool ruleApplies(PackingRule rule, Trip trip, int days, {required bool hasDiabetes}) {
   if (!rule.enabled) return false;
   if (rule.category == PackingCategory.diabetes && !hasDiabetes) return false;
-  if (rule.tag case final tag? when !tripTags(trip).any((own) => own.toLowerCase() == tag.toLowerCase())) return false;
+  final tags = tripTags(trip);
+  bool tagged(String tag) => tags.any((own) => own.toLowerCase() == tag.toLowerCase());
+  if (rule.tag case final tag? when !tagged(tag)) return false;
+  if (rule.notTag case final tag? when tagged(tag)) return false;
   if (rule.minNights case final nights? when days - 1 < nights) return false;
   if (rule.coldBelow case final limit?) {
     final min = trip.minTemp;
@@ -365,6 +370,7 @@ PackingRule ownRuleRow(EffectiveRule rule, UuidValue memberId, DateTime now) {
     rain: row.rain,
     snow: row.snow,
     tag: row.tag,
+    notTag: row.notTag,
     minNights: row.minNights,
     memberId: memberId,
     enabled: row.enabled,

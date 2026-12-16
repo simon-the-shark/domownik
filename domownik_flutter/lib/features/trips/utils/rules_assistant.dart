@@ -14,7 +14,7 @@ const _instruction =
     "You help a person edit the packing rules of a Polish household app. Each rule says what to pack and how many: "
     "amount once per trip (everyDays 0) or amount for every everyDays days of the trip, plus extra as a spare; it can "
     "apply only when the coldest temperature is below coldBelow °C, when the warmest reaches hotFrom °C, when rain or "
-    "snow is expected, for trips tagged tag, or for trips of at least minNights nights. Read the person's request and "
+    "snow is expected, for trips tagged tag, never for trips tagged notTag, or for trips of at least minNights nights. Read the person's request and "
     "answer with the smallest set of changes that does what they asked: add a new rule, change a rule (give the whole "
     "rule after the change, with its id), disable or enable a rule (by id). Never touch rules the request is not "
     "about. Prefer changing an existing rule over adding a similar one. Write names in Polish, like the existing "
@@ -37,6 +37,7 @@ final _schema = objectSchema({
       "rain": {"type": "boolean"},
       "snow": {"type": "boolean"},
       "tag": stringSchema,
+      "notTag": stringSchema,
       "minNights": integerSchema,
     }),
   },
@@ -126,6 +127,7 @@ RuleChange? ruleChangeOf(
         rain: item["rain"] == true,
         snow: item["snow"] == true,
         tag: aiText(item["tag"]),
+        notTag: aiText(item["notTag"]),
         minNights: _positive(item["minNights"]),
         enabled: true,
       );
@@ -146,6 +148,7 @@ Map<String, Object?> _ruleJson(PackingRule rule, {String? id}) => {
   if (rule.rain) "rain": true,
   if (rule.snow) "snow": true,
   "tag": ?rule.tag,
+  "notTag": ?rule.notTag,
   "minNights": ?rule.minNights,
   if (!rule.enabled) "enabled": false,
 };
@@ -161,6 +164,7 @@ bool _same(PackingRule a, PackingRule b) =>
     a.rain == b.rain &&
     a.snow == b.snow &&
     a.tag == b.tag &&
+    a.notTag == b.notTag &&
     a.minNights == b.minNights &&
     a.enabled == b.enabled;
 

@@ -23,6 +23,8 @@ fields:
   snow: bool, default=false
   ### Only for trips with this tag.
   tag: String?
+  ### Never for trips with this tag ("not when the trip has it").
+  notTag: String?
   ### Only for trips of at least this many nights.
   minNights: int?
   ### Whose rule; null for both of you.

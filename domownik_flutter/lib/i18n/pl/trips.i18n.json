@@ -167,6 +167,7 @@
       "rain": "gdy pada",
       "snow": "gdy śnieg",
       "tag": "tag: {tag}",
+      "notTag": "bez tagu: {tag}",
       "nights(param=n)": {
         "one": "od {n} nocy",
         "few": "od {n} nocy",
@@ -185,6 +186,7 @@
       "hotFrom": "Tylko od (°C)",
       "minNights": "Tylko od ilu nocy",
       "tag": "Tylko z tagiem",
+      "notTag": "Nigdy z tagiem",
       "otherTag": "Inny",
       "newTag": "Nowy tag",
       "category": "Dział",
