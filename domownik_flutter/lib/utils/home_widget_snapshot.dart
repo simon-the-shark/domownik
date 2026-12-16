@@ -8,6 +8,7 @@ import "../i18n/strings.g.dart";
 import "../models/household_state.dart";
 import "../models/person_slot.dart";
 import "dates.dart";
+import "expense_currency.dart";
 import "expense_split.dart";
 import "format_quantity.dart";
 import "money.dart";
@@ -191,7 +192,8 @@ String _inDays(DateTime day) => switch (daysFromToday(day)) {
 
 ({String label, String amount, bool settled}) _balance(List<Expense> expenses, HouseholdState household) {
   final b = t.today.balance;
-  final balance = balanceA(expenses, household.slotOf);
+  // Only złoty: expenses kept in a foreign currency are settled in it, apart from this balance.
+  final balance = balanceA(zlotyExpenses(expenses), household.slotOf);
   final nameA = household.memberBySlot(MemberSlot.a)?.name ?? "A";
   final nameB = household.memberBySlot(MemberSlot.b)?.name ?? "B";
   final partner = household.partner?.name ?? "";

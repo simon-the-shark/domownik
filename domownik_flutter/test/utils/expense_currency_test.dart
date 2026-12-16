@@ -47,6 +47,18 @@ void main() {
     expect(foreignBalancesA([_expense(1000, currency: "EUR", payer: _a, shareA: 1000)], _slotOf), isEmpty);
   });
 
+  test("the joint account is summed per currency, a converted expense in złoty", () {
+    final expenses = [
+      _expense(10000),
+      _expense(4251, currency: "EUR", originalAmount: 1000),
+      _expense(6000, currency: "EUR"),
+      _expense(2000, currency: "EUR", payer: _b),
+    ];
+    expect(jointTotals(expenses), {"PLN": 14251, "EUR": 6000});
+    expect(jointTotals([_expense(500, currency: "EUR")]), {"EUR": 500});
+    expect(jointTotals([_expense(500, payer: _a)]), isEmpty);
+  });
+
   test("money in a foreign currency is formatted with its code", () {
     expect(formatMoney(4550, currency: "EUR"), "45,50 EUR");
     expect(formatMoney(4550), "45,50 zł");

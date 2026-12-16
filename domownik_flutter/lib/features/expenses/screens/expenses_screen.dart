@@ -166,7 +166,7 @@ class ExpensesScreen extends HookConsumerWidget {
             child: BalanceCard(
               balanceA: balanceA(zloty, (id) => household?.slotOf(id)),
               foreignA: foreignBalancesA(values, (id) => household?.slotOf(id)).lock,
-              joint: zloty.where((expense) => expense.payerId == null).fold(0, (sum, e) => sum + e.amount),
+              joint: jointTotals(values).lock,
               household: household,
               onTap: () => onOpenSettlement(month.value),
             ),

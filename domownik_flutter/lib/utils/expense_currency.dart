@@ -38,3 +38,17 @@ Map<String, int> foreignTotals(Iterable<Expense> expenses) {
   }
   return totals;
 }
+
+/// What was spent from the joint account per currency of `amount`: złoty first, then the currencies expenses were
+/// kept in. Currencies with nothing spent are left out.
+Map<String, int> jointTotals(Iterable<Expense> expenses) {
+  final totals = <String, int>{CurrencyConfig.home: 0};
+  for (final expense in expenses) {
+    if (expense.payerId != null) continue;
+    totals.update(expense.amountCurrency, (sum) => sum + expense.amount, ifAbsent: () => expense.amount);
+  }
+  return {
+    for (final MapEntry(key: currency, value: sum) in totals.entries)
+      if (sum > 0) currency: sum,
+  };
+}
