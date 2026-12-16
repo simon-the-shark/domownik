@@ -65,6 +65,18 @@
     },
     "save": "Ustaw"
   },
+  "outdoor": {
+    "title": "Na dworze",
+    "hours": "Na dworze {from}–{to}",
+    "allDay": "Na dworze cały dzień",
+    "hint": "Od której do której będziesz na dworze? Pogoda liczy tylko te godziny, więc zimne noce w środku nie dorzucą ciepłych rzeczy.",
+    "from": "Od",
+    "to": "Do",
+    "earlier": "Godzinę wcześniej",
+    "later": "Godzinę później",
+    "wholeDay": "Cały dzień",
+    "change": "Godziny"
+  },
   "tags": "Tagi wyjazdu",
   "laundry": "Pranie na miejscu",
   "lists": {

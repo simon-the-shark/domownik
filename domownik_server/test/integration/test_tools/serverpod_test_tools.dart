@@ -1018,8 +1018,10 @@ class _WeatherEndpoint {
     _ist.TestSessionBuilder sessionBuilder,
     String destination,
     DateTime startsOn,
-    DateTime endsOn,
-  ) async {
+    DateTime endsOn, [
+    int? outdoorFrom,
+    int? outdoorTo,
+  ]) async {
     return _ist.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
         endpoint: 'weather',
@@ -1030,7 +1032,13 @@ class _WeatherEndpoint {
           createSessionCallback: (_) => _localUniqueSession,
           endpointPath: 'weather',
           methodName: 'forTrip',
-          parameters: _ist.testObjectToJson({'destination': destination, 'startsOn': startsOn, 'endsOn': endsOn}),
+          parameters: _ist.testObjectToJson({
+            'destination': destination,
+            'startsOn': startsOn,
+            'endsOn': endsOn,
+            'outdoorFrom': outdoorFrom,
+            'outdoorTo': outdoorTo,
+          }),
           serializationManager: _serializationManager,
         );
         var _localReturnValue = await (_localCallContext.method.call(

@@ -139,3 +139,15 @@ String ruleConditionsLabel(PackingRule rule) {
 }
 
 String _decimal(double value) => formatQuantity((value * 10).round() / 10, null);
+
+/// "8:00".
+String hourLabel(int hour) => "$hour:00";
+
+/// "Na dworze 8:00–22:00", or "Na dworze cały dzień" when no hours are set.
+String outdoorLabel(Trip trip) {
+  final o = t.trips.outdoor;
+  return switch ((trip.outdoorFrom, trip.outdoorTo)) {
+    (final from?, final to?) when from != to => o.hours(from: hourLabel(from), to: hourLabel(to)),
+    _ => o.allDay,
+  };
+}

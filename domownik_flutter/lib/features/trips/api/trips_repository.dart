@@ -220,7 +220,7 @@ class TripsRepository extends _$TripsRepository {
     final weather = await ref
         .read(serverpodClientProvider)
         .weather
-        .forTrip(destination, storeDay(view.start), storeDay(view.end));
+        .forTrip(destination, storeDay(view.start), storeDay(view.end), trip.outdoorFrom, trip.outdoorTo);
     await save(
       trip.copyWith(
         weatherSource: weather.source,
@@ -248,6 +248,18 @@ class TripsRepository extends _$TripsRepository {
     } on Exception catch (e, stackTrace) {
       appLogger.warning("Trip weather not refreshed", e, stackTrace);
     }
+  }
+
+  /// Sets the hours spent outside each day (null for the whole day) and fetches the weather for them; quietly keeps
+  /// the old weather when offline.
+  Future<void> setOutdoorHours(TripView view, ({int from, int to})? hours) async {
+    final trip = await save(
+      view.trip.copyWith()
+        ..outdoorFrom = hours?.from
+        ..outdoorTo = hours?.to,
+    );
+    // New hours make the stored weather stale, like a new place.
+    await refreshWeatherIfStale((trip: trip, start: view.start, end: view.end, event: view.event), placeChanged: true);
   }
 
   /// Weather picked by hand: [weather] sets the temperatures, [rain] and [snow] the days with them.

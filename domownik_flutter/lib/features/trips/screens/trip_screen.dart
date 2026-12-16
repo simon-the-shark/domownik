@@ -38,6 +38,7 @@ import "../utils/packing.dart";
 import "../utils/trip_labels.dart";
 import "../widgets/line_sheet.dart";
 import "../widgets/manual_weather_sheet.dart";
+import "../widgets/outdoor_hours_sheet.dart";
 import "../widgets/packing_line_row.dart";
 import "../widgets/trip_sheet.dart";
 import "../widgets/weather_card.dart";
@@ -93,6 +94,7 @@ class TripScreen extends HookConsumerWidget {
                       loading: true,
                       onRefresh: null,
                       onSetManually: () {},
+                      onOutdoorHours: () {},
                     ),
                   )
                 : EmptyState(message: t.trips.notFound, icon: AppIcons.suitcaseRolling),
@@ -156,6 +158,18 @@ class TripScreen extends HookConsumerWidget {
       ),
     );
 
+    void setOutdoorHours() => unawaited(
+      showAppSheet<void>(
+        context,
+        title: t.trips.outdoor.title,
+        builder: (_) => OutdoorHoursSheet(
+          from: trip.outdoorFrom,
+          to: trip.outdoorTo,
+          onSave: (hours) => unawaited(repository.setOutdoorHours(view, hours)),
+        ),
+      ),
+    );
+
     final tags = tripTags(trip);
     void toggleTag(String tag) {
       final next = tags.any((own) => own.toLowerCase() == tag.toLowerCase())
@@ -188,6 +202,7 @@ class TripScreen extends HookConsumerWidget {
             loading: loadingWeather.value,
             onRefresh: destination == null ? null : () => unawaited(refreshWeather()),
             onSetManually: setWeather,
+            onOutdoorHours: setOutdoorHours,
           ),
         ),
         const SliverGap(AppSpacing.md),
