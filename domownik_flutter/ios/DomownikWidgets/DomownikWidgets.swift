@@ -46,6 +46,14 @@ struct Today: Decodable {
   let open: String?
 }
 
+struct Tasks: Decodable {
+  let title: String
+  let empty: String
+  let count: Int?
+  let rows: [Row]?
+  let open: String?
+}
+
 struct Countdown: Decodable {
   let value: String
   let unit: String
@@ -71,10 +79,12 @@ struct Balance: Decodable {
   let open: String
 }
 
-/// A snapshot written by an older app version has no `today`: that widget waits until the app publishes again.
+/// A snapshot written by an older app version has no `today` or `tasks`: that widget waits until the app publishes
+/// again.
 struct Snapshot: Decodable {
   let shopping: Shopping
   let today: Today?
+  let tasks: Tasks?
   let deadlines: Deadlines?
   let balance: Balance
   let expense: ActionLink
@@ -137,6 +147,38 @@ struct CheckShoppingItemIntent: AppIntent {
   }
 }
 
+/// Ticks a task off on the widget (iOS 17): queued for the app, and the row disappears at once.
+@available(iOS 17.0, *)
+struct CompleteTaskIntent: AppIntent {
+  static var title: LocalizedStringResource = "Odhacz zadanie"
+
+  @Parameter(title: "Zadanie") var id: String
+
+  init() {}
+  init(id: String) { self.id = id }
+
+  func perform() async throws -> some IntentResult {
+    guard let defaults = UserDefaults(suiteName: group) else { return .result() }
+    let line = "{\"op\":\"task.done\",\"id\":\"\(id)\"}"
+    let queue = defaults.string(forKey: queueKey) ?? ""
+    defaults.set(queue.isEmpty ? line : queue + "\n" + line, forKey: queueKey)
+    if let json = defaults.string(forKey: snapshotKey),
+      var object = (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any],
+      var tasks = object["tasks"] as? [String: Any],
+      let rows = tasks["rows"] as? [[String: Any]]
+    {
+      let left = rows.filter { ($0["id"] as? String) != id }
+      tasks["rows"] = left
+      tasks["count"] = max(0, (tasks["count"] as? Int ?? 0) - (rows.count - left.count))
+      object["tasks"] = tasks
+      if let data = try? JSONSerialization.data(withJSONObject: object) {
+        defaults.set(String(data: data, encoding: .utf8), forKey: snapshotKey)
+      }
+    }
+    return .result()
+  }
+}
+
 // MARK: - Layout helpers
 
 /// How many rows a widget shows in each size: the header and paddings take the rest. Rows that do not fit are
@@ -147,6 +189,14 @@ enum RowLimit {
     case .systemSmall: return 3
     case .systemMedium: return 4
     default: return 11
+    }
+  }
+
+  static func tasks(_ family: WidgetFamily) -> Int {
+    switch family {
+    case .systemSmall: return 4
+    case .systemMedium: return 4
+    default: return 10
     }
   }
 
@@ -650,6 +700,82 @@ enum Families {
   }
 }
 
+// MARK: - Zadania
+
+/// My and shared tasks still to do, overdue first; a tap on a row ticks it off.
+struct TasksView: View {
+  @Environment(\.widgetFamily) private var family
+  let entry: Entry
+
+  var body: some View {
+    if let tasks = entry.snapshot?.tasks {
+      content(tasks).widgetURL(url(tasks.open))
+    } else {
+      Placeholder(color: Color("InkMuted"))
+    }
+  }
+
+  @ViewBuilder private func content(_ tasks: Tasks) -> some View {
+    let count = tasks.count ?? 0
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(alignment: .firstTextBaseline) {
+        Text(tasks.title).font(.subheadline.bold()).foregroundStyle(Color("Ink")).lineLimit(1)
+        Spacer(minLength: 4)
+        if count > 0 {
+          Text("\(count)").font(.subheadline.bold()).foregroundStyle(Color("Cobalt"))
+        }
+      }
+      if count == 0 {
+        VStack(spacing: 8) {
+          Spacer(minLength: 0)
+          Image(systemName: "checkmark.circle").font(.title2).foregroundStyle(Color("Sage"))
+          Text(tasks.empty).font(.footnote).foregroundStyle(Color("InkMuted")).multilineTextAlignment(.center)
+          Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity)
+      } else {
+        let fit = fitting(tasks.rows ?? [], limit: RowLimit.tasks(family), total: count)
+        ForEach(fit.rows, id: \.self) { row in
+          TaskRowView(row: row)
+        }
+        MoreLabel(hidden: fit.hidden, color: Color("InkMuted"))
+      }
+    }
+    .pinnedTop()
+  }
+}
+
+struct TaskRowView: View {
+  let row: Row
+
+  var body: some View {
+    let label = HStack(spacing: 8) {
+      Image(systemName: "circle").font(.footnote).foregroundStyle(Color("InkMuted"))
+      Text(row.label).font(.footnote).foregroundStyle(Color("Ink")).lineLimit(1)
+      Spacer(minLength: 4)
+      Text(row.detail).font(.caption)
+        .foregroundStyle(row.urgent == true ? Color("Danger") : Color("InkMuted"))
+        .lineLimit(1)
+    }
+    if #available(iOS 17.0, *), let id = row.id {
+      Button(intent: CompleteTaskIntent(id: id)) { label }.buttonStyle(.plain)
+    } else {
+      label
+    }
+  }
+}
+
+struct TasksWidget: Widget {
+  var body: some WidgetConfiguration {
+    StaticConfiguration(kind: "TasksWidget", provider: Provider()) { entry in
+      TasksView(entry: entry).widgetBackground(Color("Surface"))
+    }
+    .configurationDisplayName("Zadania")
+    .description("Twoje i wspólne zadania z odhaczaniem. Zadania bez terminu: w ustawieniach aplikacji.")
+    .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+  }
+}
+
 struct ShoppingWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "ShoppingWidget", provider: Provider()) { entry in
@@ -699,6 +825,7 @@ struct DomownikWidgetBundle: WidgetBundle {
   var body: some Widget {
     ShoppingWidget()
     TodayWidget()
+    TasksWidget()
     DeadlinesWidget()
     BalanceWidget()
   }

@@ -7,7 +7,7 @@ Widgety, skróty z ikony, Siri i Asystent Google, udostępnianie do apki. Logika
 | Wejście | Natywnie | Dart |
 | --- | --- | --- |
 | Skróty z ikony (Zrób zdjęcie, Lista zakupów, Nowy wydatek) | `quick_actions`; ikony Androida w `res/drawable/shortcut_*.xml` | `app/incoming.dart` → typowane trasy |
-| Widgety (lista z odhaczaniem, Dziś, Terminy, saldo + szybki wydatek; na iOS lista i Terminy także na ekranie blokady) | Android: `HomeWidgets.kt` + `res/layout/widget_*.xml`; iOS: `ios/DomownikWidgets/` | `utils/home_widget_snapshot.dart` (JSON z gotowymi tekstami), `core/home_widgets.dart` |
+| Widgety (lista z odhaczaniem, Dziś, Zadania z odhaczaniem, Terminy, saldo + szybki wydatek; na iOS lista i Terminy także na ekranie blokady) | Android: `HomeWidgets.kt` + `res/layout/widget_*.xml`; iOS: `ios/DomownikWidgets/` | `utils/home_widget_snapshot.dart` (JSON z gotowymi tekstami), `core/home_widgets.dart` |
 | Siri „Dodaj do listy w Domowniku” | `ios/Runner/DomownikIntents.swift` (App Intents, bez otwierania apki) | `providers/quick_commands_provider.dart` |
 | Asystent Google „Dodaj mleko do listy w Domowniku” | `res/xml/shortcuts.xml` (App Actions, custom intent) → `domownik://app/shopping?add=mleko` | `ShoppingRoute(add:)` |
 | Udostępnianie (link, PDF, zdjęcie, e-paragon) | Android: filtry `SEND` w manifeście; iOS: `ios/ShareExtension/` | link → nowy przepis; pliki i tekst → „Do przejrzenia” (`providers/shared_inbox_provider.dart`) |
@@ -18,6 +18,7 @@ Układ widgetów:
 
 - **Lista zakupów** (mały, średni, duży): licznik, „+” (otwiera listę z kursorem w polu dodawania, `ShoppingRoute(focus: true)`), tyle pozycji, ile się mieści, reszta jako „+N”. Pusta lista: „Wszystko kupione” i przycisk „Dodaj” zamiast pustego miejsca.
 - **Dziś** (mały, średni, duży): jedna lista od najpilniejszego: zaległe i dzisiejsze zadania, potem wykupy sprzętu i terminy z najbliższych `ShortcutsConfig.todayHorizonDays` dni. Puste sekcje się nie pokazują; gdy nie ma nic, widget mówi, co jest najbliżej. Kropka przy wierszu: zadanie (cobalt), sprzęt (sage), termin (mustard).
+- **Zadania** (mały, średni, duży): tylko lista zadań (moje i wspólne), od zaległych, potem po terminie; stuknięcie odhacza zadanie (`task.done` w kolejce; powtarzalne dostaje kolejny termin jak w apce). Zadania bez terminu idą na koniec, tylko gdy w Ustawieniach jest „Widżet z zadaniami: Zawsze pokazuj”.
 - **Terminy** (mały, średni; tło `mustard-soft` modułu): liczba dni do najbliższego terminu dużą cyfrą; od średniego rozmiaru obok kolejne terminy.
 - **Saldo** (mały): po rozliczeniu ptaszek zamiast „0,00 zł”.
 
@@ -29,7 +30,7 @@ Linki `domownik://app/<trasa>` obsługuje go_router (deep linking Fluttera włą
 
 Wszystko jest w repo (manifest, zasoby, `HomeWidgets.kt`). Do sprawdzenia na urządzeniu:
 
-- widgety: dodać z listy widgetów launchera, odhaczyć pozycję na liście, otworzyć apkę i sprawdzić, że pozycja jest kupiona; zmienić rozmiar „Dziś” i „Listy zakupów” (więcej wierszy) oraz „Terminów” (lista obok od szerokości 4 kolumn);
+- widgety: dodać z listy widgetów launchera, odhaczyć pozycję na liście i zadanie na „Zadaniach”, otworzyć apkę i sprawdzić, że pozycja jest kupiona, a zadanie zrobione; zmienić rozmiar „Dziś” i „Listy zakupów” (więcej wierszy) oraz „Terminów” (lista obok od szerokości 4 kolumn);
 - Asystent: App Actions test tool w Android Studio (plugin „Google Assistant”). Custom intents rozpoznają frazy tylko w językach obsługiwanych przez Asystenta; po polsku może być potrzebne wywołanie przez „Otwórz Domownik” albo skrót na ekranie;
 - skróty z ikony: przytrzymać ikonę apki.
 

@@ -53,7 +53,7 @@ One name per domain entity across models, providers, folders, routes and commit 
 | Name (code) | pl | Notes |
 | --- | --- | --- |
 | `QuickCommand` | Polecenie z widgetu / Siri | JSON lines in the shared `domownik.queue`, applied by `quickCommandsProvider`. |
-| home widget snapshot | Widget | `ShoppingWidget`, `TodayWidget`, `BalanceWidget`; data in `domownik.snapshot`. |
+| home widget snapshot | Widget | `ShoppingWidget`, `TodayWidget`, `TasksWidget`, `DeadlinesWidget`, `BalanceWidget`; data in `domownik.snapshot`. |
 | icon shortcut | Skrót z ikony | `receipt`, `shopping`, `expense` (`ShortcutsConfig`). |
 | `SharedContent` | Udostępnione | A link → new recipe; files / text → `InboxDocument`. |
 | deep link | Link do apki | `domownik://app/<route location>`. |

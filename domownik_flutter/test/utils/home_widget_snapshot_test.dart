@@ -57,6 +57,7 @@ void main() {
         ],
         monthExpenses: const [],
         household: null,
+        undatedTasks: false,
       );
       final snapshot = jsonDecode(homeWidgetSnapshot(inputs, links)) as Map<String, Object?>;
       final shopping = snapshot["shopping"]! as Map<String, Object?>;
@@ -81,6 +82,25 @@ void main() {
       expect(deadlines["nearest"], containsPair("label", "OC"));
       expect(deadlines["rows"], isEmpty);
       expect(deadlines["more"], "");
+      final tasks = snapshot["tasks"]! as Map<String, Object?>;
+      // Overdue first, then by day; the one without a day only with the setting on.
+      expect([for (final row in tasks["rows"]! as List) (row as Map)["label"]], ["Pranie", "Śmieci", "Jutro"]);
+      expect(tasks["count"], 3);
+      expect(((tasks["rows"]! as List).first as Map)["urgent"], isTrue);
+      final all = jsonDecode(
+        homeWidgetSnapshot((
+          shopping: inputs.shopping,
+          tasks: inputs.tasks,
+          medicines: inputs.medicines,
+          deadlines: inputs.deadlines,
+          monthExpenses: inputs.monthExpenses,
+          household: null,
+          undatedTasks: true,
+        ), links),
+      ) as Map<String, Object?>;
+      final allTasks = all["tasks"]! as Map<String, Object?>;
+      expect([for (final row in allTasks["rows"]! as List) (row as Map)["detail"]].last, "bez terminu");
+      expect(allTasks["count"], 4);
       expect((snapshot["expense"]! as Map)["open"], links.newExpense);
       expect((snapshot["balance"]! as Map)["label"], "");
       expect((snapshot["balance"]! as Map)["settled"], isFalse);
@@ -104,6 +124,7 @@ void main() {
         deadlines: deadlines,
         monthExpenses: const [],
         household: null,
+        undatedTasks: false,
       );
       Map<String, Object?> snapshot(List<Deadline> deadlines) =>
           jsonDecode(homeWidgetSnapshot(inputs(deadlines), links)) as Map<String, Object?>;

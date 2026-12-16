@@ -23,6 +23,9 @@ abstract class Settings with _$Settings {
 
     /// The on-device assistant checks what a photo's text gave (once its model is downloaded).
     @Default(true) bool aiReview,
+
+    /// The "Zadania" home-screen widget lists tasks without a due date too.
+    @Default(false) bool widgetUndatedTasks,
   }) = _Settings;
 }
 
@@ -30,6 +33,7 @@ const _themeKey = "settings.theme";
 const _localeKey = "settings.locale";
 const _hapticsKey = "settings.haptics";
 const _aiReviewKey = "settings.aiReview";
+const _widgetUndatedTasksKey = "settings.widgetUndatedTasks";
 
 /// What was stored on this phone, read once in `app/bootstrap.dart` before the first frame (applies the language
 /// too). Without a stored language the phone's language stays.
@@ -46,6 +50,7 @@ Future<Settings> loadStoredSettings() async {
     followDevice: locale == null,
     haptics: haptics,
     aiReview: prefs.getBool(_aiReviewKey) ?? true,
+    widgetUndatedTasks: prefs.getBool(_widgetUndatedTasksKey) ?? false,
   );
 }
 
@@ -76,6 +81,12 @@ class SettingsNotifier extends _$SettingsNotifier {
     state = state.copyWith(aiReview: enabled);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_aiReviewKey, enabled);
+  }
+
+  Future<void> setWidgetUndatedTasks({required bool enabled}) async {
+    state = state.copyWith(widgetUndatedTasks: enabled);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_widgetUndatedTasksKey, enabled);
   }
 
   /// A language picked by hand; null goes back to the phone's language.

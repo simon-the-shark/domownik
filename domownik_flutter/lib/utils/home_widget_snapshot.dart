@@ -32,6 +32,9 @@ typedef HomeWidgetInputs = ({
   List<Deadline> deadlines,
   List<Expense> monthExpenses,
   HouseholdState? household,
+
+  /// The "Zadania" widget lists tasks without a due date too (a setting).
+  bool undatedTasks,
 });
 
 /// What the home-screen widgets show, already worded in the app's language: the native side only lays it out and
@@ -40,11 +43,13 @@ typedef HomeWidgetInputs = ({
 /// - `shopping`: rows with ids (a row can be ticked off on the widget), the count and an "add" link;
 /// - `today`: one list, most pressing first: tasks due today or overdue, then supplies to buy and deadlines within
 ///   [ShortcutsConfig.todayHorizonDays]; when it is empty, `next` names the nearest thing after that;
+/// - `tasks`: my and shared tasks still to do, by due day (overdue first), with ids (a row can be ticked off on the
+///   widget); the ones without a day come last, and only with `undatedTasks`;
 /// - `deadlines`: the nearest deadline as a big number of days, then the ones after it;
 /// - `balance`: the month's balance, `settled` when nobody owes anything;
 /// - `expense`: the quick expense button.
 String homeWidgetSnapshot(HomeWidgetInputs inputs, HomeWidgetLinks links) {
-  final (:shopping, :tasks, :medicines, :deadlines, :monthExpenses, :household) = inputs;
+  final (:shopping, :tasks, :medicines, :deadlines, :monthExpenses, :household, :undatedTasks) = inputs;
   final w = t.shortcuts.widgets;
   final day = today();
   final open = shopping.where((item) => item.checkedAt == null).toList();
@@ -64,6 +69,7 @@ String homeWidgetSnapshot(HomeWidgetInputs inputs, HomeWidgetLinks links) {
       "add": {"label": w.add, "open": links.addToShopping},
     },
     "today": _today(tasks, medicines, deadlines, links),
+    "tasks": _tasks(tasks, links, undated: undatedTasks),
     "deadlines": _deadlines(deadlines, links),
     "balance": {
       "title": w.balance(month: t.common.dates.months[day.month - 1]),
@@ -137,6 +143,35 @@ Map<String, Object?> _today(
           "kind": item.kind,
           "urgent": daysFromToday(item.day) < 0,
           "open": item.open,
+        },
+    ],
+    "open": links.calendar,
+  };
+}
+
+Map<String, Object?> _tasks(List<Task> tasks, HomeWidgetLinks links, {required bool undated}) {
+  final w = t.shortcuts.widgets;
+  final open = tasks.where((task) => task.doneAt == null);
+  final dated = open.where((task) => task.dueOn != null).toList()..sort((a, b) => a.dueOn!.compareTo(b.dueOn!));
+  final rows = [
+    ...dated,
+    if (undated)
+      ...open.where((task) => task.dueOn == null).toList()..sort((a, b) => a.createdAt.compareTo(b.createdAt)),
+  ];
+  return {
+    "title": w.tasks,
+    "empty": w.tasksEmpty,
+    "count": rows.length,
+    "rows": [
+      for (final task in rows.take(ShortcutsConfig.taskRows))
+        {
+          "id": task.id?.uuid,
+          "label": task.title,
+          "detail": switch (task.dueOn) {
+            final due? => _inDays(readDay(due)),
+            null => w.noDate,
+          },
+          "urgent": task.dueOn != null && daysFromToday(readDay(task.dueOn!)) < 0,
         },
     ],
     "open": links.calendar,
