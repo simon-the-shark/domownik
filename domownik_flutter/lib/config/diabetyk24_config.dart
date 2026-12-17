@@ -25,4 +25,11 @@ abstract class Diabetyk24Config {
   static const dismissedKey = "diabetyk24.dismissed";
 
   static const requestTimeout = Duration(seconds: 20);
+
+  /// How often the sign-in WebView looks for the "Wyloguj się" link. The shop navigates with Turbo (no page load
+  /// after signing in), so page-load events alone can miss it.
+  static const signInCheckInterval = Duration(seconds: 2);
+
+  /// Height of the loading bar above the sign-in WebView.
+  static const loadingBarHeight = 3.0;
 }
