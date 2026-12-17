@@ -146,6 +146,7 @@
     "connect": "Connect account",
     "signInTitle": "Sign in to Diabetyk24",
     "signInHint": "Tick “Zapamiętaj mnie” (remember me) so you don't have to sign in again soon.",
+    "reload": "Reload the page",
     "signedOut": "The Diabetyk24 session has expired. Sign in again.",
     "unreachable": "Couldn't check the orders. We'll try again later.",
     "noNewOrders": "No new orders to record.",

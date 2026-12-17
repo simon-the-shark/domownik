@@ -1,6 +1,7 @@
 import "dart:async";
 
 import "package:flutter/widgets.dart";
+import "package:flutter_hooks/flutter_hooks.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 
 import "../../../config/spacing_config.dart";
@@ -13,8 +14,8 @@ import "../../../widgets/app_screen.dart";
 import "../api/diabetyk24_repository.dart";
 
 /// Sign-in to Diabetyk24 in a WebView. Once signed in, the session is stored on this phone, the orders are checked
-/// and the screen closes.
-class Diabetyk24SignInScreen extends ConsumerWidget {
+/// and the screen closes. The reload button starts the WebView over (its cookies stay), for a page that got stuck.
+class Diabetyk24SignInScreen extends HookConsumerWidget {
   const Diabetyk24SignInScreen({required this.onDone, super.key});
 
   final VoidCallback onDone;
@@ -22,11 +23,13 @@ class Diabetyk24SignInScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.medicine.diabetyk24;
+    final attempt = useState(0);
     return AppScreen(
       title: t.signInTitle,
       subtitle: t.signInHint,
       bottomPadding: AppSpacing.md,
       leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: context.t.common.back, onPressed: onDone),
+      trailing: [AppIconButton(icon: AppIcons.arrowsClockwise, tooltip: t.reload, onPressed: () => attempt.value++)],
       slivers: [
         SliverFillRemaining(
           child: ClipRRect(
@@ -34,6 +37,7 @@ class Diabetyk24SignInScreen extends ConsumerWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(color: context.appColors.surface),
               child: Diabetyk24SignInView(
+                key: ValueKey(attempt.value),
                 onSignedIn: (session) {
                   unawaited(ref.read(diabetyk24Provider.notifier).connect(session));
                   onDone();

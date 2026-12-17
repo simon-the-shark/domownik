@@ -154,6 +154,7 @@
     "connect": "Połącz konto",
     "signInTitle": "Logowanie do Diabetyk24",
     "signInHint": "Zaznacz „Zapamiętaj mnie”, żeby nie logować się co chwilę.",
+    "reload": "Wczytaj stronę ponownie",
     "signedOut": "Sesja Diabetyk24 wygasła. Zaloguj się ponownie.",
     "unreachable": "Nie udało się sprawdzić zamówień. Spróbujemy później.",
     "noNewOrders": "Brak nowych zamówień do zapisania.",
