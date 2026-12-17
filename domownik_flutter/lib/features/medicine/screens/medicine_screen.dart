@@ -2,6 +2,7 @@ import "dart:async";
 
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
+import "package:flutter/foundation.dart";
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
@@ -35,9 +36,11 @@ import "../../../widgets/undo_snackbar.dart";
 import "../api/medicine_purchases_provider.dart";
 import "../api/medicine_repository.dart";
 import "../api/medicine_usages_provider.dart";
+import "../utils/diabetyk24_proposals.dart";
 import "../utils/medicine_rules.dart";
 import "../utils/pack_code.dart";
 import "../widgets/barcode_sheet.dart";
+import "../widgets/diabetyk24_card.dart";
 import "../widgets/medicine_row.dart";
 import "../widgets/medicine_sheet.dart";
 import "../widgets/next_purchase_card.dart";
@@ -50,9 +53,12 @@ import "medicine_screen_fixtures.dart";
 
 /// The medicine cabinet: diabetes supplies with prescriptions and purchases, and the other medicines.
 class MedicineScreen extends HookConsumerWidget {
-  const MedicineScreen({required this.onBack, this.scanOnOpen = false, super.key});
+  const MedicineScreen({required this.onBack, required this.onConnectDiabetyk24, this.scanOnOpen = false, super.key});
 
   final VoidCallback onBack;
+
+  /// Opens the Diabetyk24 sign-in.
+  final VoidCallback onConnectDiabetyk24;
 
   /// Start with a new medicine filled from the box photo (the camera button).
   final bool scanOnOpen;
@@ -121,6 +127,7 @@ class MedicineScreen extends HookConsumerWidget {
         coverageDays: input.coverageDays,
         quantity: input.quantity,
         units: input.units,
+        externalRef: input.externalRef,
       );
       if (!context.mounted) return;
       showUndoSnackbar(
@@ -152,6 +159,24 @@ class MedicineScreen extends HookConsumerWidget {
         ),
       );
     }
+
+    void openImport(Diabetyk24Proposal proposal) => unawaited(
+      showAppSheet<void>(
+        context,
+        title: t.medicine.purchase.title,
+        builder: (_) => PurchaseSheet(
+          supplies: supplies,
+          initial: proposal.medicine ?? supplies.first,
+          prefill: (
+            purchasedOn: proposal.order.placedOn,
+            units: proposal.item.units,
+            coverageDays: proposal.coverageDays,
+            externalRef: proposal.ref,
+          ),
+          onSave: (input) => unawaited(record(input)),
+        ),
+      ),
+    );
 
     void openHistory() => unawaited(
       showAppSheet<void>(
@@ -211,6 +236,14 @@ class MedicineScreen extends HookConsumerWidget {
             onUse: interactive ? (medicine) => unawaited(use(medicine)) : (_) {},
             onRecord: interactive && supplies.isNotEmpty ? openPurchase : null,
             onHistory: interactive ? openHistory : () {},
+            diabetyk24: interactive && !kIsWeb
+                ? Diabetyk24Card(
+                    supplies: supplies,
+                    purchases: purchases,
+                    onConnect: onConnectDiabetyk24,
+                    onRecord: openImport,
+                  )
+                : null,
           )
         : _medicines(
             context,
@@ -282,6 +315,7 @@ List<Widget> _diabetes(
   required ValueChanged<Medicine> onUse,
   required VoidCallback? onRecord,
   required VoidCallback onHistory,
+  required Widget? diabetyk24,
 }) {
   final t = context.t.medicine;
   final supplies = items.where((item) => item.kind == MedicineKind.diabetes).toList();
@@ -321,6 +355,7 @@ List<Widget> _diabetes(
               ),
             ),
     ),
+    if (diabetyk24 != null) ...[const SliverGap(AppSpacing.md), SliverToBoxAdapter(child: diabetyk24)],
   ];
 }
 

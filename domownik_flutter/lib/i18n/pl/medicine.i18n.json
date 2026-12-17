@@ -147,5 +147,30 @@
     "hint": "Skieruj aparat na kod kreskowy albo kwadratowy kod 2D na pudełku leku.",
     "notMedicine": "To nie jest kod leku. Spróbuj kodu kreskowego albo kwadratowego kodu 2D na pudełku.",
     "unavailable": "Aparat jest niedostępny. Pozwól aplikacji używać aparatu w ustawieniach telefonu."
+  },
+  "diabetyk24": {
+    "title": "Diabetyk24",
+    "hint": "Zamówienia z Diabetyk24 same podpowiedzą wykupy. Zaloguj się raz na tym telefonie, apka sprawdza zamówienia raz dziennie.",
+    "connect": "Połącz konto",
+    "signInTitle": "Logowanie do Diabetyk24",
+    "signInHint": "Zaznacz „Zapamiętaj mnie”, żeby nie logować się co chwilę.",
+    "signedOut": "Sesja Diabetyk24 wygasła. Zaloguj się ponownie.",
+    "unreachable": "Nie udało się sprawdzić zamówień. Spróbujemy później.",
+    "noNewOrders": "Brak nowych zamówień do zapisania.",
+    "newOrders(param=n)": {
+      "one": "{n} nowa pozycja z zamówień",
+      "few": "{n} nowe pozycje z zamówień",
+      "many": "{n} nowych pozycji z zamówień",
+      "other": "{n} nowej pozycji z zamówień"
+    },
+    "orderDetail": "Zamówienie {number} · {day}",
+    "orderDetailUnits": "Zamówienie {number} · {day} · {n} szt.",
+    "matches": "Pasuje do: {name}",
+    "skip": "Pomiń",
+    "skipAll": "Pomiń wszystkie",
+    "checkedAt": "Sprawdzono {when}",
+    "checkNow": "Sprawdź teraz",
+    "signInAgain": "Zaloguj ponownie",
+    "disconnect": "Rozłącz"
   }
 }

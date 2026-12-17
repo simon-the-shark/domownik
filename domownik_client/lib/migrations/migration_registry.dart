@@ -16,6 +16,7 @@ part '20261211004235529/migration.dart';
 part '20261211150454209-deadline-categories/migration.dart';
 part '20261216223816719-packing-not-tag/migration.dart';
 part '20261216224410409-trip-outdoor-hours/migration.dart';
+part '20261217053921519-diabetyk24/migration.dart';
 
 /// Migration registry for the client-side database.
 class MigrationRegistry {
@@ -34,6 +35,7 @@ class MigrationRegistry {
     _Migration20261211150454209_deadline_categories(),
     _Migration20261216223816719_packing_not_tag(),
     _Migration20261216224410409_trip_outdoor_hours(),
+    _Migration20261217053921519_diabetyk24(),
   ];
 
   /// List of all client-side database migration versions.

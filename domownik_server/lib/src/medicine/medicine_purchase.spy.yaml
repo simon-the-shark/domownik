@@ -10,6 +10,8 @@ fields:
   ### Units bought, added to Medicine.stock.
   units: int?
   purchasedBy: UuidValue?
+  ### Where the purchase was imported from, e.g. "diabetyk24:<order number>:<product>", so an import never repeats.
+  externalRef: String?
 indexes:
   medicine_purchase_medicine_idx:
     fields: medicineId

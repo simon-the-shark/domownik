@@ -2,7 +2,7 @@ name: domownik
 description: Domownik, a shared household app for two.
 publish_to: none
 
-version: 0.11.0+21
+version: 0.12.0+22
 
 environment:
   sdk: ^3.14.0
@@ -96,6 +96,11 @@ dependencies:
   # On-device assistant (Gemma), only through core/local_ai.dart.
   flutter_edge_ai: ^2.8.0
   flutter_edge_ai_litertlm: ^1.23.1
+  # Diabetyk24 order import: sign-in in a WebView (reCAPTCHA), the session cookies in the keychain/keystore,
+  # the account pages parsed from HTML (core/diabetyk24_*.dart).
+  flutter_inappwebview: ^6.1.5
+  flutter_secure_storage: ^10.0.0
+  html: ^0.15.8
 
 dev_dependencies:
   flutter_test:
