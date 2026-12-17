@@ -116,29 +116,4 @@ class DeadlinesRepository extends _$DeadlinesRepository {
     await markDone(deadline);
     return deadline;
   }
-
-  /// Sets the days before deadlines of [type] to remind (empty: none).
-  Future<void> setReminderDays(DeadlineType type, List<int> days) => writeInHousehold(ref, (
-    session,
-    transaction,
-  ) async {
-    final value = ({...days}.toList()..sort((a, b) => b.compareTo(a))).join(",");
-    final existing = await DeadlineReminder.db.find(
-      session,
-      where: (t) => t.type.equals(type),
-      transaction: transaction,
-    );
-    if (existing.isEmpty) {
-      await DeadlineReminder.db.insertRow(
-        session,
-        DeadlineReminder(type: type, daysBefore: value),
-        transaction: transaction,
-      );
-      return;
-    }
-    await DeadlineReminder.db.updateRow(session, existing.first.copyWith(daysBefore: value), transaction: transaction);
-    if (existing.length > 1) {
-      await DeadlineReminder.db.delete(session, existing.sublist(1), transaction: transaction);
-    }
-  });
 }

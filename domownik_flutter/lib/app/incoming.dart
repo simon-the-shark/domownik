@@ -155,6 +155,7 @@ class Incoming {
 
   HomeWidgetLinks get _links => (
     shopping: _link(const ShoppingRoute().location),
+    addToShopping: _link(const ShoppingRoute(focus: true).location),
     calendar: _link(const CalendarRoute().location),
     medicine: _link(const MedicineRoute().location),
     settlement: _link(const SettlementRoute().location),

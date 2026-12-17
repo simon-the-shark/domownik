@@ -1,7 +1,8 @@
 import "dart:async";
 
+import "package:domownik/models/deadline_category_info.dart";
 import "package:domownik/providers/active_deadlines_provider.dart";
-import "package:domownik/providers/deadline_reminders_provider.dart";
+import "package:domownik/providers/deadline_categories_provider.dart";
 import "package:domownik/providers/medicines_provider.dart";
 import "package:domownik/providers/reminders_provider.dart";
 import "package:domownik/providers/shopping_list_keys_provider.dart";
@@ -23,7 +24,7 @@ void main() {
         ...widgetTestOverrides(notifications: notifications),
         activeDeadlinesProvider.overrideWith((ref) => deadlines.stream),
         medicinesProvider.overrideWith((ref) => Stream.value(const IListConst([]))),
-        deadlineReminderDaysProvider.overrideWith((ref) => Stream.value(const IMapConst({}))),
+        deadlineCategoriesProvider.overrideWith((ref) => Future.syncValue(const IListConst<DeadlineCategoryInfo>([]))),
         shoppingListKeysProvider.overrideWith((ref) => Stream.value(const ISetConst({}))),
       ],
     );

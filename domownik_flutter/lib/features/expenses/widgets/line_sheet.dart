@@ -10,6 +10,7 @@ import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
 import "../../../utils/money.dart";
 import "../../../widgets/app_button.dart";
+import "../../../widgets/app_sheet_body.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../models/expense_form.dart";
 import "../models/line_form.dart";
@@ -55,7 +56,8 @@ class LineSheet extends HookWidget {
           .pop<LineSheetResult>((name: model.name.trim(), price: price, discount: discount, removed: false));
     }
 
-    return SingleChildScrollView(
+    return AppSheetBody(
+      footer: AppButton(label: context.t.common.save, expand: true, onPressed: save),
       child: ReactiveForm(
         formGroup: form.form,
         child: Column(
@@ -93,8 +95,6 @@ class LineSheet extends HookWidget {
                 ),
               ],
             ),
-            const Gap(AppSpacing.lg),
-            AppButton(label: context.t.common.save, expand: true, onPressed: save),
             if (initial != null) ...[
               const Gap(AppSpacing.sm),
               AppButton(

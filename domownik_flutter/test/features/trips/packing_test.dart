@@ -77,6 +77,20 @@ void main() {
     expect(_quantity(_list(_trip(min: 0, max: 5, tags: "Za granicą")), "rule:passport"), 1);
   });
 
+  test("a negative tag switches a rule off", () {
+    final rule = PackingRule(
+      name: "Parasol",
+      category: PackingCategory.gear,
+      amount: 1,
+      notTag: "Auto",
+      memberId: _me,
+      updatedAt: _now,
+    );
+    final key = "rule:${rule.id}";
+    expect(_quantity(_list(_trip(), rules: [rule]), key), 1);
+    expect(_quantity(_list(_trip(tags: "góry\nauto"), rules: [rule]), key), isNull);
+  });
+
   test("diabetes rules show only with diabetes supplies", () {
     final sensor = Medicine(
       id: UuidValue.fromString("0190a0a0-0000-7000-8000-0000000000a1"),
@@ -160,6 +174,18 @@ void main() {
     expect(packingProgress(lines).packed, 1);
   });
 
+  test("what is left to pack hides packed and left-out lines", () {
+    final items = [
+      TripItem(tripId: _me, memberId: _me, lineKey: "rule:socks", packed: true, updatedAt: _now),
+      TripItem(tripId: _me, memberId: _me, lineKey: "rule:pajamas", skipped: true, updatedAt: _now),
+    ];
+    final lines = _list(_trip(min: 5, max: 10), items: items);
+    final left = leftToPack(lines);
+    expect(left.map((line) => line.key), isNot(contains("rule:socks")));
+    expect(left.map((line) => line.key), isNot(contains("rule:pajamas")));
+    expect(left, hasLength(lines.length - 2));
+  });
+
   test("a learned quantity becomes my rule and keeps the pace", () {
     final trip = _trip(min: 5, max: 10);
     final underwear = _list(trip).singleWhere((line) => line.key == "rule:underwear");
@@ -177,5 +203,18 @@ void main() {
     expect(_quantity(_list(trip, rules: [skipped]), "rule:underwear"), isNull);
     // The partner's change does not touch my list.
     expect(_quantity(_list(trip, rules: [skipped.copyWith(memberId: _partner)]), "rule:underwear"), 10);
+  });
+
+  test("tag choices: the usual ones, my and shared rule tags, then the trip's own, each once", () {
+    PackingRule rule(String tag, UuidValue? member) =>
+        PackingRule(name: "x", category: PackingCategory.other, amount: 1, tag: tag, memberId: member, updatedAt: _now);
+    final choices = tagChoices(
+      [rule("Narty", _me), rule("góry", null), rule("rower", _partner), rule("Narty", null)],
+      _me,
+      ["kajak", "NARTY"],
+    );
+    expect(choices.sublist(choices.length - 2), ["Narty", "kajak"]);
+    expect(choices.where((tag) => tag.toLowerCase() == "góry"), hasLength(1));
+    expect(choices, isNot(contains("rower")));
   });
 }

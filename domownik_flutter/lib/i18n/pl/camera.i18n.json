@@ -8,5 +8,7 @@
     "medicine": "Opakowanie leku",
     "document": "Dokument z terminem (polisa, przegląd, dowód)",
     "recipe": "Przepis"
-  }
+  },
+  "aiThinking": "AI sprawdza, co to jest…",
+  "aiGuess": "AI: to chyba to"
 }

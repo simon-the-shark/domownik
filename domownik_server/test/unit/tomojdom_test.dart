@@ -1,9 +1,11 @@
 import "dart:convert";
 
+import "package:domownik_server/src/apartment/apartment_service.dart";
 import "package:domownik_server/src/apartment/apartment_sync.dart";
 import "package:domownik_server/src/apartment/apartment_texts.dart";
 import "package:domownik_server/src/apartment/tomojdom_api.dart";
 import "package:domownik_server/src/generated/protocol.dart";
+import "package:serverpod/serverpod.dart";
 import "package:test/test.dart";
 
 String _jwt(Map<String, Object?> claims) =>
@@ -298,5 +300,45 @@ void main() {
       expect(formatZloty(123456789), "1 234 567,89 zł");
       expect(formatZloty(-5), "-0,05 zł");
     });
+  });
+
+  group("each pass of the poller", () {
+    final now = DateTime.utc(2026, 12, 12, 18);
+    TomojdomAccount account({String? lastError, DateTime? lastSyncedAt, Duration left = const Duration(minutes: 30)}) =>
+        TomojdomAccount(
+          spaceUuid: const Uuid().v4obj(),
+          userNumber: 123456,
+          token: "t",
+          expiresAt: now.add(left),
+          communityId: 7,
+          communityName: "Wspólnota",
+          ownerUserId: const Uuid().v4obj(),
+          lastError: lastError,
+          lastSyncedAt: lastSyncedAt,
+          updatedAt: now,
+        );
+
+    test("syncs when due, otherwise only keeps the token alive", () {
+      expect(tickStep(account(), now), TickStep.sync);
+      expect(tickStep(account(lastSyncedAt: now.subtract(const Duration(hours: 1))), now), TickStep.renew);
+      expect(tickStep(account(lastSyncedAt: now.subtract(apartmentSyncInterval)), now), TickStep.sync);
+    });
+
+    test("a refused session is tried again while its token lasts, then waits for signing in", () {
+      final refused = ApartmentError.sessionExpired.name;
+      final synced = now.subtract(const Duration(minutes: 5));
+      expect(tickStep(account(lastError: refused, lastSyncedAt: synced), now), TickStep.sync);
+      expect(tickStep(account(lastError: refused, left: Duration.zero), now), TickStep.skip);
+      expect(tickStep(account(lastError: ApartmentError.unreachable.name, lastSyncedAt: synced), now), TickStep.renew);
+    });
+  });
+
+  test("a token is renewed with half its lifetime left, at least ten minutes before it runs out", () {
+    final now = DateTime.utc(2026, 12, 12, 18);
+    TomojdomToken token(String? ttl) =>
+        TomojdomToken(_jwt({"url": "https://taurus.tomojdom.pl", "ttl": ?ttl}), issuedAt: now);
+    expect(renewBefore(token("60")), const Duration(minutes: 30));
+    expect(renewBefore(token("15")), tokenRefreshMargin);
+    expect(renewBefore(token(null)), tokenRefreshMargin);
   });
 }

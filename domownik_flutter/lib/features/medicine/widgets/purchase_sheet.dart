@@ -16,6 +16,7 @@ import "../../../utils/dates.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_date_picker.dart";
+import "../../../widgets/app_sheet_body.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../models/count_validator.dart";
 import "../models/purchase_form.dart";
@@ -82,7 +83,8 @@ class PurchaseSheet extends HookWidget {
       Navigator.of(context).pop();
     }
 
-    return SingleChildScrollView(
+    return AppSheetBody(
+      footer: AppButton(label: t.title, expand: true, onPressed: save),
       child: ReactiveForm(
         formGroup: form.form,
         child: Column(
@@ -148,8 +150,6 @@ class PurchaseSheet extends HookWidget {
               keyboardType: TextInputType.number,
               validationMessages: {CountValidator.key: (_) => context.t.medicine.sheet.countError},
             ),
-            const Gap(AppSpacing.lg),
-            AppButton(label: t.title, expand: true, onPressed: save),
           ],
         ),
       ),

@@ -4,6 +4,7 @@ import "package:riverpod_annotation/riverpod_annotation.dart";
 
 import "../../../config/search_config.dart";
 import "../../../providers/sync_session_provider.dart";
+import "../../../utils/expense_currency.dart";
 import "../models/search_hit.dart";
 import "../utils/search_text.dart";
 
@@ -75,7 +76,7 @@ Future<IList<SearchHit>> searchResults(Ref ref, String query) async {
           expense.title,
           extra: expense.store,
           day: expense.spentOn,
-          amount: expense.amount,
+          amount: (cents: expense.amount, currency: expense.amountCurrency),
           titled: title(expense.title),
         ),
   ];
@@ -93,7 +94,7 @@ _Ranked _hit(
   required bool titled,
   String? extra,
   DateTime? day,
-  int? amount,
+  ({int cents, String currency})? amount,
   bool done = false,
 }) => (
   hit: (kind: kind, id: id.toString(), title: title, extra: extra, day: day, amount: amount, done: done),

@@ -3,6 +3,11 @@
   "subtitle": "{month} · proporcja {ratio}",
   "transfer": "Przelew: {from} → {to}",
   "settled": "Jesteście rozliczeni",
+  "foreign": {
+    "title": "W innych walutach",
+    "transfer": "{from} → {to}: {amount}",
+    "hint": "Wydatki bez przeliczania na złotówki. Oddajecie je w ich walucie, poza saldem w złotych."
+  },
   "closed": "Zamknięte {day}",
   "transferred": "Przelew zrobiony {day}",
   "notTransferred": "Przelew jeszcze nie",

@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Reminders (flutter_local_notifications): rescheduled after a reboot. Inexact alarms, no exact-alarm permission. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Downloads the on-device assistant's model (flutter_edge_ai); release builds get no INTERNET from Flutter. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Domownik"
         android:name="${applicationName}"
@@ -70,6 +72,18 @@
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_today_info" />
+        </receiver>
+        <receiver android:name=".TasksWidget" android:exported="false" android:label="@string/widget_tasks_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_tasks_info" />
+        </receiver>
+        <receiver android:name=".DeadlinesWidget" android:exported="false" android:label="@string/widget_deadlines_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_deadlines_info" />
         </receiver>
         <receiver android:name=".BalanceWidget" android:exported="false" android:label="@string/widget_balance_label">
             <intent-filter>

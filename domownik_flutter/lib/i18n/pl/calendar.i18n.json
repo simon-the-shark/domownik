@@ -3,6 +3,18 @@
   "subtitle": "{monthYear} · {week}",
   "previousWeek": "Poprzedni tydzień",
   "nextWeek": "Następny tydzień",
+  "view": {
+    "week": "Tydzień",
+    "month": "Miesiąc"
+  },
+  "month": {
+    "entries(param=n)": {
+      "one": "{n} wpis",
+      "few": "{n} wpisy",
+      "many": "{n} wpisów"
+    },
+    "more": "+{n}"
+  },
   "addEvent": "Dodaj wydarzenie",
   "nothingThisDay": "Tego dnia nic nie ma.",
   "allDay": "cały dzień",
@@ -101,7 +113,11 @@
     "title": "W kalendarzu",
     "week": "Tydzień",
     "tasksTitle": "Zadania na dziś",
-    "tasksCount": "{done} z {all}"
+    "tasksCount": "{done} z {all}",
+    "upcomingTitle": "Najbliższy tydzień",
+    "upcomingEmpty": "Na najbliższe dni nic nie zaplanowano.",
+    "upcomingDay": "{weekday}, {day}",
+    "upcomingTomorrow": "jutro, {day}"
   },
   "medicine": {
     "purchase": "{name}: wykup",

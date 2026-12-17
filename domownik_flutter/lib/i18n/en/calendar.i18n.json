@@ -3,6 +3,17 @@
   "subtitle": "{monthYear} · {week}",
   "previousWeek": "Previous week",
   "nextWeek": "Next week",
+  "view": {
+    "week": "Week",
+    "month": "Month"
+  },
+  "month": {
+    "entries(param=n)": {
+      "one": "{n} entry",
+      "other": "{n} entries"
+    },
+    "more": "+{n}"
+  },
   "addEvent": "Add event",
   "nothingThisDay": "Nothing on this day.",
   "allDay": "all day",
@@ -101,7 +112,11 @@
     "title": "On the calendar",
     "week": "Week",
     "tasksTitle": "Today's tasks",
-    "tasksCount": "{done} of {all}"
+    "tasksCount": "{done} of {all}",
+    "upcomingTitle": "The coming week",
+    "upcomingEmpty": "Nothing planned for the next few days.",
+    "upcomingDay": "{weekday}, {day}",
+    "upcomingTomorrow": "tomorrow, {day}"
   },
   "medicine": {
     "purchase": "{name}: purchase",

@@ -35,7 +35,8 @@
   "sheet": {
     "newTitle": "Nowy termin",
     "editTitle": "Termin",
-    "typeLabel": "Rodzaj",
+    "typeLabel": "Kategoria",
+    "editCategories": "Edytuj",
     "titleLabel": "Nazwa",
     "titleHint": "np. OC i AC auta",
     "dueLabel": "Data",
@@ -44,10 +45,25 @@
     "notesLabel": "Notatka",
     "notesHint": "np. Skoda, polisa w szufladzie"
   },
+  "categories": {
+    "title": "Kategorie terminów",
+    "hint": "Zmieniaj nazwy, ikony i kolejność albo dodaj własne. Zmiany widzicie oboje.",
+    "add": "Dodaj kategorię",
+    "hidden": "Usunięte, dotknij, żeby przywrócić",
+    "newTitle": "Nowa kategoria",
+    "editTitle": "Kategoria",
+    "editOf": "Edytuj: {name}",
+    "moveUp": "Przesuń wyżej",
+    "moveDown": "Przesuń niżej",
+    "nameLabel": "Nazwa",
+    "nameHint": "np. Przegląd kotła",
+    "iconLabel": "Ikona",
+    "deleteHint": "Terminy z tej kategorii trafią do „Inne”."
+  },
   "reminders": {
     "title": "Przypomnienia",
     "button": "Przypomnienia o terminach",
-    "hint": "Kiedy przypominać o terminach każdego typu. Ustawienie jest wspólne dla Was obojga.",
+    "hint": "Kiedy przypominać o terminach każdej kategorii. Ustawienie jest wspólne dla Was obojga.",
     "onTheDay": "w dniu",
     "daysBefore(param=n)": {
       "one": "{n} dzień przed",

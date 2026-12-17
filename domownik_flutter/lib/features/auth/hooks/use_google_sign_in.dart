@@ -1,16 +1,26 @@
 import "dart:async";
 
+import "package:flutter/foundation.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
+import "package:google_sign_in/google_sign_in.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart";
 
 import "../../../core/logger.dart";
 import "../../../core/serverpod_client.dart";
+import "../utils/sign_in_error_details.dart";
+import "../utils/sign_in_not_finished.dart";
 
 typedef GoogleSignInAction = ({bool busy, Object? error, Future<void> Function(String serverUrl) signIn});
 
-/// Google sign-in against the server the person typed. A new address replaces the client first, so a fresh
-/// [GoogleAuthController] is made for every attempt (an old one would log in to the previous server).
+/// Google sign-in against the server the person typed. A new address replaces the client first, so every attempt
+/// signs in with the current client.
+///
+/// On Android and iOS the steps run here, not in Serverpod's [GoogleAuthController]: that controller treats some
+/// of Google's failures as if the person closed the dialog and ends signed out without an error. Here every step
+/// throws its own error, which the screen shows: the account picker ([GoogleSignIn.authenticate]), the ID token,
+/// the server's login and saving the session. The server only needs the ID token (it carries the e-mail, name and
+/// picture), so no extra scopes are asked for. The web keeps the controller's OAuth2 redirect flow.
 GoogleSignInAction useGoogleSignIn(WidgetRef ref) {
   final busy = useState(false);
   final error = useState<Object?>(null);
@@ -20,20 +30,24 @@ GoogleSignInAction useGoogleSignIn(WidgetRef ref) {
     if (busy.value) return;
     busy.value = true;
     error.value = null;
-    GoogleAuthController? controller;
     try {
       await ref.read(serverUrlProvider.notifier).set(serverUrl);
       final client = ref.read(serverpodClientProvider);
       await initializeGoogleSignIn(client);
-      controller = GoogleAuthController(client: client);
-      await _ready(controller);
-      await controller.signIn();
-      if (context.mounted) error.value = controller.error;
+      if (kIsWeb) {
+        await _signInWeb(client);
+      } else {
+        final account = await GoogleSignIn.instance.authenticate();
+        final idToken = account.authentication.idToken;
+        if (idToken == null) throw const SignInNotFinishedException(SignInStep.idToken);
+        final session = await client.googleIdp.login(idToken: idToken, accessToken: null);
+        await client.auth.updateSignedInUser(session);
+      }
+      if (!client.auth.isAuthenticated) throw const SignInNotFinishedException(SignInStep.session);
     } on Object catch (e, stackTrace) {
-      appLogger.warning("Google sign-in failed", e, stackTrace);
+      appLogger.warning("Google sign-in failed: ${signInErrorDetails(e)}", e, stackTrace);
       if (context.mounted) error.value = e;
     } finally {
-      controller?.dispose();
       if (context.mounted) busy.value = false;
     }
   }
@@ -41,18 +55,13 @@ GoogleSignInAction useGoogleSignIn(WidgetRef ref) {
   return (busy: busy.value, error: error.value, signIn: signIn);
 }
 
-/// Waits until the controller listens to Google's sign-in events, or failed to set up.
-Future<void> _ready(GoogleAuthController controller) async {
-  if (controller.state != GoogleAuthState.initializing) return;
-  final done = Completer<void>();
-  void listener() {
-    if (controller.state != GoogleAuthState.initializing && !done.isCompleted) done.complete();
-  }
-
-  controller.addListener(listener);
+/// The OAuth2 redirect flow of [GoogleAuthController], the only Google sign-in on the web.
+Future<void> _signInWeb(ServerpodClientShared client) async {
+  final controller = GoogleAuthController(client: client);
   try {
-    await done.future;
+    await controller.signIn();
+    if (controller.error case final failure?) Error.throwWithStackTrace(failure, StackTrace.current);
   } finally {
-    controller.removeListener(listener);
+    controller.dispose();
   }
 }

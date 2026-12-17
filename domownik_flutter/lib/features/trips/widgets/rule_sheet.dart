@@ -16,6 +16,7 @@ import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
+import "../../../widgets/app_sheet_body.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../api/trips_repository.dart";
 import "../models/number_validator.dart";
@@ -26,11 +27,21 @@ import "../utils/trip_labels.dart";
 /// Add a rule of my own or change one: what, how many, and when it applies. A built-in rule changed here becomes my
 /// own version of it; the built-in one stays for the other person.
 class RuleSheet extends HookConsumerWidget {
-  const RuleSheet({required this.rule, required this.memberId, this.onReset, this.onDelete, super.key});
+  const RuleSheet({
+    required this.rule,
+    required this.memberId,
+    required this.tags,
+    this.onReset,
+    this.onDelete,
+    super.key,
+  });
 
   /// Null for a new rule.
   final EffectiveRule? rule;
   final UuidValue memberId;
+
+  /// The tags to pick from (see [tagChoices]); a new one can still be typed.
+  final List<String> tags;
 
   /// Back to the built-in rule (deletes my change).
   final VoidCallback? onReset;
@@ -57,6 +68,7 @@ class RuleSheet extends HookConsumerWidget {
                   hotFrom: text(row.hotFrom),
                   minNights: text(row.minNights),
                   tag: row.tag ?? "",
+                  notTag: row.notTag ?? "",
                 ),
         ),
       ),
@@ -65,6 +77,8 @@ class RuleSheet extends HookConsumerWidget {
     );
     final category = useState(row?.category ?? PackingCategory.other);
     final rain = useState(row?.rain ?? false);
+    final tag = _useTagChoice(row?.tag, tags);
+    final notTag = _useTagChoice(row?.notTag, tags);
     final snow = useState(row?.snow ?? false);
     final numberMessages = {WholeNumberValidator.key: (_) => t.number};
     final onReset = this.onReset;
@@ -81,7 +95,8 @@ class RuleSheet extends HookConsumerWidget {
         final rule? => ownRuleRow(rule, memberId, now),
         null => PackingRule(name: "", category: category.value, amount: 1, memberId: memberId, updatedAt: now),
       };
-      final tag = model.tag.trim();
+      final tagValue = tag.value(model.tag);
+      final notTagValue = notTag.value(model.notTag);
       final saved = base.copyWith(
         name: model.name.trim(),
         category: category.value,
@@ -91,7 +106,8 @@ class RuleSheet extends HookConsumerWidget {
         coldBelow: parseNumber(model.coldBelow),
         hotFrom: parseNumber(model.hotFrom),
         minNights: parseNumber(model.minNights),
-        tag: tag.isEmpty ? null : tag,
+        tag: tagValue,
+        notTag: notTagValue,
         rain: rain.value,
         snow: snow.value,
         enabled: true,
@@ -108,7 +124,8 @@ class RuleSheet extends HookConsumerWidget {
       validationMessages: numberMessages,
     );
 
-    return SingleChildScrollView(
+    return AppSheetBody(
+      footer: AppButton(expand: true, label: context.t.common.save, onPressed: () => unawaited(save())),
       child: ReactiveForm(
         formGroup: form.form,
         child: Column(
@@ -170,17 +187,11 @@ class RuleSheet extends HookConsumerWidget {
               ],
             ),
             const Gap(AppSpacing.md),
-            Row(
-              children: [
-                Expanded(child: number(form.minNightsControl, t.minNights)),
-                const Gap(AppSpacing.sm),
-                Expanded(
-                  child: ReactiveAppTextField<String>(formControl: form.tagControl, label: t.tag),
-                ),
-              ],
-            ),
-            const Gap(AppSpacing.lg),
-            AppButton(label: context.t.common.save, onPressed: () => unawaited(save())),
+            number(form.minNightsControl, t.minNights),
+            const Gap(AppSpacing.md),
+            _TagPicker(label: t.tag, tags: tags, choice: tag, control: form.tagControl),
+            const Gap(AppSpacing.md),
+            _TagPicker(label: t.notTag, tags: tags, choice: notTag, control: form.notTagControl),
             if (onReset != null)
               AppButton(
                 label: context.t.trips.rules.reset,
@@ -202,6 +213,82 @@ class RuleSheet extends HookConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A tag picked from the list, or one typed into a field instead.
+class _TagChoice {
+  _TagChoice(this.picked, this.typing);
+
+  /// A tag from the list, or null.
+  final ValueNotifier<String?> picked;
+
+  /// A new tag is typed into the field instead.
+  final ValueNotifier<bool> typing;
+
+  bool isPicked(String tag) => !typing.value && picked.value != null && _sameTag(picked.value!, tag);
+
+  void toggle(String tag) {
+    picked.value = isPicked(tag) ? null : tag;
+    typing.value = false;
+  }
+
+  /// The chosen tag, with [typed] the text of the field; null for none.
+  String? value(String typed) {
+    final tag = typing.value ? typed.trim() : picked.value ?? "";
+    return tag.isEmpty ? null : tag;
+  }
+}
+
+bool _sameTag(String a, String b) => a.toLowerCase() == b.toLowerCase();
+
+/// Starts at [stored]: picked when it is one of [tags], else typed.
+_TagChoice _useTagChoice(String? stored, List<String> tags) {
+  final known = switch (stored) {
+    final tag? when tags.any((own) => _sameTag(own, tag)) => tag,
+    _ => null,
+  };
+  return _TagChoice(useState(known), useState(stored != null && known == null));
+}
+
+/// The chips of [tags], one at most picked, and "Inny" for a new one typed into [control].
+class _TagPicker extends StatelessWidget {
+  const _TagPicker({required this.label, required this.tags, required this.choice, required this.control});
+
+  final String label;
+  final List<String> tags;
+  final _TagChoice choice;
+  final FormControl<String> control;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.trips.rules.sheet;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(label, style: context.typo.secondary),
+        const Gap(AppSpacing.xs),
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xs,
+          children: [
+            for (final tag in tags)
+              AppChip(label: tag, selected: choice.isPicked(tag), onTap: () => choice.toggle(tag)),
+            AppChip(
+              label: t.otherTag,
+              icon: AppIcons.plus,
+              selected: choice.typing.value,
+              onTap: () => choice.typing.value = !choice.typing.value,
+            ),
+          ],
+        ),
+        if (choice.typing.value) ...[
+          const Gap(AppSpacing.sm),
+          ReactiveAppTextField<String>(formControl: control, label: t.newTag),
+        ],
+      ],
     );
   }
 }

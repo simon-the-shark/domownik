@@ -9,6 +9,7 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "../../../config/calendar_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
+import "../../../models/household_state.dart";
 import "../../../providers/active_deadlines_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/medicines_provider.dart";
@@ -20,12 +21,14 @@ import "../../../widgets/app_card.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/events_repository.dart";
 import "../api/tasks_repository.dart";
+import "../models/agenda_entry.dart";
 import "../models/tasks_data.dart";
 import "../utils/agenda.dart";
 import "agenda_row.dart";
 import "task_row.dart";
 
-/// For Dziś: today's events and deadlines, and the tasks due today (or late, or done today).
+/// For Dziś: today's events and deadlines, the tasks due today (or late, or done today), and what comes in the next
+/// [CalendarConfig.upcomingDays] days.
 class TodayCalendar extends ConsumerWidget {
   const TodayCalendar({required this.onOpenCalendar, super.key});
 
@@ -41,10 +44,21 @@ class TodayCalendar extends ConsumerWidget {
     final medicines = ref.watch(medicinesProvider).value ?? const IListConst<Medicine>([]);
     final repository = ref.watch(tasksRepositoryProvider.notifier);
     final day = today();
-    final expanded = expandEvents(events, addDays(day, -CalendarConfig.expandBefore), addDays(day, 1));
+    final expanded = expandEvents(
+      events,
+      addDays(day, -CalendarConfig.expandBefore),
+      addDays(day, CalendarConfig.upcomingDays + 1),
+    );
     final agenda = agendaFor(day, expanded, const [], deadlines: deadlines, medicines: medicines);
     final tasks = todayTasks(data.tasks, day);
     final done = tasks.where((task) => task.doneAt != null).length;
+    final upcoming = [
+      for (var offset = 1; offset <= CalendarConfig.upcomingDays; offset++)
+        (
+          day: addDays(day, offset),
+          entries: agendaFor(addDays(day, offset), expanded, data.tasks, deadlines: deadlines, medicines: medicines),
+        ),
+    ];
 
     /// Checking off someone else's task went to its owner as a request.
     void requestSent(Task task) {
@@ -120,7 +134,53 @@ class TodayCalendar extends ConsumerWidget {
             ),
           ),
         ],
+        const Gap(AppSpacing.md),
+        _Upcoming(days: upcoming, household: household, onOpenCalendar: onOpenCalendar),
       ],
+    );
+  }
+}
+
+/// The coming days that have something on them, each under its date; a line when none has.
+class _Upcoming extends StatelessWidget {
+  const _Upcoming({required this.days, required this.household, required this.onOpenCalendar});
+
+  final List<({DateTime day, List<AgendaEntry> entries})> days;
+  final HouseholdState? household;
+  final VoidCallback onOpenCalendar;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    final busy = days.where((next) => next.entries.isNotEmpty);
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(t.calendar.today.upcomingTitle, style: context.typo.section),
+          const Gap(AppSpacing.xs),
+          if (busy.isEmpty) Text(t.calendar.today.upcomingEmpty, style: context.typo.secondary),
+          for (final (:day, :entries) in busy) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+              child: Text(
+                daysFromToday(day) == 1
+                    ? t.calendar.today.upcomingTomorrow(day: formatDay(day))
+                    : t.calendar.today.upcomingDay(
+                        weekday: t.common.dates.weekdaysLong[day.weekday - 1],
+                        day: formatDay(day),
+                      ),
+                style: context.typo.caption.copyWith(color: context.appColors.inkMuted),
+              ),
+            ),
+            for (final entry in entries)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                child: AgendaRow(entry: entry, day: day, household: household, onTap: onOpenCalendar),
+              ),
+          ],
+        ],
+      ),
     );
   }
 }

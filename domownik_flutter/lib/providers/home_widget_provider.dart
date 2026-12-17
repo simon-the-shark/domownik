@@ -1,5 +1,6 @@
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 
 import "../utils/dates.dart";
@@ -9,6 +10,7 @@ import "active_deadlines_provider.dart";
 import "household_provider.dart";
 import "medicines_provider.dart";
 import "month_expenses_provider.dart";
+import "settings_provider.dart";
 import "sync_session_provider.dart";
 
 part "home_widget_provider.g.dart";
@@ -40,6 +42,7 @@ HomeWidgetInputs? homeWidgetInputs(Ref ref) {
   final deadlines = ref.watch(activeDeadlinesProvider).value;
   final expenses = ref.watch(monthExpensesProvider(monthKey(today()))).value;
   final household = ref.watch(householdStateProvider).value;
+  final undatedTasks = ref.watch(settingsProvider.select((settings) => settings.widgetUndatedTasks));
   if (shopping == null || tasks == null || medicines == null || deadlines == null || expenses == null) return null;
   final me = household?.me?.id;
   return (
@@ -52,5 +55,6 @@ HomeWidgetInputs? homeWidgetInputs(Ref ref) {
     deadlines: deadlines.unlock,
     monthExpenses: expenses.unlock,
     household: household,
+    undatedTasks: undatedTasks,
   );
 }

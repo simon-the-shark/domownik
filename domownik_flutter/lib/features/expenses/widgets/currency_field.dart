@@ -12,27 +12,35 @@ import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/money.dart";
+import "../../../widgets/app_checkbox.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_sheet.dart";
 
-/// The currency of the amount and, for a foreign one, what it comes to in złoty at the NBP rate.
+/// The currency of the amount and, for a foreign one, whether to convert it to złoty: converted, it shows what it
+/// comes to at the NBP rate; kept, what is owed is settled in that currency.
 class CurrencyField extends StatelessWidget {
   const CurrencyField({
     required this.currency,
     required this.rate,
     required this.pln,
+    required this.convert,
     required this.onChanged,
+    required this.onConvert,
     super.key,
   });
 
   final String currency;
 
-  /// Null for złoty; loading, the rate, or an error (offline) otherwise.
+  /// Null for złoty and for a foreign amount kept in its currency; loading, the rate, or an error (offline) otherwise.
   final AsyncValue<ExchangeRate>? rate;
 
   /// The amount in złoty grosze.
   final int pln;
+
+  /// Whether a foreign amount is converted to złoty.
+  final bool convert;
   final ValueChanged<String> onChanged;
+  final ValueChanged<bool> onConvert;
 
   @override
   Widget build(BuildContext context) {
@@ -54,8 +62,10 @@ class CurrencyField extends StatelessWidget {
       if (picked != null) onChanged(picked);
     }
 
+    final foreign = currency != CurrencyConfig.home;
     final rate = this.rate;
     final (text, color) = switch (rate) {
+      null when foreign => (t.kept(currency: currency), c.inkMuted),
       null => (null, c.inkMuted),
       AsyncData(:final value) => (
         t.converted(
@@ -68,20 +78,28 @@ class CurrencyField extends StatelessWidget {
       AsyncError() => (t.offline, c.danger),
       _ => (t.loading, c.inkMuted),
     };
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppChip(
-          label: currency,
-          icon: AppIcons.coins,
-          selected: currency != CurrencyConfig.home,
-          onTap: () => unawaited(pick()),
+        Row(
+          children: [
+            AppChip(label: currency, icon: AppIcons.coins, selected: foreign, onTap: () => unawaited(pick())),
+            if (text != null) ...[
+              const Gap(AppSpacing.sm),
+              Expanded(
+                child: Text(text, style: context.typo.secondary.copyWith(color: color)),
+              ),
+            ],
+          ],
         ),
-        if (text != null) ...[
-          const Gap(AppSpacing.sm),
-          Expanded(
-            child: Text(text, style: context.typo.secondary.copyWith(color: color)),
+        if (foreign)
+          Row(
+            children: [
+              AppCheckbox(value: convert, onChanged: onConvert, semanticLabel: t.convert),
+              const Gap(AppSpacing.sm),
+              Expanded(child: Text(t.convert, style: context.typo.body)),
+            ],
           ),
-        ],
       ],
     );
   }

@@ -25,6 +25,11 @@ abstract class TripsConfig {
   /// A forecast older than this is fetched again when the trip is opened.
   static const weatherStaleAfter = Duration(hours: 6);
 
+  /// Hours outside each day offered when they are first set (local time there); the weather counts only these.
+  static const defaultOutdoorHours = (from: 8, to: 22);
+
+  static const hoursPerDay = 24;
+
   /// Tags offered on every trip; rules can use any other tag too.
   static const tags = ["góry", "plaża", "za granicą", "praca"];
 

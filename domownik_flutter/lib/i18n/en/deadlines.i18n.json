@@ -33,7 +33,8 @@
   "sheet": {
     "newTitle": "New deadline",
     "editTitle": "Deadline",
-    "typeLabel": "Type",
+    "typeLabel": "Category",
+    "editCategories": "Edit",
     "titleLabel": "Name",
     "titleHint": "e.g. Car insurance",
     "dueLabel": "Date",
@@ -42,10 +43,25 @@
     "notesLabel": "Note",
     "notesHint": "e.g. the blue car, policy in the drawer"
   },
+  "categories": {
+    "title": "Deadline categories",
+    "hint": "Rename, change icons and order, or add your own. You both see the changes.",
+    "add": "Add category",
+    "hidden": "Removed, tap to bring back",
+    "newTitle": "New category",
+    "editTitle": "Category",
+    "editOf": "Edit: {name}",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "nameLabel": "Name",
+    "nameHint": "e.g. Boiler service",
+    "iconLabel": "Icon",
+    "deleteHint": "Deadlines of this category move to “Other”."
+  },
   "reminders": {
     "title": "Reminders",
     "button": "Deadline reminders",
-    "hint": "When to remind about deadlines of each type. The setting is shared by both of you.",
+    "hint": "When to remind about deadlines of each category. The setting is shared by both of you.",
     "onTheDay": "on the day",
     "daysBefore(param=n)": {
       "one": "{n} day before",

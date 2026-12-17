@@ -4,6 +4,7 @@ import "package:gap/gap.dart";
 
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
+import "../../../models/deadline_category_info.dart";
 import "../../../models/household_state.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
@@ -14,15 +15,19 @@ import "../../../widgets/module_tone.dart";
 import "../../../widgets/status_badge.dart";
 import "../utils/deadline_repeat_name.dart";
 
-/// A deadline on the timeline: date block in mustard, title, type · repeat · whose, and how soon.
+/// A deadline on the timeline: date block in mustard, title, category · repeat · whose, and how soon.
 class DeadlineRow extends StatelessWidget {
   const DeadlineRow({
     required this.deadline,
     required this.household,
     required this.onTap,
     required this.onDone,
+    this.category,
     super.key,
   });
+
+  /// Null while the categories load: the built-in one is shown.
+  final DeadlineCategoryInfo? category;
 
   final Deadline deadline;
   final HouseholdState? household;
@@ -37,8 +42,9 @@ class DeadlineRow extends StatelessWidget {
     final days = daysFromToday(day);
     final (background, foreground, _) = ModuleTone.deadlines.colors(c);
     final whose = household?.memberById(deadline.memberId)?.name ?? t.common.shared;
+    final categoryName = category?.name ?? deadlineTypeName(deadline.type);
     final detail = [
-      if (deadline.title != deadlineTypeName(deadline.type)) deadlineTypeName(deadline.type),
+      if (deadline.title != categoryName) categoryName,
       deadlineRepeatName(deadline.repeat),
       whose,
       ?deadline.notes,
@@ -74,7 +80,11 @@ class DeadlineRow extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(deadlineTypeIcon(deadline.type), size: AppSizes.iconSmall, color: c.inkMuted),
+                    Icon(
+                      deadlineIcon(category?.icon ?? deadlineTypeIconKey(deadline.type)),
+                      size: AppSizes.iconSmall,
+                      color: c.inkMuted,
+                    ),
                     const Gap(AppSpacing.xs),
                     Expanded(child: Text(deadline.title, style: context.typo.bodyStrong)),
                   ],

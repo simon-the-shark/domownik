@@ -4,6 +4,7 @@ import "package:riverpod_annotation/riverpod_annotation.dart";
 
 import "../core/home_widgets.dart";
 import "../core/logger.dart";
+import "../utils/next_due.dart";
 import "../utils/parse_id.dart";
 import "../utils/parse_quantity_line.dart";
 import "../utils/quick_command.dart";
@@ -43,12 +44,17 @@ class QuickCommands extends _$QuickCommands {
       for (final command in commands)
         if (command case CheckShoppingItem(:final id)) parseId(id),
     };
+    final done = {
+      for (final command in commands)
+        if (command case CompleteTask(:final id)) parseId(id),
+    };
     final items = [for (final line in lines) ?parseQuantityLine(line)];
     var applied = 0;
     if (items.isNotEmpty) {
       applied += (await ref.read(shoppingListWriterProvider.notifier).add(items, source: ShoppingSource.manual)).length;
     }
     if (checked.isNotEmpty) applied += await _check(checked);
+    if (done.isNotEmpty) applied += await _complete(done);
     return applied;
   }
 
@@ -62,6 +68,27 @@ class QuickCommands extends _$QuickCommands {
     final now = clock.now().toUtc();
     await ShoppingItem.db.update(session, [
       for (final row in rows) row.copyWith(checkedAt: now, checkedBy: me),
+    ], transaction: transaction);
+    return rows.length;
+  });
+
+  /// Ticks off tasks from the "Zadania" widget (it lists only mine and the shared ones); a repeating task gets its
+  /// next occurrence, as in the app.
+  Future<int> _complete(Set<UuidValue> ids) => writeInHousehold(ref, (session, transaction) async {
+    final me = await myMemberId(ref, session, transaction: transaction);
+    final rows = await Task.db.find(
+      session,
+      where: (t) => t.id.inSet(ids) & t.doneAt.equals(null),
+      transaction: transaction,
+    );
+    final now = clock.now().toUtc();
+    await Task.db.update(session, [
+      for (final row in rows) row.copyWith(doneAt: now, doneBy: me),
+    ], transaction: transaction);
+    await Task.db.insert(session, [
+      for (final row in rows)
+        if (nextDue(row.dueOn, row.repeat) case final next?)
+          row.copyWith(id: null, dueOn: next, doneAt: null, doneBy: null, createdAt: now),
     ], transaction: transaction);
     return rows.length;
   });

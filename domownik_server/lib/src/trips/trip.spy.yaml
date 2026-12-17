@@ -17,6 +17,10 @@ fields:
   tags: String?
   ### Laundry on the spot: clothes are counted for a limited number of days.
   laundry: bool, default=false
+  ### Hours spent outside each day (0–24, local time there): the weather counts only these, so cold nights indoors
+  ### don't ask for a warm fleece. Null for the whole day. From after To spans midnight.
+  outdoorFrom: int?
+  outdoorTo: int?
   ### The weather the packing rules use, summed up over the trip.
   weatherSource: TripWeatherSource?
   minTemp: double?

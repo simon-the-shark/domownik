@@ -65,6 +65,18 @@
     },
     "save": "Ustaw"
   },
+  "outdoor": {
+    "title": "Na dworze",
+    "hours": "Na dworze {from}–{to}",
+    "allDay": "Na dworze cały dzień",
+    "hint": "Od której do której będziesz na dworze? Pogoda liczy tylko te godziny, więc zimne noce w środku nie dorzucą ciepłych rzeczy.",
+    "from": "Od",
+    "to": "Do",
+    "earlier": "Godzinę wcześniej",
+    "later": "Godzinę później",
+    "wholeDay": "Cały dzień",
+    "change": "Godziny"
+  },
   "tags": "Tagi wyjazdu",
   "laundry": "Pranie na miejscu",
   "lists": {
@@ -135,6 +147,8 @@
   },
   "addItem": "Dodaj coś od siebie",
   "customize": "Dostosuj reguły",
+  "onlyLeft": "Tylko do spakowania",
+  "allPacked": "Wszystko spakowane",
   "listHint": "Dotknij rzeczy, żeby zmienić ilość. Przesuń ją w lewo, żeby usunąć.",
   "cancelList": "Nie pakuję się: usuń moją listę",
   "listCancelled": "Usunięto Twoją listę do pakowania",
@@ -167,6 +181,7 @@
       "rain": "gdy pada",
       "snow": "gdy śnieg",
       "tag": "tag: {tag}",
+      "notTag": "bez tagu: {tag}",
       "nights(param=n)": {
         "one": "od {n} nocy",
         "few": "od {n} nocy",
@@ -185,6 +200,9 @@
       "hotFrom": "Tylko od (°C)",
       "minNights": "Tylko od ilu nocy",
       "tag": "Tylko z tagiem",
+      "notTag": "Nigdy z tagiem",
+      "otherTag": "Inny",
+      "newTag": "Nowy tag",
       "category": "Dział",
       "conditions": "Kiedy",
       "rain": "Gdy pada",
@@ -234,5 +252,36 @@
     "backpack": "Plecak na szlak",
     "hikingBoots": "Buty trekkingowe",
     "beachTowel": "Ręcznik plażowy"
+  },
+  "assistant": {
+    "button": "Asystent AI",
+    "title": "Zmień reguły z asystentem",
+    "hint": "Napisz, co zmienić, np. „na narty zawsze kask i gogle” albo „krem z filtrem dopiero od 25°C”. Asystent działa na telefonie i niczego nie zapisze, zanim nie zatwierdzisz zmian.",
+    "requestLabel": "Co zmienić?",
+    "requestHint": "Na narty zawsze kask i gogle",
+    "propose": "Zaproponuj zmiany",
+    "again": "Zaproponuj inaczej",
+    "thinking": "Asystent myśli… To może potrwać do minuty.",
+    "failed": "Asystent nie odpowiedział. Spróbuj jeszcze raz albo zmień reguły ręcznie.",
+    "nothing": "Asystent nie znalazł nic do zmiany.",
+    "apply(param=n)": {
+      "one": "Zastosuj {n} zmianę",
+      "few": "Zastosuj {n} zmiany",
+      "many": "Zastosuj {n} zmian",
+      "other": "Zastosuj {n} zmiany"
+    },
+    "applied(param=n)": {
+      "one": "Zmieniono {n} regułę",
+      "few": "Zmieniono {n} reguły",
+      "many": "Zmieniono {n} reguł",
+      "other": "Zmieniono {n} reguły"
+    },
+    "actions": {
+      "add": "Nowa",
+      "change": "Zmiana",
+      "disable": "Wyłącz",
+      "enable": "Włącz"
+    },
+    "before": "Było: {value}"
   }
 }

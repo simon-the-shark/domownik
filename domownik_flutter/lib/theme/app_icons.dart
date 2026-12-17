@@ -103,6 +103,7 @@ abstract class AppIcons {
   static const scales = IconData(0xe750, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const googleLogo = IconData(0xe292, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const qrCode = IconData(0xe3e6, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
+  static const barcode = IconData(0xe0b8, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const copy = IconData(0xe1ca, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const buildingApartment = IconData(
     0xe0fe,

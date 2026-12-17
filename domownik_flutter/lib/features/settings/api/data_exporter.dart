@@ -55,6 +55,7 @@ class DataExporter extends _$DataExporter {
       "task_suggestions": rows(await TaskSuggestion.db.find(session)),
       "deadlines": rows(await Deadline.db.find(session)),
       "deadline_reminders": rows(await DeadlineReminder.db.find(session)),
+      "deadline_categories": rows(await DeadlineCategory.db.find(session)),
       "trips": rows(await Trip.db.find(session)),
       "trip_lists": rows(await TripList.db.find(session)),
       "trip_items": rows(await TripItem.db.find(session)),

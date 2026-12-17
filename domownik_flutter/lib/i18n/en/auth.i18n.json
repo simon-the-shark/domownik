@@ -6,6 +6,8 @@
   "serverHelp": "The address of the Domownik server that keeps your household's data.",
   "serverInvalid": "That doesn't look like a server address",
   "error": "That didn't work. Check the server address and your connection, then try again.",
+  "googleCanceled": "Google sign-in was interrupted.",
+  "errorDetails": "Details: {details}",
   "google": "Continue with Google",
   "googleMissing": "This build of the app has no Google sign-in configured."
 }

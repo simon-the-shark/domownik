@@ -18,6 +18,7 @@ import "../../../widgets/app_segmented_control.dart";
 import "../../../widgets/app_sheet.dart";
 import "../widgets/about_card.dart";
 import "../widgets/about_sheet.dart";
+import "../widgets/ai_card.dart";
 import "../widgets/export_card.dart";
 import "../widgets/household_card.dart";
 
@@ -93,6 +94,16 @@ class SettingsScreen extends ConsumerWidget {
                   selected: settings.haptics,
                   onChanged: (enabled) => notifier.setHaptics(enabled: enabled),
                 ),
+                const Gap(AppSpacing.lg),
+                Text(t.tasksWidget.title, style: context.typo.section),
+                const Gap(AppSpacing.xs),
+                Text(t.tasksWidget.hint, style: context.typo.secondary),
+                const Gap(AppSpacing.md),
+                AppSegmentedControl<bool>(
+                  segments: [(true, t.tasksWidget.always), (false, t.tasksWidget.datedOnly)],
+                  selected: settings.widgetUndatedTasks,
+                  onChanged: (enabled) => notifier.setWidgetUndatedTasks(enabled: enabled),
+                ),
               ],
             ),
           ),
@@ -136,6 +147,7 @@ class SettingsScreen extends ConsumerWidget {
           ),
         ),
         const SliverGap(AppSpacing.md),
+        const SliverToBoxAdapter(child: AiCard()),
         const SliverToBoxAdapter(child: ExportCard()),
         const SliverGap(AppSpacing.md),
         SliverToBoxAdapter(

@@ -34,9 +34,11 @@ import "../api/tasks_repository.dart";
 import "../models/agenda_entry.dart";
 import "../models/tasks_data.dart";
 import "../utils/agenda.dart";
+import "../utils/month.dart";
 import "../utils/task_lists.dart";
 import "../widgets/agenda_row.dart";
 import "../widgets/event_sheet.dart";
+import "../widgets/month_grid.dart";
 import "../widgets/task_row.dart";
 import "../widgets/task_sheet.dart";
 import "../widgets/week_strip.dart";
@@ -49,7 +51,10 @@ enum _ListKind { mine, person, shared }
 const _TaskList _mine = (kind: _ListKind.mine, owner: null);
 const _TaskList _shared = (kind: _ListKind.shared, owner: null);
 
-/// The week with both people's events and the "Dom" calendar, and the three task lists.
+/// A week strip over the day's agenda, or the whole month as a grid.
+enum _View { week, month }
+
+/// The week (or the month) with both people's events and the "Dom" calendar, and the three task lists.
 class CalendarScreen extends HookConsumerWidget {
   const CalendarScreen({
     required this.onOpenDeadlines,
@@ -72,6 +77,7 @@ class CalendarScreen extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.calendar;
     final day = useState(today());
+    final view = useState(_View.week);
     final list = useState(_mine);
     final quickAdd = useTextEditingController();
     final household = ref.watch(householdStateProvider).value;
@@ -144,11 +150,14 @@ class CalendarScreen extends HookConsumerWidget {
       unawaited(tasksRepository.add(title: text, ownerId: ownerOf(list.value)));
     }
 
-    final weekStart = startOfWeek(day.value);
+    final shownDays = switch (view.value) {
+      _View.week => [for (var index = 0; index < DateTime.daysPerWeek; index++) addDays(startOfWeek(day.value), index)],
+      _View.month => monthGridDays(day.value),
+    };
     final allEvents = expandEvents(
       events.value ?? const IListConst<CalendarEvent>([]),
-      addDays(weekStart, -CalendarConfig.expandBefore),
-      addDays(weekStart, DateTime.daysPerWeek),
+      addDays(shownDays.first, -CalendarConfig.expandBefore),
+      addDays(shownDays.last, 1),
     );
     final agenda = agendaFor(day.value, allEvents, data.tasks, deadlines: deadlines, medicines: medicines);
     final requests = [
@@ -189,9 +198,15 @@ class CalendarScreen extends HookConsumerWidget {
       ],
       slivers: [
         SliverToBoxAdapter(
-          child: WeekStrip(
+          child: _DayPicker(
+            view: view.value,
             selected: day.value,
-            busyDays: busyDays(allEvents, data.tasks, deadlines: deadlines, medicines: medicines),
+            events: allEvents,
+            tasks: data.tasks,
+            deadlines: deadlines,
+            medicines: medicines,
+            household: household,
+            onView: (value) => view.value = value,
             onSelect: (value) => day.value = value,
           ),
         ),
@@ -267,6 +282,60 @@ class CalendarScreen extends HookConsumerWidget {
           SliverToBoxAdapter(
             child: _TaskSection(open: visibleTasks, done: doneTasks, row: taskRow),
           ),
+      ],
+    );
+  }
+}
+
+/// The week strip or the month grid, under the switch between them.
+class _DayPicker extends StatelessWidget {
+  const _DayPicker({
+    required this.view,
+    required this.selected,
+    required this.events,
+    required this.tasks,
+    required this.deadlines,
+    required this.medicines,
+    required this.household,
+    required this.onView,
+    required this.onSelect,
+  });
+
+  final _View view;
+  final DateTime selected;
+  final List<CalendarEvent> events;
+  final IList<Task> tasks;
+  final IList<Deadline> deadlines;
+  final IList<Medicine> medicines;
+  final HouseholdState? household;
+  final ValueChanged<_View> onView;
+  final ValueChanged<DateTime> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.calendar;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppChoicePicker(
+          segments: [(_View.week, t.view.week), (_View.month, t.view.month)],
+          selected: view,
+          onChanged: onView,
+        ),
+        const Gap(AppSpacing.sm),
+        switch (view) {
+          _View.week => WeekStrip(
+            selected: selected,
+            busyDays: busyDays(events, tasks, deadlines: deadlines, medicines: medicines),
+            onSelect: onSelect,
+          ),
+          _View.month => MonthGrid(
+            selected: selected,
+            entriesOf: (day) => agendaFor(day, events, tasks, deadlines: deadlines, medicines: medicines),
+            household: household,
+            onSelect: onSelect,
+          ),
+        },
       ],
     );
   }

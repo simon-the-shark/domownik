@@ -4,6 +4,7 @@ import "package:riverpod_annotation/riverpod_annotation.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/sync_session_provider.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/expense_currency.dart";
 import "../../../utils/month_key.dart";
 import "../utils/settlement_correction.dart";
 
@@ -22,7 +23,7 @@ Stream<int> settlementCorrection(Ref ref, String month) async* {
     return pendingCorrection(
       month: month,
       settlements: settlements,
-      earlierExpenses: expenses,
+      earlierExpenses: zlotyExpenses(expenses),
       slotOf: household.slotOf,
     );
   });

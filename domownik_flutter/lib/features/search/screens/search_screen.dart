@@ -129,7 +129,7 @@ class _HitRow extends StatelessWidget {
       if (hit.extra case final extra?)
         if (hit.kind == SearchKind.recipe) t.ingredient(name: extra) else extra,
       if (hit.day case final day?) formatDay(readDay(day)),
-      if (hit.amount case final amount?) formatMoney(amount),
+      if (hit.amount case (:final cents, :final currency)) formatMoney(cents, currency: currency),
       if (hit.done) t.done,
     ].join(" · ");
     return AppCard(
