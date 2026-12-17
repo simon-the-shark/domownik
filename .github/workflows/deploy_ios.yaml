@@ -79,6 +79,10 @@ jobs:
         working-directory: domownik_flutter/ios
         env:
           CI: "true"
+          # The first `xcodebuild -showBuildSettings` on a fresh runner can take minutes; fastlane's default (3 s
+          # base, 4 retries) failed the 2026-12-13 build. Seconds; each retry waits longer.
+          FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "60"
+          FASTLANE_XCODEBUILD_SETTINGS_RETRIES: "6"
           MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
           GIT_SSH_COMMAND: ssh -i ~/.ssh/match_key -o IdentitiesOnly=yes
