@@ -30,6 +30,9 @@ abstract class Diabetyk24Config {
   /// after signing in), so page-load events alone can miss it.
   static const signInCheckInterval = Duration(seconds: 2);
 
+  /// Longest page text (the shop's messages, the sign-in form report) the sign-in WebView writes to the logs.
+  static const logTextLength = 300;
+
   /// Height of the loading bar above the sign-in WebView.
   static const loadingBarHeight = 3.0;
 }
