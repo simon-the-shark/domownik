@@ -181,8 +181,8 @@ struct CompleteTaskIntent: AppIntent {
 
 // MARK: - Layout helpers
 
-/// How many rows a widget shows in each size: the header and paddings take the rest. Rows that do not fit are
-/// summed up as "+N" in place of the last row.
+/// How many rows a widget shows in each size before iOS 16, which has no `ViewThatFits` (see [FittingList]): the
+/// header and paddings take the rest. Rows that do not fit are summed up as "+N" in place of the last row.
 enum RowLimit {
   static func today(_ family: WidgetFamily) -> Int {
     switch family {
@@ -230,6 +230,36 @@ func fitting(_ rows: [Row], limit: Int, total: Int? = nil) -> (rows: [Row], hidd
   if all <= limit { return (Array(rows.prefix(limit)), 0) }
   let shown = Array(rows.prefix(max(limit - 1, 0)))
   return (shown, all - shown.count)
+}
+
+/// As many rows as fit the height left under the header, whatever the size, phone or text size: from iOS 16 the
+/// longest list that fits is picked; before that [fallback] rows. "+N" takes the place of the last row when some are
+/// left out.
+struct FittingList<RowView: View>: View {
+  let rows: [Row]
+  var total: Int? = nil
+  let fallback: Int
+  @ViewBuilder let row: (Row) -> RowView
+
+  var body: some View {
+    if #available(iOSApplicationExtension 16.0, *) {
+      ViewThatFits(in: .vertical) {
+        ForEach(Array(stride(from: max(rows.count, 1), through: 1, by: -1)), id: \.self) { limit in
+          list(limit: limit)
+        }
+      }
+    } else {
+      list(limit: fallback)
+    }
+  }
+
+  private func list(limit: Int) -> some View {
+    let fit = fitting(rows, limit: limit, total: total)
+    return VStack(alignment: .leading, spacing: 6) {
+      ForEach(fit.rows, id: \.self) { item in row(item) }
+      MoreLabel(hidden: fit.hidden, color: Color("InkMuted"))
+    }
+  }
 }
 
 func url(_ link: String?) -> URL? { link.flatMap { URL(string: $0) } }
@@ -321,11 +351,9 @@ struct ShoppingView: View {
       if count == 0 {
         ShoppingEmptyView(shopping: shopping, small: family == .systemSmall)
       } else {
-        let fit = fitting(shopping.rows ?? [], limit: RowLimit.shopping(family), total: count)
-        ForEach(fit.rows, id: \.self) { row in
+        FittingList(rows: shopping.rows ?? [], total: count, fallback: RowLimit.shopping(family)) { row in
           ShoppingRowView(row: row)
         }
-        MoreLabel(hidden: fit.hidden, color: Color("InkMuted"))
       }
     }
     .pinnedTop()
@@ -444,8 +472,7 @@ struct TodayView: View {
         }
         Spacer(minLength: 0)
       } else {
-        let fit = fitting(rows, limit: RowLimit.today(family))
-        ForEach(fit.rows, id: \.self) { row in
+        FittingList(rows: rows, fallback: RowLimit.today(family)) { row in
           if family == .systemSmall {
             TodayRowView(row: row, compact: true)
           } else if let target = url(row.open) {
@@ -454,7 +481,6 @@ struct TodayView: View {
             TodayRowView(row: row, compact: false)
           }
         }
-        MoreLabel(hidden: fit.hidden, color: Color("InkMuted"))
       }
     }
     .pinnedTop()
@@ -734,11 +760,9 @@ struct TasksView: View {
         }
         .frame(maxWidth: .infinity)
       } else {
-        let fit = fitting(tasks.rows ?? [], limit: RowLimit.tasks(family), total: count)
-        ForEach(fit.rows, id: \.self) { row in
+        FittingList(rows: tasks.rows ?? [], total: count, fallback: RowLimit.tasks(family)) { row in
           TaskRowView(row: row)
         }
-        MoreLabel(hidden: fit.hidden, color: Color("InkMuted"))
       }
     }
     .pinnedTop()

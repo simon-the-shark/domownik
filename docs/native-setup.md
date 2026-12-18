@@ -18,11 +18,11 @@ Układ widgetów:
 
 - **Lista zakupów** (mały, średni, duży): licznik, „+” (otwiera listę z kursorem w polu dodawania, `ShoppingRoute(focus: true)`), tyle pozycji, ile się mieści, reszta jako „+N”. Pusta lista: „Wszystko kupione” i przycisk „Dodaj” zamiast pustego miejsca.
 - **Dziś** (mały, średni, duży): jedna lista od najpilniejszego: zaległe i dzisiejsze zadania, potem wykupy sprzętu i terminy z najbliższych `ShortcutsConfig.todayHorizonDays` dni. Puste sekcje się nie pokazują; gdy nie ma nic, widget mówi, co jest najbliżej. Kropka przy wierszu: zadanie (cobalt), sprzęt (sage), termin (mustard).
-- **Zadania** (mały, średni, duży): tylko lista zadań (moje i wspólne), od zaległych, potem po terminie; stuknięcie odhacza zadanie (`task.done` w kolejce; powtarzalne dostaje kolejny termin jak w apce). Zadania bez terminu idą na koniec, tylko gdy w Ustawieniach jest „Widżet z zadaniami: Zawsze pokazuj”.
+- **Zadania** (mały, średni, duży): tylko lista zadań (moje i wspólne), od zaległych, potem po terminie; stuknięcie odhacza zadanie (`task.done` w kolejce; powtarzalne dostaje kolejny termin jak w apce). Zadania bez terminu idą na koniec; w Ustawieniach można je wyłączyć („Widżet z zadaniami: Tylko z terminem”).
 - **Terminy** (mały, średni; tło `mustard-soft` modułu): liczba dni do najbliższego terminu dużą cyfrą; od średniego rozmiaru obok kolejne terminy.
 - **Saldo** (mały): po rozliczeniu ptaszek zamiast „0,00 zł”.
 
-Treść jest przypięta do góry: jeśli coś się nie zmieści, ucina się dół, nigdy tytuł. Liczbę wierszy natywna strona dobiera do rozmiaru (iOS: `RowLimit`, Android: wysokość z `getAppWidgetOptions`, przeliczana po zmianie rozmiaru).
+Treść jest przypięta do góry: jeśli coś się nie zmieści, ucina się dół, nigdy tytuł. Liczbę wierszy natywna strona dobiera do wysokości widgetu (iOS 16+: `FittingList` z `ViewThatFits` bierze najdłuższą listę, która się mieści, także przy większym tekście; iOS 15: stałe `RowLimit`; Android: wysokość z `getAppWidgetOptions`, przeliczana po zmianie rozmiaru).
 
 Linki `domownik://app/<trasa>` obsługuje go_router (deep linking Fluttera włączony w manifeście i w `Info.plist`).
 
