@@ -25,7 +25,7 @@ abstract class Settings with _$Settings {
     @Default(true) bool aiReview,
 
     /// The "Zadania" home-screen widget lists tasks without a due date too.
-    @Default(false) bool widgetUndatedTasks,
+    @Default(true) bool widgetUndatedTasks,
   }) = _Settings;
 }
 
@@ -50,7 +50,7 @@ Future<Settings> loadStoredSettings() async {
     followDevice: locale == null,
     haptics: haptics,
     aiReview: prefs.getBool(_aiReviewKey) ?? true,
-    widgetUndatedTasks: prefs.getBool(_widgetUndatedTasksKey) ?? false,
+    widgetUndatedTasks: prefs.getBool(_widgetUndatedTasksKey) ?? true,
   );
 }
 
