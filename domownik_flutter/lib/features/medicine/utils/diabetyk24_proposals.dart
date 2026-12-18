@@ -4,9 +4,11 @@ import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "../../../config/diabetyk24_config.dart";
 import "../../../utils/dates.dart";
 import "../models/diabetyk24_order.dart";
+import "supply_guess.dart";
 
 /// An order line not recorded yet, offered as a purchase. `medicine` is the supply it most likely is (null when
-/// nothing matches); `coverageDays` repeats that supply's last purchase.
+/// nothing matches: a new supply); `coverageDays` is the pieces times that supply's wear time, else its last
+/// purchase's coverage.
 typedef Diabetyk24Proposal = ({
   String ref,
   Diabetyk24Order order,
@@ -36,13 +38,18 @@ List<Diabetyk24Proposal> diabetyk24Proposals({
       if (recorded.contains(ref) || dismissed.contains(ref)) continue;
       final medicine = _supplyFor(item, purchases, supplies);
       final last = medicine == null ? null : purchases.where((p) => p.medicineId == medicine.id).firstOrNull;
-      proposals.add((ref: ref, order: order, item: item, medicine: medicine, coverageDays: last?.coverageDays));
+      final wear = medicine?.wearDays;
+      final units = item.units;
+      final coverage = wear != null && units != null && wear > 0 && units > 0 ? wear * units : last?.coverageDays;
+      proposals.add((ref: ref, order: order, item: item, medicine: medicine, coverageDays: coverage));
     }
   }
   return proposals..sort((a, b) => b.order.placedOn.compareTo(a.order.placedOn));
 }
 
-/// The supply this product was recorded as before; otherwise the one whose name shares the most words with it.
+/// The supply this product was recorded as before; otherwise the one whose name shares the most words with it,
+/// counting a supply of the same kind (a sensor for a sensor) as one more shared word. A supply of another kind
+/// never matches, so "Pojemnik … MiniMed" doesn't land on "Sensor … MiniMed".
 Medicine? _supplyFor(Diabetyk24Item item, IList<MedicinePurchase> purchases, List<Medicine> supplies) {
   final byId = {for (final supply in supplies) supply.id: supply};
   final suffix = ":${item.slug}";
@@ -52,10 +59,14 @@ Medicine? _supplyFor(Diabetyk24Item item, IList<MedicinePurchase> purchases, Lis
     }
   }
   final words = _stems(item.name);
+  final type = guessSupply(item.name)?.type;
   Medicine? best;
   var bestScore = 0;
   for (final supply in supplies) {
-    final score = _stems(supply.name).intersection(words).length;
+    final supplyType = guessSupply(supply.name)?.type;
+    if (type != null && supplyType != null && type != supplyType) continue;
+    final sameType = type != null && type == supplyType;
+    final score = _stems(supply.name).intersection(words).length * 2 + (sameType ? 1 : 0);
     if (score > bestScore) (best, bestScore) = (supply, score);
   }
   return best;

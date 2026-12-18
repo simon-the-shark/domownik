@@ -36,6 +36,7 @@ import "../../../widgets/undo_snackbar.dart";
 import "../api/medicine_purchases_provider.dart";
 import "../api/medicine_repository.dart";
 import "../api/medicine_usages_provider.dart";
+import "../models/imported_supply.dart";
 import "../utils/diabetyk24_proposals.dart";
 import "../utils/medicine_rules.dart";
 import "../utils/pack_code.dart";
@@ -178,6 +179,26 @@ class MedicineScreen extends HookConsumerWidget {
       ),
     );
 
+    Future<void> recordAll(List<({UuidValue medicineId, ImportedPurchase purchase})> lines) async {
+      final recorded = await repository.recordPurchases(lines);
+      if (!context.mounted) return;
+      showUndoSnackbar(
+        context,
+        message: t.medicine.diabetyk24.recordedAll(n: recorded.purchases.length),
+        onUndo: () => unawaited(repository.undoPurchases(recorded)),
+      );
+    }
+
+    Future<void> addSupplies(List<SupplySetup> setups) async {
+      final added = await repository.addSupplies(setups);
+      if (!context.mounted) return;
+      showUndoSnackbar(
+        context,
+        message: t.medicine.diabetyk24.added(n: added.medicines.length),
+        onUndo: () => unawaited(repository.removeAddedSupplies(added)),
+      );
+    }
+
     void openHistory() => unawaited(
       showAppSheet<void>(
         context,
@@ -242,6 +263,8 @@ class MedicineScreen extends HookConsumerWidget {
                     purchases: purchases,
                     onConnect: onConnectDiabetyk24,
                     onRecord: openImport,
+                    onRecordAll: recordAll,
+                    onAddSupplies: addSupplies,
                   )
                 : null,
           )
@@ -324,7 +347,10 @@ List<Widget> _diabetes(
   for (final purchase in purchases) {
     lastPurchase.putIfAbsent(purchase.medicineId, () => purchase);
   }
+  // With nothing in the cabinet yet, the orders fill it in: the Diabetyk24 card comes first.
+  final card = diabetyk24 == null ? null : SliverToBoxAdapter(child: diabetyk24);
   return [
+    if (supplies.isEmpty && card != null) ...[card, const SliverGap(AppSpacing.md)],
     SliverToBoxAdapter(
       child: NextPurchaseCard(next: nextMedicinePurchase(items), onRecord: onRecord, onHistory: onHistory),
     ),
@@ -355,7 +381,7 @@ List<Widget> _diabetes(
               ),
             ),
     ),
-    if (diabetyk24 != null) ...[const SliverGap(AppSpacing.md), SliverToBoxAdapter(child: diabetyk24)],
+    if (supplies.isNotEmpty && card != null) ...[const SliverGap(AppSpacing.md), card],
   ];
 }
 

@@ -83,4 +83,67 @@ void main() {
     await repository.restore(row, history);
     expect(await MedicineUsage.db.count(fake.session), 1);
   });
+
+  test("supplies from orders come with their purchases, stock and next purchase; undo takes all of it back", () async {
+    final fake = await FakeHousehold.create();
+    final container = fake.container();
+    final repository = container.read(medicineRepositoryProvider.notifier);
+    container.listen(medicineRepositoryProvider, (_, _) {});
+
+    final added = await repository.addSupplies([
+      (
+        name: "Sensor CGM Simplera Sync",
+        wearDays: 7,
+        stock: 3,
+        nextPurchaseOn: DateTime(2027, 1, 7),
+        purchases: [
+          (externalRef: "diabetyk24:1:sensor", purchasedOn: DateTime(2026, 12, 3), units: 5, coverageDays: 35),
+        ],
+      ),
+    ]);
+    final row = (await Medicine.db.find(fake.session)).single;
+    expect(row.kind, MedicineKind.diabetes);
+    expect(row.stock, 3);
+    expect(row.wearDays, 7);
+    expect(row.nextPurchaseOn, DateTime.utc(2027, 1, 7));
+    expect(row.memberId, isNotNull, reason: "the person using this phone");
+    final purchase = (await MedicinePurchase.db.find(fake.session)).single;
+    expect(purchase.medicineId, row.id);
+    expect(purchase.externalRef, "diabetyk24:1:sensor");
+
+    await repository.removeAddedSupplies(added);
+    expect(await Medicine.db.count(fake.session), 0);
+    expect(await MedicinePurchase.db.count(fake.session), 0);
+  });
+
+  test("imported lines of known supplies are recorded together and undone together", () async {
+    final fake = await FakeHousehold.create();
+    final container = fake.container();
+    final repository = container.read(medicineRepositoryProvider.notifier);
+    container.listen(medicineRepositoryProvider, (_, _) {});
+
+    final sensors = await repository.save(
+      Medicine(name: "Sensory", kind: MedicineKind.diabetes, stock: 1, createdAt: clock.now().toUtc()),
+    );
+    final recorded = await repository.recordPurchases([
+      (
+        medicineId: sensors.id!,
+        purchase: (externalRef: "diabetyk24:2:s", purchasedOn: DateTime(2026, 12, 10), units: 5, coverageDays: 35),
+      ),
+      (
+        medicineId: sensors.id!,
+        purchase: (externalRef: "diabetyk24:1:s", purchasedOn: DateTime(2026, 11, 12), units: 5, coverageDays: 35),
+      ),
+    ]);
+    var row = (await Medicine.db.find(fake.session)).single;
+    expect(row.stock, 11);
+    expect(row.nextPurchaseOn, DateTime.utc(2027, 1, 14), reason: "the newest order decides");
+    expect(await MedicinePurchase.db.count(fake.session), 2);
+
+    await repository.undoPurchases(recorded);
+    row = (await Medicine.db.find(fake.session)).single;
+    expect(row.stock, 1);
+    expect(row.nextPurchaseOn, isNull);
+    expect(await MedicinePurchase.db.count(fake.session), 0);
+  });
 }

@@ -59,7 +59,10 @@ class PurchaseSheet extends HookWidget {
     );
     final selected = useState(initial);
     final day = useState(prefill?.purchasedOn ?? today());
-    final months = useState(_months(prefill?.coverageDays));
+    // Coverage in days: a month preset, or what an order covers (5 sensors of 7 days: 35).
+    final days = useState(prefill?.coverageDays ?? MedicineConfig.coverageMonths.first * MedicineConfig.daysPerMonth);
+    final presets = [for (final months in MedicineConfig.coverageMonths) months * MedicineConfig.daysPerMonth];
+    final exact = prefill?.coverageDays;
 
     void pick(Medicine medicine) {
       selected.value = medicine;
@@ -75,7 +78,7 @@ class PurchaseSheet extends HookWidget {
       onSave((
         medicine: selected.value,
         purchasedOn: day.value,
-        coverageDays: months.value * MedicineConfig.daysPerMonth,
+        coverageDays: days.value,
         quantity: quantity.isEmpty ? null : quantity,
         units: parseCount(form.model.units),
         externalRef: prefill?.externalRef,
@@ -127,12 +130,19 @@ class PurchaseSheet extends HookWidget {
             const Gap(AppSpacing.xs),
             Wrap(
               spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
               children: [
-                for (final value in MedicineConfig.coverageMonths)
+                if (exact != null && exact > 0 && !presets.contains(exact))
                   AppChip(
-                    label: t.months(n: value),
-                    selected: months.value == value,
-                    onTap: () => months.value = value,
+                    label: t.days(n: exact),
+                    selected: days.value == exact,
+                    onTap: () => days.value = exact,
+                  ),
+                for (final (index, value) in presets.indexed)
+                  AppChip(
+                    label: t.months(n: MedicineConfig.coverageMonths[index]),
+                    selected: days.value == value,
+                    onTap: () => days.value = value,
                   ),
               ],
             ),
@@ -155,11 +165,4 @@ class PurchaseSheet extends HookWidget {
       ),
     );
   }
-}
-
-/// The coverage preset closest to [days] (a repeated purchase), else the first one.
-int _months(int? days) {
-  if (days == null) return MedicineConfig.coverageMonths.first;
-  final months = (days / MedicineConfig.daysPerMonth).round();
-  return MedicineConfig.coverageMonths.contains(months) ? months : MedicineConfig.coverageMonths.first;
 }
