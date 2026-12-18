@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:convert";
 
 import "package:domownik_server/src/apartment/apartment_service.dart";
@@ -327,9 +328,16 @@ void main() {
     test("a refused session is tried again while its token lasts, then waits for signing in", () {
       final refused = ApartmentError.sessionExpired.name;
       final synced = now.subtract(const Duration(minutes: 5));
-      expect(tickStep(account(lastError: refused, lastSyncedAt: synced), now), TickStep.sync);
+      expect(tickStep(account(lastError: refused, lastSyncedAt: synced), now), TickStep.retry);
       expect(tickStep(account(lastError: refused, left: Duration.zero), now), TickStep.skip);
       expect(tickStep(account(lastError: ApartmentError.unreachable.name, lastSyncedAt: synced), now), TickStep.renew);
+    });
+
+    test("a refused session is tried again every few minutes, its token kept alive in between", () {
+      final refused = account(lastError: ApartmentError.sessionExpired.name);
+      final justNow = now.subtract(const Duration(minutes: 1));
+      expect(tickStep(refused, now, retriedAt: justNow), TickStep.renew);
+      expect(tickStep(refused, now, retriedAt: now.subtract(refusedRetryInterval)), TickStep.retry);
     });
   });
 
@@ -340,5 +348,63 @@ void main() {
     expect(renewBefore(token("60")), const Duration(minutes: 30));
     expect(renewBefore(token("15")), tokenRefreshMargin);
     expect(renewBefore(token(null)), tokenRefreshMargin);
+  });
+
+  test("a temporary token is renewed at once, a real one near its end", () {
+    final now = DateTime.utc(2026, 12, 12, 18);
+    TomojdomToken token(Map<String, Object?> claims) =>
+        TomojdomToken(_jwt({"url": "https://taurus.tomojdom.pl", "ttl": "60", ...claims}), issuedAt: now);
+    final real = token({"fingerprint": "f"});
+    expect(real.isTemporary, isFalse);
+    expect(token({}).isTemporary, isTrue, reason: "no fingerprint yet");
+    expect(token({"fingerprint": "f", "limit": "0"}).isTemporary, isTrue);
+    expect(token({"fingerprint": "f", "limit": "5"}).isTemporary, isFalse);
+
+    final later = now.add(const Duration(minutes: 60));
+    expect(renewDue(real, later, now), isFalse);
+    expect(renewDue(real, later, now.add(const Duration(minutes: 31))), isTrue);
+    expect(renewDue(token({}), later, now), isTrue);
+  });
+
+  test("a cookie the portal deletes is no longer sent", () async {
+    final sent = <String?>[];
+    var answer = <String, String>{"fp": "abc", "old": "1"};
+    final api = TomojdomApi(
+      transport: (url, headers, body) async {
+        sent.add(headers["cookie"]);
+        return _response(200, "null", cookies: answer);
+      },
+    );
+    final token = TomojdomToken(_jwt({"url": "https://taurus.tomojdom.pl", "ttl": "60"}), issuedAt: DateTime.utc(2026));
+    await api.call(token, "WmsOsoby");
+    answer = {"old": ""};
+    await api.call(token, "WmsOsoby");
+    await api.call(token, "WmsOsoby");
+    expect(sent, [null, "fp=abc; old=1", "fp=abc"]);
+  });
+
+  test("calls on one household's token run one at a time, other households' alongside", () async {
+    final space = const Uuid().v4obj();
+    final other = const Uuid().v4obj();
+    final events = <String>[];
+    final gate = Completer<void>();
+    final first = ApartmentService.locked(space, () async {
+      events.add("first start");
+      await gate.future;
+      events.add("first end");
+    });
+    final second = ApartmentService.locked(space, () async => events.add("second"));
+    final elsewhere = ApartmentService.locked(other, () async => events.add("other household"));
+    await elsewhere;
+    expect(events, ["first start", "other household"]);
+    gate.complete();
+    await Future.wait([first, second]);
+    expect(events, ["first start", "other household", "first end", "second"]);
+  });
+
+  test("a failed call does not hold the household's lock", () async {
+    final space = const Uuid().v4obj();
+    await expectLater(ApartmentService.locked(space, () async => throw StateError("boom")), throwsStateError);
+    expect(await ApartmentService.locked(space, () async => 1), 1);
   });
 }

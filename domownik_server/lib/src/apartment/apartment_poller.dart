@@ -5,9 +5,10 @@ import "package:serverpod/serverpod.dart";
 import "apartment_service.dart";
 
 /// Every [interval]: renews the ToMojDom tokens before they expire (the portal's tokens live minutes to hours) and
-/// syncs each household every [apartmentSyncInterval].
+/// syncs each household every [apartmentSyncInterval]. A pass only calls ToMojDom for the tokens that are due, so it
+/// runs often: the web app checks its token every 10 s, and a pass that comes too late loses the session for good.
 class ApartmentPoller {
-  ApartmentPoller(this._pod, {this.interval = const Duration(minutes: 5)});
+  ApartmentPoller(this._pod, {this.interval = const Duration(minutes: 1)});
 
   final Serverpod _pod;
   final Duration interval;

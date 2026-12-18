@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:serverpod/serverpod.dart";
 
 import "../generated/protocol.dart";
@@ -16,22 +18,57 @@ Duration renewBefore(TomojdomToken token) {
   return half > tokenRefreshMargin ? half : tokenRefreshMargin;
 }
 
+/// Whether [token], stored to run out at [expiresAt], is renewed now. A temporary token (the one a sign-in gives
+/// before the session has its fingerprint) is swapped at once, as the web app does.
+bool renewDue(TomojdomToken token, DateTime expiresAt, DateTime now) =>
+    token.isTemporary || !expiresAt.isAfter(now.add(renewBefore(token)));
+
 /// Data is read again after this long.
 const apartmentSyncInterval = Duration(hours: 3);
 
+/// A household whose calls were refused is tried again this often while its token lasts.
+const refusedRetryInterval = Duration(minutes: 5);
+
 /// Keeps the household's ToMojDom token alive and its data in the household. Shared by the endpoint and the poller.
+///
+/// ToMojDom may end the old token when it issues a new one, so everything that uses or renews a household's token
+/// runs one at a time ([locked]) and starts from the row as it is in the database, never from a copy read earlier:
+/// a stale copy written back would put the ended token in place of the new one.
 class ApartmentService {
   ApartmentService({TomojdomApi? api}) : api = api ?? TomojdomApi();
 
   final TomojdomApi api;
 
+  static final _locks = <String, Future<void>>{};
+  static final _retriedAt = <String, DateTime>{};
+
+  /// Runs [body] when nothing else is using the token of household [space] (the endpoint and the poller share it).
+  static Future<T> locked<T>(UuidValue space, Future<T> Function() body) async {
+    final key = space.uuid;
+    final previous = _locks[key];
+    final done = Completer<void>();
+    final mine = done.future;
+    _locks[key] = mine;
+    try {
+      if (previous != null) await previous;
+      return await body();
+    } finally {
+      done.complete();
+      if (identical(_locks[key], mine)) unawaited(_locks.remove(key));
+    }
+  }
+
+  /// The household's account as it is now in the database.
+  static Future<TomojdomAccount?> current(Session session, UuidValue space) =>
+      TomojdomAccount.db.findFirstRow(session, where: (t) => t.spaceUuid.equals(space));
+
   /// The stored token, renewed first when it is about to expire. A token ToMojDom no longer accepts is reported as
-  /// [ApartmentError.sessionExpired]: the household connects again.
+  /// [ApartmentError.sessionExpired]: the household connects again. Call inside [locked].
   Future<(TomojdomAccount, TomojdomToken)> freshToken(Session session, TomojdomAccount account) async {
     final now = DateTime.now().toUtc();
     if (!account.expiresAt.isAfter(now)) throw const TomojdomApiException(ApartmentError.sessionExpired, "expired");
     final stored = storedToken(account);
-    if (account.expiresAt.isAfter(now.add(renewBefore(stored)))) return (account, stored);
+    if (!renewDue(stored, account.expiresAt, now)) return (account, stored);
     final token = await api.refresh(stored);
     final saved = await TomojdomAccount.db.updateRow(
       session,
@@ -44,7 +81,8 @@ class ApartmentService {
   static TomojdomToken storedToken(TomojdomAccount account) =>
       TomojdomToken(account.token, issuedAt: account.updatedAt, cookies: TomojdomToken.parseCookies(account.cookies));
 
-  /// Reads the community and writes it into the household. Errors are stored on the account and rethrown.
+  /// Reads the community and writes it into the household. Errors are stored on the account and rethrown. Call
+  /// inside [locked].
   Future<TomojdomAccount> sync(Session session, TomojdomAccount account) async {
     var current = account;
     try {
@@ -70,35 +108,55 @@ class ApartmentService {
 
   /// One pass for every connected household: renews tokens about to expire and syncs the ones due.
   Future<void> tick(Session session) async {
+    for (final listed in await TomojdomAccount.db.find(session)) {
+      await locked(listed.spaceUuid, () => _pass(session, listed.spaceUuid));
+    }
+  }
+
+  /// One household's part of a pass, inside [locked].
+  Future<void> _pass(Session session, UuidValue space) async {
+    // Read again under the lock: the household may have connected again, synced or disconnected meanwhile.
+    final account = await current(session, space);
+    if (account == null) return;
     final now = DateTime.now().toUtc();
-    for (final account in await TomojdomAccount.db.find(session)) {
-      try {
-        switch (tickStep(account, now)) {
-          case TickStep.skip:
-            continue;
-          case TickStep.sync:
-            await sync(session, account);
-          case TickStep.renew:
-            await freshToken(session, account);
-        }
-      } on TomojdomApiException catch (error) {
-        if (error.reason == ApartmentError.sessionExpired) {
-          await TomojdomAccount.db.updateRow(session, account.copyWith(lastError: error.reason.name));
-        }
+    final key = space.uuid;
+    try {
+      switch (tickStep(account, now, retriedAt: _retriedAt[key])) {
+        case TickStep.skip:
+          return;
+        case TickStep.retry:
+          _retriedAt[key] = now;
+          await sync(session, account);
+          _retriedAt.remove(key);
+        case TickStep.sync:
+          await sync(session, account);
+        case TickStep.renew:
+          await freshToken(session, account);
       }
+    } on TomojdomApiException catch (error) {
+      session.log("ToMojDom pass failed: $error", level: LogLevel.info);
+      if (error.reason != ApartmentError.sessionExpired) return;
+      // The row as it is now: a renewal earlier in this pass may have stored a new token.
+      final latest = await current(session, space);
+      if (latest == null || latest.lastError == error.reason.name) return;
+      await TomojdomAccount.db.updateRow(session, latest.copyWith(lastError: error.reason.name));
     }
   }
 }
 
 /// What one pass does with an account.
-enum TickStep { skip, sync, renew }
+enum TickStep { skip, sync, retry, renew }
 
 /// A refused call (401/403) marks the session expired, but it may be the portal's passing trouble: until the stored
-/// token runs out the account is synced again every pass (a sync clears the error when it works). After that only
-/// signing in again helps.
-TickStep tickStep(TomojdomAccount account, DateTime now) {
+/// token runs out the account is synced again every [refusedRetryInterval] (a sync clears the error when it works;
+/// [retriedAt] is the last such try). After that only signing in again helps.
+TickStep tickStep(TomojdomAccount account, DateTime now, {DateTime? retriedAt}) {
   final refused = account.lastError == ApartmentError.sessionExpired.name;
-  if (refused) return account.expiresAt.isAfter(now) ? TickStep.sync : TickStep.skip;
+  if (refused) {
+    if (!account.expiresAt.isAfter(now)) return TickStep.skip;
+    final retryDue = retriedAt == null || now.difference(retriedAt) >= refusedRetryInterval;
+    return retryDue ? TickStep.retry : TickStep.renew;
+  }
   final lastSynced = account.lastSyncedAt;
   return lastSynced == null || now.difference(lastSynced) >= apartmentSyncInterval ? TickStep.sync : TickStep.renew;
 }

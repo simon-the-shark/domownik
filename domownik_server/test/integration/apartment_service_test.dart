@@ -1,0 +1,87 @@
+import "dart:convert";
+
+import "package:domownik_server/src/apartment/apartment_service.dart";
+import "package:domownik_server/src/apartment/tomojdom_api.dart";
+import "package:domownik_server/src/generated/protocol.dart";
+import "package:serverpod/serverpod.dart";
+import "package:test/test.dart";
+
+import "test_tools/serverpod_test_tools.dart";
+
+String _jwt(Map<String, Object?> claims) =>
+    "e30.${base64Url.encode(utf8.encode(jsonEncode(claims))).replaceAll("=", "")}.sig";
+
+/// A manager's server that ends the old token when it issues a new one, and answers data calls with [dataStatus].
+class _RotatingTomojdom {
+  _RotatingTomojdom(this.valid);
+
+  String valid;
+  var dataStatus = 401;
+  var issued = 0;
+
+  String issue({bool temporary = false}) => valid = _jwt({
+    "url": "https://taurus.tomojdom.pl",
+    "ttl": "60",
+    "fingerprint": ?(temporary ? null : "f"),
+    "n": issued++,
+  });
+
+  Future<TomojdomResponse> send(Uri url, Map<String, String> headers, String body) async {
+    if (headers["authorization"] != "Bearer $valid") return (status: 401, body: "", cookies: const <String, String>{});
+    if (url.pathSegments.last == "Token") return (status: 200, body: jsonEncode(issue()), cookies: {"fp": "new"});
+    return (status: dataStatus, body: "", cookies: const <String, String>{});
+  }
+}
+
+void main() {
+  withServerpod("Given the ToMojDom poller", (sessionBuilder, endpoints) {
+    Future<TomojdomAccount> connected(String token, {required Duration left, DateTime? lastSyncedAt}) {
+      final now = DateTime.now().toUtc();
+      return TomojdomAccount.db.insertRow(
+        sessionBuilder.build(),
+        TomojdomAccount(
+          spaceUuid: const Uuid().v4obj(),
+          userNumber: 123456,
+          token: token,
+          cookies: "fp=old",
+          expiresAt: now.add(left),
+          communityId: 7,
+          communityName: "Wspólnota",
+          ownerUserId: const Uuid().v4obj(),
+          lastSyncedAt: lastSyncedAt,
+          updatedAt: now,
+        ),
+      );
+    }
+
+    test("a token renewed during a sync that then fails is kept, not replaced by the ended one", () async {
+      final portal = _RotatingTomojdom("");
+      final account = await connected(portal.issue(), left: const Duration(minutes: 5));
+      final service = ApartmentService(api: TomojdomApi(transport: portal.send));
+
+      await service.tick(sessionBuilder.build());
+
+      final stored = (await TomojdomAccount.db.findById(sessionBuilder.build(), account.id!))!;
+      expect(stored.token, portal.valid, reason: "the old token no longer works on the portal");
+      expect(stored.cookies, "fp=new");
+      expect(stored.lastError, ApartmentError.sessionExpired.name);
+    });
+
+    test("the temporary token of a sign-in is swapped at the first pass", () async {
+      final portal = _RotatingTomojdom("");
+      final account = await connected(
+        portal.issue(temporary: true),
+        left: const Duration(minutes: 60),
+        lastSyncedAt: DateTime.now().toUtc(),
+      );
+      final service = ApartmentService(api: TomojdomApi(transport: portal.send));
+
+      await service.tick(sessionBuilder.build());
+
+      final stored = (await TomojdomAccount.db.findById(sessionBuilder.build(), account.id!))!;
+      expect(stored.token, isNot(account.token));
+      expect(ApartmentService.storedToken(stored).isTemporary, isFalse);
+      expect(stored.lastError, isNull);
+    });
+  });
+}
