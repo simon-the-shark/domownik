@@ -15,7 +15,7 @@ class ApartmentEndpoint extends Endpoint {
 
   Future<ApartmentStatus> status(Session session, UuidValue space) async {
     await _checkMember(session, space);
-    return _statusOf(await _account(session, space));
+    return _statusOf(await ApartmentService.current(session, space));
   }
 
   /// Signs the household in with the ToMojDom user number. The password is passed to ToMojDom once and never
@@ -23,86 +23,94 @@ class ApartmentEndpoint extends Endpoint {
   Future<ApartmentStatus> connect(Session session, UuidValue space, int userNumber, String password) async {
     await _checkMember(session, space);
     final service = ApartmentService();
-    final TomojdomToken token;
-    final TomojdomPerson person;
-    try {
-      token = await service.api.login(userNumber, password);
-      person = await service.api.person(token);
-    } on TomojdomApiException catch (error) {
-      session.log("ToMojDom sign-in failed: $error", level: LogLevel.info);
-      throw ApartmentException(reason: error.reason);
-    }
-    if (person.communities.isEmpty) throw ApartmentException(reason: ApartmentError.noCommunity);
-    final existing = await _account(session, space);
-    final community =
-        person.communities.where((c) => c.id == existing?.communityId).firstOrNull ?? person.communities.first;
-    final now = DateTime.now().toUtc();
-    final account = TomojdomAccount(
-      id: existing?.id,
-      spaceUuid: space,
-      userNumber: userNumber,
-      token: token.raw,
-      cookies: token.cookieHeader,
-      expiresAt: token.expiresAt,
-      communityId: community.id,
-      communityName: community.name,
-      ownerUserId: session.authenticated!.authUserId,
-      updatedAt: now,
-    );
-    final saved = existing == null
-        ? await TomojdomAccount.db.insertRow(session, account)
-        : await TomojdomAccount.db.updateRow(session, account);
-    return _statusOf(await _syncQuietly(session, service, saved), communities: person.communities);
+    return ApartmentService.locked(space, () async {
+      final TomojdomToken token;
+      final TomojdomPerson person;
+      try {
+        token = await service.api.login(userNumber, password);
+        person = await service.api.person(token);
+      } on TomojdomApiException catch (error) {
+        session.log("ToMojDom sign-in failed: $error", level: LogLevel.info);
+        throw ApartmentException(reason: error.reason);
+      }
+      if (person.communities.isEmpty) throw ApartmentException(reason: ApartmentError.noCommunity);
+      final existing = await ApartmentService.current(session, space);
+      final community =
+          person.communities.where((c) => c.id == existing?.communityId).firstOrNull ?? person.communities.first;
+      final now = DateTime.now().toUtc();
+      final account = TomojdomAccount(
+        id: existing?.id,
+        spaceUuid: space,
+        userNumber: userNumber,
+        token: token.raw,
+        cookies: token.cookieHeader,
+        expiresAt: token.expiresAt,
+        communityId: community.id,
+        communityName: community.name,
+        ownerUserId: session.authenticated!.authUserId,
+        updatedAt: now,
+      );
+      final saved = existing == null
+          ? await TomojdomAccount.db.insertRow(session, account)
+          : await TomojdomAccount.db.updateRow(session, account);
+      return _statusOf(await _syncQuietly(session, service, saved), communities: person.communities);
+    });
   }
 
   /// Follows another community of the account.
   Future<ApartmentStatus> setCommunity(Session session, UuidValue space, int communityId) async {
     await _checkMember(session, space);
-    final account = await _account(session, space);
-    if (account == null) throw ApartmentException(reason: ApartmentError.notConnected);
     final service = ApartmentService();
-    try {
-      final (fresh, token) = await service.freshToken(session, account);
-      final person = await service.api.person(token);
-      final community = person.communities.where((c) => c.id == communityId).firstOrNull;
-      if (community == null) throw ApartmentException(reason: ApartmentError.noCommunity);
-      if (community.id != fresh.communityId) await clearApartment(session, fresh);
-      final saved = await TomojdomAccount.db.updateRow(
-        session,
-        fresh.copyWith(communityId: community.id, communityName: community.name, updatedAt: DateTime.now().toUtc()),
-      );
-      return _statusOf(await _syncQuietly(session, service, saved), communities: person.communities);
-    } on TomojdomApiException catch (error) {
-      throw ApartmentException(reason: error.reason);
-    }
+    return ApartmentService.locked(space, () async {
+      final account = await ApartmentService.current(session, space);
+      if (account == null) throw ApartmentException(reason: ApartmentError.notConnected);
+      try {
+        final (fresh, token) = await service.freshToken(session, account);
+        final person = await service.api.person(token);
+        final community = person.communities.where((c) => c.id == communityId).firstOrNull;
+        if (community == null) throw ApartmentException(reason: ApartmentError.noCommunity);
+        if (community.id != fresh.communityId) await clearApartment(session, fresh);
+        final saved = await TomojdomAccount.db.updateRow(
+          session,
+          fresh.copyWith(communityId: community.id, communityName: community.name, updatedAt: DateTime.now().toUtc()),
+        );
+        return _statusOf(await _syncQuietly(session, service, saved), communities: person.communities);
+      } on TomojdomApiException catch (error) {
+        throw ApartmentException(reason: error.reason);
+      }
+    });
   }
 
   /// Reads ToMojDom now instead of waiting for the next pass.
   Future<ApartmentStatus> syncNow(Session session, UuidValue space) async {
     await _checkMember(session, space);
-    final account = await _account(session, space);
-    if (account == null) throw ApartmentException(reason: ApartmentError.notConnected);
-    try {
-      return _statusOf(await ApartmentService().sync(session, account));
-    } on TomojdomApiException catch (error) {
-      throw ApartmentException(reason: error.reason);
-    }
+    return ApartmentService.locked(space, () async {
+      final account = await ApartmentService.current(session, space);
+      if (account == null) throw ApartmentException(reason: ApartmentError.notConnected);
+      try {
+        return _statusOf(await ApartmentService().sync(session, account));
+      } on TomojdomApiException catch (error) {
+        throw ApartmentException(reason: error.reason);
+      }
+    });
   }
 
   /// Forgets the token and the apartment screen's data; rent, dues and meetings already written stay.
   Future<ApartmentStatus> disconnect(Session session, UuidValue space) async {
     await _checkMember(session, space);
-    final account = await _account(session, space);
-    if (account != null) {
-      try {
-        await ApartmentService().api.logout(ApartmentService.storedToken(account));
-      } on TomojdomApiException {
-        // The token is dropped either way.
+    return ApartmentService.locked(space, () async {
+      final account = await ApartmentService.current(session, space);
+      if (account != null) {
+        try {
+          await ApartmentService().api.logout(ApartmentService.storedToken(account));
+        } on TomojdomApiException {
+          // The token is dropped either way.
+        }
+        await clearApartment(session, account);
+        await TomojdomAccount.db.deleteRow(session, account);
       }
-      await clearApartment(session, account);
-      await TomojdomAccount.db.deleteRow(session, account);
-    }
-    return _statusOf(null);
+      return _statusOf(null);
+    });
   }
 
   /// The first sync right after connecting; its failure shows in the status instead of failing the connection.
@@ -113,9 +121,6 @@ class ApartmentEndpoint extends Endpoint {
       return await TomojdomAccount.db.findById(session, account.id!) ?? account;
     }
   }
-
-  Future<TomojdomAccount?> _account(Session session, UuidValue space) =>
-      TomojdomAccount.db.findFirstRow(session, where: (t) => t.spaceUuid.equals(space));
 
   ApartmentStatus _statusOf(TomojdomAccount? account, {List<TomojdomCommunity> communities = const []}) {
     final community = account == null ? null : ApartmentCommunity(id: account.communityId, name: account.communityName);
