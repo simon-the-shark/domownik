@@ -112,9 +112,12 @@
     "quantityLabel": "How much",
     "quantityHint": "e.g. 3 boxes",
     "saved": "Purchase recorded, next one {day}",
-    "noSupplies": "Add a diabetes supply first.",
     "unitsLabel": "Pieces added to stock",
-    "unitsHint": "e.g. 6 sensors"
+    "unitsHint": "e.g. 6 sensors",
+    "days(param=n)": {
+      "one": "{n} day",
+      "other": "{n} days"
+    }
   },
   "history": {
     "title": "Purchases and use",
@@ -156,12 +159,43 @@
     },
     "orderDetail": "Order {number} · {day}",
     "orderDetailUnits": "Order {number} · {day} · {n} pcs",
-    "matches": "Matches: {name}",
+    "matches": "Matches: {name} · {coverage}",
     "skip": "Skip",
     "skipAll": "Skip all",
     "checkedAt": "Checked {when}",
     "checkNow": "Check now",
     "signInAgain": "Sign in again",
-    "disconnect": "Disconnect"
+    "disconnect": "Disconnect",
+    "coverage(param=n)": {
+      "one": "for {n} day",
+      "other": "for {n} days"
+    },
+    "setupTitleFirst": "Your orders show what you use. I'll add it to the cabinet:",
+    "setupTitle": "There are new supplies in your orders. I'll add them to the cabinet:",
+    "setupHint": "Stock, wear time and next purchase are worked out from the orders. You can change them later in each item.",
+    "setupAdd(param=n)": {
+      "one": "Add {n} item",
+      "other": "Add {n} items"
+    },
+    "added(param=n)": {
+      "one": "Added {n} item to the cabinet",
+      "other": "Added {n} items to the cabinet"
+    },
+    "draftStock": "about {n} left",
+    "draftWear(param=n)": {
+      "one": "changed every day",
+      "other": "changed every {n} days"
+    },
+    "draftNext": "buy again around {day}",
+    "separator": " · ",
+    "notSupply": "Doesn't look like a diabetes supply",
+    "recordAll(param=n)": {
+      "one": "Record {n} purchase",
+      "other": "Record {n} purchases"
+    },
+    "recordedAll(param=n)": {
+      "one": "Recorded {n} purchase",
+      "other": "Recorded {n} purchases"
+    }
   }
 }

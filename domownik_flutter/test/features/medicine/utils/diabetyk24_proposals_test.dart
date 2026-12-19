@@ -91,4 +91,28 @@ void main() {
     expect(proposals.single.medicine, _reservoirs, reason: "no shared words, but recorded as Zbiorniki before");
     expect(proposals.single.coverageDays, 90);
   });
+
+  test("a supply of another kind never matches, the same kind counts without shared words", () {
+    final minimedSensor = _sensors.copyWith(name: "Sensor MiniMed", wearDays: 7);
+    final proposals = withClock(
+      Clock.fixed(DateTime(2026, 12, 16, 12)),
+      () => diabetyk24Proposals(
+        orders: [
+          _order("6", DateTime(2026, 12, 15), [
+            (name: "Pojemnik na insulinę MiniMed", slug: "pojemnik-minimed", units: 10),
+            (name: "Czujnik Simplera", slug: "czujnik", units: 5),
+          ]),
+        ],
+        purchases: const IListConst([]),
+        supplies: [minimedSensor],
+        dismissed: const ISetConst({}),
+      ),
+    );
+
+    final reservoir = proposals.firstWhere((p) => p.item.slug == "pojemnik-minimed");
+    final sensor = proposals.firstWhere((p) => p.item.slug == "czujnik");
+    expect(reservoir.medicine, isNull, reason: "a reservoir is not a sensor, despite MiniMed");
+    expect(sensor.medicine, minimedSensor);
+    expect(sensor.coverageDays, 35, reason: "5 sensors of 7 days");
+  });
 }
