@@ -5,7 +5,6 @@ import "package:domownik/providers/sync_request_provider.dart";
 import "package:domownik/providers/sync_status_provider.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter_test/flutter_test.dart";
-import "package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart" show Uuid;
 
 import "../../../testing/create_container.dart";
 import "../../../testing/fake_household.dart";
@@ -26,11 +25,13 @@ class _Household extends EndpointHousehold {
 
 class _Client extends Client {
   _Client(UuidValue space) : super("http://localhost:0/") {
-    household = _Household(this, space);
+    _household = _Household(this, space);
   }
 
+  late final _Household _household;
+
   @override
-  late final _Household household;
+  _Household get household => _household;
 }
 
 void main() {
