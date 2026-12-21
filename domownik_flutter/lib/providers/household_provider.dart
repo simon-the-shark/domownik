@@ -40,13 +40,21 @@ Stream<HouseholdState> householdState(Ref ref) async* {
   });
 }
 
+extension SettledHouseholdX on AsyncValue<HouseholdState> {
+  /// The state of the signed-in account, or null while it is loading. Riverpod keeps the previous account's value
+  /// while the next one loads, so right after signing in [value] may still say "no household" about someone else.
+  HouseholdState? get settled => switch (this) {
+    AsyncData(:final value, isLoading: false) => value,
+    _ => null,
+  };
+}
+
 /// Completes once [householdStateProvider] shows a household with the signed-in person in it. Onboarding waits for it
 /// before leaving, so the router doesn't see "no household" for a moment and send the person back.
 Future<void> householdReady(Ref ref) async {
   final ready = Completer<void>();
   final subscription = ref.listen(householdStateProvider, (_, next) {
-    final state = next.value;
-    if (state?.household != null && state?.me != null && !ready.isCompleted) ready.complete();
+    if ((next.settled?.joined ?? false) && !ready.isCompleted) ready.complete();
   }, fireImmediately: true);
   try {
     await ready.future;

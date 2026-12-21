@@ -68,8 +68,7 @@ class OnboardingRepository extends _$OnboardingRepository {
 
     final space = await client.household.joinWithCode(code);
     appLogger.info("Join: the code was accepted");
-    // The background sync brings the household. It reconnects now so its handshake announces the new space at once;
-    // a second sync session next to it could wait for the first one, so none is started here.
+    // The background sync brings the household; reconnecting announces the new space at once.
     ref.read(syncRequestsProvider.notifier).syncNow();
     await _joinedHousehold(session, space).timeout(HouseholdConfig.joinSyncTimeout);
     appLogger.info("Join: the household arrived");

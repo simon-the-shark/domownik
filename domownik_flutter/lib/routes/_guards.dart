@@ -9,16 +9,16 @@ import "app_routes.dart";
 import "today/today_route.dart";
 
 /// Signed out → sign-in; signed in without a household → onboarding; otherwise away from sign-in.
-/// While the household is still loading from the local database, nothing is redirected.
+/// While the household of this account is still loading, nothing is redirected. Onboarding leaves by itself.
 String? requireHousehold(ProviderContainer container, GoRouterState state) {
   final location = state.matchedLocation;
   final signIn = const SignInRoute().location;
   final onboarding = const OnboardingRoute().location;
   if (container.read(authProvider) == null) return location == signIn ? null : signIn;
 
-  final household = container.read(householdStateProvider);
-  if (!household.hasValue) return location == signIn ? const TodayRoute().location : null;
-  if (household.requireValue.household == null) return location == onboarding ? null : onboarding;
+  final home = container.read(householdStateProvider).settled;
+  if (home == null) return location == signIn ? const TodayRoute().location : null;
+  if (home.household == null) return location == onboarding ? null : onboarding;
   return location == signIn ? const TodayRoute().location : null;
 }
 
@@ -28,9 +28,8 @@ class GuardRefresh extends ChangeNotifier {
     _subscriptions = [
       container.listen(authProvider, (_, _) => notifyListeners()),
       container.listen<AsyncValue<HouseholdState>>(householdStateProvider, (previous, next) {
-        if (previous?.value?.household?.id != next.value?.household?.id || previous?.hasValue != next.hasValue) {
-          notifyListeners();
-        }
+        final (before, after) = (previous?.settled, next.settled);
+        if (before?.household?.id != after?.household?.id || (before == null) != (after == null)) notifyListeners();
       }),
     ];
   }
