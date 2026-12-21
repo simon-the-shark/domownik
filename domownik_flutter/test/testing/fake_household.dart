@@ -72,14 +72,16 @@ List<Override> widgetTestOverrides({
   bool withHousehold = true,
   FakeNotifications? notifications,
   LocalAi? ai,
+  Auth Function()? auth,
+  Stream<HouseholdState> Function(Ref ref)? household,
 }) {
   final state = fixtureHouseholdState(withHousehold: withHousehold);
   final client = Client("http://localhost:0/");
   addTearDown(client.close);
   return [
     serverpodClientProvider.overrideWithValue(client),
-    authProvider.overrideWith(() => FakeAuth(signedIn ? state.userId : null)),
-    householdStateProvider.overrideWith((ref) => Stream.value(state)),
+    authProvider.overrideWith(auth ?? () => FakeAuth(signedIn ? state.userId : null)),
+    householdStateProvider.overrideWith(household ?? (ref) => Stream.value(state)),
     appNotificationsProvider.overrideWithValue(notifications ?? FakeNotifications()),
     localAiProvider.overrideWithValue(ai ?? FakeLocalAi()),
   ];
