@@ -22,6 +22,21 @@ String diabetyk24OrdersPage({bool signedIn = true}) =>
 </html>
 """;
 
+/// One page of a longer history: an order of one product per [orders] entry, and a pager with links to [pages].
+String diabetyk24HistoryPage(
+  List<({String number, String day, String product})> orders, {
+  List<int> pages = const [],
+}) =>
+    """
+<html lang="pl"><body>
+<a href="/logout">Wyloguj się</a>
+<div class="orders-history vstack gap-3">
+  ${orders.map((order) => _order(status: "Zrealizowane", day: order.day, number: order.number, items: [("/${order.product.toLowerCase().replaceAll(" ", "-")}", order.product, "5 szt.", "0,00")])).join()}
+</div>
+<nav>${pages.map((page) => '<a class="page-link" href="/account/orders-history?page=$page">$page</a>').join()}</nav>
+</body></html>
+""";
+
 String _order({
   required String status,
   required String day,

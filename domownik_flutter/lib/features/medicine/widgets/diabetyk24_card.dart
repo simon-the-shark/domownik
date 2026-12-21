@@ -21,9 +21,10 @@ import "../models/imported_supply.dart";
 import "../utils/diabetyk24_proposals.dart";
 import "../utils/diabetyk24_setup.dart";
 
-/// Diabetyk24 orders in the diabetes section. Signed out, it offers to connect the account. Connected, products
-/// the cabinet doesn't have yet are offered as new supplies, already filled in from the orders (wear time, pieces
-/// left, next purchase), to add with one tap; lines of known supplies are offered as purchases.
+/// Diabetyk24 orders in the diabetes section. Signed out, it offers to connect the account. Connected, it says which
+/// diabetes supplies the last check added to the cabinet by itself; other products of recent orders (and supplies the
+/// person removed) are offered as new supplies, already filled in from the orders (wear time, pieces left, next
+/// purchase), to add with one tap; lines of known supplies are offered as purchases.
 class Diabetyk24Card extends HookConsumerWidget {
   const Diabetyk24Card({
     required this.supplies,
@@ -113,6 +114,11 @@ class Diabetyk24Card extends HookConsumerWidget {
             null when proposals.isEmpty => Text(t.noNewOrders, style: context.typo.secondary),
             null => const SizedBox.shrink(),
           },
+          if (status.added.isNotEmpty) ...[
+            const Gap(AppSpacing.sm),
+            Text(t.autoAdded(names: status.added.join(", ")), style: context.typo.body),
+            const Gap(AppSpacing.sm),
+          ],
           if (drafts.isNotEmpty) ...[
             _SetupSection(
               drafts: drafts,

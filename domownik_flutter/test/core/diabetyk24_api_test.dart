@@ -61,6 +61,14 @@ void main() {
     expect(page.session.cookies, {"PHPSESSID": "def"});
   });
 
+  test("reads a further page of the history", () async {
+    final adapter = _FakeAdapter(200, body: diabetyk24OrdersPage());
+
+    await _api(adapter).ordersPage(_session, path: "/account/orders-history?page=2");
+
+    expect(adapter.last!.uri.toString(), "https://diabetyk24.test/account/orders-history?page=2");
+  });
+
   test("a redirect or a page without the sign-out link means signed out", () async {
     final redirect = _FakeAdapter(
       302,

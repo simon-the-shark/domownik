@@ -40,9 +40,11 @@ class Diabetyk24Api {
 
   final Dio _dio;
 
-  /// The first page of the order history (the ten newest orders).
-  Future<({String html, Diabetyk24Session session})> ordersPage(Diabetyk24Session session) =>
-      _page(Diabetyk24Config.ordersPath, session);
+  /// A page of the order history; [path] is its address on the shop's site, the newest orders without one.
+  Future<({String html, Diabetyk24Session session})> ordersPage(
+    Diabetyk24Session session, {
+    String path = Diabetyk24Config.ordersPath,
+  }) => _page(path, session);
 
   Future<({String html, Diabetyk24Session session})> _page(String path, Diabetyk24Session session) async {
     final Response<String> response;
