@@ -50,6 +50,13 @@ class TomojdomToken {
   final Map<String, Object?> claims;
   late final DateTime expiresAt;
 
+  /// A token that is only good for swapping for a real one (`isTmp` in the web app's jwt.js): it has no session
+  /// fingerprint yet, or its `limit` claim is 0. The web app renews such a token at once instead of near its end.
+  bool get isTemporary {
+    final fingerprint = claims["fingerprint"];
+    return fingerprint == null || "$fingerprint".isEmpty || "${claims["limit"]}" == "0";
+  }
+
   /// The session's cookies (name → value), sent with every call and updated by every answer. The web app sends
   /// them too (`withCredentials`); the server matches the token's fingerprint against one.
   final Map<String, String> cookies;
@@ -164,7 +171,14 @@ class TomojdomApi {
       if (cookies.isNotEmpty) HttpHeaders.cookieHeader: cookieHeaderOf(cookies),
       "x-weles-seq": "${++_seq}",
     }, jsonEncode(body));
-    cookies.addAll(response.cookies);
+    // An empty value is a cookie the server deleted (see [tomojdomIoTransport]); a browser stops sending it.
+    for (final MapEntry(:key, :value) in response.cookies.entries) {
+      if (value.isEmpty) {
+        cookies.remove(key);
+      } else {
+        cookies[key] = value;
+      }
+    }
     if (response.status == HttpStatus.unauthorized) {
       throw TomojdomApiException(
         token == null ? ApartmentError.signInFailed : ApartmentError.sessionExpired,
@@ -438,7 +452,8 @@ extension on String {
   String? get nullIfEmpty => isEmpty ? null : this;
 }
 
-/// The real transport: dart:io POST, no redirect following, 20 s timeouts.
+/// The real transport: dart:io POST, no redirect following, 20 s timeouts. A cookie the answer deletes (expired or
+/// `Max-Age=0`) comes back with an empty value.
 Future<TomojdomResponse> tomojdomIoTransport(Uri url, Map<String, String> headers, String body) async {
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 20);
   try {
@@ -451,7 +466,13 @@ Future<TomojdomResponse> tomojdomIoTransport(Uri url, Map<String, String> header
         .transform(const Utf8Decoder(allowMalformed: true))
         .join()
         .timeout(const Duration(seconds: 30));
-    return (status: response.statusCode, body: text, cookies: {for (final c in response.cookies) c.name: c.value});
+    final now = DateTime.now();
+    bool deleted(Cookie c) => (c.maxAge != null && c.maxAge! <= 0) || (c.expires?.isBefore(now) ?? false);
+    return (
+      status: response.statusCode,
+      body: text,
+      cookies: {for (final c in response.cookies) c.name: deleted(c) ? "" : c.value},
+    );
   } on SocketException catch (error) {
     throw TomojdomApiException(ApartmentError.unreachable, error.message);
   } on TimeoutException {

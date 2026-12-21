@@ -15,6 +15,7 @@ One name per domain entity across models, providers, folders, routes and commit 
 | `deadlines` | Sejf terminów | Sejf terminów | `/deadlines` |
 | `expenses` | Wydatki | Wydatki i paragony | `/expenses/…` |
 | `inbox` | Do przejrzenia | E-mail Domownika | `/inbox` |
+| `notes` | Notatki | Wspólne notatki z listą do odhaczania (poza v1) | `/more/notes`, `/more/notes/:id` |
 | `trips` | Wyjazdy | Pakowanie na wyjazdy z kalendarza (poza v1) | `/more/trips`, `/more/trips/:id`, rules `/more/trips/rules` |
 | `apartment` | Mieszkanie | Czynsz i komunikaty wspólnoty z ToMojDom (poza v1) | `/more/apartment`; connection in `/settings` |
 | `settlement` | Rozliczenie | Rozliczenie miesiąca | `/settlement/:month` |
@@ -43,6 +44,7 @@ One name per domain entity across models, providers, folders, routes and commit 
 | `Expense`, `ExpenseItem`, `Split`, `RecurringCharge` | Wydatek, pozycja, podział, stała opłata | `payer`: member or joint account. Amounts in grosze (`int`). |
 | `InboxDocument` | Dokument do przejrzenia | From the household e-mail or shared into the app (`sender` "Udostępnione z telefonu"); saved only after approval. |
 | `Trip`, `TripList`, `TripItem` | Wyjazd, lista pakowania, zmiana na liście | Trip is shared (days follow its calendar event, weather from Open-Meteo); each person packs from their own `TripList`. Lines are worked out in the app; `TripItem` stores packed / quantity / left out per line (`lineKey`) or an item added by hand. |
+| `Note`, `NoteItem` | Notatka, punkt notatki | Shared by the household. `pinned` keeps it at the top of the list, `onToday` shows it on Dziś; `NoteItem` is one point of its checklist. |
 | `PackingRule` | Reguła pakowania | Built-in rules live in the app (`builtInKey`); a row changes or switches one off, per person (`memberId`), or is an own rule. Diabetes supplies come from `Medicine`. |
 | `ApartmentBalance`, `ApartmentEntry`, `ApartmentNotice` | Saldo mieszkania, pozycja kartoteki, komunikat wspólnoty | Read-only copies from ToMojDom, written by the server. Rent becomes a `RecurringCharge`, payment dates `Deadline`s, meetings `CalendarEvent`s in "Dom". |
 | `TomojdomAccount`, `TomojdomLink` | Połączenie z ToMojDom | Server only: one per household (user number + token, never the password); links map ToMojDom keys to the rows they created. |
@@ -53,7 +55,7 @@ One name per domain entity across models, providers, folders, routes and commit 
 | Name (code) | pl | Notes |
 | --- | --- | --- |
 | `QuickCommand` | Polecenie z widgetu / Siri | JSON lines in the shared `domownik.queue`, applied by `quickCommandsProvider`. |
-| home widget snapshot | Widget | `ShoppingWidget`, `TodayWidget`, `BalanceWidget`; data in `domownik.snapshot`. |
+| home widget snapshot | Widget | `ShoppingWidget`, `TodayWidget`, `TasksWidget`, `DeadlinesWidget`, `BalanceWidget`; data in `domownik.snapshot`. |
 | icon shortcut | Skrót z ikony | `receipt`, `shopping`, `expense` (`ShortcutsConfig`). |
 | `SharedContent` | Udostępnione | A link → new recipe; files / text → `InboxDocument`. |
 | deep link | Link do apki | `domownik://app/<route location>`. |

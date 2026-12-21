@@ -1,4 +1,5 @@
 import "package:domownik/theme/app_icons.dart";
+import "package:domownik/widgets/app_button.dart";
 import "package:domownik/widgets/app_choice_picker.dart";
 import "package:domownik/widgets/app_screen.dart";
 import "package:domownik/widgets/app_segmented_control.dart";
@@ -13,6 +14,7 @@ Widget buildAppScreenUseCase(BuildContext context) => AppScreen(
   title: context.knobs.string(label: "title", initialValue: "Dziś"),
   subtitle: context.knobs.stringOrNull(label: "subtitle", initialValue: "czwartek, 3 grudnia"),
   slivers: const [SliverToBoxAdapter(child: Text("Treść"))],
+  footer: context.knobs.boolean(label: "footer") ? AppButton(label: "Zapisz", expand: true, onPressed: () {}) : null,
 );
 
 @widgetbook.UseCase(name: "Default", type: EmptyState)

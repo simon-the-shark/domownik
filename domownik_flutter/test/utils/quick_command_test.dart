@@ -15,13 +15,15 @@ void main() {
       '{"op":"shopping.add","text":"mleko i jajka"}\n'
       "masło\n"
       '{"op":"shopping.check","id":"0190a3f2-0000-7000-8000-000000000001"}\n'
+      '{"op":"task.done","id":"0190a3f2-0000-7000-8000-000000000002"}\n'
       '{"op":"unknown"}\n'
       "{broken\n"
       "\n",
     );
-    expect(commands, hasLength(3));
+    expect(commands, hasLength(4));
     expect((commands[0] as AddToShoppingList).lines, ["mleko", "jajka"]);
     expect((commands[1] as AddToShoppingList).lines, ["masło"]);
     expect((commands[2] as CheckShoppingItem).id, "0190a3f2-0000-7000-8000-000000000001");
+    expect((commands[3] as CompleteTask).id, "0190a3f2-0000-7000-8000-000000000002");
   });
 }

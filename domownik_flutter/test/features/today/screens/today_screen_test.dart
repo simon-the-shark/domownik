@@ -36,6 +36,7 @@ void main() {
           calendarSlot: const Text("calendar slot"),
           tripSlot: const SizedBox.shrink(),
           apartmentSlot: const SizedBox.shrink(),
+          notesSlot: const SizedBox.shrink(),
         ),
         overrides: [
           ...widgetTestOverrides(),

@@ -1,13 +1,16 @@
 import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
-import "package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart" show OfflineSyncClientExtension;
+import "package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart"
+    show OfflineSyncClientExtension, OfflineSyncDatabaseSession;
 import "package:shared_preferences/shared_preferences.dart";
 
 import "../../../config/household_config.dart";
+import "../../../core/logger.dart";
 import "../../../core/serverpod_client.dart";
 import "../../../providers/auth_provider.dart";
 import "../../../providers/household_provider.dart";
+import "../../../providers/sync_request_provider.dart";
 import "../../../providers/sync_session_provider.dart";
 
 part "onboarding_repository.g.dart";
@@ -34,6 +37,12 @@ class OnboardingRepository extends _$OnboardingRepository {
     await prefs.setString(pendingKey, space.uuid);
     // The local database learns about the new space on the next sync round.
     await client.offlineSync.syncOnce(session);
+    // The same account founded a household on another phone and it has just arrived: don't found a second one.
+    final synced = await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt);
+    if (synced?.spaceUuid != null) {
+      await prefs.remove(pendingKey);
+      return;
+    }
     final now = clock.now().toUtc();
     await session.db.transactionForUser(userId, spaceId: space, (transaction) async {
       await Household.db.insertRow(
@@ -58,9 +67,33 @@ class OnboardingRepository extends _$OnboardingRepository {
     final userId = ref.read(authProvider)!.authUserId;
 
     final space = await client.household.joinWithCode(code);
-    await client.offlineSync.syncOnce(session);
+    appLogger.info("Join: the code was accepted");
+    // The background sync brings the household; reconnecting announces the new space at once.
+    ref.read(syncRequestsProvider.notifier).syncNow();
+    await _joinedHousehold(session, space).timeout(HouseholdConfig.joinSyncTimeout);
+    appLogger.info("Join: the household arrived");
     // A retry after the member was written already.
-    if (await Member.db.findFirstRow(session, where: (t) => t.userId.equals(userId)) != null) return;
+    if (await Member.db.findFirstRow(session, where: (t) => t.userId.equals(userId)) == null) {
+      await _writeJoinedMember(session, userId: userId, space: space, myName: myName);
+      appLogger.info("Join: wrote the new member");
+    }
+    await householdReady(ref).timeout(HouseholdConfig.joinReadyTimeout);
+    appLogger.info("Join: the household is ready");
+  }
+
+  /// Completes once the household of [space] is in the local database. Its rows come after the space's grant, so the
+  /// member can be written into that space then.
+  Future<void> _joinedHousehold(OfflineSyncDatabaseSession session, UuidValue space) async {
+    final rows = Household.db.watch(session, where: (t) => t.spaceUuid.equals(space));
+    await rows.firstWhere((households) => households.isNotEmpty);
+  }
+
+  Future<void> _writeJoinedMember(
+    OfflineSyncDatabaseSession session, {
+    required UuidValue userId,
+    required UuidValue space,
+    required String myName,
+  }) async {
     // The members came with the sync above. Two people joining at once may both see no B: the household keeps the
     // earlier one as B (HouseholdState.memberBySlot) and treats the other as a member outside the settlement.
     final hasB = await Member.db.findFirstRow(session, where: (t) => t.slot.equals(MemberSlot.b)) != null;

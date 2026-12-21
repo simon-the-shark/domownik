@@ -9,6 +9,7 @@
     "inbox": "Do przejrzenia",
     "settings": "Ustawienia",
     "trips": "Wyjazdy",
+    "notes": "Notatki",
     "apartment": "Mieszkanie"
   },
   "inboxBadge(param=n)": {

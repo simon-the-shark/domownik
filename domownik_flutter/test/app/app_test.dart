@@ -1,8 +1,15 @@
+import "dart:async";
+
 import "package:domownik/features/auth/auth.dart";
 import "package:domownik/features/onboarding/onboarding.dart";
 import "package:domownik/i18n/strings.g.dart";
+import "package:domownik/models/household_state.dart";
+import "package:domownik/providers/auth_provider.dart";
+import "package:domownik/providers/sync_session_provider.dart";
 import "package:domownik/widgets/tab_shell.dart";
+import "package:domownik_client/domownik_client.dart";
 import "package:flutter_test/flutter_test.dart";
+import "package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart" show AuthSuccess;
 import "package:spot/spot.dart";
 
 import "../testing/create_container.dart";
@@ -32,4 +39,47 @@ void main() {
     await tester.pumpAndSettle();
     spotText(t.more.modules.settings).existsOnce();
   });
+
+  testWidgets("signing in after an account without a household doesn't show that account's onboarding", (tester) async {
+    final other = UuidValue.fromString("01900000-0000-7000-8000-0000000000ff");
+    final mine = fixtureHouseholdState();
+    final auth = _SwitchableAuth(other);
+    final loaded = Completer<HouseholdState>();
+    final container = createContainer(
+      overrides: widgetTestOverrides(
+        auth: () => auth,
+        household: (ref) async* {
+          final userId = ref.watch(authProvider)?.authUserId;
+          if (userId == null) throw const SignedOutException();
+          yield userId == other ? HouseholdState(userId: other) : await loaded.future;
+        },
+      ),
+    );
+    await pumpRouterApp(tester, container);
+    spot<OnboardingScreen>().existsOnce();
+
+    auth.become(null);
+    await tester.pumpAndSettle();
+    spot<SignInScreen>().existsOnce();
+
+    // The household is still on its way: no onboarding, not even for a moment.
+    auth.become(mine.userId);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    spot<OnboardingScreen>().doesNotExist();
+    spot<TabShell>().existsOnce();
+
+    loaded.complete(mine);
+    await tester.pumpAndSettle();
+    spot<TabShell>().existsOnce();
+    spot<OnboardingScreen>().doesNotExist();
+  });
+}
+
+class _SwitchableAuth extends FakeAuth {
+  _SwitchableAuth(super.userId);
+
+  void become(UuidValue? userId) => state = userId == null
+      ? null
+      : AuthSuccess(authStrategy: "jwt", token: "test", authUserId: userId, scopeNames: const {});
 }

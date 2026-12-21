@@ -23,6 +23,9 @@ abstract class HouseholdState with _$HouseholdState {
 
   Member? get me => members.where((m) => m.userId == userId).firstOrNull;
 
+  /// Whether there is a household with the signed-in person in it: onboarding is over.
+  bool get joined => household != null && me != null;
+
   /// Everyone in the household except the signed-in person, in joining order.
   IList<Member> get others => members.where((m) => m.userId != userId).toIList();
 

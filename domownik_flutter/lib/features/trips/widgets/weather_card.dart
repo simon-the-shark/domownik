@@ -18,6 +18,7 @@ class WeatherCard extends StatelessWidget {
     required this.loading,
     required this.onRefresh,
     required this.onSetManually,
+    required this.onOutdoorHours,
     super.key,
   });
 
@@ -28,6 +29,9 @@ class WeatherCard extends StatelessWidget {
   /// Null without a destination (nothing to ask the forecast about).
   final VoidCallback? onRefresh;
   final VoidCallback onSetManually;
+
+  /// From which hour to which one we are outside (the weather counts only those).
+  final VoidCallback onOutdoorHours;
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +64,10 @@ class WeatherCard extends StatelessWidget {
             ],
           ),
           if (source != null) ...[const Gap(AppSpacing.xs), Text(source, style: context.typo.secondary)],
+          if (trip.weatherSource != TripWeatherSource.manual) ...[
+            const Gap(AppSpacing.xs),
+            Text(outdoorLabel(trip), style: context.typo.secondary),
+          ],
           const Gap(AppSpacing.sm),
           Wrap(
             spacing: AppSpacing.sm,
@@ -72,6 +80,13 @@ class WeatherCard extends StatelessWidget {
                   variant: AppButtonVariant.soft,
                   onPressed: loading ? null : onRefresh,
                 ),
+              AppButton(
+                label: context.t.trips.outdoor.change,
+                icon: AppIcons.clock,
+                size: AppButtonSize.small,
+                variant: AppButtonVariant.text,
+                onPressed: onOutdoorHours,
+              ),
               AppButton(
                 label: t.setManually,
                 size: AppButtonSize.small,

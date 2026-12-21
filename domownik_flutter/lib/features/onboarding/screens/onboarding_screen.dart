@@ -12,6 +12,8 @@ import "../../../config/spacing_config.dart";
 import "../../../hooks/use_async_action.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../i18n/strings.g.dart";
+import "../../../providers/auth_provider.dart";
+import "../../../providers/household_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/format_ratio.dart";
@@ -69,6 +71,19 @@ class OnboardingScreen extends HookConsumerWidget {
     final inviteCode = useState<String?>(null);
     final ratioA = useState(HouseholdConfig.defaultRatioA);
     final repository = ref.watch(onboardingRepositoryProvider.notifier);
+
+    // The household can also arrive by itself (sync caught up, joined on another phone): then there is nothing left to
+    // set up. Founding one moves on to the invite step instead, so only the first step leaves.
+    final joined = ref.watch(householdStateProvider.select((state) => state.settled?.joined ?? false));
+    final arrived = joined && !action.busy && (step.value == _Step.household || step.value == _Step.join);
+    useEffect(() {
+      if (arrived) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) onDone();
+        });
+      }
+      return null;
+    }, [arrived]);
 
     Future<void> loadInvite() async {
       final ok = await action.run(() async => inviteCode.value = await repository.createInvite());
@@ -228,6 +243,15 @@ class OnboardingScreen extends HookConsumerWidget {
       ),
     };
 
+    // A long wait (joining waits for the household to sync) must not look like a button that does nothing.
+    final label = !action.busy
+        ? button
+        : switch (step.value) {
+            _Step.household => t.household.creating,
+            _Step.join => t.join.joining,
+            _ => button,
+          };
+
     final c = context.appColors;
     return PopScope(
       canPop: back == null,
@@ -269,6 +293,18 @@ class OnboardingScreen extends HookConsumerWidget {
                       Text(subtitle, style: context.typo.body.copyWith(color: c.inkMuted)),
                       const Gap(AppSpacing.xl),
                       body,
+                      // Before the household exists, the only way out of onboarding (e.g. the wrong account).
+                      if (index == 0) ...[
+                        const Gap(AppSpacing.sm),
+                        AppButton(
+                          label: t.signOut,
+                          icon: AppIcons.signOut,
+                          variant: AppButtonVariant.text,
+                          onPressed: action.busy
+                              ? null
+                              : () => unawaited(action.run(() => ref.read(authProvider.notifier).signOut())),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -282,6 +318,7 @@ class OnboardingScreen extends HookConsumerWidget {
                     HouseholdException(reason: HouseholdError.householdFull) => t.join.errors.householdFull(
                       max: HouseholdConfig.maxMembers,
                     ),
+                    TimeoutException() when step.value == _Step.join => t.join.errors.timeout,
                     _ => t.error,
                   },
                   style: context.typo.secondary.copyWith(color: c.danger),
@@ -289,7 +326,7 @@ class OnboardingScreen extends HookConsumerWidget {
                 ),
                 const Gap(AppSpacing.md),
               ],
-              AppButton(label: button, onPressed: action.busy ? null : onButton, expand: true),
+              AppButton(label: label, onPressed: action.busy ? null : onButton, expand: true),
             ],
           ),
         ),

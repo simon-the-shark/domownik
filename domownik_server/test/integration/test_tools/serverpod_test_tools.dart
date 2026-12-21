@@ -21,6 +21,7 @@ import 'package:domownik_server/src/generated/cookidoo/cookidoo_list.dart' as _i
 import 'package:domownik_server/src/generated/cookidoo/cookidoo_status.dart' as _i5pgesex;
 import 'package:domownik_server/src/generated/expenses/exchange_rate.dart' as _ikmscvls;
 import 'package:domownik_server/src/generated/inbox/mailbox_info.dart' as _iwbksn21;
+import 'package:domownik_server/src/generated/medicine/medicine_pack.dart' as _i6pg4wr7;
 import 'package:domownik_server/src/generated/recipes/web_recipe.dart' as _i1lx9zar;
 import 'package:domownik_server/src/generated/trips/trip_weather.dart' as _icdbikwt;
 import 'package:serverpod/serverpod.dart' as _is;
@@ -173,6 +174,8 @@ class TestEndpoints {
 
   late final _InboxEndpoint inbox;
 
+  late final _MedicineRegistryEndpoint medicineRegistry;
+
   late final _ExchangeRateEndpoint exchangeRate;
 
   late final _RecipeImportEndpoint recipeImport;
@@ -190,6 +193,7 @@ class _InternalTestEndpoints extends TestEndpoints implements _ist.InternalTestE
     cookidoo = _CookidooEndpoint(endpoints, serializationManager);
     household = _HouseholdEndpoint(endpoints, serializationManager);
     inbox = _InboxEndpoint(endpoints, serializationManager);
+    medicineRegistry = _MedicineRegistryEndpoint(endpoints, serializationManager);
     exchangeRate = _ExchangeRateEndpoint(endpoints, serializationManager);
     recipeImport = _RecipeImportEndpoint(endpoints, serializationManager);
     weather = _WeatherEndpoint(endpoints, serializationManager);
@@ -900,6 +904,39 @@ class _InboxEndpoint {
   }
 }
 
+class _MedicineRegistryEndpoint {
+  _MedicineRegistryEndpoint(this._endpointDispatch, this._serializationManager);
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_i6pg4wr7.MedicinePack?> lookup(_ist.TestSessionBuilder sessionBuilder, String gtin) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'medicineRegistry',
+        method: 'lookup',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'medicineRegistry',
+          methodName: 'lookup',
+          parameters: _ist.testObjectToJson({'gtin': gtin}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i6pg4wr7.MedicinePack?>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
 class _ExchangeRateEndpoint {
   _ExchangeRateEndpoint(this._endpointDispatch, this._serializationManager);
 
@@ -981,8 +1018,10 @@ class _WeatherEndpoint {
     _ist.TestSessionBuilder sessionBuilder,
     String destination,
     DateTime startsOn,
-    DateTime endsOn,
-  ) async {
+    DateTime endsOn, [
+    int? outdoorFrom,
+    int? outdoorTo,
+  ]) async {
     return _ist.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
         endpoint: 'weather',
@@ -993,7 +1032,13 @@ class _WeatherEndpoint {
           createSessionCallback: (_) => _localUniqueSession,
           endpointPath: 'weather',
           methodName: 'forTrip',
-          parameters: _ist.testObjectToJson({'destination': destination, 'startsOn': startsOn, 'endsOn': endsOn}),
+          parameters: _ist.testObjectToJson({
+            'destination': destination,
+            'startsOn': startsOn,
+            'endsOn': endsOn,
+            'outdoorFrom': outdoorFrom,
+            'outdoorTo': outdoorTo,
+          }),
           serializationManager: _serializationManager,
         );
         var _localReturnValue = await (_localCallContext.method.call(

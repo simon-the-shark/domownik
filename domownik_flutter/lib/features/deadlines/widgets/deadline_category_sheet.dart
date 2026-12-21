@@ -14,6 +14,7 @@ import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/deadline_labels.dart";
 import "../../../widgets/app_button.dart";
+import "../../../widgets/app_sheet_body.dart";
 import "../../../widgets/pressable.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../api/deadline_categories_repository.dart";
@@ -52,7 +53,8 @@ class DeadlineCategorySheet extends HookConsumerWidget {
       Navigator.of(context).pop();
     }
 
-    return SingleChildScrollView(
+    return AppSheetBody(
+      footer: AppButton(label: context.t.common.save, expand: true, onPressed: save),
       child: ReactiveForm(
         formGroup: form.form,
         child: Column(
@@ -76,8 +78,6 @@ class DeadlineCategorySheet extends HookConsumerWidget {
                   _IconTile(icon: value, selected: icon.value == key, onTap: () => icon.value = key),
               ],
             ),
-            const Gap(AppSpacing.lg),
-            AppButton(label: context.t.common.save, expand: true, onPressed: save),
             if (category != null && category.removable) ...[
               const Gap(AppSpacing.sm),
               AppButton(

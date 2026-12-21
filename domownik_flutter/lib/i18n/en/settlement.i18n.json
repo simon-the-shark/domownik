@@ -3,6 +3,11 @@
   "subtitle": "{month} · ratio {ratio}",
   "transfer": "Transfer: {from} → {to}",
   "settled": "You are settled",
+  "foreign": {
+    "title": "In other currencies",
+    "transfer": "{from} → {to}: {amount}",
+    "hint": "Expenses not converted to złoty. You pay them back in their currency, outside the złoty balance."
+  },
   "closed": "Closed {day}",
   "transferred": "Transferred {day}",
   "notTransferred": "Not transferred yet",

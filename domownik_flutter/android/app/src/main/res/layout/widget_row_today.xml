@@ -1,16 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One "Dziś" row: a dot for its kind, the title and when (in danger colour when overdue). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/row"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="@dimen/widget_line_height"
     android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingTop="2dp"
-    android:paddingBottom="2dp">
+    android:orientation="horizontal">
+
+    <ImageView
+        android:id="@+id/dot"
+        android:layout_width="@dimen/widget_dot"
+        android:layout_height="@dimen/widget_dot"
+        android:importantForAccessibility="no"
+        android:src="@drawable/widget_dot_task" />
 
     <TextView
         android:id="@+id/label"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/widget_gap"
         android:layout_weight="1"
         android:ellipsize="end"
         android:maxLines="1"

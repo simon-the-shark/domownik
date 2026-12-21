@@ -10,4 +10,8 @@
     <color name="widget_cobalt_soft">#E4EAF8</color>
     <color name="widget_on_cobalt_soft">#1C2E66</color>
     <color name="widget_danger">#B3261E</color>
+    <color name="widget_mustard">#E3A72F</color>
+    <color name="widget_mustard_soft">#F3DFB0</color>
+    <color name="widget_on_mustard_soft">#5E3F00</color>
+    <color name="widget_sage">#2E6B47</color>
 </resources>

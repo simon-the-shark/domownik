@@ -12,6 +12,7 @@ import "../core/logger.dart";
 import "../core/serverpod_client.dart";
 import "../utils/resolve_database_path.dart";
 import "auth_provider.dart";
+import "sync_request_provider.dart";
 import "sync_status_provider.dart";
 
 part "sync_session_provider.g.dart";
@@ -82,21 +83,24 @@ Future<OfflineSyncDatabaseSession> syncSession(Ref ref) async {
 
   unawaited(syncLoop());
 
+  // Cuts the pause between attempts short, or closes the continuous stream so the loop connects again. A round
+  // already starting needs neither: the continuous stream after it opens with a fresh handshake.
+  void syncNow() {
+    if (disposed) return;
+    if (!wake.isCompleted) {
+      wake.complete();
+      return;
+    }
+    final current = subscription;
+    if (current == null) return;
+    reconnecting = true;
+    unawaited(current.cancel());
+  }
+
   // iOS closes the connection while the app is in the background; reconnect as soon as it is back instead of waiting
   // for a dead stream to notice.
-  final lifecycle = AppLifecycleListener(
-    onResume: () {
-      if (disposed) return;
-      if (!wake.isCompleted) {
-        wake.complete();
-        return;
-      }
-      final current = subscription;
-      if (current == null) return;
-      reconnecting = true;
-      unawaited(current.cancel());
-    },
-  );
+  final lifecycle = AppLifecycleListener(onResume: syncNow);
+  ref.listen(syncRequestsProvider, (_, _) => syncNow());
 
   ref.onDispose(() {
     disposed = true;

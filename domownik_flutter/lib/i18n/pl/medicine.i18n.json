@@ -1,10 +1,10 @@
 {
   "title": "Apteczka",
   "subtitleDiabetes": "{name} · leczenie cukrzycy",
-  "subtitleShared": "Cukrzyca i pozostałe leki",
+  "subtitleShared": "Cukrzyca i leki",
   "tabs": {
     "diabetes": "Cukrzyca",
-    "medicines": "Pozostałe leki · {n}"
+    "medicines": "Leki · {n}"
   },
   "add": "Dodaj",
   "next": {
@@ -96,7 +96,13 @@
     "countError": "Wpisz liczbę sztuk albo dni",
     "scan": "Zeskanuj opakowanie",
     "scanCheck": "Odczytano opakowanie. Sprawdź nazwę i datę ważności.",
-    "scanNothing": "Nie udało się odczytać opakowania. Wpisz dane ręcznie."
+    "scanNothing": "Nie udało się odczytać opakowania. Wpisz dane ręcznie.",
+    "barcodeLooking": "Szukam leku w rejestrze…",
+    "barcodeFound": "Uzupełniono z rejestru leków. Sprawdź dane i zapisz.",
+    "barcodeUnknown": "Tego kodu nie ma w rejestrze leków. Wpisz dane ręcznie.",
+    "barcodeUnknownExpiry": "Tego kodu nie ma w rejestrze leków. Datę ważności odczytano z kodu, resztę wpisz ręcznie.",
+    "barcodeOffline": "Nie udało się połączyć z rejestrem leków. Wpisz dane ręcznie.",
+    "barcodeOfflineExpiry": "Nie udało się połączyć z rejestrem leków. Datę ważności odczytano z kodu, resztę wpisz ręcznie."
   },
   "purchase": {
     "title": "Zapisz wykup",
@@ -112,9 +118,14 @@
     "quantityLabel": "Ile kupione",
     "quantityHint": "np. 3 opakowania",
     "saved": "Zapisano wykup, następny {day}",
-    "noSupplies": "Najpierw dodaj sprzęt cukrzycowy.",
     "unitsLabel": "Ile sztuk do zapasu",
-    "unitsHint": "np. 6 sensorów"
+    "unitsHint": "np. 6 sensorów",
+    "days(param=n)": {
+      "one": "{n} dzień",
+      "few": "{n} dni",
+      "many": "{n} dni",
+      "other": "{n} dnia"
+    }
   },
   "history": {
     "title": "Historia wykupów i zużycia",
@@ -134,5 +145,81 @@
     "progress": "Przejrzane: {done} z {all}",
     "keep": "Zostaje",
     "discard": "Wyrzucony"
+  },
+  "barcode": {
+    "title": "Kod z opakowania",
+    "scan": "Zeskanuj kod z opakowania",
+    "hint": "Skieruj aparat na kod kreskowy albo kwadratowy kod 2D na pudełku leku.",
+    "notMedicine": "To nie jest kod leku. Spróbuj kodu kreskowego albo kwadratowego kodu 2D na pudełku.",
+    "unavailable": "Aparat jest niedostępny. Pozwól aplikacji używać aparatu w ustawieniach telefonu."
+  },
+  "diabetyk24": {
+    "title": "Diabetyk24",
+    "hint": "Zamówienia z Diabetyk24 same podpowiedzą wykupy. Zaloguj się raz na tym telefonie, apka sprawdza zamówienia raz dziennie.",
+    "connect": "Połącz konto",
+    "signInTitle": "Logowanie do Diabetyk24",
+    "signInHint": "Zaznacz „Zapamiętaj mnie”, żeby nie logować się co chwilę.",
+    "reload": "Wczytaj stronę ponownie",
+    "signedOut": "Sesja Diabetyk24 wygasła. Zaloguj się ponownie.",
+    "unreachable": "Nie udało się sprawdzić zamówień. Spróbujemy później.",
+    "noNewOrders": "Brak nowych zamówień do zapisania.",
+    "newOrders(param=n)": {
+      "one": "{n} nowa pozycja z zamówień",
+      "few": "{n} nowe pozycje z zamówień",
+      "many": "{n} nowych pozycji z zamówień",
+      "other": "{n} nowej pozycji z zamówień"
+    },
+    "orderDetail": "Zamówienie {number} · {day}",
+    "orderDetailUnits": "Zamówienie {number} · {day} · {n} szt.",
+    "matches": "Pasuje do: {name} · {coverage}",
+    "skip": "Pomiń",
+    "skipAll": "Pomiń wszystkie",
+    "checkedAt": "Sprawdzono {when}",
+    "checkNow": "Sprawdź teraz",
+    "signInAgain": "Zaloguj ponownie",
+    "disconnect": "Rozłącz",
+    "coverage(param=n)": {
+      "one": "na {n} dzień",
+      "few": "na {n} dni",
+      "many": "na {n} dni",
+      "other": "na {n} dnia"
+    },
+    "setupTitleFirst": "Z zamówień wiem, czego używasz. Dodam to do apteczki:",
+    "setupTitle": "W zamówieniach jest nowy sprzęt. Dodam go do apteczki:",
+    "setupHint": "Zapas, czas noszenia i termin wykupu policzone z zamówień. Poprawisz je potem w każdej pozycji.",
+    "setupAdd(param=n)": {
+      "one": "Dodaj {n} pozycję",
+      "few": "Dodaj {n} pozycje",
+      "many": "Dodaj {n} pozycji",
+      "other": "Dodaj {n} pozycji"
+    },
+    "added(param=n)": {
+      "one": "Dodano {n} pozycję do apteczki",
+      "few": "Dodano {n} pozycje do apteczki",
+      "many": "Dodano {n} pozycji do apteczki",
+      "other": "Dodano {n} pozycji do apteczki"
+    },
+    "draftStock": "zostało ok. {n} szt.",
+    "draftWear(param=n)": {
+      "one": "wymiana co {n} dzień",
+      "few": "wymiana co {n} dni",
+      "many": "wymiana co {n} dni",
+      "other": "wymiana co {n} dnia"
+    },
+    "draftNext": "wykup ok. {day}",
+    "separator": " · ",
+    "notSupply": "Nie wygląda na sprzęt cukrzycowy",
+    "recordAll(param=n)": {
+      "one": "Zapisz {n} wykup",
+      "few": "Zapisz {n} wykupy",
+      "many": "Zapisz {n} wykupów",
+      "other": "Zapisz {n} wykupu"
+    },
+    "recordedAll(param=n)": {
+      "one": "Zapisano {n} wykup",
+      "few": "Zapisano {n} wykupy",
+      "many": "Zapisano {n} wykupów",
+      "other": "Zapisano {n} wykupu"
+    }
   }
 }

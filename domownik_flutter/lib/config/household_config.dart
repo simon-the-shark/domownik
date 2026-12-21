@@ -18,4 +18,12 @@ abstract class HouseholdConfig {
 
   /// Shared preferences key (+ auth user id) of a space created during onboarding whose household is not written yet.
   static const pendingSpaceKey = "onboarding.pendingSpace.";
+
+  /// How long joining waits for the household to show up in the local database before reporting an error (the code can
+  /// be entered again: joining twice is safe).
+  static const joinReadyTimeout = Duration(seconds: 20);
+
+  /// How long joining waits for the background sync to bring the joined household. A stuck sync ends in an error
+  /// message instead of a button that stays disabled (joining again is safe).
+  static const joinSyncTimeout = Duration(seconds: 30);
 }

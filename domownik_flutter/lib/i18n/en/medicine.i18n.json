@@ -1,10 +1,10 @@
 {
   "title": "Medicine cabinet",
   "subtitleDiabetes": "{name} · diabetes care",
-  "subtitleShared": "Diabetes and other medicines",
+  "subtitleShared": "Diabetes and medicines",
   "tabs": {
     "diabetes": "Diabetes",
-    "medicines": "Other medicines · {n}"
+    "medicines": "Medicines · {n}"
   },
   "add": "Add",
   "next": {
@@ -92,7 +92,13 @@
     "countError": "Enter a number of pieces or days",
     "scan": "Scan the box",
     "scanCheck": "Box read. Check the name and expiry date.",
-    "scanNothing": "Couldn't read the box. Enter it by hand."
+    "scanNothing": "Couldn't read the box. Enter it by hand.",
+    "barcodeLooking": "Looking the medicine up in the register…",
+    "barcodeFound": "Filled in from the register of medicines. Check and save.",
+    "barcodeUnknown": "This code is not in the register of medicines. Type the details in.",
+    "barcodeUnknownExpiry": "This code is not in the register of medicines. The expiry date was read from the code; type the rest in.",
+    "barcodeOffline": "Could not reach the register of medicines. Type the details in.",
+    "barcodeOfflineExpiry": "Could not reach the register of medicines. The expiry date was read from the code; type the rest in."
   },
   "purchase": {
     "title": "Record purchase",
@@ -106,9 +112,12 @@
     "quantityLabel": "How much",
     "quantityHint": "e.g. 3 boxes",
     "saved": "Purchase recorded, next one {day}",
-    "noSupplies": "Add a diabetes supply first.",
     "unitsLabel": "Pieces added to stock",
-    "unitsHint": "e.g. 6 sensors"
+    "unitsHint": "e.g. 6 sensors",
+    "days(param=n)": {
+      "one": "{n} day",
+      "other": "{n} days"
+    }
   },
   "history": {
     "title": "Purchases and use",
@@ -126,5 +135,67 @@
     "progress": "Reviewed: {done} of {all}",
     "keep": "Keep",
     "discard": "Thrown away"
+  },
+  "barcode": {
+    "title": "Code on the box",
+    "scan": "Scan the code on the box",
+    "hint": "Point the camera at the barcode or the square 2D code on the medicine box.",
+    "notMedicine": "This is not a medicine code. Try the barcode or the square 2D code on the box.",
+    "unavailable": "The camera is not available. Allow the app to use the camera in the phone's settings."
+  },
+  "diabetyk24": {
+    "title": "Diabetyk24",
+    "hint": "Diabetyk24 orders suggest purchases by themselves. Sign in once on this phone; the app checks the orders once a day.",
+    "connect": "Connect account",
+    "signInTitle": "Sign in to Diabetyk24",
+    "signInHint": "Tick “Zapamiętaj mnie” (remember me) so you don't have to sign in again soon.",
+    "reload": "Reload the page",
+    "signedOut": "The Diabetyk24 session has expired. Sign in again.",
+    "unreachable": "Couldn't check the orders. We'll try again later.",
+    "noNewOrders": "No new orders to record.",
+    "newOrders(param=n)": {
+      "one": "{n} new item from orders",
+      "other": "{n} new items from orders"
+    },
+    "orderDetail": "Order {number} · {day}",
+    "orderDetailUnits": "Order {number} · {day} · {n} pcs",
+    "matches": "Matches: {name} · {coverage}",
+    "skip": "Skip",
+    "skipAll": "Skip all",
+    "checkedAt": "Checked {when}",
+    "checkNow": "Check now",
+    "signInAgain": "Sign in again",
+    "disconnect": "Disconnect",
+    "coverage(param=n)": {
+      "one": "for {n} day",
+      "other": "for {n} days"
+    },
+    "setupTitleFirst": "Your orders show what you use. I'll add it to the cabinet:",
+    "setupTitle": "There are new supplies in your orders. I'll add them to the cabinet:",
+    "setupHint": "Stock, wear time and next purchase are worked out from the orders. You can change them later in each item.",
+    "setupAdd(param=n)": {
+      "one": "Add {n} item",
+      "other": "Add {n} items"
+    },
+    "added(param=n)": {
+      "one": "Added {n} item to the cabinet",
+      "other": "Added {n} items to the cabinet"
+    },
+    "draftStock": "about {n} left",
+    "draftWear(param=n)": {
+      "one": "changed every day",
+      "other": "changed every {n} days"
+    },
+    "draftNext": "buy again around {day}",
+    "separator": " · ",
+    "notSupply": "Doesn't look like a diabetes supply",
+    "recordAll(param=n)": {
+      "one": "Record {n} purchase",
+      "other": "Record {n} purchases"
+    },
+    "recordedAll(param=n)": {
+      "one": "Recorded {n} purchase",
+      "other": "Recorded {n} purchases"
+    }
   }
 }

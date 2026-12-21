@@ -7,6 +7,7 @@ import "../../../i18n/strings.g.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/sync_session_provider.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/expense_currency.dart";
 import "../../../utils/month_key.dart";
 import "../utils/settlement_correction.dart";
 import "../utils/settlement_xlsx.dart";
@@ -26,7 +27,8 @@ class SettlementExporter extends _$SettlementExporter {
     final session = await ref.read(syncSessionProvider.future);
     final household = await ref.read(householdStateProvider.future);
     final end = storeDay(monthStart(shiftMonth(last, 1)));
-    final all = await Expense.db.find(session, where: (t) => t.spentOn < end, orderBy: (t) => t.spentOn);
+    final all = zlotyExpenses(await Expense.db.find(session, where: (t) => t.spentOn < end, orderBy: (t) => t.spentOn))
+        .toList();
     final settlements = await Settlement.db.find(session);
     final firstDay = storeDay(monthStart(first));
     return settlementXlsx(

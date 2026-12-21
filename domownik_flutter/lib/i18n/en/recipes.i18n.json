@@ -87,6 +87,7 @@
       "one": "{n} star",
       "other": "{n} stars"
     },
-    "saveCooked": "Save that we cooked it"
+    "saveCooked": "Save that we cooked it",
+    "empty": "This recipe has no ingredients or steps yet. Add them in the recipe editor and cooking mode will walk you through it."
   }
 }

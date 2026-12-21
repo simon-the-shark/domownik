@@ -33,6 +33,7 @@ import "../../../theme/theme_context.dart";
 import "../../../utils/ai_review.dart";
 import "../../../utils/category_ratio.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/expense_currency.dart";
 import "../../../utils/expense_duplicates.dart";
 import "../../../utils/expense_labels.dart";
 import "../../../utils/expense_split.dart";
@@ -215,6 +216,8 @@ class _ExpenseEditForm extends HookConsumerWidget {
       _ => today(),
     });
     final currency = useState(expense?.currency ?? (inboxForeign ? inbox!.currency! : CurrencyConfig.home));
+    // A saved foreign expense without the original amount was kept in its own currency.
+    final convert = useState(expense == null || expense.inZloty);
     final payer = useState<UuidValue?>(expense == null ? household?.defaultPayerId : expense.payerId);
     final split = useState(expense?.split ?? SplitKind.household);
     final customRatioA = useState(
@@ -260,7 +263,8 @@ class _ExpenseEditForm extends HookConsumerWidget {
 
     final entered = parseMoney(amountText) ?? 0;
     final foreign = currency.value != CurrencyConfig.home;
-    final rate = foreign ? ref.watch(exchangeRateProvider(currency.value, day.value)) : null;
+    final converted = foreign && convert.value;
+    final rate = converted ? ref.watch(exchangeRateProvider(currency.value, day.value)) : null;
     final amount = switch (rate) {
       null => entered,
       AsyncData(:final value) => convertToPln(entered, value.rate),
@@ -316,7 +320,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
                 store: storeName,
                 amount: amount,
                 currency: currency.value,
-                originalAmount: foreign ? entered : null,
+                originalAmount: converted ? entered : null,
                 category: category.value,
                 spentOn: storeDay(day.value),
                 payerId: payer.value,
@@ -490,6 +494,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
           ),
       ],
       bottomPadding: AppSpacing.xl,
+      footer: AppButton(label: t.expenses.edit.save, expand: true, onPressed: () => unawaited(saveOnce())),
       slivers: [
         SliverToBoxAdapter(
           child: ReactiveForm(
@@ -516,7 +521,9 @@ class _ExpenseEditForm extends HookConsumerWidget {
                   currency: currency.value,
                   rate: rate,
                   pln: amount,
+                  convert: convert.value,
                   onChanged: (value) => currency.value = value,
+                  onConvert: (value) => convert.value = value,
                 ),
                 const Gap(AppSpacing.md),
                 ReactiveAppTextField<String>(
@@ -667,8 +674,6 @@ class _ExpenseEditForm extends HookConsumerWidget {
                   maxLines: 3,
                   minLines: 1,
                 ),
-                const Gap(AppSpacing.lg),
-                AppButton(label: t.expenses.edit.save, expand: true, onPressed: () => unawaited(saveOnce())),
                 if (expense != null) ...[
                   const Gap(AppSpacing.sm),
                   AppButton(

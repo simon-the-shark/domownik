@@ -32,6 +32,7 @@ import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_date_picker.dart";
 import "../../../widgets/app_sheet.dart";
+import "../../../widgets/app_sheet_body.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../../../widgets/record_attachments.dart";
 import "../api/deadlines_repository.dart";
@@ -197,7 +198,8 @@ class DeadlineSheet extends HookConsumerWidget {
     }, const []);
 
     final me = household?.me;
-    return SingleChildScrollView(
+    return AppSheetBody(
+      footer: AppButton(label: context.t.common.save, expand: true, onPressed: () => unawaited(saveOnce())),
       child: ReactiveForm(
         formGroup: form.form,
         child: Column(
@@ -276,8 +278,6 @@ class DeadlineSheet extends HookConsumerWidget {
               onAddPending: (file) => pending.value = [...pending.value, file],
               onRemovePending: (file) => pending.value = [...pending.value]..remove(file),
             ),
-            const Gap(AppSpacing.lg),
-            AppButton(label: context.t.common.save, expand: true, onPressed: () => unawaited(saveOnce())),
             if (deadline != null) ...[
               const Gap(AppSpacing.sm),
               AppButton(

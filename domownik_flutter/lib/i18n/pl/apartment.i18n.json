@@ -70,6 +70,7 @@
     "userNumber": "Numer użytkownika",
     "password": "Hasło",
     "connect": "Połącz",
+    "reconnect": "Połącz ponownie",
     "connected": "Połączono jako {number}",
     "community": "Wspólnota",
     "lastSynced": "Ostatnio pobrano: {when}",
@@ -81,7 +82,7 @@
       "notConnected": "ToMojDom nie jest połączony.",
       "signInFailed": "ToMojDom nie przyjął numeru albo hasła.",
       "passwordChangeRequired": "ToMojDom prosi o zmianę hasła. Zmień je na tomojdom.pl i połącz ponownie.",
-      "sessionExpired": "Sesja ToMojDom wygasła. Połącz ponownie.",
+      "sessionExpired": "Sesja ToMojDom wygasła. Wpisz hasło, żeby połączyć ponownie.",
       "noCommunity": "To konto nie ma żadnej wspólnoty w ToMojDom.",
       "unreachable": "ToMojDom nie odpowiada. Spróbujemy później.",
       "notMember": "Nie należysz do tego gospodarstwa."

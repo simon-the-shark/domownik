@@ -59,6 +59,8 @@ class DataExporter extends _$DataExporter {
       "trips": rows(await Trip.db.find(session)),
       "trip_lists": rows(await TripList.db.find(session)),
       "trip_items": rows(await TripItem.db.find(session)),
+      "notes": rows(await Note.db.find(session)),
+      "note_items": rows(await NoteItem.db.find(session)),
       "packing_rules": rows(await PackingRule.db.find(session)),
       "expenses": rows(expenses),
       "expense_items": rows(items),

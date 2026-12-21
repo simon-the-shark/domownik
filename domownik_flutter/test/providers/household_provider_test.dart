@@ -2,6 +2,7 @@ import "package:clock/clock.dart";
 import "package:domownik/models/household_state.dart";
 import "package:domownik/models/person_slot.dart";
 import "package:domownik/providers/household_provider.dart";
+import "package:domownik/providers/sync_status_provider.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
@@ -24,15 +25,58 @@ void main() {
     expect(state.partner?.initial, "O");
   });
 
-  test("is empty before onboarding", () async {
+  test("is empty before onboarding, once a sync round has finished", () async {
     final fake = await FakeHousehold.create(withHousehold: false);
-    final state = await (() {
-      final container = fake.container();
-      return readAsync(container, householdStateProvider, container.read(householdStateProvider.future));
-    })();
+    final container = fake.container();
+    final future = readAsync(container, householdStateProvider, container.read(householdStateProvider.future));
+    container.read(syncStatusProvider.notifier).report(SyncStatus.synced);
+    final state = await future;
 
     expect(state.household, isNull);
     expect(state.me, isNull);
+  });
+
+  test("an empty database on a new phone waits for the first sync instead of reporting no household", () async {
+    final fake = await FakeHousehold.create(withHousehold: false);
+    final container = fake.container();
+    container.read(syncStatusProvider.notifier).report(SyncStatus.pending);
+    final future = readAsync(container, householdStateProvider, container.read(householdStateProvider.future));
+    await pumpEventQueue();
+    expect(container.read(householdStateProvider).hasValue, isFalse);
+
+    // The first sync round brings the household founded on the other phone.
+    final now = clock.now().toUtc();
+    await Household.db.insertRow(fake.session, Household(name: "Dom", createdAt: now));
+    await Member.db.insertRow(
+      fake.session,
+      Member(userId: fake.userId, name: "Szymon", slot: MemberSlot.a, joinedAt: now),
+    );
+    container.read(syncStatusProvider.notifier).report(SyncStatus.synced);
+    final state = await future;
+
+    expect(state.household?.name, "Dom");
+    expect(state.me?.name, "Szymon");
+  });
+
+  test("householdReady waits until the household with me in it is in the local database", () async {
+    final fake = await FakeHousehold.create(withHousehold: false);
+    final container = fake.container();
+    container.read(syncStatusProvider.notifier).report(SyncStatus.synced);
+    var ready = false;
+    final future = householdReady(container.read(_refProvider)).then((_) => ready = true);
+    await pumpEventQueue();
+    expect(ready, isFalse);
+
+    final now = clock.now().toUtc();
+    await Household.db.insertRow(fake.session, Household(name: "Dom", createdAt: now));
+    await pumpEventQueue();
+    expect(ready, isFalse, reason: "the household is there, but I haven't joined it yet");
+
+    await Member.db.insertRow(
+      fake.session,
+      Member(userId: fake.userId, name: "Ola", slot: MemberSlot.b, joinedAt: now),
+    );
+    expect(await future.timeout(const Duration(seconds: 5)), isTrue);
   });
 
   test("rename changes the household's name, trimmed; a blank name is ignored", () async {

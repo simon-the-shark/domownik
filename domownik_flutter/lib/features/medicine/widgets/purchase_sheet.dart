@@ -16,33 +16,53 @@ import "../../../utils/dates.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_date_picker.dart";
+import "../../../widgets/app_sheet_body.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../models/count_validator.dart";
 import "../models/purchase_form.dart";
 
 /// What the purchase sheet hands back to the screen, which writes it and offers undo.
-typedef PurchaseInput = ({Medicine medicine, DateTime purchasedOn, int coverageDays, String? quantity, int? units});
+typedef PurchaseInput = ({
+  Medicine medicine,
+  DateTime purchasedOn,
+  int coverageDays,
+  String? quantity,
+  int? units,
+  String? externalRef,
+});
+
+/// A purchase read from somewhere else (a Diabetyk24 order) for the person to check: day, pieces, coverage and
+/// the reference that keeps it from being imported twice.
+typedef PurchasePrefill = ({DateTime purchasedOn, int? units, int? coverageDays, String externalRef});
 
 /// Record a purchase of a diabetes supply: which one, when, for how long and how much.
 class PurchaseSheet extends HookWidget {
-  const PurchaseSheet({required this.supplies, required this.initial, required this.onSave, super.key});
+  const PurchaseSheet({required this.supplies, required this.initial, required this.onSave, this.prefill, super.key});
 
   /// Diabetes supplies to choose from (not empty).
   final List<Medicine> supplies;
   final Medicine initial;
   final ValueChanged<PurchaseInput> onSave;
+  final PurchasePrefill? prefill;
 
   @override
   Widget build(BuildContext context) {
     final t = context.t.medicine.purchase;
     final form = PurchaseFormForm(
-      useFormGroup(() => PurchaseFormForm.formElements(PurchaseForm(quantity: initial.quantity ?? ""))),
+      useFormGroup(
+        () => PurchaseFormForm.formElements(
+          PurchaseForm(quantity: initial.quantity ?? "", units: prefill?.units?.toString() ?? ""),
+        ),
+      ),
       null,
       null,
     );
     final selected = useState(initial);
-    final day = useState(today());
-    final months = useState(MedicineConfig.coverageMonths.first);
+    final day = useState(prefill?.purchasedOn ?? today());
+    // Coverage in days: a month preset, or what an order covers (5 sensors of 7 days: 35).
+    final days = useState(prefill?.coverageDays ?? MedicineConfig.coverageMonths.first * MedicineConfig.daysPerMonth);
+    final presets = [for (final months in MedicineConfig.coverageMonths) months * MedicineConfig.daysPerMonth];
+    final exact = prefill?.coverageDays;
 
     void pick(Medicine medicine) {
       selected.value = medicine;
@@ -58,14 +78,16 @@ class PurchaseSheet extends HookWidget {
       onSave((
         medicine: selected.value,
         purchasedOn: day.value,
-        coverageDays: months.value * MedicineConfig.daysPerMonth,
+        coverageDays: days.value,
         quantity: quantity.isEmpty ? null : quantity,
         units: parseCount(form.model.units),
+        externalRef: prefill?.externalRef,
       ));
       Navigator.of(context).pop();
     }
 
-    return SingleChildScrollView(
+    return AppSheetBody(
+      footer: AppButton(label: t.title, expand: true, onPressed: save),
       child: ReactiveForm(
         formGroup: form.form,
         child: Column(
@@ -108,12 +130,19 @@ class PurchaseSheet extends HookWidget {
             const Gap(AppSpacing.xs),
             Wrap(
               spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
               children: [
-                for (final value in MedicineConfig.coverageMonths)
+                if (exact != null && exact > 0 && !presets.contains(exact))
                   AppChip(
-                    label: t.months(n: value),
-                    selected: months.value == value,
-                    onTap: () => months.value = value,
+                    label: t.days(n: exact),
+                    selected: days.value == exact,
+                    onTap: () => days.value = exact,
+                  ),
+                for (final (index, value) in presets.indexed)
+                  AppChip(
+                    label: t.months(n: MedicineConfig.coverageMonths[index]),
+                    selected: days.value == value,
+                    onTap: () => days.value = value,
                   ),
               ],
             ),
@@ -131,8 +160,6 @@ class PurchaseSheet extends HookWidget {
               keyboardType: TextInputType.number,
               validationMessages: {CountValidator.key: (_) => context.t.medicine.sheet.countError},
             ),
-            const Gap(AppSpacing.lg),
-            AppButton(label: t.title, expand: true, onPressed: save),
           ],
         ),
       ),

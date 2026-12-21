@@ -2,6 +2,7 @@ import "dart:async";
 
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
+import "package:flutter/foundation.dart";
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
@@ -10,6 +11,7 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:skeletonizer/skeletonizer.dart";
 
 import "../../../config/spacing_config.dart";
+import "../../../core/barcode_scanner.dart";
 import "../../../hooks/use_photo_on_open.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
@@ -34,7 +36,12 @@ import "../../../widgets/undo_snackbar.dart";
 import "../api/medicine_purchases_provider.dart";
 import "../api/medicine_repository.dart";
 import "../api/medicine_usages_provider.dart";
+import "../models/imported_supply.dart";
+import "../utils/diabetyk24_proposals.dart";
 import "../utils/medicine_rules.dart";
+import "../utils/pack_code.dart";
+import "../widgets/barcode_sheet.dart";
+import "../widgets/diabetyk24_card.dart";
 import "../widgets/medicine_row.dart";
 import "../widgets/medicine_sheet.dart";
 import "../widgets/next_purchase_card.dart";
@@ -47,9 +54,12 @@ import "medicine_screen_fixtures.dart";
 
 /// The medicine cabinet: diabetes supplies with prescriptions and purchases, and the other medicines.
 class MedicineScreen extends HookConsumerWidget {
-  const MedicineScreen({required this.onBack, this.scanOnOpen = false, super.key});
+  const MedicineScreen({required this.onBack, required this.onConnectDiabetyk24, this.scanOnOpen = false, super.key});
 
   final VoidCallback onBack;
+
+  /// Opens the Diabetyk24 sign-in.
+  final VoidCallback onConnectDiabetyk24;
 
   /// Start with a new medicine filled from the box photo (the camera button).
   final bool scanOnOpen;
@@ -68,7 +78,7 @@ class MedicineScreen extends HookConsumerWidget {
     final all = medicines.value ?? const IListConst<Medicine>([]);
     final supplies = all.where((item) => item.kind == MedicineKind.diabetes).toList();
 
-    void open(Medicine? medicine, {ScannedPhoto? scanned}) => unawaited(
+    void open(Medicine? medicine, {ScannedPhoto? scanned, PackCode? code}) => unawaited(
       showAppSheet<void>(
         context,
         title: medicine != null
@@ -79,6 +89,7 @@ class MedicineScreen extends HookConsumerWidget {
         builder: (_) => MedicineSheet(
           medicine: medicine,
           scanned: scanned,
+          code: code,
           kind: section.value,
           household: household,
           onDeleted: (deleted, history) {
@@ -92,6 +103,14 @@ class MedicineScreen extends HookConsumerWidget {
         ),
       ),
     );
+
+    // At the pharmacy: the box's barcode opens a new medicine filled from the register of medicinal products.
+    Future<void> scanCode() async {
+      final code = await BarcodeSheet.show(context);
+      if (code == null || !context.mounted) return;
+      section.value = MedicineKind.medicine;
+      open(null, code: code);
+    }
 
     usePhotoOnOpen(
       ref,
@@ -109,6 +128,7 @@ class MedicineScreen extends HookConsumerWidget {
         coverageDays: input.coverageDays,
         quantity: input.quantity,
         units: input.units,
+        externalRef: input.externalRef,
       );
       if (!context.mounted) return;
       showUndoSnackbar(
@@ -138,6 +158,44 @@ class MedicineScreen extends HookConsumerWidget {
           builder: (_) =>
               PurchaseSheet(supplies: supplies, initial: initial, onSave: (input) => unawaited(record(input))),
         ),
+      );
+    }
+
+    void openImport(Diabetyk24Proposal proposal) => unawaited(
+      showAppSheet<void>(
+        context,
+        title: t.medicine.purchase.title,
+        builder: (_) => PurchaseSheet(
+          supplies: supplies,
+          initial: proposal.medicine ?? supplies.first,
+          prefill: (
+            purchasedOn: proposal.order.placedOn,
+            units: proposal.item.units,
+            coverageDays: proposal.coverageDays,
+            externalRef: proposal.ref,
+          ),
+          onSave: (input) => unawaited(record(input)),
+        ),
+      ),
+    );
+
+    Future<void> recordAll(List<({UuidValue medicineId, ImportedPurchase purchase})> lines) async {
+      final recorded = await repository.recordPurchases(lines);
+      if (!context.mounted) return;
+      showUndoSnackbar(
+        context,
+        message: t.medicine.diabetyk24.recordedAll(n: recorded.purchases.length),
+        onUndo: () => unawaited(repository.undoPurchases(recorded)),
+      );
+    }
+
+    Future<void> addSupplies(List<SupplySetup> setups) async {
+      final added = await repository.addSupplies(setups);
+      if (!context.mounted) return;
+      showUndoSnackbar(
+        context,
+        message: t.medicine.diabetyk24.added(n: added.medicines.length),
+        onUndo: () => unawaited(repository.removeAddedSupplies(added)),
       );
     }
 
@@ -199,6 +257,16 @@ class MedicineScreen extends HookConsumerWidget {
             onUse: interactive ? (medicine) => unawaited(use(medicine)) : (_) {},
             onRecord: interactive && supplies.isNotEmpty ? openPurchase : null,
             onHistory: interactive ? openHistory : () {},
+            diabetyk24: interactive && !kIsWeb
+                ? Diabetyk24Card(
+                    supplies: supplies,
+                    purchases: purchases,
+                    onConnect: onConnectDiabetyk24,
+                    onRecord: openImport,
+                    onRecordAll: recordAll,
+                    onAddSupplies: addSupplies,
+                  )
+                : null,
           )
         : _medicines(
             context,
@@ -214,7 +282,15 @@ class MedicineScreen extends HookConsumerWidget {
       title: t.medicine.title,
       subtitle: owner == null ? t.medicine.subtitleShared : t.medicine.subtitleDiabetes(name: owner),
       leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: t.common.back, onPressed: onBack),
-      trailing: [AppIconButton(icon: AppIcons.plus, tooltip: t.medicine.add, onPressed: () => open(null))],
+      trailing: [
+        if (barcodeScannerSupported)
+          AppIconButton(
+            icon: AppIcons.barcode,
+            tooltip: t.medicine.barcode.scan,
+            onPressed: () => unawaited(scanCode()),
+          ),
+        AppIconButton(icon: AppIcons.plus, tooltip: t.medicine.add, onPressed: () => open(null)),
+      ],
       slivers: [
         SliverToBoxAdapter(
           child: AppSegmentedControl(
@@ -262,6 +338,7 @@ List<Widget> _diabetes(
   required ValueChanged<Medicine> onUse,
   required VoidCallback? onRecord,
   required VoidCallback onHistory,
+  required Widget? diabetyk24,
 }) {
   final t = context.t.medicine;
   final supplies = items.where((item) => item.kind == MedicineKind.diabetes).toList();
@@ -270,7 +347,10 @@ List<Widget> _diabetes(
   for (final purchase in purchases) {
     lastPurchase.putIfAbsent(purchase.medicineId, () => purchase);
   }
+  // With nothing in the cabinet yet, the orders fill it in: the Diabetyk24 card comes first.
+  final card = diabetyk24 == null ? null : SliverToBoxAdapter(child: diabetyk24);
   return [
+    if (supplies.isEmpty && card != null) ...[card, const SliverGap(AppSpacing.md)],
     SliverToBoxAdapter(
       child: NextPurchaseCard(next: nextMedicinePurchase(items), onRecord: onRecord, onHistory: onHistory),
     ),
@@ -301,6 +381,7 @@ List<Widget> _diabetes(
               ),
             ),
     ),
+    if (supplies.isNotEmpty && card != null) ...[const SliverGap(AppSpacing.md), card],
   ];
 }
 

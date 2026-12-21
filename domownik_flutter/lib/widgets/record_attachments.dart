@@ -14,6 +14,7 @@ import "../core/share.dart";
 import "../i18n/strings.g.dart";
 import "../models/pending_attachment.dart";
 import "../providers/attachments_provider.dart";
+import "../utils/attachment_path.dart";
 import "attachment_list.dart";
 import "undo_snackbar.dart";
 
@@ -25,6 +26,7 @@ class RecordAttachments extends ConsumerWidget {
     required this.onAddPending,
     required this.onRemovePending,
     this.ownerId,
+    this.anyFile = false,
     super.key,
   });
 
@@ -33,6 +35,9 @@ class RecordAttachments extends ConsumerWidget {
   final List<PendingAttachment> pending;
   final ValueChanged<PendingAttachment> onAddPending;
   final ValueChanged<PendingAttachment> onRemovePending;
+
+  /// Any kind of file instead of only PDFs (notes keep whatever the household needs).
+  final bool anyFile;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -87,7 +92,8 @@ class RecordAttachments extends ConsumerWidget {
     return AttachmentList(
       names: names,
       onAddPhoto: () => unawaited(_photo().then(take)),
-      onAddFile: () => unawaited(_pdf().then(take)),
+      anyFile: anyFile,
+      onAddFile: () => unawaited(_file(anyFile: anyFile).then(take)),
       onOpen: (index) => unawaited(openAt(index)),
       onRemove: (index) => unawaited(removeAt(index)),
     );
@@ -115,11 +121,14 @@ Future<PendingAttachment?> _photo() async {
   }
 }
 
-Future<PendingAttachment?> _pdf() async {
+Future<PendingAttachment?> _file({required bool anyFile}) async {
   try {
-    final file = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: const ["pdf"]);
+    final file = anyFile
+        ? await FilePicker.pickFile()
+        : await FilePicker.pickFile(type: FileType.custom, allowedExtensions: const ["pdf"]);
     if (file == null) return null;
-    return PendingAttachment(fileName: file.name, mimeType: "application/pdf", bytes: await file.readAsBytes());
+    final mimeType = anyFile ? attachmentMimeType(file.name) : "application/pdf";
+    return PendingAttachment(fileName: file.name, mimeType: mimeType, bytes: await file.readAsBytes());
   } on MissingPluginException catch (error, stackTrace) {
     appLogger.warning("The file picker is not available here", error, stackTrace);
     return null;

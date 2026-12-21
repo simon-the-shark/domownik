@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
@@ -9,21 +11,71 @@ import "../core/serverpod_client.dart";
 import "../models/household_state.dart";
 import "auth_provider.dart";
 import "sync_session_provider.dart";
+import "sync_status_provider.dart";
 
 part "household_provider.g.dart";
 
 /// The household and its members from the local database; updates when either table changes (also from sync).
+///
+/// An empty local database doesn't mean "no household" yet: on a new phone (or after reinstalling) the household of an
+/// existing account only arrives with the first sync round. Until a round has finished, no household stays loading,
+/// so the router doesn't send the person to onboarding to found a second one.
 @Riverpod(keepAlive: true)
 Stream<HouseholdState> householdState(Ref ref) async* {
   final userId = ref.watch(authProvider.select((auth) => auth?.authUserId));
   if (userId == null) throw const SignedOutException();
   final session = await ref.watch(syncSessionProvider.future);
+  var synced = false;
   yield* Household.db.watch(session, orderBy: (t) => t.createdAt, alsoTriggerOnTables: [Member.t]).asyncMap((
     households,
   ) async {
+    var household = households.firstOrNull;
+    if (household == null && !synced) {
+      await _firstSyncRound(ref);
+      household = await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt);
+    }
+    synced = true;
     final members = await Member.db.find(session, orderBy: (t) => t.joinedAt);
-    return HouseholdState(userId: userId, household: households.firstOrNull, members: members.toIList());
+    return HouseholdState(userId: userId, household: household, members: members.toIList());
   });
+}
+
+extension SettledHouseholdX on AsyncValue<HouseholdState> {
+  /// The state of the signed-in account, or null while it is loading. Riverpod keeps the previous account's value
+  /// while the next one loads, so right after signing in [value] may still say "no household" about someone else.
+  HouseholdState? get settled => switch (this) {
+    AsyncData(:final value, isLoading: false) => value,
+    _ => null,
+  };
+}
+
+/// Completes once [householdStateProvider] shows a household with the signed-in person in it. Onboarding waits for it
+/// before leaving, so the router doesn't see "no household" for a moment and send the person back.
+Future<void> householdReady(Ref ref) async {
+  final ready = Completer<void>();
+  final subscription = ref.listen(householdStateProvider, (_, next) {
+    if ((next.settled?.joined ?? false) && !ready.isCompleted) ready.complete();
+  }, fireImmediately: true);
+  try {
+    await ready.future;
+  } finally {
+    subscription.close();
+  }
+}
+
+/// Completes once the sync engine reports a finished round. The session provider reports `pending` before it returns
+/// the session, so a `synced` left over from another account doesn't count.
+Future<void> _firstSyncRound(Ref ref) async {
+  if (ref.read(syncStatusProvider) == SyncStatus.synced) return;
+  final done = Completer<void>();
+  final subscription = ref.listen(syncStatusProvider, (_, next) {
+    if (next == SyncStatus.synced && !done.isCompleted) done.complete();
+  });
+  try {
+    await done.future;
+  } finally {
+    subscription.close();
+  }
 }
 
 /// Runs [action] in one local transaction inside the household's shared space, so the other person gets it on sync.

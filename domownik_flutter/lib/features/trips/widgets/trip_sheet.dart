@@ -14,6 +14,7 @@ import "../../../i18n/strings.g.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
 import "../../../widgets/app_button.dart";
+import "../../../widgets/app_sheet_body.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../api/trips_repository.dart";
 import "../models/trip_form.dart";
@@ -82,7 +83,8 @@ class TripSheet extends HookConsumerWidget {
       onSaved(saved);
     }
 
-    return SingleChildScrollView(
+    return AppSheetBody(
+      footer: AppButton(expand: true, label: context.t.common.save, onPressed: () => unawaited(save())),
       child: ReactiveForm(
         formGroup: form.form,
         child: Column(
@@ -130,8 +132,6 @@ class TripSheet extends HookConsumerWidget {
               const Gap(AppSpacing.xs),
               Text(error, style: context.typo.secondary.copyWith(color: context.appColors.danger)),
             ],
-            const Gap(AppSpacing.lg),
-            AppButton(label: context.t.common.save, onPressed: () => unawaited(save())),
             if (onDelete != null) ...[
               const Gap(AppSpacing.sm),
               AppButton(

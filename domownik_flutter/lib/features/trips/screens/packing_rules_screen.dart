@@ -65,6 +65,10 @@ class PackingRulesScreen extends ConsumerWidget {
           builder: (_) => RuleSheet(
             rule: rule,
             memberId: me,
+            tags: tagChoices(rows.value ?? const IListConst<PackingRule>([]), me, [
+              for (final view in ref.read(tripsProvider).value ?? const IListConst<TripView>([]))
+                ...tripTags(view.trip),
+            ]),
             onReset: mineChanged ? () => unawaited(repository.deleteRule(row!)) : null,
             onDelete: own
                 ? () async {

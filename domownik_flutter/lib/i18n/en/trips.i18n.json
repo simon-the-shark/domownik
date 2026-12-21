@@ -57,6 +57,18 @@
     },
     "save": "Set"
   },
+  "outdoor": {
+    "title": "Outside",
+    "hours": "Outside {from}–{to}",
+    "allDay": "Outside all day",
+    "hint": "From when to when will you be outside? The weather counts only these hours, so cold nights indoors don't add warm clothes.",
+    "from": "From",
+    "to": "To",
+    "earlier": "An hour earlier",
+    "later": "An hour later",
+    "wholeDay": "All day",
+    "change": "Hours"
+  },
   "tags": "Trip tags",
   "laundry": "Laundry there",
   "lists": {
@@ -125,6 +137,8 @@
   },
   "addItem": "Add something of your own",
   "customize": "Adjust rules",
+  "onlyLeft": "Only what is left",
+  "allPacked": "Everything is packed",
   "listHint": "Tap an item to change how many. Swipe it left to remove it.",
   "cancelList": "Not packing: remove my list",
   "listCancelled": "Your packing list was removed",
@@ -157,6 +171,7 @@
       "rain": "when raining",
       "snow": "when snowing",
       "tag": "tag: {tag}",
+      "notTag": "not tag: {tag}",
       "nights(param=n)": {
         "one": "from {n} night",
         "other": "from {n} nights"
@@ -173,6 +188,9 @@
       "hotFrom": "Only from (°C)",
       "minNights": "Only from how many nights",
       "tag": "Only with tag",
+      "notTag": "Never with tag",
+      "otherTag": "Other",
+      "newTag": "New tag",
       "category": "Section",
       "conditions": "When",
       "rain": "When raining",

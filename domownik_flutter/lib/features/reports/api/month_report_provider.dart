@@ -10,6 +10,7 @@ import "../../../providers/medicines_provider.dart";
 import "../../../providers/month_expenses_provider.dart";
 import "../../../providers/sync_session_provider.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/expense_currency.dart";
 import "../../../utils/expense_split.dart";
 import "../../../utils/month_key.dart";
 import "../models/month_report.dart";
@@ -22,8 +23,9 @@ part "month_report_provider.g.dart";
 @riverpod
 Stream<MonthReport> monthReport(Ref ref, String month) async* {
   final household = await ref.watch(householdStateProvider.future);
-  final expenses = await ref.watch(monthExpensesProvider(month).future);
-  final previous = await ref.watch(monthExpensesProvider(shiftMonth(month, -1)).future);
+  // The report is in złoty: expenses kept in a foreign currency are left out.
+  final expenses = zlotyExpenses(await ref.watch(monthExpensesProvider(month).future)).toIList();
+  final previous = zlotyExpenses(await ref.watch(monthExpensesProvider(shiftMonth(month, -1)).future)).toIList();
   final medicines = await ref.watch(medicinesProvider.future);
   final session = await ref.watch(syncSessionProvider.future);
 

@@ -18,6 +18,12 @@
     "on": "On",
     "off": "Off"
   },
+  "tasksWidget": {
+    "title": "Tasks widget",
+    "hint": "Tasks without a due date on the “Tasks” widget.",
+    "always": "Always show",
+    "datedOnly": "Only with a date"
+  },
   "household": {
     "title": "Household",
     "newInvite": "New invitation code",
