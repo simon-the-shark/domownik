@@ -98,7 +98,7 @@ Future<InboxProposal> refineProposal(
   AiModel? ai,
   MailParts mail,
   InboxProposal proposal, {
-  void Function(Object error, StackTrace stackTrace)? onError,
+  required void Function(Object error, StackTrace stackTrace) onError,
 }) async {
   if (ai == null) return proposal;
   try {
@@ -110,7 +110,7 @@ Future<InboxProposal> refineProposal(
     );
     return answer == null ? proposal : mergeAiAnswer(proposal, answer);
   } on Exception catch (error, stackTrace) {
-    onError?.call(error, stackTrace);
+    onError(error, stackTrace);
     return proposal;
   }
 }

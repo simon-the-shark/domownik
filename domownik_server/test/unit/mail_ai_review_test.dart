@@ -109,7 +109,7 @@ void main() {
 
   group("refineProposal", () {
     test("without a model the rules' proposal stays", () async {
-      expect(await refineProposal(null, _mail(), _rules), _rules);
+      expect(await refineProposal(null, _mail(), _rules, onError: _unexpected), _rules);
     });
 
     test("a failing model keeps the rules' proposal and reports why", () async {
@@ -128,7 +128,7 @@ void main() {
       final ai = FakeAiModel({"kind": "invoice", "amount": 10});
       final pdf = _file("faktura.pdf", "application/pdf", 1000);
       final huge = _file("skan.jpg", "image/jpeg", maxAiFileBytes);
-      final result = await refineProposal(ai, _mail(files: [huge, pdf]), _rules);
+      final result = await refineProposal(ai, _mail(files: [huge, pdf]), _rules, onError: _unexpected);
       expect(result.amount, 1000);
       expect(ai.prompts.single, contains("Subject: Faktura VAT nr 12/2026"));
       expect(ai.prompts.single, contains("kind: invoice"));
@@ -136,3 +136,5 @@ void main() {
     });
   });
 }
+
+void _unexpected(Object error, StackTrace stackTrace) => fail("The model should not fail: $error");
