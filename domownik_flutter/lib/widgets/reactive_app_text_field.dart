@@ -72,6 +72,20 @@ class _ReactiveAppTextFieldState<T> extends ReactiveFocusableFormFieldState<T, S
     _controller = TextEditingController(text: initial ?? "");
   }
 
+  /// reactive_forms keeps the first control when this place in the tree gets a field of another form (the next step of
+  /// a wizard): the text would go to the old form and the new one would stay empty, without an error.
+  @override
+  void didUpdateWidget(ReactiveFormField<T, String> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final next = widget.formControl;
+    if (next == null || next == control) return;
+    unsubscribeControl();
+    control = next;
+    subscribeControl();
+    final text = value ?? "";
+    if (text != _controller.text) _controller.text = text;
+  }
+
   @override
   void onControlValueChanged(dynamic value) {
     final text = value == null ? "" : value.toString();
