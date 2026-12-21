@@ -6,6 +6,7 @@ import "package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart
 import "package:shared_preferences/shared_preferences.dart";
 
 import "../../../config/household_config.dart";
+import "../../../core/logger.dart";
 import "../../../core/serverpod_client.dart";
 import "../../../providers/auth_provider.dart";
 import "../../../providers/household_provider.dart";
@@ -65,12 +66,16 @@ class OnboardingRepository extends _$OnboardingRepository {
     final userId = ref.read(authProvider)!.authUserId;
 
     final space = await client.household.joinWithCode(code);
-    await client.offlineSync.syncOnce(session);
+    appLogger.info("Join: the code was accepted");
+    await client.offlineSync.syncOnce(session).timeout(HouseholdConfig.joinSyncTimeout);
+    appLogger.info("Join: synced the joined space");
     // A retry after the member was written already.
     if (await Member.db.findFirstRow(session, where: (t) => t.userId.equals(userId)) == null) {
       await _writeJoinedMember(session, userId: userId, space: space, myName: myName);
+      appLogger.info("Join: wrote the new member");
     }
     await householdReady(ref).timeout(HouseholdConfig.joinReadyTimeout);
+    appLogger.info("Join: the household is ready");
   }
 
   Future<void> _writeJoinedMember(

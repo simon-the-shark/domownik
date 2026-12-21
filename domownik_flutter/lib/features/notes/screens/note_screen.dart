@@ -21,6 +21,7 @@ import "../../../widgets/app_sheet.dart";
 import "../../../widgets/app_text_field.dart";
 import "../../../widgets/empty_state.dart";
 import "../../../widgets/error_view.dart";
+import "../../../widgets/record_attachments.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/notes_provider.dart";
 import "../api/notes_repository.dart";
@@ -137,6 +138,17 @@ class NoteScreen extends HookConsumerWidget {
             },
           ),
         ),
+        const SliverGap(AppSpacing.lg),
+        // The note exists on its own screen, so files are saved at once and nothing waits as pending.
+        SliverToBoxAdapter(
+          child: RecordAttachments(
+            kind: AttachmentOwner.note,
+            ownerId: note.id,
+            pending: const [],
+            onAddPending: (_) {},
+            onRemovePending: (_) {},
+          ),
+        ),
       ],
     );
   }
@@ -221,12 +233,12 @@ class NoteScreen extends HookConsumerWidget {
           note: note,
           onSaved: (_) {},
           onDelete: () async {
-            final items = await repository.delete(note);
+            final (:items, :files) = await repository.delete(note);
             if (!context.mounted) return;
             showUndoSnackbar(
               context,
               message: t.common.deleted(name: note.title),
-              onUndo: () => unawaited(repository.restore(note, items)),
+              onUndo: () => unawaited(repository.restore(note, items, files)),
             );
             onBack();
           },

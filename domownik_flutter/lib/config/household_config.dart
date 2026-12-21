@@ -22,4 +22,8 @@ abstract class HouseholdConfig {
   /// How long joining waits for the household to show up in the local database before reporting an error (the code can
   /// be entered again: joining twice is safe).
   static const joinReadyTimeout = Duration(seconds: 20);
+
+  /// How long joining waits for the sync round that brings the joined household. A stuck round ends in an error
+  /// message instead of a button that stays disabled (joining again is safe).
+  static const joinSyncTimeout = Duration(seconds: 30);
 }
