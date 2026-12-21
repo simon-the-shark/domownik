@@ -9,6 +9,7 @@ import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../models/person_slot.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/expense_split.dart";
 import "../../../utils/month_key.dart";
 
 const _xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -19,7 +20,8 @@ const settlementXlsxMime = _xlsx;
 /// Workbook whose summary is formulas over the expense rows, so editing one amount
 /// recalculates the balance. Amounts are grosze (integers), matching the app.
 ///
-/// The split and payer columns hold codes (`household`, `A`, `joint`, …) because the formulas compare against them.
+/// The split and payer columns hold codes (`household`, `A`, `joint`, …) because the formulas compare against them. The
+/// part of an expense for someone else has its own column and is left out of every step.
 Uint8List settlementXlsx({
   required String title,
   required List<Expense> expenses,
@@ -77,10 +79,12 @@ String _expenses(List<Expense> expenses, HouseholdState? household) {
       _text("G1", labels.ratioA(scale: HouseholdConfig.ratioScale)),
       _text("H1", labels.itemsShare(slot: "A")),
       _text("I1", labels.itemsShare(slot: "B")),
+      _text("J1", labels.others),
     ]),
   ];
   for (final (index, expense) in expenses.indexed) {
     final row = index + 2;
+    final ratio = _ratio(expense, household?.slotOf(expense.payerId));
     final payer = switch (household?.slotOf(expense.payerId)) {
       PersonSlot.a => "A",
       PersonSlot.b => "B",
@@ -92,23 +96,33 @@ String _expenses(List<Expense> expenses, HouseholdState? household) {
         _text("B$row", formatDay(readDay(expense.spentOn))),
         _text("C$row", expense.title),
         _number("D$row", expense.amount),
-        _text("E$row", expense.split.name),
+        _text("E$row", ratio == null ? _byShares : expense.split.name),
         _text("F$row", payer),
-        _number("G$row", _ratio(expense)),
+        _number("G$row", ratio ?? HouseholdConfig.defaultRatioA),
         _number("H$row", expense.shareA),
         _number("I$row", expense.shareB),
+        _number("J$row", expense.others),
       ]),
     );
   }
   return _sheet(rows);
 }
 
-int _ratio(Expense expense) {
-  if (expense.amount <= 0) return HouseholdConfig.defaultRatioA;
-  if (expense.split == SplitKind.household || expense.split == SplitKind.custom) {
-    return (expense.shareA * HouseholdConfig.ratioScale / expense.amount).round();
+/// The code of an expense split by its shares: per receipt line or by typed amounts.
+final _byShares = SplitKind.items.name;
+
+/// The ratio that gives exactly the expense's shares, or null when none does (split per line or by typed amounts).
+int? _ratio(Expense expense, PersonSlot? payer) {
+  if (expense.split != SplitKind.household && expense.split != SplitKind.custom) {
+    return expense.split == SplitKind.items ? null : HouseholdConfig.defaultRatioA;
   }
-  return HouseholdConfig.defaultRatioA;
+  if (expense.ours <= 0) return HouseholdConfig.defaultRatioA;
+  final exact = expense.shareA * HouseholdConfig.ratioScale / expense.ours;
+  final step = (exact / HouseholdConfig.ratioStep).round() * HouseholdConfig.ratioStep;
+  final saved = (a: expense.shareA, b: expense.shareB);
+  return [step, exact.round()]
+      .where((ratio) => splitAmount(amount: expense.ours, split: expense.split, ratioA: ratio, payer: payer) == saved)
+      .firstOrNull;
 }
 
 /// One formula row per expense. Editing an amount on the expenses sheet flows through here into the summary.
@@ -129,7 +143,9 @@ String _splits(int last) {
   const scale = HouseholdConfig.ratioScale;
   for (var row = 2; row <= last; row++) {
     String cell(String column) => _on(labels.sheets.expenses, "$column$row");
-    final (amount, split, payer, ratio) = (cell("D"), cell("E"), cell("F"), cell("G"));
+    // The expense without the part for someone else.
+    final amount = "(${cell("D")}-${cell("J")})";
+    final (split, payer, ratio) = (cell("E"), cell("F"), cell("G"));
     final paid = 'OR($split="household",$split="custom",$split="items")';
     final shared = 'AND($paid,OR($payer="A",$payer="B"))';
     // Integer division, the grosz left over goes to whoever paid (A unless the payer is B). Same as splitAmount.

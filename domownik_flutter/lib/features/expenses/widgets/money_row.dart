@@ -7,7 +7,9 @@ import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/expense_currency.dart";
 import "../../../utils/expense_labels.dart";
+import "../../../utils/expense_split.dart";
 import "../../../utils/format_ratio.dart";
 import "../../../utils/money.dart";
 import "../../../widgets/app_shapes.dart";
@@ -73,23 +75,27 @@ class MoneyRow extends StatelessWidget {
   }
 }
 
-/// "Spożywcze · płaci Szymon · wspólne 60/40".
+/// "Spożywcze · płaci Szymon · wspólne 60/40 · 20,00 zł dla kogoś innego".
 String expenseDetail(Expense expense, HouseholdState? household) {
   final labels = t.expenses.row;
   final payer = household?.memberById(expense.payerId)?.name;
   final a = household?.memberBySlot(MemberSlot.a)?.name ?? "A";
   final b = household?.memberBySlot(MemberSlot.b)?.name ?? "B";
-  final ratio = expense.amount == 0 ? "" : formatRatio(expense.shareA * HouseholdConfig.ratioScale ~/ expense.amount);
+  final ratio = expense.ours == 0 ? "" : formatRatio(expense.shareA * HouseholdConfig.ratioScale ~/ expense.ours);
+  final onlyOthers = expense.ours == 0 && expense.others > 0;
   return [
     expenseCategoryName(expense.category),
     if (expense.payerId == null) labels.joint else if (payer != null) labels.paidBy(name: payer),
     switch (expense.split) {
+      _ when onlyOthers => labels.onlyOthers,
       SplitKind.household => labels.shared(ratio: ratio),
       SplitKind.onlyA => labels.only(name: a),
       SplitKind.onlyB => labels.only(name: b),
       SplitKind.custom => labels.custom(ratio: ratio),
       SplitKind.items => labels.items,
     },
+    if (expense.others > 0 && !onlyOthers)
+      labels.partOthers(amount: formatMoney(expense.others, currency: expense.amountCurrency)),
     if (expense.originalAmount case final original?) "${formatMoneyInput(original)} ${expense.currency}",
   ].join(" · ");
 }

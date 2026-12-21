@@ -44,4 +44,16 @@ void main() {
     final odd = splitLines(amount: 1001, lines: [(amount: 1, split: SplitKind.onlyA)], ratioA: 6000);
     expect(odd.a + odd.b, 1001);
   });
+
+  test("a receipt line for someone else is nobody's share", () {
+    // 120 zł at 60/40 with 20 zł for a friend: 100 zł shared.
+    final shares = splitLines(
+      amount: 12000,
+      lines: [(amount: 2000, split: othersLine)],
+      ratioA: 6000,
+      payer: PersonSlot.a,
+    );
+    expect(shares, (a: 6000, b: 4000));
+    expect(splitLine(amount: 2000, split: othersLine, ratioA: 6000), (a: 0, b: 0));
+  });
 }

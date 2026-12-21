@@ -1,4 +1,5 @@
-### An expense: who paid and how it is split. Amounts in grosze (PLN); shares always add up to amount.
+### An expense: who paid and how it is split. Amounts in grosze (PLN). The shares add up to amount, or to
+### less: the rest is then for someone outside the settlement (a friend's shopping on the same receipt).
 class: Expense
 table: expense
 database: sync

@@ -75,7 +75,8 @@
       "expenses": "Wydatki",
       "splits": "Podziały",
       "corrections": "Korekty"
-    }
+    },
+    "others": "Dla kogoś innego (gr)"
   },
   "qr": {
     "button": "Kod przelewu",
@@ -102,5 +103,6 @@
     "both": "Oboje zatwierdziliście saldo. Zamknijcie miesiąc.",
     "onlySettling": "Saldo zatwierdzają i rozliczają {a} i {b}."
   },
-  "openReport": "Raport miesiąca"
+  "openReport": "Raport miesiąca",
+  "withoutOthers": "z {amount}, reszta ({others}) dla kogoś innego"
 }

@@ -30,7 +30,9 @@
     "only": "only {name}",
     "custom": "split {ratio}",
     "foreign": "{amount} {currency}",
-    "items": "per line"
+    "items": "per line",
+    "onlyOthers": "only for someone else",
+    "partOthers": "{amount} for someone else"
   },
   "edit": {
     "newTitle": "New expense",
@@ -61,7 +63,17 @@
     "duplicate": "This receipt is already there ({store}, {day}, {amount}). Check you didn't both add it.",
     "save": "Save expense",
     "notFound": "This expense is gone.",
-    "splitItems": "Per line"
+    "splitItems": "Per line",
+    "splitByPercent": "By percent",
+    "splitByAmounts": "By amounts",
+    "amountFor": "{name}: how much",
+    "amountsHint": "Enter one person's amount, the other one takes the rest.",
+    "amountsRest": "{amount} is left for someone else. It stays out of your settlement.",
+    "amountsTooMuch": "Together the amounts are {amount} over the expense",
+    "othersLabel": "Of which for someone else",
+    "othersHint": "e.g. shopping for a friend",
+    "othersTooMuch": "That is {amount} more than the whole expense",
+    "othersShare": "Someone else: {amount} (outside your settlement)"
   },
   "charges": {
     "title": "Recurring charges",
@@ -117,7 +129,8 @@
     "shared": "Shared",
     "rest": "Rest of the receipt {amount}, shared {ratio}",
     "tooMuch": "The lines are {amount} over the receipt total",
-    "add": "Add a line"
+    "add": "Add a line",
+    "others": "Someone else"
   },
   "scan": {
     "button": "Scan a receipt"

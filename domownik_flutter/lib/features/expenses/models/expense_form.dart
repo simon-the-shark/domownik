@@ -6,7 +6,9 @@ import "../../../utils/money.dart";
 part "expense_form.freezed.dart";
 part "expense_form.gform.dart";
 
-/// Amount, title, store and note; date, payer, split and category are picked with chips.
+/// Amount, title, store and note; date, payer, split and category are picked with chips. [shareA] and [shareB] are the
+/// amounts of a split typed by hand, [others] the part for someone outside the settlement; each is used only while the
+/// chosen split shows it.
 @freezed
 @Rf()
 abstract class ExpenseForm with _$ExpenseForm {
@@ -15,6 +17,9 @@ abstract class ExpenseForm with _$ExpenseForm {
     @RfControl<String>() @Default("") String title,
     @RfControl<String>() @Default("") String store,
     @RfControl<String>() @Default("") String notes,
+    @RfControl(validators: [AmountValidator()]) @Default("") String shareA,
+    @RfControl(validators: [AmountValidator()]) @Default("") String shareB,
+    @RfControl(validators: [AmountValidator()]) @Default("") String others,
   }) = _ExpenseForm;
 }
 

@@ -6,6 +6,7 @@ import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/expense_split.dart";
 import "../../../utils/format_ratio.dart";
 import "../../../utils/money.dart";
 import "../../../widgets/app_button.dart";
@@ -14,7 +15,8 @@ import "../../../widgets/app_shapes.dart";
 import "../../../widgets/pressable.dart";
 import "../models/receipt_line.dart";
 
-/// Receipt lines split on their own (cosmetics only for one person); the rest of the receipt is shared.
+/// Receipt lines split on their own (cosmetics only for one person, a friend's shopping for nobody); the rest of the
+/// receipt is shared.
 class ReceiptLines extends StatelessWidget {
   const ReceiptLines({
     required this.lines,
@@ -83,6 +85,7 @@ class ReceiptLines extends StatelessWidget {
                       (SplitKind.household, t.shared),
                       (SplitKind.onlyA, nameA),
                       if (nameB != null) (SplitKind.onlyB, nameB),
+                      (othersLine, t.others),
                     ])
                       AppChip(label: label, selected: line.split == kind, onTap: () => onSplit(index, kind)),
                   ],

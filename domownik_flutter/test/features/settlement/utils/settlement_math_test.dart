@@ -72,4 +72,23 @@ void main() {
     expect(ratios, {ExpenseCategory.bills: 5000, ExpenseCategory.groceries: 6000});
     expect(breakdown.commonRatioA, isNull);
   });
+
+  test("a part for someone else and typed amounts: every step counts only A's and B's shares", () {
+    // A paid 100 zł: 33,33 for A, 46,67 for B, 20 zł for a friend; and 50 zł only for the friend.
+    final expenses = [
+      _expense(100, _a, SplitKind.custom).copyWith(shareA: 3333, shareB: 4667),
+      _expense(50, _a, SplitKind.household, category: ExpenseCategory.gifts).copyWith(shareA: 0, shareB: 0),
+      _expense(30, _a, SplitKind.onlyB).copyWith(shareA: 0, shareB: 2500),
+      _expense(40, null, SplitKind.household).copyWith(shareA: 1800, shareB: 1200),
+    ];
+    final breakdown = MonthBreakdown.of(expenses, _slotOf);
+    expect((breakdown.paidShared.a, breakdown.paidShared.b), (8000, 0));
+    expect((breakdown.shareShared.a, breakdown.shareShared.b), (3333, 4667));
+    expect((breakdown.forOther.a, breakdown.forOther.b), (2500, 0));
+    expect(breakdown.balanceA, 4667 + 2500);
+    expect(breakdown.balanceA, balanceA(expenses, _slotOf));
+    expect((breakdown.joint.amount, breakdown.sharedTotal), (3000, 8000));
+    // Typed amounts have no ratio to show, and nothing was spent on gifts.
+    expect(breakdown.categories.map((c) => (c.category, c.amount, c.ratioA)), [(ExpenseCategory.home, 8000, null)]);
+  });
 }

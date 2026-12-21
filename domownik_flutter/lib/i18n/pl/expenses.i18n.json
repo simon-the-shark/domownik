@@ -30,7 +30,9 @@
     "only": "tylko {name}",
     "custom": "podział {ratio}",
     "foreign": "{amount} {currency}",
-    "items": "po pozycjach"
+    "items": "po pozycjach",
+    "onlyOthers": "tylko dla kogoś innego",
+    "partOthers": "{amount} dla kogoś innego"
   },
   "edit": {
     "newTitle": "Nowy wydatek",
@@ -61,7 +63,17 @@
     "duplicate": "Taki paragon już jest ({store}, {day}, {amount}). Sprawdźcie, czy nie dodaliście go oboje.",
     "save": "Zapisz wydatek",
     "notFound": "Tego wydatku już nie ma.",
-    "splitItems": "Po pozycjach"
+    "splitItems": "Po pozycjach",
+    "splitByPercent": "Procentami",
+    "splitByAmounts": "Kwotami",
+    "amountFor": "{name}: ile",
+    "amountsHint": "Wpisz kwotę jednej osoby, reszta przejdzie na drugą.",
+    "amountsRest": "Zostaje {amount} dla kogoś innego. Nie wejdzie do Waszego rozliczenia.",
+    "amountsTooMuch": "Kwoty są razem o {amount} wyższe niż wydatek",
+    "othersLabel": "W tym dla kogoś innego",
+    "othersHint": "np. zakupy dla znajomej",
+    "othersTooMuch": "To o {amount} więcej niż cały wydatek",
+    "othersShare": "Ktoś inny: {amount} (poza Waszym rozliczeniem)"
   },
   "charges": {
     "title": "Stałe opłaty",
@@ -117,7 +129,8 @@
     "shared": "Wspólne",
     "rest": "Reszta paragonu {amount}, wspólnie {ratio}",
     "tooMuch": "Pozycje są o {amount} wyższe niż kwota paragonu",
-    "add": "Dodaj pozycję"
+    "add": "Dodaj pozycję",
+    "others": "Ktoś inny"
   },
   "scan": {
     "button": "Zeskanuj paragon"
