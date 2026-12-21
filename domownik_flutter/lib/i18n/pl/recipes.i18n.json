@@ -81,8 +81,8 @@
       "offline": "Do pobrania przepisu potrzebny jest internet."
     },
     "photo": "Przepis ze zdjęcia",
-    "aiIngredients": "Składniki",
-    "aiSteps": "Kroki"
+    "ingredientsShort": "Składniki",
+    "stepsShort": "Kroki"
   },
   "cooking": {
     "stepOf": "Krok {current} z {total}",

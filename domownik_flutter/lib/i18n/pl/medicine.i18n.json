@@ -95,8 +95,6 @@
     "wearDaysHint": "np. 14 dla sensora",
     "countError": "Wpisz liczbę sztuk albo dni",
     "scan": "Zeskanuj opakowanie",
-    "scanCheck": "Odczytano opakowanie. Sprawdź nazwę i datę ważności.",
-    "scanNothing": "Nie udało się odczytać opakowania. Wpisz dane ręcznie.",
     "barcodeLooking": "Szukam leku w rejestrze…",
     "barcodeFound": "Uzupełniono z rejestru leków. Sprawdź dane i zapisz.",
     "barcodeUnknown": "Tego kodu nie ma w rejestrze leków. Wpisz dane ręcznie.",

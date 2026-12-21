@@ -9,22 +9,18 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:reactive_forms/reactive_forms.dart";
 
 import "../../../config/spacing_config.dart";
-import "../../../core/text_scanner.dart";
-import "../../../hooks/use_ai_review.dart";
+import "../../../core/photo_taker.dart";
 import "../../../hooks/use_async_action.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../hooks/use_photo_on_open.dart";
+import "../../../hooks/use_photo_reading.dart";
 import "../../../i18n/strings.g.dart";
-import "../../../models/ai_field.dart";
 import "../../../models/pending_attachment.dart";
-import "../../../models/scanned_photo.dart";
+import "../../../models/photo_field.dart";
 import "../../../providers/attachments_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
-import "../../../utils/ai_review.dart";
 import "../../../utils/format_quantity.dart";
-import "../../../utils/review_field.dart";
-import "../../../widgets/ai_review_card.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
@@ -32,6 +28,7 @@ import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_text_field.dart";
 import "../../../widgets/empty_state.dart";
 import "../../../widgets/error_view.dart";
+import "../../../widgets/photo_reading_card.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../../../widgets/record_attachments.dart";
 import "../../../widgets/undo_snackbar.dart";
@@ -41,8 +38,6 @@ import "../api/recipes_repository.dart";
 import "../models/recipe_detail.dart";
 import "../models/recipe_form.dart";
 import "../utils/parse_recipe_text.dart";
-import "../utils/recipe_photo_text.dart";
-import "../utils/recipe_review.dart";
 import "../utils/split_tags.dart";
 import "../utils/web_recipe_form.dart";
 
@@ -147,70 +142,39 @@ class _RecipeEditForm extends HookConsumerWidget {
       form.updateValue(webRecipeForm(recipe, form.model));
     });
 
-    final scanner = ref.watch(textScannerProvider);
-    final review = useAiReview(ref);
-    void applyPhoto(ScannedPhoto scan) {
-      pending.value = [...pending.value, scan.file];
-      final photo = parseRecipePhoto(scan.text);
-      final before = form.model;
-      form.updateValue(
-        before.copyWith(
-          title: photo.title ?? before.title,
-          servings: photo.servings?.toString() ?? before.servings,
-          minutes: photo.minutes?.toString() ?? before.minutes,
-          ingredients: photo.ingredients,
-          steps: photo.steps,
-        ),
+    final camera = ref.watch(photoTakerProvider);
+    final photo = usePhotoReading(ref);
+    void applyPhoto(PendingAttachment file) {
+      pending.value = [...pending.value, file];
+      PhotoField<RecipeReading> field(
+        String label,
+        FormControl<String> control,
+        String? Function(RecipeReading recipe) read,
+      ) => (
+        label: label,
+        current: () => control.value,
+        fill: (recipe) {
+          final value = read(recipe) ?? "";
+          if (value.isEmpty) return false;
+          control.value = value;
+          return true;
+        },
       );
-      final lines = context.t.common.ai.lines;
-      review.start((reviewer) async {
-        final ai = await reviewRecipePhoto(reviewer, scan, photo);
-        if (ai == null) return null;
-        String count(String text) => lines(n: text.split("\n").length);
-        AiField text(String key, String label, String? rules, String? found, FormControl<String> control) =>
-            reviewField<String>(
-              key: key,
-              label: label,
-              rules: filledText(rules),
-              ai: filledText(found),
-              show: key == "title" ? (value) => value : count,
-              put: (value) => control.value = value ?? "",
-              current: () => filledText(control.value),
-              same: sameText,
-              close: closeText,
-            );
-        AiField number(
-          String key,
-          String label,
-          int? rules,
-          int? found,
-          String fallback,
-          FormControl<String> control,
-        ) => reviewField<int>(
-          key: key,
-          label: label,
-          rules: rules,
-          ai: found,
-          show: (value) => "$value",
-          put: (value) => control.value = value?.toString() ?? fallback,
-          current: () {
-            final now = control.value?.trim() ?? "";
-            return rules == null && now == fallback.trim() ? null : int.tryParse(now);
-          },
-        );
-        return [
-          text("title", t.titleLabel, photo.title, ai.title, form.titleControl),
-          number("servings", t.servingsLabel, photo.servings, ai.servings, before.servings, form.servingsControl),
-          number("minutes", t.minutesLabel, photo.minutes, ai.minutes, before.minutes, form.minutesControl),
-          text("ingredients", t.aiIngredients, photo.ingredients, ai.ingredients, form.ingredientsControl),
-          text("steps", t.aiSteps, photo.steps, ai.steps, form.stepsControl),
-        ];
-      });
+      photo.start<RecipeReading>(
+        read: (assistant) => assistant.recipe(file),
+        fields: [
+          field(t.titleLabel, form.titleControl, (recipe) => recipe.name),
+          field(t.servingsLabel, form.servingsControl, (recipe) => recipe.servings?.toString()),
+          field(t.minutesLabel, form.minutesControl, (recipe) => recipe.minutes?.toString()),
+          field(t.ingredientsShort, form.ingredientsControl, (recipe) => recipe.ingredients.join("\n")),
+          field(t.stepsShort, form.stepsControl, (recipe) => recipe.steps.join("\n")),
+        ],
+      );
     }
 
     Future<void> scanPhoto() async {
-      final scan = await scanner.scan(ScanSource.camera);
-      if (scan != null && context.mounted) applyPhoto(scan);
+      final file = await camera.take();
+      if (file != null && context.mounted) applyPhoto(file);
     }
 
     usePhotoOnOpen(ref, enabled: scanOnOpen, onPhoto: applyPhoto);
@@ -281,7 +245,7 @@ class _RecipeEditForm extends HookConsumerWidget {
       title: detail == null ? t.newTitle : t.editTitle,
       leading: AppIconButton(icon: AppIcons.x, tooltip: context.t.common.cancel, onPressed: onCancel),
       trailing: [
-        if (detail == null && scanner.isSupported)
+        if (detail == null && camera.isSupported)
           AppIconButton(icon: AppIcons.camera, tooltip: t.photo, onPressed: () => unawaited(scanPhoto())),
       ],
       footer: AppButton(
@@ -296,12 +260,7 @@ class _RecipeEditForm extends HookConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AiReviewCard(
-                  running: review.running,
-                  fields: review.fields,
-                  usingAi: review.usingAi,
-                  onPick: review.pick,
-                ),
+                PhotoReadingCard(reading: photo.state, onRetry: photo.retry),
                 if (detail == null)
                   _ImportCard(
                     link: link,

@@ -150,22 +150,14 @@
     "other": "Inne"
   },
   "copy": "Kopiuj",
-  "ai": {
-    "title": "AI sprawdziło zdjęcie",
-    "checking": "AI sprawdza zdjęcie…",
-    "allConfirmed": "AI sprawdziło: wszystko się zgadza",
-    "confirmed": "Zgadza się: {fields}",
-    "filled": "{field}: AI uzupełniło",
-    "corrected": "{field}: AI poprawiło",
-    "conflict": "{field}: dwie wersje, wybierz",
-    "fromText": "Z tekstu: {value}",
-    "fromAi": "AI: {value}",
-    "empty": "brak",
-    "lines(param=n)": {
-      "one": "{n} linia",
-      "few": "{n} linie",
-      "many": "{n} linii",
-      "other": "{n} linii"
-    }
+  "photo": {
+    "reading": "Czytam zdjęcie… Możesz już wypełniać formularz.",
+    "filled": "Uzupełniono ze zdjęcia: {fields}. Sprawdź przed zapisaniem.",
+    "nothing": "Nie udało się nic odczytać ze zdjęcia. Wpisz dane ręcznie, zdjęcie zostanie przy wpisie.",
+    "offline": "Bez internetu nie odczytam zdjęcia. Wpisz dane ręcznie, zdjęcie zostanie przy wpisie.",
+    "notConfigured": "Ten serwer nie ma włączonego czytania zdjęć. Wpisz dane ręcznie, zdjęcie zostanie przy wpisie.",
+    "limit": "Dzisiejszy limit czytania zdjęć się skończył. Wpisz dane ręcznie, zdjęcie zostanie przy wpisie.",
+    "failed": "Nie udało się odczytać zdjęcia. Spróbuj jeszcze raz albo wpisz dane ręcznie.",
+    "retry": "Spróbuj jeszcze raz"
   }
 }

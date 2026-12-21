@@ -120,9 +120,7 @@
     "add": "Dodaj pozycję"
   },
   "scan": {
-    "button": "Zeskanuj paragon",
-    "check": "Odczytano paragon. Sprawdź kwotę, sklep i datę przed zapisaniem.",
-    "nothing": "Nie udało się odczytać paragonu. Wpisz dane ręcznie."
+    "button": "Zeskanuj paragon"
   },
   "currency": {
     "title": "Waluta",

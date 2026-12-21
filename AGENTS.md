@@ -125,16 +125,15 @@ Use these; ask before adding anything else.
 | Spacing | `gap` | `Gap(AppSpacing.md)` instead of `SizedBox` spacers |
 | Icons | `phosphor_flutter` | approved 2026-12-02. Fonts only: its Dart classes extend `IconData`, which is `final` since Flutter 3.50, so icons are declared in `theme/app_icons.dart` (`AppIcons.house`). Never import `package:phosphor_flutter` |
 | App version | `package_info_plus` | approved 2026-12-11; only in `providers/app_version_provider.dart` |
-| Local DB path | `path_provider`, `path` | only in `utils/resolve_database_path.dart` |
+| App directories | `path_provider`, `path` | only in `utils/resolve_database_path.dart`, `core/local_bytes_io.dart` and `core/old_ai_model_io.dart` |
 | HTTP (third-party APIs) | `dio` | approved 2026-12-06; Google Calendar REST in `core/google_calendar_api.dart`. Serverpod calls stay on the generated client |
 | Google account (Calendar scope) | `google_sign_in` | approved 2026-12-06; only through `core/google_account.dart` |
 | Icon shortcuts, home widgets, share into the app | `quick_actions`, `home_widget`, `receive_sharing_intent` | approved 2026-12-06; wired only in `app/incoming.dart` and `core/home_widgets.dart`. Native setup: `docs/native-setup.md` |
 | In-app updates (Android) | `in_app_update` | approved 2026-12-11; Google Play flexible updates, only through `core/app_update.dart` (started in `app/bootstrap.dart`). iOS testers get updates from TestFlight |
-| On-device AI (Gemma) | `flutter_edge_ai`, `flutter_edge_ai_litertlm` | approved 2026-12-11; Gemma 4 E2B on LiteRT-LM, downloaded from Settings. Only through `core/local_ai.dart` (`LocalAi`, `aiAssistantProvider`); see On-device AI |
 | Medicine barcodes | `mobile_scanner` (app), `xml` (server) | approved 2026-12-11; the camera only through `core/barcode_scanner.dart` (`BarcodeCamera`). The server keeps the register of medicinal products (RPL, `medicine/medicine_registry.dart`) in memory and answers `medicineRegistry.lookup(gtin)` |
 | Diabetyk24 order import | `flutter_inappwebview`, `flutter_secure_storage`, `html` | approved 2026-12-16; personal use, allowed by the shop. Sign-in in a WebView (`core/diabetyk24_sign_in_view.dart`, the shop's reCAPTCHA needs a real browser), session cookies only in secure storage (`core/diabetyk24_session_store.dart`), account pages over `dio` (`core/diabetyk24_api.dart`) parsed in `features/medicine/utils/diabetyk24_orders.dart`. Phones only: the shop refuses cloud servers, and on web CORS blocks it. At most one automatic check a day |
 | Server mail (IMAP), hashing | `enough_mail`, `crypto` (server) | household e-mail poller in `domownik_server/lib/src/inbox/` |
-| Cloud AI for the household e-mail (server) | none: Gemini REST over `dart:io` | approved 2026-12-11; `inbox/mail_ai.dart` (`MailAi`, `GeminiMailAi`), on only with `geminiApiKey`. The rules propose first, the model's answer is validated field by field (`mail_ai_review.dart`); a failure keeps the rules' proposal |
+| AI (server) | none: Gemini REST over `dart:io` | approved 2026-12-21, replaces the on-device model and OCR; everything in `domownik_server/lib/src/ai/` (`AiModel`, `Gemini`), on only with `geminiApiKey`, the cheapest Flash-Lite model the key can reach. Reads photos and answers the packing assistant (`AssistantEndpoint`) and checks household e-mails: there the rules propose first, the answer is validated field by field (`inbox/mail_ai_review.dart`) and a failure keeps the rules' proposal. See AI assistant |
 | Tests | `flutter_test`, `spot`, `mocktail`, `patrol` (E2E) | |
 | Scaffolding (dev tool) | `mason` | bricks in `bricks/`, e.g. `mason make feature` |
 | Agent tooling | Serverpod MCP (`serverpod mcp-server`) + Dart & Flutter MCP (`dart mcp-server`) | migrations, hot reload, logs, analyzer, tests |
@@ -234,11 +233,12 @@ Check the exact generated names (`<Model>Form`, `formElements`, builder widget) 
 
 The runner: `serverpod start` (in `domownik_server`) runs codegen, the server and the Flutter app (`lib/driver.dart`) with hot reload. If nothing is running, start it with `serverpod runner start`, which returns once the server is up and leaves it running; `serverpod runner status` prints its state and addresses. If it fails, fix the cause it reports (build error, port in use) instead of retrying. Leave it running; `serverpod runner stop` only when asked. To let the Flutter driver type, set `enableTextEntryEmulation: true` in `lib/driver.dart` and `hot_restart`.
 
-**On-device AI.** `core/local_ai.dart` is the only file that talks to `flutter_edge_ai`; everything else uses the `LocalAi` interface (`ask(instruction, prompt, schema, photo)` → a JSON object or null). Watch `aiAssistantProvider` (null when the model isn't downloaded, is switched off in Settings, or can't run here: web, desktop) and never make the UI wait on it.
+**AI assistant.** No model runs on the phone. The app talks to the server through the `Assistant` interface in `core/assistant.dart` (`ServerAssistant` calls `client.assistant`); watch `assistantProvider` (null when it is switched off in Settings or there is no household) and never make the UI wait on it: offline, without the server's key or over the daily limit the form works as if there was no photo.
 
-- Photo forms: the rules (`parseReceipt`, `parseDocument`, …) fill the form at once; the assistant checks the result in the background (`useAiReview` + `reviewField` + `AiReviewCard`). It fills empty fields and small corrections only while the person hasn't touched the field; a real disagreement shows both versions, the rules' one selected.
+- Photo forms: the photo is attached and the form usable at once; `usePhotoReading` asks in the background and fills only the fields the person hasn't changed since the photo. `PhotoReadingCard` shows what was filled in or why nothing was, with a retry.
 - Agents that change data (the packing rules assistant) only propose: the person ticks the changes to apply, and the save gets an undo snackbar.
-- Prompts in English, answers constrained by a JSON schema (`objectSchema`, `enumSchema` in `utils/ai_review.dart`); check every value the model returns before using it. Tests use a fake `LocalAi`, never the model.
+- Server: prompts in English, answers constrained by a JSON schema (`ai/ai_values.dart`); check every value the model returns before using it. Every endpoint method checks the sign-in, the household membership, the photo's size and type and the daily limit. Never log photos, prompts or answers.
+- Tests use `FakeAssistant` (app) or `FakeAiModel` (server), never the model.
 
 **Widgetbook.** Every widget in `widgets/` gets a use case in `packages/widgetbook` with `@widgetbook.UseCase(name: ..., type: ...)`; knobs for each public parameter. Run with `melos widgetbook`.
 

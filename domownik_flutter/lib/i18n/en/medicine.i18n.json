@@ -91,8 +91,6 @@
     "wearDaysHint": "e.g. 14 for a sensor",
     "countError": "Enter a number of pieces or days",
     "scan": "Scan the box",
-    "scanCheck": "Box read. Check the name and expiry date.",
-    "scanNothing": "Couldn't read the box. Enter it by hand.",
     "barcodeLooking": "Looking the medicine up in the register…",
     "barcodeFound": "Filled in from the register of medicines. Check and save.",
     "barcodeUnknown": "This code is not in the register of medicines. Type the details in.",

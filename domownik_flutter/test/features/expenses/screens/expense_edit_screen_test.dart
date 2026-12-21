@@ -1,8 +1,7 @@
-import "dart:typed_data";
+import "dart:async";
 
 import "package:clock/clock.dart";
-import "package:domownik/config/motion_config.dart";
-import "package:domownik/core/text_scanner.dart";
+import "package:domownik/core/photo_taker.dart";
 import "package:domownik/features/expenses/api/exchange_rate_provider.dart";
 import "package:domownik/features/expenses/api/expenses_writer.dart";
 import "package:domownik/features/expenses/api/split_schemes_provider.dart";
@@ -11,11 +10,9 @@ import "package:domownik/features/expenses/expenses.dart";
 import "package:domownik/features/expenses/widgets/line_sheet.dart";
 import "package:domownik/i18n/strings.g.dart";
 import "package:domownik/models/pending_attachment.dart";
-import "package:domownik/models/scanned_photo.dart";
 import "package:domownik/providers/attachments_provider.dart";
 import "package:domownik/providers/category_ratios_provider.dart";
 import "package:domownik/providers/month_expenses_provider.dart";
-import "package:domownik/utils/money.dart";
 import "package:domownik/widgets/app_checkbox.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
@@ -23,8 +20,8 @@ import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:spot/spot.dart";
 
+import "../../../testing/fake_assistant.dart";
 import "../../../testing/fake_household.dart";
-import "../../../testing/fake_local_ai.dart";
 import "../../../testing/pump_app.dart";
 
 class _FakeWriter extends ExpensesWriter {
@@ -61,17 +58,6 @@ class _FakeAttachments extends AttachmentWriter {
     required UuidValue ownerId,
     required List<PendingAttachment> pending,
   }) async => added.addAll(pending);
-}
-
-class _FakeScanner extends TextScanner {
-  @override
-  bool get isSupported => true;
-
-  @override
-  Future<ScannedPhoto?> scan(ScanSource source) async => (
-    text: "Lidl sp. z o.o.\n2026-12-04\nSUMA PLN 23,10",
-    file: PendingAttachment(fileName: "paragon.jpg", mimeType: "image/jpeg", bytes: Uint8List(1)),
-  );
 }
 
 void main() {
@@ -235,76 +221,114 @@ void main() {
     });
   });
 
-  testWidgets("opened from the camera button, the receipt photo fills amount, store and date and is attached", (
+  /// Opens a new expense from the camera button, with the receipt `answer` gives.
+  Future<void> openFromCamera(
+    WidgetTester tester, {
+    required FutureOr<Object?> Function() answer,
+    required List<Expense> saved,
+    List<PendingAttachment>? attached,
+  }) => pumpApp(
+    tester,
+    ExpenseEditScreen(id: null, store: null, scanOnOpen: true, onDone: () {}),
+    overrides: [
+      ...widgetTestOverrides(assistant: FakeAssistant(answer)),
+      photoTakerProvider.overrideWithValue(FakePhotoTaker("paragon.jpg")),
+      expensesWriterProvider.overrideWith(() => _SavingWriter(saved)),
+      attachmentWriterProvider.overrideWith(() => _FakeAttachments(attached ?? [])),
+      monthExpensesProvider("2026-12").overrideWith((ref) => Stream.value(const IListConst([]))),
+      storeHistoryProvider.overrideWith((ref) => Future.syncValue(const IListConst([]))),
+      categoryRatiosProvider.overrideWith((ref) => Stream.value(const IMapConst({}))),
+      splitSchemesProvider.overrideWith((ref) => Stream.value(const IListConst([]))),
+    ],
+  );
+
+  Future<void> save(WidgetTester tester) async {
+    await tester.ensureVisible(find.text(t.expenses.edit.save));
+    await tester.pumpAndSettle();
+    await act.tap(spotText(t.expenses.edit.save));
+    await tester.pump();
+  }
+
+  testWidgets("opened from the camera button, the receipt photo fills amount, store, date and category", (
     tester,
   ) async {
     usePhoneSize(tester);
     final saved = <Expense>[];
     final attached = <PendingAttachment>[];
     await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
-      await pumpApp(
+      await openFromCamera(
         tester,
-        ExpenseEditScreen(id: null, store: null, scanOnOpen: true, onDone: () {}),
-        overrides: [
-          ...widgetTestOverrides(),
-          textScannerProvider.overrideWithValue(_FakeScanner()),
-          expensesWriterProvider.overrideWith(() => _SavingWriter(saved)),
-          attachmentWriterProvider.overrideWith(() => _FakeAttachments(attached)),
-          monthExpensesProvider("2026-12").overrideWith((ref) => Stream.value(const IListConst([]))),
-          storeHistoryProvider.overrideWith((ref) => Future.syncValue(const IListConst([]))),
-          categoryRatiosProvider.overrideWith((ref) => Stream.value(const IMapConst({}))),
-          splitSchemesProvider.overrideWith((ref) => Stream.value(const IListConst([]))),
-        ],
+        saved: saved,
+        attached: attached,
+        answer: () => ReceiptReading(
+          store: "Lidl",
+          total: 2310,
+          currency: "PLN",
+          boughtOn: DateTime.utc(2026, 12, 4),
+          category: ExpenseCategory.home,
+        ),
       );
       await tester.pumpAndSettle();
-      spotText(t.expenses.scan.check).existsOnce();
+      final edit = t.expenses.edit;
+      spotText(
+        t.common.photo.filled(
+          fields: "${edit.amountLabel}, ${edit.storeLabel}, ${edit.dateLabel}, ${edit.categoryLabel}",
+        ),
+      ).existsOnce();
       expect(find.textContaining("paragon.jpg"), findsOneWidget);
 
-      await tester.ensureVisible(find.text(t.expenses.edit.save));
-      await tester.pumpAndSettle();
-      await act.tap(spotText(t.expenses.edit.save));
-      await tester.pump();
+      await save(tester);
       final expense = saved.single;
-      expect((expense.amount, expense.store, expense.spentOn), (2310, "Lidl", DateTime.utc(2026, 12, 4)));
+      expect(
+        (expense.amount, expense.store, expense.spentOn, expense.category),
+        (2310, "Lidl", DateTime.utc(2026, 12, 4), ExpenseCategory.home),
+      );
       expect(attached.map((file) => file.fileName), ["paragon.jpg"]);
-      await tester.pump(MotionConfig.undoVisible * 2);
     });
   });
 
-  testWidgets("the on-device assistant's different total is offered next to the receipt's, which stays picked", (
-    tester,
-  ) async {
+  testWidgets("the form works while the photo is read, and what was typed meanwhile stays", (tester) async {
     usePhoneSize(tester);
     final saved = <Expense>[];
-    final ai = FakeLocalAi(ready: true, answer: (_) => {"store": "LIDL", "total": "32.10", "date": "2026-12-04"});
+    final answer = Completer<ReceiptReading>();
     await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
-      await pumpApp(
+      await openFromCamera(tester, saved: saved, answer: () => answer.future);
+      await tester.pumpAndSettle();
+      spotText(t.common.photo.reading).existsOnce();
+      await tester.enterText(find.byType(EditableText).first, "19,99");
+      await tester.pump();
+      answer.complete(ReceiptReading(store: "Lidl", total: 2310));
+      await tester.pumpAndSettle();
+      spotText(t.common.photo.filled(fields: t.expenses.edit.storeLabel)).existsOnce();
+
+      await save(tester);
+      expect((saved.single.amount, saved.single.store), (1999, "Lidl"));
+    });
+  });
+
+  testWidgets("offline the photo is kept and the form is filled by hand; trying again reads it", (tester) async {
+    usePhoneSize(tester);
+    final saved = <Expense>[];
+    final attached = <PendingAttachment>[];
+    var online = false;
+    await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
+      await openFromCamera(
         tester,
-        ExpenseEditScreen(id: null, store: null, scanOnOpen: true, onDone: () {}),
-        overrides: [
-          ...widgetTestOverrides(ai: ai),
-          textScannerProvider.overrideWithValue(_FakeScanner()),
-          expensesWriterProvider.overrideWith(() => _FakeWriter(saved)),
-          monthExpensesProvider("2026-12").overrideWith((ref) => Stream.value(const IListConst([]))),
-          storeHistoryProvider.overrideWith((ref) => Future.syncValue(const IListConst([]))),
-          categoryRatiosProvider.overrideWith((ref) => Stream.value(const IMapConst({}))),
-          splitSchemesProvider.overrideWith((ref) => Stream.value(const IListConst([]))),
-        ],
+        saved: saved,
+        attached: attached,
+        answer: () => online ? ReceiptReading(total: 2310) : throw const ServerpodClientNetworkException("offline"),
       );
       await tester.pumpAndSettle();
-      expect(ai.photos.single, isNotNull);
-      spotText(t.common.ai.conflict(field: t.expenses.edit.amountLabel)).existsOnce();
-      spotText(t.common.ai.confirmed(fields: "${t.expenses.edit.storeLabel}, ${t.expenses.edit.dateLabel}"))
-          .existsOnce();
+      spotText(t.common.photo.offline).existsOnce();
+      expect(find.textContaining("paragon.jpg"), findsOneWidget);
 
-      await act.tap(spotText(t.common.ai.fromAi(value: formatMoney(3210))));
+      online = true;
+      await act.tap(spotText(t.common.photo.retry));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text(t.expenses.edit.save));
-      await tester.pumpAndSettle();
-      await act.tap(spotText(t.expenses.edit.save));
-      await tester.pump();
-      expect((saved.single.amount, saved.single.store), (3210, "Lidl"));
-      await tester.pump(MotionConfig.undoVisible * 2);
+      spotText(t.common.photo.filled(fields: t.expenses.edit.amountLabel)).existsOnce();
+      await save(tester);
+      expect(saved.single.amount, 2310);
+      expect(attached, hasLength(1));
     });
   });
 

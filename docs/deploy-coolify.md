@@ -56,9 +56,11 @@ SERVERPOD_PASSWORD_googleClientSecret=<JSON klienta "web" z Google Cloud, jedna 
 - Opcjonalnie: załączniki na S3/R2/Garage (`SERVERPOD_PASSWORD_s3Bucket`, `…s3Region`, `…s3Endpoint`,
   `…AWSAccessKeyId`, `…AWSSecretKey`; bez nich trafiają do bazy) i E-mail Domownika (`…inboxImapHost`,
   `…inboxImapUser`, `…inboxImapPassword`, …). Opis kluczy: `domownik_server/config/passwords.example.yaml`.
-- Opcjonalnie: Gemini czytający maile z E-maila Domownika (`SERVERPOD_PASSWORD_geminiApiKey`, klucz z Google AI
-  Studio, z projektu z włączonymi płatnościami: na darmowym planie Google może używać treści do ulepszania modeli;
-  `…geminiModel` domyślnie `gemini-3.1-flash-lite`). Bez klucza działają same reguły.
+- Opcjonalnie, ale bez tego apka nie czyta zdjęć: Gemini (`SERVERPOD_PASSWORD_geminiApiKey`, klucz z Google AI Studio,
+  z projektu z włączonymi płatnościami: na darmowym planie Google może używać treści do ulepszania modeli). Czyta
+  paragony, pudełka leków, dokumenty i przepisy ze zdjęć, układa reguły pakowania i sprawdza maile z E-maila
+  Domownika. Serwer sam bierze najtańszy model Flash-Lite dostępny dla klucza; `…geminiModel` wymusza inny. Bez klucza
+  zdjęcia są tylko załączane, a maile czytają same reguły.
 
 ## 4. Deploy
 

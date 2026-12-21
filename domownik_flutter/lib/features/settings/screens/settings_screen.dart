@@ -18,7 +18,7 @@ import "../../../widgets/app_segmented_control.dart";
 import "../../../widgets/app_sheet.dart";
 import "../widgets/about_card.dart";
 import "../widgets/about_sheet.dart";
-import "../widgets/ai_card.dart";
+import "../widgets/assistant_card.dart";
 import "../widgets/export_card.dart";
 import "../widgets/household_card.dart";
 
@@ -147,7 +147,8 @@ class SettingsScreen extends ConsumerWidget {
           ),
         ),
         const SliverGap(AppSpacing.md),
-        const SliverToBoxAdapter(child: AiCard()),
+        const SliverToBoxAdapter(child: AssistantCard()),
+        const SliverGap(AppSpacing.md),
         const SliverToBoxAdapter(child: ExportCard()),
         const SliverGap(AppSpacing.md),
         SliverToBoxAdapter(

@@ -8,10 +8,10 @@ import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 
 import "../../../config/spacing_config.dart";
-import "../../../core/local_ai.dart";
+import "../../../core/assistant.dart";
 import "../../../i18n/strings.g.dart";
+import "../../../providers/assistant_provider.dart";
 import "../../../providers/household_provider.dart";
-import "../../../providers/local_ai_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../widgets/app_card.dart";
@@ -44,11 +44,11 @@ class PackingRulesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.trips.rules;
-    final assistant = context.t.trips.assistant;
+    final texts = context.t.trips.assistant;
     final me = ref.watch(householdStateProvider).value?.me?.id;
     final rows = ref.watch(packingRulesProvider);
     final repository = ref.watch(tripsRepositoryProvider.notifier);
-    final ai = ref.watch(aiAssistantProvider).value;
+    final assistant = ref.watch(assistantProvider).value;
     final effective = me == null
         ? const <EffectiveRule>[]
         : effectiveRules(rows.value ?? const IListConst<PackingRule>([]), me, builtInName);
@@ -91,20 +91,20 @@ class PackingRulesScreen extends ConsumerWidget {
       unawaited(repository.saveRule(ownRuleRow(rule, me, clock.now().toUtc()).copyWith(enabled: enabled)));
     }
 
-    Future<void> askAssistant(LocalAi ai, UuidValue me) async {
+    Future<void> askAssistant(Assistant assistant, UuidValue me) async {
       final trips = ref.read(tripsProvider).value ?? const IListConst<TripView>([]);
       final tags = {for (final view in trips) ...tripTags(view.trip)}.toList();
       final changes = await showAppSheet<List<RuleChange>>(
         context,
-        title: assistant.title,
-        builder: (_) => RulesAssistantSheet(ai: ai, rules: effective, tags: tags, memberId: me),
+        title: texts.title,
+        builder: (_) => RulesAssistantSheet(assistant: assistant, rules: effective, tags: tags, memberId: me),
       );
       if (changes == null || changes.isEmpty) return;
       final saved = [for (final change in changes) await repository.saveRule(change.after)];
       if (!context.mounted) return;
       showUndoSnackbar(
         context,
-        message: assistant.applied(n: saved.length),
+        message: texts.applied(n: saved.length),
         onUndo: () => unawaited(() async {
           for (final (index, change) in changes.indexed) {
             final row = saved[index];
@@ -125,11 +125,11 @@ class PackingRulesScreen extends ConsumerWidget {
       subtitle: t.subtitle,
       leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: context.t.common.back, onPressed: onBack),
       trailing: [
-        if (ai != null && me != null)
+        if (assistant != null && me != null)
           AppIconButton(
             icon: AppIcons.sparkle,
-            tooltip: assistant.button,
-            onPressed: () => unawaited(askAssistant(ai, me)),
+            tooltip: texts.button,
+            onPressed: () => unawaited(askAssistant(assistant, me)),
           ),
         AppIconButton(icon: AppIcons.plus, tooltip: t.add, onPressed: () => open(null)),
       ],

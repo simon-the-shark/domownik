@@ -120,9 +120,7 @@
     "add": "Add a line"
   },
   "scan": {
-    "button": "Scan a receipt",
-    "check": "Receipt read. Check the amount, store and date before saving.",
-    "nothing": "Couldn't read the receipt. Enter it by hand."
+    "button": "Scan a receipt"
   },
   "currency": {
     "title": "Currency",

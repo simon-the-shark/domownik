@@ -11,32 +11,27 @@ import "package:reactive_forms/reactive_forms.dart";
 
 import "../../../config/spacing_config.dart";
 import "../../../core/barcode_scanner.dart";
-import "../../../core/text_scanner.dart";
-import "../../../hooks/use_ai_review.dart";
+import "../../../core/photo_taker.dart";
 import "../../../hooks/use_form_group.dart";
+import "../../../hooks/use_photo_reading.dart";
 import "../../../hooks/use_single_run.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../models/pending_attachment.dart";
-import "../../../models/scanned_photo.dart";
 import "../../../providers/attachments_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
-import "../../../utils/ai_review.dart";
 import "../../../utils/dates.dart";
-import "../../../utils/review_field.dart";
-import "../../../widgets/ai_review_card.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_sheet_body.dart";
+import "../../../widgets/photo_reading_card.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../../../widgets/record_attachments.dart";
 import "../api/medicine_repository.dart";
 import "../hooks/use_pack_fill.dart";
 import "../models/count_validator.dart";
 import "../models/medicine_form.dart";
-import "../utils/box_text.dart";
-import "../utils/medicine_review.dart";
 import "../utils/pack_code.dart";
 import "barcode_sheet.dart";
 import "optional_date_field.dart";
@@ -48,7 +43,7 @@ class MedicineSheet extends HookConsumerWidget {
     required this.kind,
     required this.household,
     required this.onDeleted,
-    this.scanned,
+    this.photo,
     this.code,
     super.key,
   });
@@ -56,7 +51,7 @@ class MedicineSheet extends HookConsumerWidget {
   final Medicine? medicine;
 
   /// A box photo taken before the sheet opened (the camera button): fills the form and is attached on save.
-  final ScannedPhoto? scanned;
+  final PendingAttachment? photo;
 
   /// A box's barcode read before the sheet opened: its expiry date fills in at once, the rest comes from the register
   /// of medicinal products.
@@ -96,55 +91,43 @@ class MedicineSheet extends HookConsumerWidget {
     final prescription = useState(read(medicine?.prescriptionExpiresOn));
     final earliest = useState(read(medicine?.earliestPurchaseOn));
     final repository = ref.watch(medicineRepositoryProvider.notifier);
-    final scanner = ref.watch(textScannerProvider);
+    final camera = ref.watch(photoTakerProvider);
     final scanNote = useState<String?>(null);
-    final pending = useState<List<PendingAttachment>>([?scanned?.file]);
+    final pending = useState<List<PendingAttachment>>([?photo]);
     final diabetes = kind.value == MedicineKind.diabetes;
 
     String? text(String value) => value.trim().isEmpty ? null : value.trim();
     DateTime? store(DateTime? day) => day == null ? null : storeDay(day);
 
-    final review = useAiReview(ref);
+    final reader = usePhotoReading(ref);
 
-    void applyBox(ScannedPhoto scan) {
-      final found = parseMedicineBox(scan.text);
-      if (found.name case final name?) form.nameControl.value = name;
-      if (found.expires case final day?) expires.value = day;
-      scanNote.value = found.name == null && found.expires == null ? t.scanNothing : t.scanCheck;
-      review.start((reviewer) async {
-        final ai = await reviewMedicineBox(reviewer, scan, found);
-        if (ai == null) return null;
-        return [
-          reviewField<String>(
-            key: "name",
-            label: t.nameLabel,
-            rules: found.name,
-            ai: ai.name,
-            show: (value) => value,
-            put: (value) => form.nameControl.value = value ?? "",
-            current: () => filledText(form.nameControl.value),
-            same: sameText,
-            close: closeText,
-          ),
-          reviewField<DateTime>(
-            key: "expires",
-            label: t.expiresLabel,
-            rules: found.expires,
-            ai: ai.expires,
-            show: formatDay,
-            put: (value) => expires.value = value,
-            current: () => expires.value,
-            same: sameDay,
-          ),
-        ];
-      });
-    }
+    void readBox(PendingAttachment file) => reader.start<MedicineBoxReading>(
+      read: (assistant) => assistant.medicineBox(file),
+      fields: [
+        (
+          label: t.nameLabel,
+          current: () => form.nameControl.value,
+          fill: (box) {
+            if (box.name case final name?) form.nameControl.value = name;
+            return box.name != null;
+          },
+        ),
+        (
+          label: t.expiresLabel,
+          current: () => expires.value,
+          fill: (box) {
+            if (box.expiresOn case final day?) expires.value = readDay(day);
+            return box.expiresOn != null;
+          },
+        ),
+      ],
+    );
 
     Future<void> scanBox() async {
-      final scan = await scanner.scan(ScanSource.camera);
-      if (scan == null || !context.mounted) return;
-      pending.value = [...pending.value, scan.file];
-      applyBox(scan);
+      final file = await camera.take();
+      if (file == null || !context.mounted) return;
+      pending.value = [...pending.value, file];
+      readBox(file);
     }
 
     final applyCode = usePackFill(
@@ -161,7 +144,7 @@ class MedicineSheet extends HookConsumerWidget {
     }
 
     useEffect(() {
-      if (scanned case final scan?) WidgetsBinding.instance.addPostFrameCallback((_) => applyBox(scan));
+      if (photo case final file?) WidgetsBinding.instance.addPostFrameCallback((_) => readBox(file));
       if (code case final code?) WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(applyCode(code)));
       return null;
     }, const <Object?>[]);
@@ -210,8 +193,8 @@ class MedicineSheet extends HookConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            AiReviewCard(running: review.running, fields: review.fields, usingAi: review.usingAi, onPick: review.pick),
-            if (medicine == null && (scanner.isSupported || barcodeScannerSupported)) ...[
+            PhotoReadingCard(reading: reader.state, onRetry: reader.retry),
+            if (medicine == null && (camera.isSupported || barcodeScannerSupported)) ...[
               if (barcodeScannerSupported) ...[
                 AppButton(
                   label: context.t.medicine.barcode.scan,
@@ -220,9 +203,9 @@ class MedicineSheet extends HookConsumerWidget {
                   expand: true,
                   onPressed: () => unawaited(scanCode()),
                 ),
-                if (scanner.isSupported) const Gap(AppSpacing.xs),
+                if (camera.isSupported) const Gap(AppSpacing.xs),
               ],
-              if (scanner.isSupported)
+              if (camera.isSupported)
                 AppButton(
                   label: t.scan,
                   icon: AppIcons.camera,

@@ -21,8 +21,8 @@ abstract class Settings with _$Settings {
     /// Light vibrations on taps; some people find them annoying.
     @Default(true) bool haptics,
 
-    /// The on-device assistant checks what a photo's text gave (once its model is downloaded).
-    @Default(true) bool aiReview,
+    /// Photos may go to the assistant on the server (Gemini) to fill the forms.
+    @Default(true) bool assistant,
 
     /// The "Zadania" home-screen widget lists tasks without a due date too.
     @Default(true) bool widgetUndatedTasks,
@@ -32,7 +32,8 @@ abstract class Settings with _$Settings {
 const _themeKey = "settings.theme";
 const _localeKey = "settings.locale";
 const _hapticsKey = "settings.haptics";
-const _aiReviewKey = "settings.aiReview";
+// The name from when the assistant ran on the phone: whoever turned it off keeps it off.
+const _assistantKey = "settings.aiReview";
 const _widgetUndatedTasksKey = "settings.widgetUndatedTasks";
 
 /// What was stored on this phone, read once in `app/bootstrap.dart` before the first frame (applies the language
@@ -49,7 +50,7 @@ Future<Settings> loadStoredSettings() async {
     locale: LocaleSettings.currentLocale,
     followDevice: locale == null,
     haptics: haptics,
-    aiReview: prefs.getBool(_aiReviewKey) ?? true,
+    assistant: prefs.getBool(_assistantKey) ?? true,
     widgetUndatedTasks: prefs.getBool(_widgetUndatedTasksKey) ?? true,
   );
 }
@@ -77,10 +78,10 @@ class SettingsNotifier extends _$SettingsNotifier {
     await prefs.setBool(_hapticsKey, enabled);
   }
 
-  Future<void> setAiReview({required bool enabled}) async {
-    state = state.copyWith(aiReview: enabled);
+  Future<void> setAssistant({required bool enabled}) async {
+    state = state.copyWith(assistant: enabled);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_aiReviewKey, enabled);
+    await prefs.setBool(_assistantKey, enabled);
   }
 
   Future<void> setWidgetUndatedTasks({required bool enabled}) async {

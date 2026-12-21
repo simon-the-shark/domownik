@@ -1,18 +1,18 @@
-import "dart:typed_data";
-
 import "package:clock/clock.dart";
 import "package:domownik/features/deadlines/api/deadlines_repository.dart";
 import "package:domownik/features/deadlines/deadlines.dart";
 import "package:domownik/i18n/strings.g.dart";
 import "package:domownik/models/pending_attachment.dart";
-import "package:domownik/models/scanned_photo.dart";
 import "package:domownik/providers/active_deadlines_provider.dart";
+import "package:domownik/providers/deadline_categories_provider.dart";
 import "package:domownik/providers/pending_photo_provider.dart";
+import "package:domownik/utils/deadline_categories.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:spot/spot.dart";
 
+import "../../../testing/fake_assistant.dart";
 import "../../../testing/fake_household.dart";
 import "../../../testing/pump_app.dart";
 
@@ -29,13 +29,8 @@ class _FakeDeadlines extends DeadlinesRepository {
 }
 
 class _Photo extends PendingPhoto {
-  _Photo(this.text);
-
-  final String text;
-
   @override
-  ScannedPhoto? build() =>
-      (text: text, file: PendingAttachment(fileName: "polisa.jpg", mimeType: "image/jpeg", bytes: Uint8List(1)));
+  PendingAttachment? build() => fakePhoto("polisa.jpg");
 }
 
 Deadline _deadline(String title, DateTime dueOn) => Deadline(
@@ -89,14 +84,23 @@ void main() {
         tester,
         DeadlinesScreen(onBack: () {}, scanOnOpen: true),
         overrides: [
-          ...widgetTestOverrides(),
+          ...widgetTestOverrides(
+            assistant: FakeAssistant(
+              () => DocumentReading(type: DeadlineType.carInsurance, dueOn: DateTime.utc(2027, 1, 10)),
+            ),
+          ),
           activeDeadlinesProvider.overrideWith((ref) => Stream.value(const IListConst([]))),
-          pendingPhotoProvider.overrideWith(() => _Photo("POLISA OC\nod 11.01.2026 do 10.01.2027")),
+          deadlineCategoriesProvider.overrideWith(
+            (ref) => Future.syncValue(resolveDeadlineCategories(const IListConst([]), const IListConst([]))),
+          ),
+          pendingPhotoProvider.overrideWith(_Photo.new),
         ],
       );
       await tester.pumpAndSettle();
       spotText(t.deadlines.sheet.newTitle).existsOnce();
       expect(find.text("10 stycznia 2027"), findsOneWidget);
+      spotText(t.common.photo.filled(fields: "${t.deadlines.sheet.typeLabel}, ${t.deadlines.sheet.dueLabel}"))
+          .existsOnce();
       expect(find.textContaining("polisa.jpg"), findsOneWidget);
     });
   });
