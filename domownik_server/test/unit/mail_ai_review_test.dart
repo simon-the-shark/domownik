@@ -1,34 +1,13 @@
-import "dart:convert";
 import "dart:typed_data";
 
+import "package:domownik_server/src/ai/ai_model.dart";
 import "package:domownik_server/src/generated/protocol.dart";
-import "package:domownik_server/src/inbox/mail_ai.dart";
 import "package:domownik_server/src/inbox/mail_ai_review.dart";
 import "package:domownik_server/src/inbox/mail_classifier.dart";
 import "package:domownik_server/src/inbox/mail_reader.dart";
 import "package:test/test.dart";
 
-class _FakeAi implements MailAi {
-  _FakeAi(this.answer, {this.fails = false});
-
-  final Map<String, Object?>? answer;
-  final bool fails;
-  final prompts = <String>[];
-  final files = <List<MailFile>>[];
-
-  @override
-  Future<Map<String, Object?>?> read({
-    required String instruction,
-    required String prompt,
-    required Map<String, Object?> schema,
-    List<MailFile> files = const [],
-  }) async {
-    if (fails) throw const MailAiException("timeout");
-    prompts.add(prompt);
-    this.files.add(files);
-    return answer;
-  }
-}
+import "fake_ai_model.dart";
 
 MailFile _file(String name, String mimeType, int size) => (name: name, mimeType: mimeType, bytes: Uint8List(size));
 
@@ -136,17 +115,17 @@ void main() {
     test("a failing model keeps the rules' proposal and reports why", () async {
       Object? reported;
       final result = await refineProposal(
-        _FakeAi(null, fails: true),
+        FakeAiModel(null, fails: true),
         _mail(),
         _rules,
         onError: (error, _) => reported = error,
       );
       expect(result, _rules);
-      expect(reported, isA<MailAiException>());
+      expect(reported, isA<AiException>());
     });
 
     test("sends the message, the rules' proposal and the attachments that fit", () async {
-      final ai = _FakeAi({"kind": "invoice", "amount": 10});
+      final ai = FakeAiModel({"kind": "invoice", "amount": 10});
       final pdf = _file("faktura.pdf", "application/pdf", 1000);
       final huge = _file("skan.jpg", "image/jpeg", maxAiFileBytes);
       final result = await refineProposal(ai, _mail(files: [huge, pdf]), _rules);
@@ -154,35 +133,6 @@ void main() {
       expect(ai.prompts.single, contains("Subject: Faktura VAT nr 12/2026"));
       expect(ai.prompts.single, contains("kind: invoice"));
       expect(ai.files.single, [pdf]);
-    });
-  });
-
-  group("geminiAnswer", () {
-    test("reads the JSON text of the first candidate", () {
-      final body = jsonEncode({
-        "candidates": [
-          {
-            "content": {
-              "parts": [
-                {"text": "{\"kind\": \"receipt\"}"},
-              ],
-            },
-          },
-        ],
-      });
-      expect(geminiAnswer(body), {"kind": "receipt"});
-    });
-
-    test("is null for a blocked or broken response", () {
-      expect(
-        geminiAnswer(
-          jsonEncode({
-            "promptFeedback": {"blockReason": "SAFETY"},
-          }),
-        ),
-        isNull,
-      );
-      expect(geminiAnswer("not json"), isNull);
     });
   });
 }

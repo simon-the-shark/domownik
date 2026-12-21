@@ -1,0 +1,13 @@
+### Why the assistant gave no answer.
+enum: AssistantError
+serialized: byName
+values:
+  ### The server has no Gemini key.
+  - notConfigured
+  - notMember
+  ### Not a photo, or a too big one.
+  - badPhoto
+  ### Too many questions from this person today.
+  - limit
+  ### Gemini can't be reached, refused or answered nothing useful.
+  - failed

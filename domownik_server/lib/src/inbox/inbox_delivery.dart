@@ -5,9 +5,9 @@ import "package:serverpod_auth_idp_server/providers/email.dart" as email_idp;
 import "package:serverpod_auth_idp_server/providers/google.dart" as google_idp;
 import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart";
 
+import "../ai/ai_model.dart";
 import "../attachments/attachment_storage.dart";
 import "../generated/protocol.dart";
-import "mail_ai.dart";
 import "mail_ai_review.dart";
 import "mail_classifier.dart";
 import "mail_config.dart";
@@ -21,7 +21,7 @@ enum DeliveryResult { delivered, duplicate, noMailbox, senderRejected, unreadabl
 /// domain), and only when the mailbox host confirmed the From address (DMARC / DKIM / SPF), so a forged From does
 /// not. Files go to private storage first, then the [InboxDocument] and its [Attachment] rows are written into
 /// the household space as one of its members, so both phones get them on their next sync.
-Future<DeliveryResult> deliverMail(Session session, MailParts mail, MailConfig config, {MailAi? ai}) async {
+Future<DeliveryResult> deliverMail(Session session, MailParts mail, MailConfig config, {AiModel? ai}) async {
   final codes = mail.recipients.map(config.codeOf).nonNulls.toSet();
   if (codes.isEmpty) return DeliveryResult.noMailbox;
   final mailbox = await HouseholdMailbox.db.findFirstRow(session, where: (t) => t.code.inSet(codes));

@@ -4,12 +4,13 @@ import "dart:io";
 import "package:serverpod_auth_idp_server/core.dart";
 import "package:serverpod_auth_idp_server/providers/google.dart";
 
+import "src/ai/assistant_endpoint.dart";
+import "src/ai/gemini.dart";
 import "src/apartment/apartment_poller.dart";
 import "src/attachments/attachment_storage.dart";
 import "src/cache_busting.dart";
 import "src/generated/serverpod.dart";
 import "src/inbox/inbox_poller.dart";
-import "src/inbox/mail_ai.dart";
 import "src/inbox/mail_config.dart";
 import "src/medicine/medicine_registry.dart";
 
@@ -69,12 +70,16 @@ Future<void> run(List<String> args) async {
   // Start the server.
   await pod.start();
 
+  // Gemini reads photos for the app's forms and checks the household e-mail. Off without `geminiApiKey` in
+  // passwords.yaml (or SERVERPOD_PASSWORD_geminiApiKey).
+  AssistantEndpoint.model = Gemini.fromPasswords(pod.getPassword);
+
   // Household e-mail: polls the IMAP mailbox when `inboxImapHost` and its login are in passwords.yaml. With
   // `geminiApiKey` there too, Gemini checks what the rules read from each message.
   // Only the monolith (or a single maintenance-free instance) reads mail, so a message is delivered once.
   final mailConfig = MailConfig.fromPasswords(pod);
   if (mailConfig != null && pod.config.role.name == "monolith") {
-    InboxPoller(pod, mailConfig, ai: GeminiMailAi.fromPasswords(pod)).start();
+    InboxPoller(pod, mailConfig, ai: AssistantEndpoint.model).start();
   }
 
   // ToMojDom (the property manager's residents' portal): keeps the households' tokens alive and syncs their data.

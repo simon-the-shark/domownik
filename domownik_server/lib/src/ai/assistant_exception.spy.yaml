@@ -1,0 +1,3 @@
+exception: AssistantException
+fields:
+  reason: AssistantError

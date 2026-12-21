@@ -1,7 +1,8 @@
 import "dart:async";
 
+import "../ai/ai_model.dart";
+import "../ai/ai_values.dart";
 import "../generated/protocol.dart";
-import "mail_ai.dart";
 import "mail_classifier.dart";
 import "mail_reader.dart";
 
@@ -18,43 +19,21 @@ const _instruction =
     "when they are wrong. Use null when the message doesn't say. Never invent amounts or dates.";
 
 /// The response schema (Gemini's OpenAPI subset).
-final Map<String, Object?> mailSchema = {
-  "type": "OBJECT",
-  "properties": {
-    "kind": _enum(
-      InboxKind.values.map((value) => value.name),
-      "invoice: a bill to pay; receipt: already paid; "
-      "document: a policy, contract, warranty or other paper with an end date; unknown: anything else",
-    ),
-    "title": {
-      "type": "STRING",
-      "nullable": true,
-      "description": "Short name: the supplier or store (e.g. PGE, Rossmann) or the document (e.g. OC Toyota)",
-    },
-    "amount": {
-      "type": "NUMBER",
-      "nullable": true,
-      "description": "Amount to pay or paid, in currency units (e.g. 1234.56)",
-    },
-    "currency": {"type": "STRING", "nullable": true, "description": "ISO 4217 code, e.g. PLN"},
-    "dueOn": {
-      "type": "STRING",
-      "nullable": true,
-      "description": "Payment deadline, or the end of the policy / contract / warranty, as YYYY-MM-DD",
-    },
-    "issuedOn": {"type": "STRING", "nullable": true, "description": "Date of the invoice or receipt, as YYYY-MM-DD"},
-    "category": _enum(ExpenseCategory.values.map((value) => value.name), "Expense category", nullable: true),
-    "deadlineType": _enum(DeadlineType.values.map((value) => value.name), "Kind of deadline", nullable: true),
-  },
-  "required": ["kind", "title", "amount", "currency", "dueOn", "issuedOn", "category", "deadlineType"],
-};
-
-Map<String, Object?> _enum(Iterable<String> values, String description, {bool nullable = false}) => {
-  "type": "STRING",
-  "enum": values.toList(),
-  "nullable": nullable,
-  "description": description,
-};
+final Map<String, Object?> mailSchema = objectSchema({
+  "kind": enumSchema(
+    InboxKind.values,
+    "invoice: a bill to pay; receipt: already paid; "
+    "document: a policy, contract, warranty or other paper with an end date; unknown: anything else",
+    nullable: false,
+  ),
+  "title": textSchema("Short name: the supplier or store (e.g. PGE, Rossmann) or the document (e.g. OC Toyota)"),
+  "amount": numberSchema("Amount to pay or paid, in currency units (e.g. 1234.56)"),
+  "currency": textSchema("ISO 4217 code, e.g. PLN"),
+  "dueOn": textSchema("Payment deadline, or the end of the policy / contract / warranty, as YYYY-MM-DD"),
+  "issuedOn": textSchema("Date of the invoice or receipt, as YYYY-MM-DD"),
+  "category": enumSchema(ExpenseCategory.values, "Expense category"),
+  "deadlineType": enumSchema(DeadlineType.values, "Kind of deadline"),
+});
 
 /// The prompt for [mail] with the rules' [proposal].
 String mailPrompt(MailParts mail, InboxProposal proposal) {
@@ -94,39 +73,36 @@ List<MailFile> aiFiles(List<MailFile> files) {
 /// The rules' [proposal] checked by the model's [answer]: every value the model gives is validated, and a field
 /// it leaves out or gets wrong keeps the rules' value.
 InboxProposal mergeAiAnswer(InboxProposal proposal, Map<String, Object?> answer) {
-  final kind = _byName(InboxKind.values, answer["kind"]) ?? proposal.kind;
-  final amount = _grosze(answer["amount"]);
-  final currency = switch (answer["currency"]) {
-    final String code when RegExp(r"^[A-Za-z]{3}$").hasMatch(code.trim()) => code.trim().toUpperCase(),
-    _ => null,
-  };
+  final kind = aiEnum(InboxKind.values, answer["kind"]) ?? proposal.kind;
+  final amount = aiGrosze(answer["amount"]);
+  final currency = aiCurrency(answer["currency"]);
   final keepsMoney = amount == null;
   return (
     kind: kind,
-    title: _text(answer["title"]) ?? proposal.title,
+    title: aiText(answer["title"]) ?? proposal.title,
     amount: amount ?? proposal.amount,
     currency: keepsMoney ? proposal.currency : currency ?? proposal.currency,
-    dueOn: _date(answer["dueOn"]) ?? (kind == InboxKind.receipt ? null : proposal.dueOn),
-    issuedOn: _date(answer["issuedOn"]) ?? proposal.issuedOn,
+    dueOn: aiDate(answer["dueOn"]) ?? (kind == InboxKind.receipt ? null : proposal.dueOn),
+    issuedOn: aiDate(answer["issuedOn"]) ?? proposal.issuedOn,
     category: kind == InboxKind.document
         ? null
-        : _byName(ExpenseCategory.values, answer["category"]) ?? proposal.category,
+        : aiEnum(ExpenseCategory.values, answer["category"]) ?? proposal.category,
     deadlineType: kind == InboxKind.receipt
         ? null
-        : _byName(DeadlineType.values, answer["deadlineType"]) ?? proposal.deadlineType,
+        : aiEnum(DeadlineType.values, answer["deadlineType"]) ?? proposal.deadlineType,
   );
 }
 
 /// [proposal] checked by [ai], or [proposal] itself when there is no model or it fails. [onError] hears why.
 Future<InboxProposal> refineProposal(
-  MailAi? ai,
+  AiModel? ai,
   MailParts mail,
   InboxProposal proposal, {
   void Function(Object error, StackTrace stackTrace)? onError,
 }) async {
   if (ai == null) return proposal;
   try {
-    final answer = await ai.read(
+    final answer = await ai.ask(
       instruction: _instruction,
       prompt: mailPrompt(mail, proposal),
       schema: mailSchema,
@@ -137,33 +113,4 @@ Future<InboxProposal> refineProposal(
     onError?.call(error, stackTrace);
     return proposal;
   }
-}
-
-T? _byName<T extends Enum>(List<T> values, Object? name) =>
-    name is String ? values.where((value) => value.name == name).firstOrNull : null;
-
-String? _text(Object? value) {
-  if (value is! String) return null;
-  final text = value.trim();
-  return text.isEmpty || text.toLowerCase() == "null" ? null : text;
-}
-
-int? _grosze(Object? value) {
-  final number = switch (value) {
-    final num number => number.toDouble(),
-    final String text => double.tryParse(text.replaceAll(",", ".").replaceAll(RegExp(r"\s"), "")),
-    _ => null,
-  };
-  if (number == null || number.isNaN || number <= 0 || number > 100000000) return null;
-  return (number * 100).round();
-}
-
-DateTime? _date(Object? value) {
-  if (value is! String) return null;
-  final match = RegExp(r"^(\d{4})-(\d{2})-(\d{2})$").firstMatch(value.trim());
-  if (match == null) return null;
-  final [year, month, day] = [for (var i = 1; i <= 3; i++) int.parse(match.group(i)!)];
-  final date = DateTime.utc(year, month, day);
-  if (date.year != year || date.month != month || date.day != day || year < 2000 || year > 2100) return null;
-  return date;
 }

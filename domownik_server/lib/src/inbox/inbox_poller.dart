@@ -3,8 +3,8 @@ import "dart:async";
 import "package:enough_mail/enough_mail.dart";
 import "package:serverpod/serverpod.dart";
 
+import "../ai/ai_model.dart";
 import "inbox_delivery.dart";
-import "mail_ai.dart";
 import "mail_config.dart";
 import "mail_reader.dart";
 
@@ -17,7 +17,7 @@ class InboxPoller {
   final MailConfig _config;
 
   /// Checks what the rules read from each message; null leaves the rules alone.
-  final MailAi? ai;
+  final AiModel? ai;
   final Duration interval;
   Timer? _timer;
   var _running = false;

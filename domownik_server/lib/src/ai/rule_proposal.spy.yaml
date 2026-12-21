@@ -1,0 +1,5 @@
+### One change of the packing rules the assistant proposes: the whole rule after it.
+class: RuleProposal
+fields:
+  action: RuleAction
+  rule: ListedRule

@@ -1,0 +1,89 @@
+import "dart:typed_data";
+
+import "package:serverpod/serverpod.dart";
+import "package:serverpod_auth_idp_server/core.dart";
+import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart";
+
+import "../generated/protocol.dart";
+import "ai_model.dart";
+import "daily_limit.dart";
+import "photo_readers.dart";
+import "photo_type.dart";
+import "rules_assistant.dart";
+
+/// The app's assistant: reads photos for the forms and proposes packing rules with Gemini. The prompts live here, so
+/// the endpoint can't be used as an open door to the model, and only members of a household get in. Photos are not
+/// stored and nothing of them is logged.
+class AssistantEndpoint extends Endpoint {
+  @override
+  bool get requireLogin => true;
+
+  /// The app sends photos scaled down to about 1 MB.
+  static const maxPhotoBytes = 5 * 1024 * 1024;
+
+  /// Questions of one person a day; normal use is a handful.
+  static const dailyLimit = 200;
+
+  static const _maxRequestLength = 2000;
+  static const _maxRules = 500;
+
+  /// Set in `server.dart` (and by tests); null when the server has no Gemini key.
+  static AiModel? model;
+
+  static final _limit = DailyLimit(dailyLimit);
+
+  Future<PhotoKind?> photoKind(Session session, UuidValue space, ByteData photo) =>
+      _ask(session, space, (ai) => readPhotoKind(ai, _file(photo)));
+
+  Future<ReceiptReading> receipt(Session session, UuidValue space, ByteData photo) =>
+      _answer(session, space, (ai) => readReceipt(ai, _file(photo), now: DateTime.now()));
+
+  Future<MedicineBoxReading> medicineBox(Session session, UuidValue space, ByteData photo) =>
+      _answer(session, space, (ai) => readMedicineBox(ai, _file(photo), now: DateTime.now()));
+
+  Future<DocumentReading> document(Session session, UuidValue space, ByteData photo) =>
+      _answer(session, space, (ai) => readDocument(ai, _file(photo), now: DateTime.now()));
+
+  Future<RecipeReading> recipe(Session session, UuidValue space, ByteData photo) =>
+      _answer(session, space, (ai) => readRecipe(ai, _file(photo)));
+
+  /// Changes of the packing [rules] for the person's [request]; see [proposeRules].
+  Future<RulesAnswer> packingRules(
+    Session session,
+    UuidValue space,
+    String request,
+    List<ListedRule> rules,
+    List<String> tags,
+    List<RuleProposal> previous,
+  ) => _answer(session, space, (ai) {
+    if (request.length > _maxRequestLength || rules.length > _maxRules) {
+      throw AssistantException(reason: AssistantError.failed);
+    }
+    return proposeRules(ai, request: request, rules: rules, tags: tags, previous: previous);
+  });
+
+  Future<T> _answer<T extends Object>(Session session, UuidValue space, Future<T?> Function(AiModel ai) ask) async =>
+      await _ask(session, space, ask) ?? (throw AssistantException(reason: AssistantError.failed));
+
+  Future<T?> _ask<T extends Object>(Session session, UuidValue space, Future<T?> Function(AiModel ai) ask) async {
+    final user = session.authenticated!.authUserId;
+    final role = await session.offlineSync.spaces.roleOf(user: user, space: space);
+    if (role != OfflineSyncSpaceRole.readWrite) throw AssistantException(reason: AssistantError.notMember);
+    final ai = model;
+    if (ai == null) throw AssistantException(reason: AssistantError.notConfigured);
+    if (!_limit.take(user.uuid, DateTime.now())) throw AssistantException(reason: AssistantError.limit);
+    try {
+      return await ask(ai);
+    } on AiException catch (error) {
+      session.log("The assistant did not answer: ${error.message}", level: LogLevel.warning);
+      throw AssistantException(reason: AssistantError.failed);
+    }
+  }
+
+  static AiFile _file(ByteData photo) {
+    final bytes = Uint8List.sublistView(photo);
+    final type = photoType(bytes);
+    if (type == null || bytes.length > maxPhotoBytes) throw AssistantException(reason: AssistantError.badPhoto);
+    return (name: "photo", mimeType: type, bytes: bytes);
+  }
+}

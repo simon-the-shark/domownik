@@ -1,0 +1,9 @@
+### What the assistant read from a photo of a receipt; null for what it could not read. Checked and saved by the user.
+class: ReceiptReading
+fields:
+  store: String?
+  ### In grosze (cents).
+  total: int?
+  currency: String?
+  boughtOn: DateTime?
+  category: ExpenseCategory?

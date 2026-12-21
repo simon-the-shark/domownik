@@ -1,0 +1,6 @@
+### The rules assistant's answer.
+class: RulesAnswer
+fields:
+  changes: List<RuleProposal>
+  ### A short note for the person.
+  reply: String?
