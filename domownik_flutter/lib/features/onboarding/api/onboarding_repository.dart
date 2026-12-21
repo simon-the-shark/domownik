@@ -1,7 +1,8 @@
 import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
-import "package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart" show OfflineSyncClientExtension;
+import "package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart"
+    show OfflineSyncClientExtension, OfflineSyncDatabaseSession;
 import "package:shared_preferences/shared_preferences.dart";
 
 import "../../../config/household_config.dart";
@@ -34,6 +35,12 @@ class OnboardingRepository extends _$OnboardingRepository {
     await prefs.setString(pendingKey, space.uuid);
     // The local database learns about the new space on the next sync round.
     await client.offlineSync.syncOnce(session);
+    // The same account founded a household on another phone and it has just arrived: don't found a second one.
+    final synced = await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt);
+    if (synced?.spaceUuid != null) {
+      await prefs.remove(pendingKey);
+      return;
+    }
     final now = clock.now().toUtc();
     await session.db.transactionForUser(userId, spaceId: space, (transaction) async {
       await Household.db.insertRow(
@@ -60,7 +67,18 @@ class OnboardingRepository extends _$OnboardingRepository {
     final space = await client.household.joinWithCode(code);
     await client.offlineSync.syncOnce(session);
     // A retry after the member was written already.
-    if (await Member.db.findFirstRow(session, where: (t) => t.userId.equals(userId)) != null) return;
+    if (await Member.db.findFirstRow(session, where: (t) => t.userId.equals(userId)) == null) {
+      await _writeJoinedMember(session, userId: userId, space: space, myName: myName);
+    }
+    await householdReady(ref).timeout(HouseholdConfig.joinReadyTimeout);
+  }
+
+  Future<void> _writeJoinedMember(
+    OfflineSyncDatabaseSession session, {
+    required UuidValue userId,
+    required UuidValue space,
+    required String myName,
+  }) async {
     // The members came with the sync above. Two people joining at once may both see no B: the household keeps the
     // earlier one as B (HouseholdState.memberBySlot) and treats the other as a member outside the settlement.
     final hasB = await Member.db.findFirstRow(session, where: (t) => t.slot.equals(MemberSlot.b)) != null;
