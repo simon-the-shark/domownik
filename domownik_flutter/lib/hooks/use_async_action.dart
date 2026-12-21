@@ -3,6 +3,7 @@ import "dart:async";
 import "package:flutter_hooks/flutter_hooks.dart";
 
 import "../core/logger.dart";
+import "../core/sentry.dart";
 
 typedef AsyncAction = ({bool busy, Object? error, Future<bool> Function(Future<void> Function() action) run});
 
@@ -20,6 +21,11 @@ AsyncAction useAsyncAction() {
       return true;
     } on Exception catch (e, stackTrace) {
       appLogger.warning("Action failed", e, stackTrace);
+      if (context.mounted) error.value = e;
+      return false;
+    } on Object catch (e, stackTrace) {
+      // A bug (an Error) must still end in a message under the button, not in a tap that seemingly does nothing.
+      reportError(e, stackTrace, message: "Action failed with an error");
       if (context.mounted) error.value = e;
       return false;
     } finally {
