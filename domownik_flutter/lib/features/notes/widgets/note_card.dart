@@ -9,7 +9,7 @@ import "../../../widgets/app_card.dart";
 import "../models/note_view.dart";
 import "note_preview.dart";
 
-/// A note on the notes list: its title, what is in it, and whether it is pinned or on Dziś.
+/// A note on the notes list: its title, what is in it, whether it keeps files, and whether it is pinned or on Dziś.
 class NoteCard extends StatelessWidget {
   const NoteCard({required this.view, required this.onTap, super.key});
 
@@ -30,6 +30,13 @@ class NoteCard extends StatelessWidget {
           Row(
             children: [
               Expanded(child: Text(note.title, style: context.typo.bodyStrong)),
+              if (view.files > 0) ...[
+                const Gap(AppSpacing.xs),
+                Semantics(
+                  label: t.files(n: view.files),
+                  child: Icon(AppIcons.paperclip, size: AppSizes.iconSmall, color: c.inkMuted),
+                ),
+              ],
               if (note.onToday) ...[
                 const Gap(AppSpacing.xs),
                 Semantics(

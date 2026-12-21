@@ -34,5 +34,11 @@
     "bodyLabel": "Treść",
     "bodyHint": "Co chcecie zapisać",
     "delete": "Usuń notatkę"
+  },
+  "files(param=n)": {
+    "one": "{n} załącznik",
+    "few": "{n} załączniki",
+    "many": "{n} załączników",
+    "other": "{n} załącznika"
   }
 }

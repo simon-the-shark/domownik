@@ -144,6 +144,7 @@ class NoteScreen extends HookConsumerWidget {
           child: RecordAttachments(
             kind: AttachmentOwner.note,
             ownerId: note.id,
+            anyFile: true,
             pending: const [],
             onAddPending: (_) {},
             onRemovePending: (_) {},

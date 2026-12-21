@@ -30,5 +30,9 @@
     "bodyLabel": "Text",
     "bodyHint": "What you want to write down",
     "delete": "Delete note"
+  },
+  "files(param=n)": {
+    "one": "{n} attachment",
+    "other": "{n} attachments"
   }
 }
