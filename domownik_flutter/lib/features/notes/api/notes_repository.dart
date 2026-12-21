@@ -4,6 +4,7 @@ import "package:riverpod_annotation/riverpod_annotation.dart";
 import "package:serverpod_database/serverpod_database.dart" show Transaction;
 import "package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart" show OfflineSyncDatabaseSession;
 
+import "../../../providers/attachments_provider.dart";
 import "../../../providers/household_provider.dart";
 
 part "notes_repository.g.dart";
@@ -28,19 +29,27 @@ class NotesRepository extends _$NotesRepository {
     );
   });
 
-  /// Deletes the note with its checklist; returns the points for [restore].
-  Future<List<NoteItem>> delete(Note note) => writeInHousehold(ref, (session, transaction) async {
-    final items = await NoteItem.db.find(session, where: (t) => t.noteId.equals(note.id), transaction: transaction);
-    await NoteItem.db.delete(session, items, transaction: transaction);
-    await Note.db.deleteRow(session, note, transaction: transaction);
-    return items;
-  });
+  /// Deletes the note with its checklist and files; returns them for [restore].
+  Future<({List<NoteItem> items, List<Attachment> files})> delete(Note note) async {
+    final id = note.id;
+    final files = id == null ? const <Attachment>[] : await ref.read(attachmentWriterProvider.notifier).deleteOwned(id);
+    final items = await writeInHousehold(ref, (session, transaction) async {
+      final items = await NoteItem.db.find(session, where: (t) => t.noteId.equals(note.id), transaction: transaction);
+      await NoteItem.db.delete(session, items, transaction: transaction);
+      await Note.db.deleteRow(session, note, transaction: transaction);
+      return items;
+    });
+    return (items: items, files: files);
+  }
 
-  /// Puts a deleted note back with its [items].
-  Future<void> restore(Note note, List<NoteItem> items) => writeInHousehold(ref, (session, transaction) async {
-    await Note.db.insertRow(session, note, transaction: transaction);
-    await NoteItem.db.insert(session, items, transaction: transaction);
-  });
+  /// Puts a deleted note back (same id) with its [items] and [files].
+  Future<void> restore(Note note, List<NoteItem> items, [List<Attachment> files = const []]) async {
+    await writeInHousehold(ref, (session, transaction) async {
+      await Note.db.insertRow(session, note, transaction: transaction);
+      await NoteItem.db.insert(session, items, transaction: transaction);
+    });
+    await ref.read(attachmentWriterProvider.notifier).restoreOwned(files);
+  }
 
   /// Adds a point at the end of the note's checklist.
   Future<void> addItem(Note note, String text) => writeInHousehold(ref, (session, transaction) async {

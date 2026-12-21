@@ -9,39 +9,61 @@ import "../../../testing/eventually.dart";
 import "../../../testing/fake_household.dart";
 
 void main() {
-  test("notes keep a checklist, pinned ones come first and a deleted one comes back with its points", () async {
-    final fake = await FakeHousehold.create();
-    final container = fake.container();
-    container.listen(notesProvider, (_, _) {});
-    final repository = container.read(notesRepositoryProvider.notifier);
-    final now = DateTime.utc(2026, 12, 21);
+  test(
+    "notes keep a checklist, pinned ones come first and a deleted one comes back with its points and files",
+    () async {
+      final fake = await FakeHousehold.create();
+      final container = fake.container();
+      container.listen(notesProvider, (_, _) {});
+      final repository = container.read(notesRepositoryProvider.notifier);
+      final now = DateTime.utc(2026, 12, 21);
 
-    final codes = await repository.save(Note(title: "Kody", body: "Brama 1234", updatedAt: now, createdAt: now));
-    expect(codes.memberId, fake.me.id, reason: "written by me");
-    final bathroom = await repository.save(Note(title: "Do łazienki", updatedAt: now, createdAt: now));
-    await repository.addItem(bathroom, "Ręczniki");
-    await repository.addItem(bathroom, "Mydło");
+      final codes = await repository.save(Note(title: "Kody", body: "Brama 1234", updatedAt: now, createdAt: now));
+      expect(codes.memberId, fake.me.id, reason: "written by me");
+      final bathroom = await repository.save(Note(title: "Do łazienki", updatedAt: now, createdAt: now));
+      await repository.addItem(bathroom, "Ręczniki");
+      await repository.addItem(bathroom, "Mydło");
 
-    List<String> titles() => [...?container.read(notesProvider).value?.map((view) => view.note.title)];
-    await eventually(() => expect(titles(), ["Do łazienki", "Kody"]));
+      List<String> titles() => [...?container.read(notesProvider).value?.map((view) => view.note.title)];
+      await eventually(() => expect(titles(), ["Do łazienki", "Kody"]));
 
-    await repository.save(codes.copyWith(pinned: true, onToday: true));
-    await eventually(() => expect(titles(), ["Kody", "Do łazienki"]));
-    expect((await container.read(todayNotesProvider.future)).single.note.title, "Kody");
+      await repository.save(codes.copyWith(pinned: true, onToday: true));
+      await eventually(() => expect(titles(), ["Kody", "Do łazienki"]));
+      expect((await container.read(todayNotesProvider.future)).single.note.title, "Kody");
 
-    final towels = (await container.read(noteProvider(bathroom.id.toString()).future))!.items.first;
-    await repository.setDone(bathroom, towels, done: true);
-    final cleared = await repository.clearDone(bathroom);
-    expect(cleared.single.text, "Ręczniki");
-    expect((await NoteItem.db.find(fake.session)).single.text, "Mydło");
+      final towels = (await container.read(noteProvider(bathroom.id.toString()).future))!.items.first;
+      await repository.setDone(bathroom, towels, done: true);
+      final cleared = await repository.clearDone(bathroom);
+      expect(cleared.single.text, "Ręczniki");
+      expect((await NoteItem.db.find(fake.session)).single.text, "Mydło");
 
-    final hits = await container.read(searchResultsProvider("mydło").future);
-    expect(hits.map((hit) => (hit.kind, hit.title)), [(SearchKind.note, "Do łazienki")]);
+      final hits = await container.read(searchResultsProvider("mydło").future);
+      expect(hits.map((hit) => (hit.kind, hit.title)), [(SearchKind.note, "Do łazienki")]);
 
-    final items = await repository.delete(bathroom);
-    expect(await Note.db.count(fake.session), 1);
-    expect(await NoteItem.db.count(fake.session), 0);
-    await repository.restore(bathroom, items);
-    expect(await NoteItem.db.count(fake.session), 1);
-  });
+      await Attachment.db.insertRow(
+        fake.session,
+        Attachment(
+          ownerKind: AttachmentOwner.note,
+          ownerId: bathroom.id!,
+          storagePath: "space/plan.jpg",
+          fileName: "plan.jpg",
+          mimeType: "image/jpeg",
+          sizeBytes: 3,
+          createdAt: now,
+        ),
+      );
+
+      final (:items, :files) = await repository.delete(bathroom);
+      expect(await Note.db.count(fake.session), 1);
+      expect(await NoteItem.db.count(fake.session), 0);
+      expect(await Attachment.db.count(fake.session), 0, reason: "the note's files go with it");
+      await repository.restore(bathroom, items, files);
+      expect(await NoteItem.db.count(fake.session), 1);
+      expect(
+        (await Attachment.db.find(fake.session)).single.ownerId,
+        bathroom.id,
+        reason: "undo brings the files back",
+      );
+    },
+  );
 }
