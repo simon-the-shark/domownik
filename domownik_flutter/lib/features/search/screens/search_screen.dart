@@ -94,6 +94,7 @@ class _Results extends StatelessWidget {
             SearchKind.deadline => t.kinds.deadlines,
             SearchKind.task => t.kinds.tasks,
             SearchKind.expense => t.kinds.expenses,
+            SearchKind.note => t.kinds.notes,
           }, style: context.typo.section),
           const Gap(AppSpacing.sm),
           for (final hit in hits.where((hit) => hit.kind == kind)) ...[
@@ -123,6 +124,7 @@ class _HitRow extends StatelessWidget {
       SearchKind.deadline => (ModuleTone.deadlines, AppIcons.shieldCheck),
       SearchKind.task => (ModuleTone.neutral, AppIcons.checkCircle),
       SearchKind.expense => (ModuleTone.settlement, AppIcons.receipt),
+      SearchKind.note => (ModuleTone.deadlines, AppIcons.notepad),
     };
     final (background, _, iconColor) = tone.colors(c);
     final detail = [

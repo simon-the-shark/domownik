@@ -1,0 +1,38 @@
+{
+  "title": "Notatki",
+  "add": "Nowa notatka",
+  "empty": "Nie macie jeszcze notatek. Kody do bramy, numer do hydraulika, co kupić do łazienki: wszystko, co ma być pod ręką dla Was obojga.",
+  "notFound": "Tej notatki już nie ma",
+  "pinnedSection": "Przypięte",
+  "othersSection": "Pozostałe",
+  "pinned": "Przypięta",
+  "onToday": "Na Dziś",
+  "pin": "Przypnij na górze listy",
+  "unpin": "Odepnij",
+  "progress": "{done} z {total} odhaczone",
+  "checklist": "Lista",
+  "addItem": "Dodaj punkt",
+  "deleteItem": "Usuń punkt {text}",
+  "clearDone": "Usuń odhaczone",
+  "clearedDone(param=n)": {
+    "one": "Usunięto {n} odhaczony punkt",
+    "few": "Usunięto {n} odhaczone punkty",
+    "many": "Usunięto {n} odhaczonych punktów",
+    "other": "Usunięto {n} odhaczonego punktu"
+  },
+  "more(param=n)": {
+    "one": "i jeszcze {n} punkt",
+    "few": "i jeszcze {n} punkty",
+    "many": "i jeszcze {n} punktów",
+    "other": "i jeszcze {n} punktu"
+  },
+  "sheet": {
+    "newTitle": "Nowa notatka",
+    "editTitle": "Edytuj notatkę",
+    "titleLabel": "Tytuł",
+    "titleHint": "Np. Kody i hasła",
+    "bodyLabel": "Treść",
+    "bodyHint": "Co chcecie zapisać",
+    "delete": "Usuń notatkę"
+  }
+}

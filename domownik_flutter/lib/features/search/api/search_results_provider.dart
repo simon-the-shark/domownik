@@ -10,8 +10,9 @@ import "../utils/search_text.dart";
 
 part "search_results_provider.g.dart";
 
-/// Recipes (title, tags, notes, ingredients), medicines (name, substance, notes), deadlines, tasks and expenses
-/// (title, store, notes) matching [query], read from the local database. Title matches come first in each kind.
+/// Recipes (title, tags, notes, ingredients), medicines (name, substance, notes), deadlines, tasks,
+/// expenses (title, store, notes) and notes (title, text, checklist) matching [query], read from the
+/// local database. Title matches come first in each kind.
 @riverpod
 Future<IList<SearchHit>> searchResults(Ref ref, String query) async {
   final folded = foldForSearch(query);
@@ -80,8 +81,17 @@ Future<IList<SearchHit>> searchResults(Ref ref, String query) async {
           titled: title(expense.title),
         ),
   ];
+  final noteItems = <UuidValue, List<String>>{};
+  for (final item in await NoteItem.db.find(session)) {
+    (noteItems[item.noteId] ??= []).add(item.text);
+  }
+  final notes = [
+    for (final note in (await Note.db.find(session, orderBy: (t) => t.updatedAt)).reversed)
+      if (title(note.title) || any([note.body, ...?noteItems[note.id]]))
+        _hit(SearchKind.note, note.id, note.title, titled: title(note.title)),
+  ];
   return [
-    for (final hits in [recipes, medicines, deadlines, tasks, expenses]) ..._ranked(hits),
+    for (final hits in [recipes, medicines, deadlines, tasks, expenses, notes]) ..._ranked(hits),
   ].toIList();
 }
 
