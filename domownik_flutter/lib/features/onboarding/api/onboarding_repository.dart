@@ -10,6 +10,7 @@ import "../../../core/logger.dart";
 import "../../../core/serverpod_client.dart";
 import "../../../providers/auth_provider.dart";
 import "../../../providers/household_provider.dart";
+import "../../../providers/sync_request_provider.dart";
 import "../../../providers/sync_session_provider.dart";
 
 part "onboarding_repository.g.dart";
@@ -67,8 +68,11 @@ class OnboardingRepository extends _$OnboardingRepository {
 
     final space = await client.household.joinWithCode(code);
     appLogger.info("Join: the code was accepted");
-    await client.offlineSync.syncOnce(session).timeout(HouseholdConfig.joinSyncTimeout);
-    appLogger.info("Join: synced the joined space");
+    // The background sync brings the household. It reconnects now so its handshake announces the new space at once;
+    // a second sync session next to it could wait for the first one, so none is started here.
+    ref.read(syncRequestsProvider.notifier).syncNow();
+    await _joinedHousehold(session, space).timeout(HouseholdConfig.joinSyncTimeout);
+    appLogger.info("Join: the household arrived");
     // A retry after the member was written already.
     if (await Member.db.findFirstRow(session, where: (t) => t.userId.equals(userId)) == null) {
       await _writeJoinedMember(session, userId: userId, space: space, myName: myName);
@@ -76,6 +80,13 @@ class OnboardingRepository extends _$OnboardingRepository {
     }
     await householdReady(ref).timeout(HouseholdConfig.joinReadyTimeout);
     appLogger.info("Join: the household is ready");
+  }
+
+  /// Completes once the household of [space] is in the local database. Its rows come after the space's grant, so the
+  /// member can be written into that space then.
+  Future<void> _joinedHousehold(OfflineSyncDatabaseSession session, UuidValue space) async {
+    final rows = Household.db.watch(session, where: (t) => t.spaceUuid.equals(space));
+    await rows.firstWhere((households) => households.isNotEmpty);
   }
 
   Future<void> _writeJoinedMember(

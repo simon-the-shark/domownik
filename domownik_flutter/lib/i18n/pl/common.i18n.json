@@ -128,6 +128,7 @@
     "title": "Załączniki",
     "addPhoto": "Zdjęcie",
     "addFile": "Plik PDF",
+    "addAnyFile": "Plik",
     "remove": "Usuń załącznik",
     "tooBig": "Plik jest za duży. Limit to 15 MB."
   },

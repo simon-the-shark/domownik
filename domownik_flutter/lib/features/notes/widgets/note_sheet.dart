@@ -4,6 +4,7 @@ import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
+import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:reactive_forms/reactive_forms.dart";
@@ -11,12 +12,15 @@ import "package:reactive_forms/reactive_forms.dart";
 import "../../../config/spacing_config.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../i18n/strings.g.dart";
+import "../../../models/pending_attachment.dart";
+import "../../../providers/attachments_provider.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/reactive_app_text_field.dart";
+import "../../../widgets/record_attachments.dart";
 import "../api/notes_repository.dart";
 import "../models/note_form.dart";
 
-/// Write a new note or change one: its title and text. The checklist is edited on the note itself.
+/// Write a new note or change one: its title, text and files. The checklist is edited on the note itself.
 class NoteSheet extends HookConsumerWidget {
   const NoteSheet({required this.note, required this.onSaved, this.onDelete, super.key});
 
@@ -35,6 +39,8 @@ class NoteSheet extends HookConsumerWidget {
       null,
     );
     final onDelete = this.onDelete;
+    // Files picked for a new note wait here until it is saved and has an id; an existing note's are saved at once.
+    final pending = useState<List<PendingAttachment>>([]);
 
     Future<void> save() async {
       if (!form.form.valid) {
@@ -49,6 +55,11 @@ class NoteSheet extends HookConsumerWidget {
         body: body.isEmpty ? null : body,
       );
       final saved = await ref.read(notesRepositoryProvider.notifier).save(row);
+      if (saved.id case final id? when pending.value.isNotEmpty) {
+        await ref
+            .read(attachmentWriterProvider.notifier)
+            .addPending(kind: AttachmentOwner.note, ownerId: id, pending: pending.value);
+      }
       if (!context.mounted) return;
       Navigator.of(context).pop();
       onSaved(saved);
@@ -77,6 +88,15 @@ class NoteSheet extends HookConsumerWidget {
               textInputAction: TextInputAction.newline,
               minLines: 3,
               maxLines: 10,
+            ),
+            const Gap(AppSpacing.lg),
+            RecordAttachments(
+              kind: AttachmentOwner.note,
+              ownerId: note?.id,
+              anyFile: true,
+              pending: pending.value,
+              onAddPending: (file) => pending.value = [...pending.value, file],
+              onRemovePending: (file) => pending.value = [...pending.value]..remove(file),
             ),
             const Gap(AppSpacing.lg),
             AppButton(label: context.t.common.save, onPressed: () => unawaited(save())),

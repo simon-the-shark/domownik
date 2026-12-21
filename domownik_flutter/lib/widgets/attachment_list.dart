@@ -16,6 +16,7 @@ class AttachmentList extends StatelessWidget {
     required this.onAddFile,
     required this.onOpen,
     required this.onRemove,
+    this.anyFile = false,
     super.key,
   });
 
@@ -24,6 +25,9 @@ class AttachmentList extends StatelessWidget {
   final VoidCallback onAddFile;
   final ValueChanged<int> onOpen;
   final ValueChanged<int> onRemove;
+
+  /// The file button picks any kind of file, not only a PDF.
+  final bool anyFile;
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +62,7 @@ class AttachmentList extends StatelessWidget {
               onPressed: onAddPhoto,
             ),
             AppButton(
-              label: t.addFile,
+              label: anyFile ? t.addAnyFile : t.addFile,
               icon: AppIcons.paperclip,
               variant: AppButtonVariant.text,
               size: AppButtonSize.small,

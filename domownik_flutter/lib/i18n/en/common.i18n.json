@@ -124,6 +124,7 @@
     "title": "Attachments",
     "addPhoto": "Photo",
     "addFile": "PDF file",
+    "addAnyFile": "File",
     "remove": "Remove attachment",
     "tooBig": "That file is too big. The limit is 15 MB."
   },

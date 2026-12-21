@@ -7,12 +7,14 @@
   "myNameHint": "Sam",
   "error": "That didn't work. This step needs the internet, try again.",
   "skipHint": "You can skip this and connect it later in the settings.",
+  "signOut": "Sign out",
   "household": {
     "title": "Your shared home in one app",
     "subtitle": "Recipes, shopping, medicine, deadlines and settlements. Works offline too.",
     "nameLabel": "What do you call your household?",
     "nameHint": "Home",
     "create": "Create household",
+    "creating": "Creating…",
     "haveCode": "I have an invitation code"
   },
   "join": {
@@ -21,12 +23,14 @@
     "codeLabel": "Invitation code",
     "codeHint": "K7Q2PX",
     "join": "Join",
+    "joining": "Joining…",
     "back": "Create a new household",
     "errors": {
       "invalidCode": "There is no such code. Check that you copied it correctly.",
       "codeUsed": "This code has been used already. Ask for a new one.",
       "codeExpired": "This code has expired. Ask for a new one.",
-      "householdFull": "This household is full: it fits at most {max} people."
+      "householdFull": "This household is full: it fits at most {max} people.",
+      "timeout": "The household hasn't reached this phone yet. Check the internet and try again, the same code still works."
     }
   },
   "invite": {

@@ -43,4 +43,13 @@ void main() {
     spotText(t.onboarding.household.title).existsOnce();
     spot<AppIconButton>().doesNotExist();
   });
+
+  testWidgets("offers to sign out until the household exists", (tester) async {
+    await pumpApp(tester, OnboardingScreen(onDone: () {}), overrides: widgetTestOverrides(withHousehold: false));
+
+    spot<AppButton>().withChild(spotText(t.onboarding.signOut)).existsOnce();
+    await act.tap(spot<AppButton>().withChild(spotText(t.onboarding.household.haveCode)));
+    await tester.pump();
+    spot<AppButton>().withChild(spotText(t.onboarding.signOut)).existsOnce();
+  });
 }

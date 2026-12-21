@@ -9,6 +9,10 @@ List<NoteView> get notesScreenFixture {
   final now = clock.now().toUtc();
   return [
     for (final (title, body) in [("Kody i hasła", "Brama 1234, Wi-Fi w szafce"), ("Do łazienki", "Ręczniki, mydło")])
-      (note: Note(title: title, body: body, updatedAt: now, createdAt: now), items: const IListConst<NoteItem>([])),
+      (
+        note: Note(title: title, body: body, updatedAt: now, createdAt: now),
+        items: const IListConst<NoteItem>([]),
+        files: 0,
+      ),
   ];
 }

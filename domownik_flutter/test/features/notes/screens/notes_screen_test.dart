@@ -1,6 +1,7 @@
 import "package:domownik/features/notes/api/notes_provider.dart";
 import "package:domownik/features/notes/notes.dart";
 import "package:domownik/i18n/strings.g.dart";
+import "package:domownik/theme/app_icons.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -36,13 +37,14 @@ void main() {
         notesProvider.overrideWith(
           (ref) => Stream.value(
             [
-              (note: codes, items: const IListConst<NoteItem>([])),
+              (note: codes, items: const IListConst<NoteItem>([]), files: 0),
               (
                 note: bathroom,
                 items: [
                   NoteItem(noteId: bathroom.id!, text: "Ręczniki", done: true, createdAt: now),
                   NoteItem(noteId: bathroom.id!, text: "Mydło", createdAt: now),
                 ].lock,
+                files: 2,
               ),
             ].lock,
           ),
@@ -56,6 +58,8 @@ void main() {
     spotText("• Mydło").existsOnce();
     spotText("• Ręczniki").doesNotExist();
     spotText(t.notes.progress(done: 1, total: 2)).existsOnce();
+    // Only the note with files shows the paperclip.
+    spotIcon(AppIcons.paperclip).existsOnce();
 
     await act.tap(spotText("Do łazienki"));
     expect(opened, [bathroom.id.toString()]);
