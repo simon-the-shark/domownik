@@ -8,6 +8,7 @@ import "../deadlines/deadlines_route.dart";
 import "../expenses/recurring_charges_route.dart";
 import "../inbox/inbox_route.dart";
 import "../medicine/medicine_route.dart";
+import "../notes/notes_route.dart";
 import "../recipes/recipes_route.dart";
 import "../reports/report_route.dart";
 import "../settings/settings_route.dart";
@@ -21,6 +22,7 @@ class MoreRoute extends GoRouteData with $MoreRoute {
     onOpenRecipes: () => const RecipesRoute().go(context),
     onOpenMedicine: () => const MedicineRoute().go(context),
     onOpenTrips: () => const TripsRoute().go(context),
+    onOpenNotes: () => const NotesRoute().go(context),
     onOpenDeadlines: () => const DeadlinesRoute().go(context),
     onOpenCharges: () => const RecurringChargesRoute().go(context),
     onOpenApartment: () => const ApartmentRoute().go(context),

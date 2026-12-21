@@ -25,6 +25,8 @@ import "inbox/inbox_route.dart";
 import "medicine/diabetyk24_sign_in_route.dart";
 import "medicine/medicine_route.dart";
 import "more/more_route.dart";
+import "notes/note_route.dart";
+import "notes/notes_route.dart";
 import "recipes/cooking_route.dart";
 import "recipes/recipe_edit_route.dart";
 import "recipes/recipe_new_route.dart";
@@ -97,6 +99,10 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
                 TypedGoRoute<PackingRulesRoute>(path: "rules"),
                 TypedGoRoute<TripRoute>(path: ":id"),
               ],
+            ),
+            TypedGoRoute<NotesRoute>(
+              path: "notes",
+              routes: [TypedGoRoute<NoteRoute>(path: ":id")],
             ),
             TypedGoRoute<ReportRoute>(path: "report"),
             TypedGoRoute<RecipesRoute>(

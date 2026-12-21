@@ -1,0 +1,88 @@
+import "package:clock/clock.dart";
+import "package:domownik_client/domownik_client.dart";
+import "package:riverpod_annotation/riverpod_annotation.dart";
+import "package:serverpod_database/serverpod_database.dart" show Transaction;
+import "package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart" show OfflineSyncDatabaseSession;
+
+import "../../../providers/household_provider.dart";
+
+part "notes_repository.g.dart";
+
+/// Writes notes and their checklists. Reading goes through `notes_provider.dart`.
+@Riverpod(keepAlive: true)
+class NotesRepository extends _$NotesRepository {
+  @override
+  void build() {}
+
+  /// Inserts a new note (no id, written by me) or updates an existing one.
+  Future<Note> save(Note note) => writeInHousehold(ref, (session, transaction) async {
+    final now = clock.now().toUtc();
+    if (note.id != null) {
+      return Note.db.updateRow(session, note.copyWith(updatedAt: now), transaction: transaction);
+    }
+    final me = await myMemberId(ref, session, transaction: transaction);
+    return Note.db.insertRow(
+      session,
+      note.copyWith(memberId: me, createdAt: now, updatedAt: now),
+      transaction: transaction,
+    );
+  });
+
+  /// Deletes the note with its checklist; returns the points for [restore].
+  Future<List<NoteItem>> delete(Note note) => writeInHousehold(ref, (session, transaction) async {
+    final items = await NoteItem.db.find(session, where: (t) => t.noteId.equals(note.id), transaction: transaction);
+    await NoteItem.db.delete(session, items, transaction: transaction);
+    await Note.db.deleteRow(session, note, transaction: transaction);
+    return items;
+  });
+
+  /// Puts a deleted note back with its [items].
+  Future<void> restore(Note note, List<NoteItem> items) => writeInHousehold(ref, (session, transaction) async {
+    await Note.db.insertRow(session, note, transaction: transaction);
+    await NoteItem.db.insert(session, items, transaction: transaction);
+  });
+
+  /// Adds a point at the end of the note's checklist.
+  Future<void> addItem(Note note, String text) => writeInHousehold(ref, (session, transaction) async {
+    final now = clock.now().toUtc();
+    await NoteItem.db.insertRow(
+      session,
+      NoteItem(noteId: note.id!, text: text, createdAt: now),
+      transaction: transaction,
+    );
+    await _touch(session, note, transaction);
+  });
+
+  Future<void> setDone(Note note, NoteItem item, {required bool done}) =>
+      writeInHousehold(ref, (session, transaction) async {
+        await NoteItem.db.updateRow(session, item.copyWith(done: done), transaction: transaction);
+        await _touch(session, note, transaction);
+      });
+
+  Future<void> deleteItem(Note note, NoteItem item) => writeInHousehold(ref, (session, transaction) async {
+    await NoteItem.db.deleteRow(session, item, transaction: transaction);
+    await _touch(session, note, transaction);
+  });
+
+  /// Removes the ticked points; returns them for [restoreItems].
+  Future<List<NoteItem>> clearDone(Note note) => writeInHousehold(ref, (session, transaction) async {
+    final done = await NoteItem.db.find(
+      session,
+      where: (t) => t.noteId.equals(note.id) & t.done.equals(true),
+      transaction: transaction,
+    );
+    await NoteItem.db.delete(session, done, transaction: transaction);
+    await _touch(session, note, transaction);
+    return done;
+  });
+
+  Future<void> restoreItems(List<NoteItem> items) =>
+      writeInHousehold(ref, (session, transaction) => NoteItem.db.insert(session, items, transaction: transaction));
+
+  /// A change to the checklist counts as a change to the note: it moves up the list.
+  Future<void> _touch(OfflineSyncDatabaseSession session, Note note, Transaction transaction) async {
+    final current = await Note.db.findById(session, note.id!, transaction: transaction);
+    if (current == null) return;
+    await Note.db.updateRow(session, current.copyWith(updatedAt: clock.now().toUtc()), transaction: transaction);
+  }
+}

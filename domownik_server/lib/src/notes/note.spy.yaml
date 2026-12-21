@@ -1,0 +1,15 @@
+### A note shared by the household: a title, free text and an optional checklist (NoteItem).
+class: Note
+table: note
+database: sync
+fields:
+  title: String
+  body: String?
+  ### Kept at the top of the notes list.
+  pinned: bool, default=false
+  ### Shown on Dziś.
+  onToday: bool, default=false
+  ### Who wrote it (Member id).
+  memberId: UuidValue?
+  updatedAt: DateTime
+  createdAt: DateTime

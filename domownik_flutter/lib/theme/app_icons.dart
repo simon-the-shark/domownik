@@ -73,6 +73,7 @@ abstract class AppIcons {
   static const carrot = IconData(0xed38, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const tag = IconData(0xe478, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const notepad = IconData(0xe63e, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
+  static const pushPin = IconData(0xe3e2, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const link = IconData(0xe2e2, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const export = IconData(0xeaf0, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
   static const downloadSimple = IconData(0xe20c, fontFamily: _regular, fontPackage: _package, matchTextDirection: true);
@@ -161,6 +162,7 @@ abstract class AppIcons {
     matchTextDirection: true,
   );
   static const starFill = IconData(0xe46a, fontFamily: _fill, fontPackage: _package, matchTextDirection: true);
+  static const pushPinFill = IconData(0xe3e2, fontFamily: _fill, fontPackage: _package, matchTextDirection: true);
   static const heartFill = IconData(0xe2a8, fontFamily: _fill, fontPackage: _package, matchTextDirection: true);
   static const checkCircleFill = IconData(0xe184, fontFamily: _fill, fontPackage: _package, matchTextDirection: true);
 

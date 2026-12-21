@@ -9,6 +9,7 @@
     "inbox": "To review",
     "settings": "Settings",
     "trips": "Trips",
+    "notes": "Notes",
     "apartment": "Apartment"
   },
   "inboxBadge(param=n)": {

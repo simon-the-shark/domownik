@@ -1,0 +1,12 @@
+### One point of a note's checklist.
+class: NoteItem
+table: note_item
+database: sync
+fields:
+  noteId: UuidValue
+  text: String
+  done: bool, default=false
+  createdAt: DateTime
+indexes:
+  note_item_note_idx:
+    fields: noteId
