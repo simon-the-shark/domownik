@@ -119,7 +119,6 @@ ExpenseEditing useExpenseForm(
           : ExpenseDraft.of(expense, items: items, entered: saved),
     ),
   );
-  final current = draft.value;
   final storeText = _useText(form.storeControl);
   final entered = parseMoney(_useText(form.amountControl)) ?? 0;
   final typedA = parseMoney(_useText(form.shareAControl));
@@ -132,6 +131,8 @@ ExpenseEditing useExpenseForm(
     }
     return null;
   }, [storeText, history.length, schemes.length]);
+  // Read after the hint: a change during this build doesn't cause another one.
+  final current = draft.value;
 
   // A field that is not shown must not block saving with a mistake left in it.
   useEffect(() {
