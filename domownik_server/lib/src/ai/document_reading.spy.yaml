@@ -2,4 +2,10 @@
 class: DocumentReading
 fields:
   type: DeadlineType?
+  ### Short name for the list of deadlines, e.g. "Dowód osobisty", "OC Skoda Octavia".
+  title: String?
   dueOn: DateTime?
+  ### Whose document it is: one of the names the app sent, exactly as sent.
+  person: String?
+  ### Insurer, shop or company and what the document covers; never numbers that identify a person.
+  notes: String?

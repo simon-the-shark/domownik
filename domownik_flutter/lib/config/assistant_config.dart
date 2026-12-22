@@ -7,4 +7,7 @@ abstract class AssistantConfig {
   /// 1 MB (the server takes up to 5 MB).
   static const maxPhotoSide = 2048.0;
   static const photoQuality = 85;
+
+  /// Previous requests of one conversation about packing rules sent along with a new one.
+  static const maxEarlierRequests = 5;
 }

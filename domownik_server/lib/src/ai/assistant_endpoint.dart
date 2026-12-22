@@ -26,6 +26,8 @@ class AssistantEndpoint extends Endpoint {
 
   static const _maxRequestLength = 2000;
   static const _maxRules = 500;
+  static const _maxPeople = 20;
+  static const _maxNameLength = 100;
 
   /// Set in `server.dart` (and by tests); null when the server has no Gemini key.
   static AiModel? model;
@@ -41,25 +43,41 @@ class AssistantEndpoint extends Endpoint {
   Future<MedicineBoxReading> medicineBox(Session session, UuidValue space, ByteData photo) =>
       _answer(session, space, (ai) => readMedicineBox(ai, _file(photo), now: DateTime.now()));
 
-  Future<DocumentReading> document(Session session, UuidValue space, ByteData photo) =>
-      _answer(session, space, (ai) => readDocument(ai, _file(photo), now: DateTime.now()));
+  /// [people] are the household members' names; the reading names one of them when the document is theirs.
+  Future<DocumentReading> document(Session session, UuidValue space, ByteData photo, {List<String>? people}) => _answer(
+    session,
+    space,
+    (ai) => readDocument(
+      ai,
+      _file(photo),
+      now: DateTime.now(),
+      people: [
+        for (final name in (people ?? const <String>[]).take(_maxPeople))
+          if (name.length <= _maxNameLength) name,
+      ],
+    ),
+  );
 
   Future<RecipeReading> recipe(Session session, UuidValue space, ByteData photo) =>
       _answer(session, space, (ai) => readRecipe(ai, _file(photo)));
 
-  /// Changes of the packing [rules] for the person's [request]; see [proposeRules].
+  /// Changes of the packing [rules] for the person's [request], after the [earlier] ones of the same conversation; see
+  /// [proposeRules].
   Future<RulesAnswer> packingRules(
     Session session,
     UuidValue space,
     String request,
     List<ListedRule> rules,
     List<String> tags,
-    List<RuleProposal> previous,
-  ) => _answer(session, space, (ai) {
-    if (request.length > _maxRequestLength || rules.length > _maxRules) {
+    List<RuleProposal> previous, {
+    List<String>? earlier,
+  }) => _answer(session, space, (ai) {
+    final said = earlier ?? const <String>[];
+    final length = said.fold(request.length, (total, text) => total + text.length);
+    if (length > _maxRequestLength || rules.length > _maxRules) {
       throw AssistantException(reason: AssistantError.failed);
     }
-    return proposeRules(ai, request: request, rules: rules, tags: tags, previous: previous);
+    return proposeRules(ai, request: request, rules: rules, tags: tags, previous: previous, earlier: said);
   });
 
   Future<T> _answer<T extends Object>(Session session, UuidValue space, Future<T?> Function(AiModel ai) ask) async =>

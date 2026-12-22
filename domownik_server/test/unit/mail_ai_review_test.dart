@@ -97,7 +97,7 @@ void main() {
           category: null,
           deadlineType: DeadlineType.other,
         ),
-        {"kind": "receipt", "amount": "45,99", "currency": "PLN", "category": "cosmetics"},
+        {"kind": "receipt", "dueOn": "2027-01-05", "amount": "45,99", "currency": "PLN", "category": "cosmetics"},
       );
       expect(merged.kind, InboxKind.receipt);
       expect(merged.amount, 4599);
@@ -128,11 +128,12 @@ void main() {
       final ai = FakeAiModel({"kind": "invoice", "amount": 10});
       final pdf = _file("faktura.pdf", "application/pdf", 1000);
       final huge = _file("skan.jpg", "image/jpeg", maxAiFileBytes);
-      final result = await refineProposal(ai, _mail(files: [huge, pdf]), _rules, onError: _unexpected);
+      final photo = _file("zdjecie.jpg", "image/jpeg", 1000);
+      final result = await refineProposal(ai, _mail(files: [huge, photo, pdf]), _rules, onError: _unexpected);
       expect(result.amount, 1000);
       expect(ai.prompts.single, contains("Subject: Faktura VAT nr 12/2026"));
       expect(ai.prompts.single, contains("kind: invoice"));
-      expect(ai.files.single, [pdf]);
+      expect(ai.files.single, [pdf, photo]);
     });
   });
 }

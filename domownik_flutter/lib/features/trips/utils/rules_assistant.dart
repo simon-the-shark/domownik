@@ -8,7 +8,7 @@ import "packing.dart";
 typedef RulesProposal = ({List<RuleChange> changes, String? reply});
 
 /// Asks the assistant on the server how to change [rules] (the person's, as listed on the rules screen) for
-/// [request]; [previous] is what it proposed before, when the person asks again to refine it. Throws when there is no
+/// [request]; [previous] is what it proposed for the [earlier] requests, when the person asks again to refine it. Throws when there is no
 /// answer.
 Future<RulesProposal> proposeRuleChanges(
   Assistant assistant, {
@@ -18,6 +18,7 @@ Future<RulesProposal> proposeRuleChanges(
   required UuidValue memberId,
   required DateTime now,
   List<RuleChange> previous = const [],
+  List<String> earlier = const [],
 }) async {
   final keys = {for (final (index, rule) in rules.indexed) "r${index + 1}": rule};
   final answer = await assistant.packingRules(
@@ -34,6 +35,7 @@ Future<RulesProposal> proposeRuleChanges(
           ),
         ),
     ],
+    earlier: earlier,
   );
   return (
     changes: [for (final proposal in answer.changes) ?ruleChangeOf(proposal, keys, memberId: memberId, now: now)],
