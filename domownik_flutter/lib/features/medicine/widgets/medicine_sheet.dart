@@ -16,6 +16,7 @@ import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../models/pending_attachment.dart";
+import "../../../models/photo_field.dart";
 import "../../../providers/attachments_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
@@ -100,17 +101,36 @@ class MedicineSheet extends HookConsumerWidget {
 
     final reader = usePhotoReading(ref);
 
+    // What the last photo put in each field: a better photo may correct it, but not what the person typed or the
+    // register of medicinal products gave.
+    final fromPhoto = useRef(<FormControl<String>, String>{});
+    PhotoField<MedicineBoxReading> boxText(
+      String label,
+      FormControl<String> control,
+      String? Function(MedicineBoxReading box) read,
+    ) => (
+      label: label,
+      current: () => control.value,
+      fill: (box) {
+        final value = read(box);
+        final now = control.value ?? "";
+        if (value == null || (now.trim().isNotEmpty && now != fromPhoto.value[control])) return false;
+        control.value = value;
+        fromPhoto.value[control] = value;
+        return true;
+      },
+    );
+    // Supplies have no such fields; the kind may change while the photo is read.
+    String? ofMedicine(String? value) => kind.value == MedicineKind.medicine ? value : null;
+
     void readBox(PendingAttachment file) => reader.start<MedicineBoxReading>(
       read: (assistant) => assistant.medicineBox(file),
       fields: [
-        (
-          label: t.nameLabel,
-          current: () => form.nameControl.value,
-          fill: (box) {
-            if (box.name case final name?) form.nameControl.value = name;
-            return box.name != null;
-          },
-        ),
+        boxText(t.nameLabel, form.nameControl, (box) => box.name),
+        boxText(t.substanceLabel, form.substanceControl, (box) => ofMedicine(box.substance)),
+        boxText(t.strengthLabel, form.strengthControl, (box) => ofMedicine(box.strength)),
+        boxText(t.quantityLabel, form.quantityControl, (box) => box.contents),
+        boxText(t.stockLabel, form.stockControl, (box) => packPieces(box.contents)?.toString()),
         (
           label: t.expiresLabel,
           current: () => expires.value,

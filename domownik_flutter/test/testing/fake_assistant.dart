@@ -20,6 +20,12 @@ class FakeAssistant implements Assistant {
   final rules = <List<ListedRule>>[];
   final requests = <String>[];
 
+  /// The requests sent before each of [requests].
+  final earlier = <List<String>>[];
+
+  /// The names sent with each document.
+  final people = <List<String>>[];
+
   Future<T> _read<T>(PendingAttachment photo) async {
     photos.add(photo);
     return await answer() as T;
@@ -35,7 +41,10 @@ class FakeAssistant implements Assistant {
   Future<MedicineBoxReading> medicineBox(PendingAttachment photo) => _read(photo);
 
   @override
-  Future<DocumentReading> document(PendingAttachment photo) => _read(photo);
+  Future<DocumentReading> document(PendingAttachment photo, {required List<String> people}) {
+    this.people.add(people);
+    return _read(photo);
+  }
 
   @override
   Future<RecipeReading> recipe(PendingAttachment photo) => _read(photo);
@@ -46,8 +55,10 @@ class FakeAssistant implements Assistant {
     required List<ListedRule> rules,
     required List<String> tags,
     required List<RuleProposal> previous,
+    required List<String> earlier,
   }) async {
     requests.add(request);
+    this.earlier.add(earlier);
     this.rules.add(rules);
     final reply = await answer();
     return reply! as RulesAnswer;

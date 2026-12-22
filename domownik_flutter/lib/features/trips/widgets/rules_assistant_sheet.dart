@@ -7,6 +7,7 @@ import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 
+import "../../../config/assistant_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../core/assistant.dart";
 import "../../../hooks/use_async_action.dart";
@@ -50,6 +51,8 @@ class RulesAssistantSheet extends HookConsumerWidget {
     final text = useValueListenable(request).text.trim();
     final proposal = useState<RulesProposal?>(null);
     final selected = useState<Set<int>>(const {});
+    // Answered requests, so a correction ("a jednak trzy") is read together with what it corrects.
+    final earlier = useRef(const <String>[]);
     final asking = useAsyncAction();
 
     Future<void> propose() => asking.run(() async {
@@ -61,8 +64,13 @@ class RulesAssistantSheet extends HookConsumerWidget {
         memberId: memberId,
         now: clock.now().toUtc(),
         previous: proposal.value?.changes ?? const [],
+        earlier: earlier.value,
       );
       if (!context.mounted) return;
+      earlier.value = [
+        ...earlier.value.where((said) => said != text),
+        text,
+      ].reversed.take(AssistantConfig.maxEarlierRequests).toList().reversed.toList();
       proposal.value = answer;
       selected.value = {for (var i = 0; i < answer.changes.length; i++) i};
     });

@@ -33,6 +33,7 @@
   "sheet": {
     "newTitle": "New deadline",
     "editTitle": "Deadline",
+    "scan": "Photograph the document",
     "typeLabel": "Category",
     "editCategories": "Edit",
     "titleLabel": "Name",

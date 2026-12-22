@@ -90,10 +90,15 @@ class Gemini implements AiModel {
       if (left <= Duration.zero) throw const AiException("timeout");
       final response = await _send(model, body, left);
       status = response.status;
-      if (status == HttpStatus.ok) return geminiAnswer(response.body);
+      if (status == HttpStatus.ok) {
+        // A cut or broken answer: another model may do better.
+        if (geminiAnswer(response.body) case final answer?) return answer;
+        continue;
+      }
       if (status == HttpStatus.notFound) _gone.add(model);
       if (!_triesNext.contains(status)) break;
     }
+    if (status == HttpStatus.ok) return null;
     throw AiException("Gemini answered $status");
   }
 
@@ -104,6 +109,7 @@ class Gemini implements AiModel {
     HttpStatus.tooManyRequests,
     HttpStatus.internalServerError,
     HttpStatus.serviceUnavailable,
+    HttpStatus.gatewayTimeout,
   };
 
   Future<({int status, String body})> _send(String model, String body, Duration left) async {
