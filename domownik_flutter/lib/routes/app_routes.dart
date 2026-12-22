@@ -86,7 +86,7 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
       routes: [
         TypedGoRoute<MoreRoute>(
           path: "/more",
-          // The modules live in the More tab, so opening one (also from a Today tile) never shows another tab.
+          // The modules live in the More tab; opened from another tab (a Today tile) they are pushed onto that tab.
           routes: [
             TypedGoRoute<DeadlinesRoute>(path: "deadlines"),
             TypedGoRoute<MedicineRoute>(
@@ -143,6 +143,7 @@ class AppShellRoute extends StatefulShellRouteData {
   Widget builder(BuildContext context, GoRouterState state, StatefulNavigationShell navigationShell) {
     final tabs = context.t.common.tabs;
     return TabShell(
+      onBackToFirst: () => navigationShell.goBranch(0),
       items: [
         (icon: AppIcons.house, activeIcon: AppIcons.houseFill, label: tabs.today),
         (icon: AppIcons.basket, activeIcon: AppIcons.basketFill, label: tabs.shopping),
@@ -186,7 +187,8 @@ class BoardRoute extends GoRouteData with $BoardRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) => BoardScreen(
-    onExit: () => const TodayRoute().go(context),
+    onExit: () => context.canPop() ? context.pop() : const TodayRoute().go(context),
+    // go, not push: the tabs may already be under the board, and they can't be on the stack twice.
     onOpenRecipes: () => const RecipesRoute().go(context),
     onOpenDeadlines: () => const DeadlinesRoute().go(context),
     onOpenMedicine: () => const MedicineRoute().go(context),

@@ -19,15 +19,15 @@ class MoreRoute extends GoRouteData with $MoreRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) => MoreScreen(
-    onOpenRecipes: () => const RecipesRoute().go(context),
-    onOpenMedicine: () => const MedicineRoute().go(context),
-    onOpenTrips: () => const TripsRoute().go(context),
-    onOpenNotes: () => const NotesRoute().go(context),
-    onOpenDeadlines: () => const DeadlinesRoute().go(context),
-    onOpenCharges: () => const RecurringChargesRoute().go(context),
-    onOpenApartment: () => const ApartmentRoute().go(context),
-    onOpenReport: () => const ReportRoute().go(context),
-    onOpenInbox: () => const InboxRoute().go(context),
-    onOpenSettings: () => const SettingsRoute().go(context),
+    onOpenRecipes: () => const RecipesRoute().push<void>(context),
+    onOpenMedicine: () => const MedicineRoute().push<void>(context),
+    onOpenTrips: () => const TripsRoute().push<void>(context),
+    onOpenNotes: () => const NotesRoute().push<void>(context),
+    onOpenDeadlines: () => const DeadlinesRoute().push<void>(context),
+    onOpenCharges: () => const RecurringChargesRoute().push<void>(context),
+    onOpenApartment: () => const ApartmentRoute().push<void>(context),
+    onOpenReport: () => const ReportRoute().push<void>(context),
+    onOpenInbox: () => const InboxRoute().push<void>(context),
+    onOpenSettings: () => const SettingsRoute().push<void>(context),
   );
 }

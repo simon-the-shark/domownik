@@ -25,17 +25,17 @@ class TodayRoute extends GoRouteData with $TodayRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) => TodayScreen(
-    onOpenRecipes: () => const RecipesRoute().go(context),
-    onOpenDeadlines: () => const DeadlinesRoute().go(context),
-    onOpenMedicine: () => const MedicineRoute().go(context),
+    onOpenRecipes: () => const RecipesRoute().push<void>(context),
+    onOpenDeadlines: () => const DeadlinesRoute().push<void>(context),
+    onOpenMedicine: () => const MedicineRoute().push<void>(context),
     onOpenShopping: () => const ShoppingRoute().go(context),
-    onOpenSettlement: () => const SettlementRoute().go(context),
-    onOpenReport: () => const ReportRoute().go(context),
-    onOpenSearch: () => const SearchRoute().go(context),
+    onOpenSettlement: () => const SettlementRoute().push<void>(context),
+    onOpenReport: () => const ReportRoute().push<void>(context),
+    onOpenSearch: () => const SearchRoute().push<void>(context),
     onCamera: () => const CameraRoute().push<void>(context),
     calendarSlot: TodayCalendar(onOpenCalendar: () => const CalendarRoute().go(context)),
-    tripSlot: UpcomingTripCard(onOpenTrip: (id) => TripRoute(id: id).go(context)),
-    apartmentSlot: ApartmentCard(onOpen: () => const ApartmentRoute().go(context)),
-    notesSlot: TodayNotes(onOpenNote: (id) => NoteRoute(id: id).go(context)),
+    tripSlot: UpcomingTripCard(onOpenTrip: (id) => TripRoute(id: id).push<void>(context)),
+    apartmentSlot: ApartmentCard(onOpen: () => const ApartmentRoute().push<void>(context)),
+    notesSlot: TodayNotes(onOpenNote: (id) => NoteRoute(id: id).push<void>(context)),
   );
 }
