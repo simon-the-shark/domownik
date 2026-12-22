@@ -19,17 +19,16 @@ import "../../../providers/category_ratios_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/category_ratio.dart";
-import "../../../utils/expense_labels.dart";
 import "../../../utils/money.dart";
 import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_checkbox.dart";
-import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_sheet_body.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../api/expenses_writer.dart";
 import "../models/charge_form.dart";
 import "../models/expense_form.dart";
+import "category_chips.dart";
 import "payer_split_fields.dart";
 
 /// Add or edit a recurring charge: name, amount (or an approximate one when it varies), day, payer and split.
@@ -136,19 +135,7 @@ class ChargeSheet extends HookConsumerWidget {
             const Gap(AppSpacing.md),
             Text(context.t.expenses.edit.categoryLabel, style: context.typo.secondary),
             const Gap(AppSpacing.xs),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                for (final value in ExpenseCategory.values)
-                  AppChip(
-                    label: expenseCategoryName(value),
-                    icon: expenseCategoryIcon(value),
-                    selected: category.value == value,
-                    onTap: () => category.value = value,
-                  ),
-              ],
-            ),
+            CategoryChips(selected: category.value, onSelected: (value) => category.value = value),
             if (charge != null) ...[
               const Gap(AppSpacing.md),
               _CheckRow(value: active.value, label: t.active, onChanged: (value) => active.value = value),

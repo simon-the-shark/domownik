@@ -2,8 +2,11 @@ import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 
+import "../../../i18n/strings.g.dart";
+import "../../../models/pending_attachment.dart";
 import "../../../providers/attachments_provider.dart";
 import "../../../providers/household_provider.dart";
+import "../../../providers/inbox_provider.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/month_key.dart";
 import "../../../utils/store_changes.dart";
@@ -56,6 +59,29 @@ class ExpensesWriter extends _$ExpensesWriter {
         ], transaction: transaction);
         return saved;
       });
+
+  /// [save] with the files waiting for the expense ([pending]). One made from the message [inbox] also takes over its
+  /// files, and an invoice leaves its payment deadline.
+  Future<void> saveWithFiles(
+    Expense expense, {
+    required List<ExpenseItem> items,
+    required List<PendingAttachment> pending,
+    Expense? before,
+    InboxDocument? inbox,
+  }) async {
+    final saved = await save(expense, items: items, before: before);
+    final id = saved.id;
+    if (id == null) return;
+    await ref
+        .read(attachmentWriterProvider.notifier)
+        .addPending(kind: AttachmentOwner.expense, ownerId: id, pending: pending);
+    if (inbox == null) return;
+    final actions = ref.read(inboxActionsProvider.notifier);
+    await actions.markSaved(inbox, kind: AttachmentOwner.expense, savedId: id);
+    if (inbox.kind == InboxKind.invoice) {
+      await actions.addPaymentDeadline(inbox, title: t.expenses.inbox.paymentTitle(name: saved.title));
+    }
+  }
 
   /// Deletes the expense with its receipt lines and files; returns them for [restore].
   Future<DeletedExpense> delete(Expense expense) async {

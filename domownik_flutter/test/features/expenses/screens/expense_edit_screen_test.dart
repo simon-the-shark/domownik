@@ -9,6 +9,7 @@ import "package:domownik/features/expenses/api/store_history_provider.dart";
 import "package:domownik/features/expenses/expenses.dart";
 import "package:domownik/features/expenses/widgets/line_sheet.dart";
 import "package:domownik/i18n/strings.g.dart";
+import "package:domownik/models/household_state.dart";
 import "package:domownik/models/pending_attachment.dart";
 import "package:domownik/providers/attachments_provider.dart";
 import "package:domownik/providers/category_ratios_provider.dart";
@@ -113,6 +114,41 @@ void main() {
     });
   });
 
+  testWidgets("a household that loads later still makes the signed-in person the payer", (tester) async {
+    usePhoneSize(tester);
+    final saved = <Expense>[];
+    final household = StreamController<HouseholdState>();
+    addTearDown(household.close);
+    await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
+      await pumpApp(
+        tester,
+        ExpenseEditScreen(id: null, store: null, scanOnOpen: false, onDone: () {}),
+        overrides: [
+          ...widgetTestOverrides(household: (ref) => household.stream),
+          expensesWriterProvider.overrideWith(() => _FakeWriter(saved)),
+          monthExpensesProvider("2026-12").overrideWith((ref) => Stream.value(const IListConst([]))),
+          storeHistoryProvider.overrideWith((ref) => Future.syncValue(const IListConst([]))),
+          splitSchemesProvider.overrideWith((ref) => Stream.value(const IListConst([]))),
+          categoryRatiosProvider.overrideWith((ref) => Stream.value(const IMapConst({}))),
+        ],
+      );
+      await tester.pump();
+      expect(find.byType(EditableText), findsNothing);
+
+      final state = fixtureHouseholdState();
+      household.add(state);
+      await tester.pump();
+      await tester.pump();
+      await tester.enterText(find.byType(EditableText).first, "10");
+      await tester.pump();
+      await act.tap(spotText(t.expenses.edit.save));
+      await tester.pump();
+
+      expect(saved.single.payerId, state.me!.id);
+      expect((saved.single.shareA, saved.single.shareB), (600, 400));
+    });
+  });
+
   testWidgets("a saved scheme for the store fills the split; a category exception sets the shared ratio", (
     tester,
   ) async {
@@ -143,7 +179,7 @@ void main() {
           ),
         ],
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       spotText(t.expenses.ratios.schemeApplied(name: "Kosmetyki osobno")).existsOnce();
       spotText(t.expenses.edit.splitShared(ratio: "50/50")).existsOnce();
