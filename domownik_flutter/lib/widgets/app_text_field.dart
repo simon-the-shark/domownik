@@ -76,6 +76,8 @@ class AppTextField extends StatelessWidget {
             enabled: enabled,
             maxLines: obscureText ? 1 : maxLines,
             minLines: minLines,
+            // Focusing scrolls the label above and the error below into view too, not only the caret.
+            scrollPadding: const EdgeInsets.all(AppSpacing.xxxl),
             textCapitalization: textCapitalization,
             autofillHints: autofillHints,
             style: style ?? context.typo.body,
