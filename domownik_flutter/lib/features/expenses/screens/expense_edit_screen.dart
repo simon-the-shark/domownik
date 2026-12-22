@@ -377,6 +377,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
               );
       final saved = await writer.save(
         row,
+        before: expense,
         items: [
           if (byLines)
             for (final line in lines.value) _itemOf(line, ratioA: householdRatioA, payer: payerSlot),

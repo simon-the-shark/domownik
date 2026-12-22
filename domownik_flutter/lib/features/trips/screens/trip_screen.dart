@@ -175,7 +175,7 @@ class TripScreen extends HookConsumerWidget {
       final next = tags.any((own) => own.toLowerCase() == tag.toLowerCase())
           ? tags.where((own) => own.toLowerCase() != tag.toLowerCase()).toList()
           : [...tags, tag];
-      unawaited(repository.save(trip.copyWith(tags: next.isEmpty ? null : next.join("\n"))));
+      unawaited(repository.save(trip.copyWith(tags: next.isEmpty ? null : next.join("\n")), before: trip));
     }
 
     final choices = tagChoices(
@@ -223,7 +223,7 @@ class TripScreen extends HookConsumerWidget {
                 label: t.trips.laundry,
                 icon: AppIcons.repeat,
                 selected: trip.laundry,
-                onTap: () => unawaited(repository.save(trip.copyWith(laundry: !trip.laundry))),
+                onTap: () => unawaited(repository.save(trip.copyWith(laundry: !trip.laundry), before: trip)),
               ),
             ],
           ),
@@ -439,14 +439,14 @@ class TripScreen extends HookConsumerWidget {
     final rule = line.rule;
     final item = line.item;
 
-    void learn(String message, String action, PackingRule Function() rule) {
+    void learn(String message, String action, PackingRule Function() learned) {
       if (!context.mounted) return;
       showUndoSnackbar(
         context,
         message: message,
         actionLabel: action,
         onUndo: () async {
-          await repository.saveRule(rule());
+          await repository.saveRule(learned(), before: rule?.rule);
           if (context.mounted) showUndoSnackbar(context, message: t.learn.learned);
         },
       );

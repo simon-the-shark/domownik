@@ -170,8 +170,10 @@ class EventSheet extends HookConsumerWidget {
         place: optional(model.place),
         notes: optional(model.notes),
         memberId: whose.value,
-      )..recurrence = recurrence;
-      unawaited(repository.save(row..originalStartsAt = null));
+        recurrence: recurrence,
+        originalStartsAt: null,
+      );
+      unawaited(repository.save(row, before: base));
       Navigator.of(context).pop();
     }
 

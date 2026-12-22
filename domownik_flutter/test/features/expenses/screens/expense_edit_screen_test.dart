@@ -31,7 +31,7 @@ class _FakeWriter extends ExpensesWriter {
   final List<List<ExpenseItem>> savedItems;
 
   @override
-  Future<Expense> save(Expense expense, {required List<ExpenseItem> items}) async {
+  Future<Expense> save(Expense expense, {required List<ExpenseItem> items, Expense? before}) async {
     saved.add(expense);
     savedItems.add(items);
     return expense;
@@ -43,8 +43,8 @@ class _SavingWriter extends _FakeWriter {
   _SavingWriter(super.saved);
 
   @override
-  Future<Expense> save(Expense expense, {required List<ExpenseItem> items}) async =>
-      (await super.save(expense, items: items)).copyWith(id: const Uuid().v7obj());
+  Future<Expense> save(Expense expense, {required List<ExpenseItem> items, Expense? before}) async =>
+      (await super.save(expense, items: items, before: before)).copyWith(id: const Uuid().v7obj());
 }
 
 class _FakeAttachments extends AttachmentWriter {

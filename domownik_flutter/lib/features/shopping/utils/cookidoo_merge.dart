@@ -85,9 +85,7 @@ CookidooMerge mergeCookidoo({
       update.add(
         item.isOwned
             ? current.copyWith(checkedAt: now, checkedBy: me)
-            : (current.copyWith()
-                ..checkedAt = null
-                ..checkedBy = null),
+            : current.copyWith(checkedAt: null, checkedBy: null),
       );
     }
   }

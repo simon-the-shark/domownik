@@ -6,6 +6,7 @@ import "../../../providers/attachments_provider.dart";
 import "../../../providers/google_calendar_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/sync_session_provider.dart";
+import "../../../utils/store_changes.dart";
 import "../utils/deadline_rules.dart";
 
 part "deadlines_repository.g.dart";
@@ -17,8 +18,9 @@ class DeadlinesRepository extends _$DeadlinesRepository {
   @override
   void build() {}
 
-  /// Inserts a new deadline (no id) or updates an existing one; it goes to the "Dom" calendar in Google too.
-  Future<Deadline> save(Deadline deadline) async {
+  /// Inserts a new deadline (no id) or stores what changed in an existing one since [before], the row it was made from;
+  /// it goes to the "Dom" calendar in Google too.
+  Future<Deadline> save(Deadline deadline, {Deadline? before}) async {
     final now = clock.now().toUtc();
     final saved = await writeInHousehold(
       ref,
@@ -28,7 +30,7 @@ class DeadlinesRepository extends _$DeadlinesRepository {
               deadline.copyWith(createdAt: now, updatedAt: now),
               transaction: transaction,
             )
-          : Deadline.db.updateRow(session, deadline.copyWith(updatedAt: now), transaction: transaction),
+          : deadline.copyWith(updatedAt: now).storeChanges(session, since: before, transaction: transaction),
     );
     _schedule();
     return saved;
@@ -42,11 +44,9 @@ class DeadlinesRepository extends _$DeadlinesRepository {
     }
     await writeInHousehold(
       ref,
-      (session, transaction) => Deadline.db.updateRow(
-        session,
-        deadline.copyWith(updatedAt: clock.now().toUtc())..deletedInGoogleAt = null,
-        transaction: transaction,
-      ),
+      (session, transaction) => deadline
+          .copyWith(updatedAt: clock.now().toUtc(), deletedInGoogleAt: null)
+          .storeChanges(session, since: deadline, transaction: transaction),
     );
     _schedule();
   }
@@ -56,11 +56,9 @@ class DeadlinesRepository extends _$DeadlinesRepository {
   /// Marks it dealt with; a repeating one gets its next occurrence, which is returned.
   Future<Deadline?> markDone(Deadline deadline) => writeInHousehold(ref, (session, transaction) async {
     final now = clock.now().toUtc();
-    await Deadline.db.updateRow(
-      session,
-      deadline.copyWith(doneAt: now, updatedAt: now),
-      transaction: transaction,
-    );
+    await deadline
+        .copyWith(doneAt: now, updatedAt: now)
+        .storeChanges(session, since: deadline, transaction: transaction);
     final next = nextDeadline(deadline.dueOn, deadline.repeat);
     if (next == null) return null;
     _schedule();
@@ -74,11 +72,9 @@ class DeadlinesRepository extends _$DeadlinesRepository {
 
   /// Takes back [markDone]: reopens it and removes the next occurrence it created.
   Future<void> undoDone(Deadline deadline, Deadline? next) => writeInHousehold(ref, (session, transaction) async {
-    await Deadline.db.updateRow(
-      session,
-      deadline.copyWith(doneAt: null, updatedAt: clock.now().toUtc()),
-      transaction: transaction,
-    );
+    await deadline
+        .copyWith(doneAt: null, updatedAt: clock.now().toUtc())
+        .storeChanges(session, since: deadline, transaction: transaction);
     if (next != null) await Deadline.db.deleteRow(session, next, transaction: transaction);
   });
 

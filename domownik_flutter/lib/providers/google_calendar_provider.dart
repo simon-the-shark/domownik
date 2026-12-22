@@ -17,6 +17,7 @@ import "../core/logger.dart";
 import "../i18n/strings.g.dart";
 import "../models/google_calendar_status.dart";
 import "../utils/google_event_mapping.dart";
+import "../utils/store_changes.dart";
 import "auth_provider.dart";
 import "household_provider.dart";
 import "sync_session_provider.dart";
@@ -230,7 +231,7 @@ class GoogleCalendarSync {
     final email = this.email;
     if (email != null && _me.googleEmail != email) {
       _me = await _write((session, transaction) {
-        return Member.db.updateRow(session, _me.copyWith(googleEmail: email), transaction: transaction);
+        return _me.copyWith(googleEmail: email).storeChanges(session, since: _me, transaction: transaction);
       });
     }
     var home = _household.googleCalendarId;
@@ -242,11 +243,9 @@ class GoogleCalendarSync {
         );
         final calendarId = home;
         _household = await _write(
-          (session, transaction) => Household.db.updateRow(
-            session,
-            _household.copyWith(googleCalendarId: calendarId),
-            transaction: transaction,
-          ),
+          (session, transaction) => _household
+              .copyWith(googleCalendarId: calendarId)
+              .storeChanges(session, since: _household, transaction: transaction),
         );
       }
       final emails = {
@@ -401,7 +400,7 @@ class GoogleCalendarSync {
     if (row == null) {
       await CalendarEvent.db.insertRow(session, updated, transaction: transaction);
     } else {
-      await CalendarEvent.db.updateRow(session, updated, transaction: transaction);
+      await updated.storeChanges(session, since: row, transaction: transaction);
     }
   }
 
@@ -414,28 +413,24 @@ class GoogleCalendarSync {
   }) async {
     if (google.cancelled) {
       if (deadline.deletedInGoogleAt == null) {
-        await Deadline.db.updateRow(
-          session,
-          deadline.copyWith(deletedInGoogleAt: now, googleSyncedAt: now, updatedAt: now),
-          transaction: transaction,
-        );
+        await deadline
+            .copyWith(deletedInGoogleAt: now, googleSyncedAt: now, updatedAt: now)
+            .storeChanges(session, since: deadline, transaction: transaction);
       }
       return;
     }
     final day = google.startsAt;
     if (day == null) return;
-    await Deadline.db.updateRow(
-      session,
-      deadline.copyWith(
-        title: google.title,
-        dueOn: day,
-        notes: google.notes ?? deadline.notes,
-        googleEventId: google.id,
-        updatedAt: now,
-        googleSyncedAt: now,
-      ),
-      transaction: transaction,
-    );
+    await deadline
+        .copyWith(
+          title: google.title,
+          dueOn: day,
+          notes: google.notes ?? deadline.notes,
+          googleEventId: google.id,
+          updatedAt: now,
+          googleSyncedAt: now,
+        )
+        .storeChanges(session, since: deadline, transaction: transaction);
   }
 
   String _partNames(List<String> parts) {
@@ -507,30 +502,26 @@ class GoogleCalendarSync {
           final current = await CalendarEvent.db.findById(session, sent.id!, transaction: transaction);
           if (current == null) continue;
           final unchanged = current.updatedAt == sent.updatedAt;
-          await CalendarEvent.db.updateRow(
-            session,
-            current.copyWith(
-              googleEventId: place.eventId,
-              googleCalendarId: place.calendarId,
-              updatedAt: unchanged ? now : current.updatedAt,
-              googleSyncedAt: unchanged ? now : current.googleSyncedAt,
-            ),
-            transaction: transaction,
-          );
+          await current
+              .copyWith(
+                googleEventId: place.eventId,
+                googleCalendarId: place.calendarId,
+                updatedAt: unchanged ? now : current.updatedAt,
+                googleSyncedAt: unchanged ? now : current.googleSyncedAt,
+              )
+              .storeChanges(session, since: current, transaction: transaction);
         }
         for (final (sent, place) in sentDeadlines) {
           final current = await Deadline.db.findById(session, sent.id!, transaction: transaction);
           if (current == null) continue;
           final unchanged = current.updatedAt == sent.updatedAt;
-          await Deadline.db.updateRow(
-            session,
-            current.copyWith(
-              googleEventId: place.eventId,
-              updatedAt: unchanged ? now : current.updatedAt,
-              googleSyncedAt: unchanged ? now : current.googleSyncedAt,
-            ),
-            transaction: transaction,
-          );
+          await current
+              .copyWith(
+                googleEventId: place.eventId,
+                updatedAt: unchanged ? now : current.updatedAt,
+                googleSyncedAt: unchanged ? now : current.googleSyncedAt,
+              )
+              .storeChanges(session, since: current, transaction: transaction);
         }
       });
     }

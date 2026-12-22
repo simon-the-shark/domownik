@@ -10,6 +10,7 @@ import "../config/household_config.dart";
 import "../core/logger.dart";
 import "../core/serverpod_client.dart";
 import "../models/household_state.dart";
+import "../utils/store_changes.dart";
 import "auth_provider.dart";
 import "sync_request_provider.dart";
 import "sync_session_provider.dart";
@@ -116,7 +117,7 @@ class HouseholdActions extends _$HouseholdActions {
   Future<void> updateRatio(int ratioA) => writeInHousehold(ref, (session, transaction) async {
     final household = await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt, transaction: transaction);
     if (household == null) return;
-    await Household.db.updateRow(session, household.copyWith(ratioA: ratioA), transaction: transaction);
+    await household.copyWith(ratioA: ratioA).storeChanges(session, since: household, transaction: transaction);
   });
 
   /// Renames the household; everyone gets the new name on sync.
@@ -125,7 +126,7 @@ class HouseholdActions extends _$HouseholdActions {
     if (trimmed.isEmpty) return;
     final household = await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt, transaction: transaction);
     if (household == null || household.name == trimmed) return;
-    await Household.db.updateRow(session, household.copyWith(name: trimmed), transaction: transaction);
+    await household.copyWith(name: trimmed).storeChanges(session, since: household, transaction: transaction);
   });
 
   /// A fresh invitation code for the household's shared space (server call, valid for 7 days).

@@ -112,7 +112,7 @@ class RuleSheet extends HookConsumerWidget {
         snow: snow.value,
         enabled: true,
       );
-      await ref.read(tripsRepositoryProvider.notifier).saveRule(saved);
+      await ref.read(tripsRepositoryProvider.notifier).saveRule(saved, before: row);
       if (context.mounted) Navigator.of(context).pop();
     }
 

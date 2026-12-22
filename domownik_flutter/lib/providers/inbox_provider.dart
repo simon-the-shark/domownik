@@ -4,6 +4,7 @@ import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 
 import "../core/serverpod_client.dart";
+import "../utils/store_changes.dart";
 import "household_provider.dart";
 import "sync_session_provider.dart";
 
@@ -47,17 +48,13 @@ class InboxActions extends _$InboxActions {
         if (id == null) return;
         final files = await Attachment.db.find(session, where: (t) => t.ownerId.equals(id), transaction: transaction);
         for (final file in files) {
-          await Attachment.db.updateRow(
-            session,
-            file.copyWith(ownerKind: kind, ownerId: savedId),
-            transaction: transaction,
-          );
+          await file
+              .copyWith(ownerKind: kind, ownerId: savedId)
+              .storeChanges(session, since: file, transaction: transaction);
         }
-        await InboxDocument.db.updateRow(
-          session,
-          document.copyWith(status: InboxStatus.saved, savedId: savedId),
-          transaction: transaction,
-        );
+        await document
+            .copyWith(status: InboxStatus.saved, savedId: savedId)
+            .storeChanges(session, since: document, transaction: transaction);
       });
 
   /// An invoice saved as an expense also leaves its payment deadline in the safe.
@@ -84,7 +81,7 @@ class InboxActions extends _$InboxActions {
   Future<void> setStatus(InboxDocument document, InboxStatus status) => writeInHousehold(
     ref,
     (session, transaction) =>
-        InboxDocument.db.updateRow(session, document.copyWith(status: status), transaction: transaction),
+        document.copyWith(status: status).storeChanges(session, since: document, transaction: transaction),
   );
 
   /// Gives the household its own address (the text after "+"); throws `MailboxAliasException` when it is taken.

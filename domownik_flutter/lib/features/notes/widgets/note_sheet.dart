@@ -54,7 +54,7 @@ class NoteSheet extends HookConsumerWidget {
         title: model.title.trim(),
         body: body.isEmpty ? null : body,
       );
-      final saved = await ref.read(notesRepositoryProvider.notifier).save(row);
+      final saved = await ref.read(notesRepositoryProvider.notifier).save(row, before: note);
       if (saved.id case final id? when pending.value.isNotEmpty) {
         await ref
             .read(attachmentWriterProvider.notifier)

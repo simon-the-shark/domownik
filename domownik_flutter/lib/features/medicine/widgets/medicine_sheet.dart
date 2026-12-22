@@ -172,7 +172,7 @@ class MedicineSheet extends HookConsumerWidget {
         wearDays: diabetes ? parseCount(model.wearDays) : null,
         inUseSince: diabetes ? medicine?.inUseSince : null,
       );
-      final saved = await repository.save(row);
+      final saved = await repository.save(row, before: medicine);
       final id = saved.id;
       if (id != null) {
         await ref

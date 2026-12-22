@@ -7,6 +7,7 @@ import "../../../providers/attachments_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/sync_session_provider.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/store_changes.dart";
 import "../models/recipe_detail.dart";
 import "../models/recipe_draft.dart";
 
@@ -54,20 +55,18 @@ class RecipesRepository extends _$RecipesRepository {
           transaction: transaction,
         );
       } else {
-        recipe = await Recipe.db.updateRow(
-          session,
-          existing.copyWith(
-            title: fields.title,
-            servings: fields.servings,
-            totalMinutes: fields.totalMinutes,
-            source: fields.source,
-            sourceUrl: fields.sourceUrl,
-            tags: fields.tags,
-            notes: fields.notes,
-            updatedAt: now,
-          ),
-          transaction: transaction,
-        );
+        recipe = await existing
+            .copyWith(
+              title: fields.title,
+              servings: fields.servings,
+              totalMinutes: fields.totalMinutes,
+              source: fields.source,
+              sourceUrl: fields.sourceUrl,
+              tags: fields.tags,
+              notes: fields.notes,
+              updatedAt: now,
+            )
+            .storeChanges(session, since: existing, transaction: transaction);
         await Ingredient.db.deleteWhere(session, where: (t) => t.recipeId.equals(recipe.id), transaction: transaction);
         await RecipeStep.db.deleteWhere(session, where: (t) => t.recipeId.equals(recipe.id), transaction: transaction);
       }
@@ -93,7 +92,7 @@ class RecipesRepository extends _$RecipesRepository {
   Future<void> setFavorite(Recipe recipe, {required bool favorite}) => writeInHousehold(
     ref,
     (session, transaction) =>
-        Recipe.db.updateRow(session, recipe.copyWith(favorite: favorite), transaction: transaction),
+        recipe.copyWith(favorite: favorite).storeChanges(session, since: recipe, transaction: transaction),
   );
 
   /// Deletes the recipe with its ingredients, steps and history; [restore] puts it back (under a new id).

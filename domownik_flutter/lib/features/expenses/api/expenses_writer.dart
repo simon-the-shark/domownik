@@ -6,11 +6,18 @@ import "../../../providers/attachments_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/month_key.dart";
+import "../../../utils/store_changes.dart";
 
 part "expenses_writer.g.dart";
 
+/// How a charge or a saved way of splitting is split: a custom ratio only means something with [SplitKind.custom].
+const _splitColumns = {"split", "customRatioA"};
+
 /// What [ExpensesWriter.delete] removed with an expense, for [ExpensesWriter.restore].
 typedef DeletedExpense = ({List<ExpenseItem> items, List<Attachment> files});
+
+/// A booked month of a charge: the expense and the charge before and after it, for [ExpensesWriter.undoCharge].
+typedef BookedCharge = ({Expense expense, RecurringCharge before, RecurringCharge after});
 
 /// Writes expenses and recurring charges. Kept alive: the editor closes before an undo can run.
 @Riverpod(keepAlive: true)
@@ -18,12 +25,18 @@ class ExpensesWriter extends _$ExpensesWriter {
   @override
   void build() {}
 
-  /// Inserts a new expense (no id; the current user is its author) or updates an existing one.
+  /// Inserts a new expense (no id; the current user is its author) or stores what changed in an existing one since
+  /// [before], the row it was made from. The amount, its original currency and its split are stored as one.
   /// [items] replace the expense's receipt lines (empty when it is not split per line).
-  Future<Expense> save(Expense expense, {required List<ExpenseItem> items}) =>
+  Future<Expense> save(Expense expense, {required List<ExpenseItem> items, Expense? before}) =>
       writeInHousehold(ref, (session, transaction) async {
         final saved = expense.id != null
-            ? await Expense.db.updateRow(session, expense, transaction: transaction)
+            ? await expense.storeChanges(
+                session,
+                since: before,
+                transaction: transaction,
+                together: const {"amount", "originalAmount", "currency", "split", "shareA", "shareB"},
+              )
             : await Expense.db.insertRow(
                 session,
                 expense.copyWith(
@@ -69,7 +82,8 @@ class ExpensesWriter extends _$ExpensesWriter {
     await ref.read(attachmentWriterProvider.notifier).restoreOwned(deleted.files);
   }
 
-  Future<void> saveCharge(RecurringCharge charge) => writeInHousehold(
+  /// Inserts a new charge (no id) or stores what changed in an existing one since [before], the row it was made from.
+  Future<void> saveCharge(RecurringCharge charge, {RecurringCharge? before}) => writeInHousehold(
     ref,
     (session, transaction) => charge.id == null
         ? RecurringCharge.db.insertRow(
@@ -77,7 +91,7 @@ class ExpensesWriter extends _$ExpensesWriter {
             charge.copyWith(createdAt: clock.now().toUtc()),
             transaction: transaction,
           )
-        : RecurringCharge.db.updateRow(session, charge, transaction: transaction),
+        : charge.storeChanges(session, since: before, transaction: transaction, together: _splitColumns),
   );
 
   Future<void> deleteCharge(RecurringCharge charge) => writeInHousehold(
@@ -91,7 +105,7 @@ class ExpensesWriter extends _$ExpensesWriter {
   );
 
   /// Books this month's [expense] of [charge] and marks the month as done; returns what [undoCharge] needs.
-  Future<({Expense expense, RecurringCharge before})> bookCharge(RecurringCharge charge, Expense expense) =>
+  Future<BookedCharge> bookCharge(RecurringCharge charge, Expense expense) =>
       writeInHousehold(ref, (session, transaction) async {
         final me = await myMemberId(ref, session, transaction: transaction);
         final booked = await Expense.db.insertRow(
@@ -99,19 +113,16 @@ class ExpensesWriter extends _$ExpensesWriter {
           expense.copyWith(recurringChargeId: charge.id, createdBy: me, createdAt: clock.now().toUtc()),
           transaction: transaction,
         );
-        await RecurringCharge.db.updateRow(
-          session,
-          charge.copyWith(lastCreatedMonth: monthKey(readDay(expense.spentOn))),
-          transaction: transaction,
-        );
-        return (expense: booked, before: charge);
+        final after = await charge
+            .copyWith(lastCreatedMonth: monthKey(readDay(expense.spentOn)))
+            .storeChanges(session, since: charge, transaction: transaction);
+        return (expense: booked, before: charge, after: after);
       });
 
-  Future<void> undoCharge(({Expense expense, RecurringCharge before}) booked) =>
-      writeInHousehold(ref, (session, transaction) async {
-        await Expense.db.deleteRow(session, booked.expense, transaction: transaction);
-        await RecurringCharge.db.updateRow(session, booked.before, transaction: transaction);
-      });
+  Future<void> undoCharge(BookedCharge booked) => writeInHousehold(ref, (session, transaction) async {
+    await Expense.db.deleteRow(session, booked.expense, transaction: transaction);
+    await booked.before.storeChanges(session, since: booked.after, transaction: transaction);
+  });
 
   /// Sets [category]'s exception to the household ratio; null removes it. Returns the rows it replaced, for undo.
   Future<List<CategoryRatio>> setCategoryRatio(ExpenseCategory category, int? ratioA) =>
@@ -144,11 +155,12 @@ class ExpensesWriter extends _$ExpensesWriter {
         await CategoryRatio.db.insert(session, before, transaction: transaction);
       });
 
-  Future<void> saveScheme(SplitScheme scheme) => writeInHousehold(
+  /// Inserts a new way of splitting (no id) or stores what changed in an existing one since [before].
+  Future<void> saveScheme(SplitScheme scheme, {SplitScheme? before}) => writeInHousehold(
     ref,
     (session, transaction) => scheme.id == null
         ? SplitScheme.db.insertRow(session, scheme.copyWith(createdAt: clock.now().toUtc()), transaction: transaction)
-        : SplitScheme.db.updateRow(session, scheme, transaction: transaction),
+        : scheme.storeChanges(session, since: before, transaction: transaction, together: _splitColumns),
   );
 
   Future<void> deleteScheme(SplitScheme scheme) => writeInHousehold(

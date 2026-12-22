@@ -6,6 +6,7 @@ import "package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart
 
 import "../../../providers/attachments_provider.dart";
 import "../../../providers/household_provider.dart";
+import "../../../utils/store_changes.dart";
 
 part "notes_repository.g.dart";
 
@@ -15,11 +16,12 @@ class NotesRepository extends _$NotesRepository {
   @override
   void build() {}
 
-  /// Inserts a new note (no id, written by me) or updates an existing one.
-  Future<Note> save(Note note) => writeInHousehold(ref, (session, transaction) async {
+  /// Inserts a new note (no id, written by me) or stores what changed in an existing one since [before], the row it was
+  /// made from.
+  Future<Note> save(Note note, {Note? before}) => writeInHousehold(ref, (session, transaction) async {
     final now = clock.now().toUtc();
     if (note.id != null) {
-      return Note.db.updateRow(session, note.copyWith(updatedAt: now), transaction: transaction);
+      return note.copyWith(updatedAt: now).storeChanges(session, since: before, transaction: transaction);
     }
     final me = await myMemberId(ref, session, transaction: transaction);
     return Note.db.insertRow(
@@ -64,7 +66,7 @@ class NotesRepository extends _$NotesRepository {
 
   Future<void> setDone(Note note, NoteItem item, {required bool done}) =>
       writeInHousehold(ref, (session, transaction) async {
-        await NoteItem.db.updateRow(session, item.copyWith(done: done), transaction: transaction);
+        await item.copyWith(done: done).storeChanges(session, since: item, transaction: transaction);
         await _touch(session, note, transaction);
       });
 
@@ -92,6 +94,8 @@ class NotesRepository extends _$NotesRepository {
   Future<void> _touch(OfflineSyncDatabaseSession session, Note note, Transaction transaction) async {
     final current = await Note.db.findById(session, note.id!, transaction: transaction);
     if (current == null) return;
-    await Note.db.updateRow(session, current.copyWith(updatedAt: clock.now().toUtc()), transaction: transaction);
+    await current
+        .copyWith(updatedAt: clock.now().toUtc())
+        .storeChanges(session, since: current, transaction: transaction);
   }
 }

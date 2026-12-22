@@ -12,6 +12,7 @@ import "../../../providers/auth_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/sync_request_provider.dart";
 import "../../../providers/sync_session_provider.dart";
+import "../../../utils/store_changes.dart";
 
 part "onboarding_repository.g.dart";
 
@@ -82,7 +83,7 @@ class OnboardingRepository extends _$OnboardingRepository {
       await session.db.transactionForUser(
         userId,
         spaceId: space,
-        (transaction) => Member.db.updateRow(session, back, transaction: transaction),
+        (transaction) => back.storeChanges(session, since: existing, transaction: transaction),
       );
       appLogger.info("Join: the member is back");
     }

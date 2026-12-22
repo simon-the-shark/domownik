@@ -12,6 +12,7 @@ import "../core/logger.dart";
 import "../core/serverpod_client.dart";
 import "../models/pending_attachment.dart";
 import "../utils/attachment_path.dart";
+import "../utils/store_changes.dart";
 import "household_provider.dart";
 import "sync_session_provider.dart";
 
@@ -188,7 +189,7 @@ class AttachmentWriter extends _$AttachmentWriter {
       await writeInHousehold(
         ref,
         (session, transaction) =>
-            Attachment.db.updateRow(session, row.copyWith(uploadedAt: clock.now().toUtc()), transaction: transaction),
+            row.copyWith(uploadedAt: clock.now().toUtc()).storeChanges(session, since: row, transaction: transaction),
       );
     } on Object catch (error, stackTrace) {
       appLogger.warning("Attachment stays on this device until the server is reachable", error, stackTrace);

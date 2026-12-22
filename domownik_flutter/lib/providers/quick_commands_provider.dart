@@ -4,10 +4,11 @@ import "package:riverpod_annotation/riverpod_annotation.dart";
 
 import "../core/home_widgets.dart";
 import "../core/logger.dart";
-import "../utils/next_due.dart";
+import "../utils/complete_task.dart";
 import "../utils/parse_id.dart";
 import "../utils/parse_quantity_line.dart";
 import "../utils/quick_command.dart";
+import "../utils/store_changes.dart";
 import "household_provider.dart";
 import "shopping_list_writer.dart";
 
@@ -66,9 +67,9 @@ class QuickCommands extends _$QuickCommands {
       transaction: transaction,
     );
     final now = clock.now().toUtc();
-    await ShoppingItem.db.update(session, [
-      for (final row in rows) row.copyWith(checkedAt: now, checkedBy: me),
-    ], transaction: transaction);
+    for (final row in rows) {
+      await row.copyWith(checkedAt: now, checkedBy: me).storeChanges(session, since: row, transaction: transaction);
+    }
     return rows.length;
   });
 
@@ -82,14 +83,9 @@ class QuickCommands extends _$QuickCommands {
       transaction: transaction,
     );
     final now = clock.now().toUtc();
-    await Task.db.update(session, [
-      for (final row in rows) row.copyWith(doneAt: now, doneBy: me),
-    ], transaction: transaction);
-    await Task.db.insert(session, [
-      for (final row in rows)
-        if (nextDue(row.dueOn, row.repeat) case final next?)
-          row.copyWith(id: null, dueOn: next, doneAt: null, doneBy: null, createdAt: now),
-    ], transaction: transaction);
+    for (final row in rows) {
+      await completeTask(session, transaction, row, doneBy: me, now: now);
+    }
     return rows.length;
   });
 }

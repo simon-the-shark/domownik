@@ -11,6 +11,7 @@ import "../../../core/logger.dart";
 import "../../../core/serverpod_client.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/sync_session_provider.dart";
+import "../../../utils/store_changes.dart";
 import "../utils/cookidoo_merge.dart";
 
 part "cookidoo_repository.g.dart";
@@ -125,7 +126,10 @@ class Cookidoo extends _$Cookidoo {
         me: await myMemberId(ref, session, transaction: transaction),
       );
       if (merge.insert.isNotEmpty) await ShoppingItem.db.insert(session, merge.insert, transaction: transaction);
-      if (merge.update.isNotEmpty) await ShoppingItem.db.update(session, merge.update, transaction: transaction);
+      final before = {for (final item in current) item.id: item};
+      for (final item in merge.update) {
+        await item.storeChanges(session, since: before[item.id], transaction: transaction);
+      }
       if (merge.delete.isNotEmpty) await ShoppingItem.db.delete(session, merge.delete, transaction: transaction);
       await prefs.setString(CookidooConfig.memoryKey, jsonEncode(merge.memory));
     });

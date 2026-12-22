@@ -77,7 +77,7 @@ class TripSheet extends HookConsumerWidget {
               );
       // A new place needs new weather (unless it was set by hand).
       if (placeChanged && row.weatherSource != TripWeatherSource.manual) row.weatherUpdatedAt = null;
-      final saved = await ref.read(tripsRepositoryProvider.notifier).save(row);
+      final saved = await ref.read(tripsRepositoryProvider.notifier).save(row, before: trip);
       if (!context.mounted) return;
       Navigator.of(context).pop();
       onSaved(saved);

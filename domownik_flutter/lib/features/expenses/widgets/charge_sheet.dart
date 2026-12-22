@@ -94,7 +94,7 @@ class ChargeSheet extends HookConsumerWidget {
                 variable: variable.value,
                 active: active.value,
               );
-      unawaited(writer.saveCharge(row));
+      unawaited(writer.saveCharge(row, before: charge));
       Navigator.of(context).pop();
     }
 

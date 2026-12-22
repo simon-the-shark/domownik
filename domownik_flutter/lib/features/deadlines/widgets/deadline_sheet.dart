@@ -132,9 +132,9 @@ class DeadlineSheet extends HookConsumerWidget {
                 memberId: whose.value,
                 repeat: repeat.value,
                 notes: notes.isEmpty ? null : notes,
-              )
-            ..categoryId = category?.id ?? (category == null ? deadline?.categoryId : null);
-      final saved = await repository.save(row);
+                categoryId: category?.id ?? (category == null ? deadline?.categoryId : null),
+              );
+      final saved = await repository.save(row, before: deadline);
       final id = saved.id;
       if (id != null) {
         await ref

@@ -59,6 +59,7 @@ class ShoppingItemSheet extends HookConsumerWidget {
             unit: unit.isEmpty ? null : unit,
             section: section.value,
           ),
+          before: item,
         ),
       );
       Navigator.of(context).pop();

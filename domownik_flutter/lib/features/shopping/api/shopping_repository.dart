@@ -5,6 +5,7 @@ import "package:riverpod_annotation/riverpod_annotation.dart";
 
 import "../../../providers/household_provider.dart";
 import "../../../providers/sync_session_provider.dart";
+import "../../../utils/store_changes.dart";
 
 part "shopping_repository.g.dart";
 
@@ -23,18 +24,17 @@ class ShoppingRepository extends _$ShoppingRepository {
     await writeInHousehold(ref, (session, transaction) async {
       final me = await myMemberId(ref, session, transaction: transaction);
       for (final item in items) {
-        await ShoppingItem.db.updateRow(
-          session,
-          item.copyWith(checkedAt: checked ? now : null, checkedBy: checked ? me : null),
-          transaction: transaction,
-        );
+        await item
+            .copyWith(checkedAt: checked ? now : null, checkedBy: checked ? me : null)
+            .storeChanges(session, since: item, transaction: transaction);
       }
     });
   }
 
-  Future<void> save(ShoppingItem item) => writeInHousehold(
+  /// Stores the edited [item]; [before] is the row it was made from.
+  Future<void> save(ShoppingItem item, {required ShoppingItem before}) => writeInHousehold(
     ref,
-    (session, transaction) => ShoppingItem.db.updateRow(session, item, transaction: transaction),
+    (session, transaction) => item.storeChanges(session, since: before, transaction: transaction),
   );
 
   /// Deletes [items] and returns them, so the "Cofnij" snackbar can [restore] them.

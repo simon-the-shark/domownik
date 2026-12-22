@@ -61,6 +61,7 @@ class TaskSheet extends HookConsumerWidget {
             dueOn: day == null ? null : storeDay(day),
             repeat: day == null ? TaskRepeat.none : repeat.value,
           ),
+          before: task,
         ),
       );
       Navigator.of(context).pop();

@@ -7,6 +7,7 @@ import "../../../providers/google_calendar_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/sync_session_provider.dart";
 import "../../../utils/google_event_mapping.dart";
+import "../../../utils/store_changes.dart";
 
 part "events_repository.g.dart";
 
@@ -19,8 +20,9 @@ class EventsRepository extends _$EventsRepository {
     yield* CalendarEvent.db.watch(session, orderBy: (t) => t.startsAt).map((rows) => rows.toIList());
   }
 
-  /// Inserts a new event (no id) or updates an existing one. Google gets it a few seconds later.
-  Future<void> save(CalendarEvent event) async {
+  /// Inserts a new event (no id) or stores what changed in an existing one since [before], the row it was made from.
+  /// Google gets it a few seconds later.
+  Future<void> save(CalendarEvent event, {CalendarEvent? before}) async {
     final now = clock.now().toUtc();
     await writeInHousehold(
       ref,
@@ -30,7 +32,7 @@ class EventsRepository extends _$EventsRepository {
               event.copyWith(createdAt: now, updatedAt: now),
               transaction: transaction,
             )
-          : CalendarEvent.db.updateRow(session, event.copyWith(updatedAt: now), transaction: transaction),
+          : event.copyWith(updatedAt: now).storeChanges(session, since: before, transaction: transaction),
     );
     _schedule();
   }
@@ -82,7 +84,7 @@ class EventsRepository extends _$EventsRepository {
   Future<void> dismissConflict(CalendarEvent event) => writeInHousehold(
     ref,
     (session, transaction) =>
-        CalendarEvent.db.updateRow(session, event.copyWith()..conflictNote = null, transaction: transaction),
+        (event.copyWith()..conflictNote = null).storeChanges(session, since: event, transaction: transaction),
   );
 
   void _schedule() => ref.read(googleCalendarProvider.notifier).schedule();

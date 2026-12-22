@@ -5,6 +5,7 @@ import "package:serverpod_database/serverpod_database.dart" show Transaction;
 import "package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart" show OfflineSyncDatabaseSession;
 
 import "../../../providers/household_provider.dart";
+import "../../../utils/store_changes.dart";
 
 part "settlement_writer.g.dart";
 
@@ -130,10 +131,8 @@ class SettlementWriter extends _$SettlementWriter {
   /// Marks the transfer as done (or not, with [done] false).
   Future<void> setTransferred(Settlement settlement, {required bool done}) => writeInHousehold(
     ref,
-    (session, transaction) => Settlement.db.updateRow(
-      session,
-      settlement.copyWith(transferredAt: done ? clock.now().toUtc() : null),
-      transaction: transaction,
-    ),
+    (session, transaction) => settlement
+        .copyWith(transferredAt: done ? clock.now().toUtc() : null)
+        .storeChanges(session, since: settlement, transaction: transaction),
   );
 }

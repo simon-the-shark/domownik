@@ -5,6 +5,7 @@ import "package:riverpod_annotation/riverpod_annotation.dart";
 import "../../../models/deadline_category_info.dart";
 import "../../../providers/household_provider.dart";
 import "../../../utils/deadline_categories.dart";
+import "../../../utils/store_changes.dart";
 
 part "deadline_categories_repository.g.dart";
 
@@ -50,7 +51,7 @@ class DeadlineCategoriesRepository extends _$DeadlineCategoriesRepository {
   }
 
   /// Brings back a hidden built-in category.
-  Future<void> restore(DeadlineCategoryInfo category) => _change(category, (row) => row..hiddenAt = null);
+  Future<void> restore(DeadlineCategoryInfo category) => _change(category, (row) => row.copyWith(hiddenAt: null));
 
   /// Stores the order of [ordered] (the visible categories).
   Future<void> reorder(List<DeadlineCategoryInfo> ordered) async {
@@ -68,7 +69,7 @@ class DeadlineCategoriesRepository extends _$DeadlineCategoriesRepository {
         if (kind == null) {
           final id = category.id;
           final current = id == null ? null : await DeadlineCategory.db.findById(session, id, transaction: transaction);
-          if (current != null) await DeadlineCategory.db.updateRow(session, change(current), transaction: transaction);
+          if (current != null) await change(current).storeChanges(session, since: current, transaction: transaction);
           return;
         }
         final existing = await DeadlineCategory.db.find(
@@ -85,7 +86,7 @@ class DeadlineCategoriesRepository extends _$DeadlineCategoriesRepository {
           );
           return;
         }
-        await DeadlineCategory.db.updateRow(session, change(existing.last), transaction: transaction);
+        await change(existing.last).storeChanges(session, since: existing.last, transaction: transaction);
         if (existing.length > 1) {
           await DeadlineCategory.db.delete(session, existing.sublist(0, existing.length - 1), transaction: transaction);
         }
