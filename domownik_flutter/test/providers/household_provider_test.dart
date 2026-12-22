@@ -60,7 +60,11 @@ void main() {
     // first query can still be running here, and it must not see the household without its member.
     final now = clock.now().toUtc();
     await fake.session.db.transactionForUser(fake.userId, (transaction) async {
-      await Household.db.insertRow(fake.session, Household(name: "Dom", createdAt: now), transaction: transaction);
+      await Household.db.insertRow(
+        fake.session,
+        Household(name: "Dom", createdAt: now),
+        transaction: transaction,
+      );
       await Member.db.insertRow(
         fake.session,
         Member(userId: fake.userId, name: "Szymon", slot: MemberSlot.a, joinedAt: now),
