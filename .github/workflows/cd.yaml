@@ -49,3 +49,17 @@ jobs:
     if: needs.check-version.outputs.bumped == 'true'
     uses: ./.github/workflows/deploy_ios.yaml
     secrets: inherit
+
+  # No free macOS runner is the usual reason for a failed deploy; cd_retry.yaml decides whether to try again.
+  # Re-running failed jobs also re-runs this one, so every attempt gets checked.
+  retry:
+    needs: [android, ios]
+    if: always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Ask for a retry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run cd_retry.yaml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f run_id="$GITHUB_RUN_ID"
