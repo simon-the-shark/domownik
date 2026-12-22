@@ -82,7 +82,7 @@ Future<MonthReport> _report(
   return MonthReport(
     month: month,
     total: spending.total,
-    previousTotal: previous.fold(0, (sum, expense) => sum + expense.amount),
+    previousTotal: previous.fold(0, (sum, expense) => sum + expense.ours),
     shared: spending.shared,
     joint: spending.joint,
     personalA: spending.personalA,

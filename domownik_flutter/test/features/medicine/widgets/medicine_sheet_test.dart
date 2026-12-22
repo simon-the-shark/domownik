@@ -5,6 +5,7 @@ import "package:domownik_client/domownik_client.dart" hide MedicineRepository;
 import "package:flutter_test/flutter_test.dart";
 import "package:spot/spot.dart";
 
+import "../../../testing/fake_assistant.dart";
 import "../../../testing/fake_household.dart";
 import "../../../testing/pump_app.dart";
 
@@ -57,5 +58,31 @@ void main() {
   testWidgets("offline: the expiry date stays and the sheet says the register is unreachable", (tester) async {
     await _pump(tester, _Offline.new, "05909990022991");
     spotText(t.medicine.sheet.barcodeOfflineExpiry).existsOnce();
+  });
+
+  testWidgets("a photo of the box fills the name and the expiry date and is attached", (tester) async {
+    usePhoneSize(tester);
+    await pumpApp(
+      tester,
+      MedicineSheet(
+        medicine: null,
+        photo: fakePhoto("pudelko.jpg"),
+        kind: MedicineKind.medicine,
+        household: null,
+        onDeleted: (_, _) {},
+      ),
+      overrides: [
+        ...widgetTestOverrides(
+          assistant: FakeAssistant(() => MedicineBoxReading(name: "Ibuprom", expiresOn: DateTime.utc(2028, 3, 31))),
+        ),
+        medicineRepositoryProvider.overrideWith(_Registry.new),
+      ],
+    );
+    await tester.pumpAndSettle();
+    spotText("Ibuprom").existsAtLeastOnce();
+    spotTextWhere((text) => text.contains("2028")).existsAtLeastOnce();
+    spotText(t.common.photo.filled(fields: "${t.medicine.sheet.nameLabel}, ${t.medicine.sheet.expiresLabel}"))
+        .existsOnce();
+    expect(find.textContaining("pudelko.jpg"), findsOneWidget);
   });
 }

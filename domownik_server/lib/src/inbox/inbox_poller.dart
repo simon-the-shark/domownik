@@ -3,6 +3,7 @@ import "dart:async";
 import "package:enough_mail/enough_mail.dart";
 import "package:serverpod/serverpod.dart";
 
+import "../ai/ai_model.dart";
 import "inbox_delivery.dart";
 import "mail_config.dart";
 import "mail_reader.dart";
@@ -10,10 +11,13 @@ import "mail_reader.dart";
 /// Reads the household e-mail: every [interval] it fetches unseen messages from the IMAP inbox, delivers each to
 /// its household and marks it seen. Rejected and unaddressed messages are marked seen too, so they are read once.
 class InboxPoller {
-  InboxPoller(this._pod, this._config, {this.interval = const Duration(minutes: 2)});
+  InboxPoller(this._pod, this._config, {this.ai, this.interval = const Duration(minutes: 2)});
 
   final Serverpod _pod;
   final MailConfig _config;
+
+  /// Checks what the rules read from each message; null leaves the rules alone.
+  final AiModel? ai;
   final Duration interval;
   Timer? _timer;
   var _running = false;
@@ -76,7 +80,7 @@ class InboxPoller {
 
   Future<DeliveryResult?> _deliver(Session session, MimeMessage message) async {
     try {
-      final result = await deliverMail(session, readMail(message, authServId: _config.authServId), _config);
+      final result = await deliverMail(session, readMail(message, authServId: _config.authServId), _config, ai: ai);
       if (result != DeliveryResult.delivered) session.log("Household e-mail: message ${result.name}");
       return result;
     } on Exception catch (error, stackTrace) {

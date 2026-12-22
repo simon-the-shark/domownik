@@ -11,7 +11,7 @@ import "../../../utils/format_ratio.dart";
 import "../../../widgets/app_chip.dart";
 import "ratio_stepper.dart";
 
-/// Who paid and how the expense is split; with "Inaczej", a stepper for person A's share.
+/// Who paid and how the expense is split; with "Inaczej", a stepper for person A's share or [custom].
 class PayerSplitFields extends StatelessWidget {
   const PayerSplitFields({
     required this.household,
@@ -23,6 +23,7 @@ class PayerSplitFields extends StatelessWidget {
     required this.onSplit,
     required this.onCustomRatioA,
     this.allowItems = false,
+    this.custom,
     super.key,
   });
 
@@ -41,6 +42,9 @@ class PayerSplitFields extends StatelessWidget {
 
   /// Offers "Po pozycjach" (a receipt in the editor; recurring charges have no lines).
   final bool allowItems;
+
+  /// Shown for "Inaczej" instead of the stepper (an expense can also be split by typed amounts).
+  final Widget? custom;
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +86,7 @@ class PayerSplitFields extends StatelessWidget {
         ),
         if (split == SplitKind.custom) ...[
           const Gap(AppSpacing.sm),
-          RatioStepper(ratioA: customRatioA, nameA: nameA, nameB: nameB, onChanged: onCustomRatioA),
+          custom ?? RatioStepper(ratioA: customRatioA, nameA: nameA, nameB: nameB, onChanged: onCustomRatioA),
         ],
       ],
     );

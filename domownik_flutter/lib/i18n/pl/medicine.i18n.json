@@ -95,8 +95,6 @@
     "wearDaysHint": "np. 14 dla sensora",
     "countError": "Wpisz liczbę sztuk albo dni",
     "scan": "Zeskanuj opakowanie",
-    "scanCheck": "Odczytano opakowanie. Sprawdź nazwę i datę ważności.",
-    "scanNothing": "Nie udało się odczytać opakowania. Wpisz dane ręcznie.",
     "barcodeLooking": "Szukam leku w rejestrze…",
     "barcodeFound": "Uzupełniono z rejestru leków. Sprawdź dane i zapisz.",
     "barcodeUnknown": "Tego kodu nie ma w rejestrze leków. Wpisz dane ręcznie.",
@@ -155,7 +153,7 @@
   },
   "diabetyk24": {
     "title": "Diabetyk24",
-    "hint": "Zamówienia z Diabetyk24 same podpowiedzą wykupy. Zaloguj się raz na tym telefonie, apka sprawdza zamówienia raz dziennie.",
+    "hint": "Zamówienia z Diabetyk24 same podpowiedzą wykupy, a sprzęt z ostatniego roku trafi do apteczki. Zaloguj się raz na tym telefonie, apka sprawdza zamówienia raz dziennie.",
     "connect": "Połącz konto",
     "signInTitle": "Logowanie do Diabetyk24",
     "signInHint": "Zaznacz „Zapamiętaj mnie”, żeby nie logować się co chwilę.",
@@ -220,6 +218,7 @@
       "few": "Zapisano {n} wykupy",
       "many": "Zapisano {n} wykupów",
       "other": "Zapisano {n} wykupu"
-    }
+    },
+    "autoAdded": "Dodane do apteczki z zamówień z ostatniego roku: {names}. Zapas to na razie 0, wpisz, ile masz."
   }
 }

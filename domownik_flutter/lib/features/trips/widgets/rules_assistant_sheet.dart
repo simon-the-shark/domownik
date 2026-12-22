@@ -8,9 +8,10 @@ import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 
 import "../../../config/spacing_config.dart";
-import "../../../core/local_ai.dart";
+import "../../../core/assistant.dart";
 import "../../../hooks/use_async_action.dart";
 import "../../../i18n/strings.g.dart";
+import "../../../models/assistant_problem.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../widgets/app_button.dart";
@@ -22,18 +23,18 @@ import "../utils/packing.dart";
 import "../utils/rules_assistant.dart";
 import "../utils/trip_labels.dart";
 
-/// The rules assistant: the person writes what to change, the on-device model proposes changes, the person ticks
+/// The rules assistant: the person writes what to change, the assistant on the server proposes changes, the person ticks
 /// the ones to keep. Pops with the accepted changes; nothing is saved here.
 class RulesAssistantSheet extends HookConsumerWidget {
   const RulesAssistantSheet({
-    required this.ai,
+    required this.assistant,
     required this.rules,
     required this.tags,
     required this.memberId,
     super.key,
   });
 
-  final LocalAi ai;
+  final Assistant assistant;
 
   /// The person's rules, as on the rules screen.
   final List<EffectiveRule> rules;
@@ -48,14 +49,12 @@ class RulesAssistantSheet extends HookConsumerWidget {
     final request = useTextEditingController();
     final text = useValueListenable(request).text.trim();
     final proposal = useState<RulesProposal?>(null);
-    final failed = useState(false);
     final selected = useState<Set<int>>(const {});
     final asking = useAsyncAction();
 
     Future<void> propose() => asking.run(() async {
-      failed.value = false;
       final answer = await proposeRuleChanges(
-        ai,
+        assistant,
         request: text,
         rules: rules,
         tags: tags,
@@ -64,9 +63,8 @@ class RulesAssistantSheet extends HookConsumerWidget {
         previous: proposal.value?.changes ?? const [],
       );
       if (!context.mounted) return;
-      failed.value = answer == null;
       proposal.value = answer;
-      selected.value = {for (var i = 0; i < (answer?.changes.length ?? 0); i++) i};
+      selected.value = {for (var i = 0; i < answer.changes.length; i++) i};
     });
 
     final changes = proposal.value?.changes ?? const <RuleChange>[];
@@ -100,9 +98,14 @@ class RulesAssistantSheet extends HookConsumerWidget {
           if (asking.busy) ...[
             const Gap(AppSpacing.sm),
             Text(t.thinking, style: context.typo.secondary),
-          ] else if (failed.value || asking.error != null) ...[
+          ] else if (asking.error case final error?) ...[
             const Gap(AppSpacing.sm),
-            Text(t.failed, style: context.typo.secondary),
+            Text(switch (assistantProblemOf(error)) {
+              AssistantProblem.offline => t.offline,
+              AssistantProblem.notConfigured => t.notConfigured,
+              AssistantProblem.limit => t.limit,
+              AssistantProblem.failed => t.failed,
+            }, style: context.typo.secondary),
           ] else if (proposal.value case final answer?) ...[
             const Gap(AppSpacing.md),
             if (answer.reply case final reply?) ...[Text(reply, style: context.typo.body), const Gap(AppSpacing.sm)],

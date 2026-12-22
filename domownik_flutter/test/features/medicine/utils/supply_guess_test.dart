@@ -37,4 +37,16 @@ void main() {
     expect(guessSupply("NovoRapid Penfill"), (type: SupplyType.insulin, wearDays: null));
     expect(guessSupply("Glukoza w tabletkach"), isNull);
   });
+
+  test("cases, bags and pump belts are not supplies, whatever they hold", () {
+    for (final name in [
+      "Etui na insulinę Frio",
+      "Pokrowiec na pompę insulinową",
+      "Torba chłodząca na insulinę",
+      "Pasek do pompy insulinowej",
+      "Saszetka na sensor",
+    ]) {
+      expect(guessSupply(name), isNull, reason: name);
+    }
+  });
 }

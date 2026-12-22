@@ -1,0 +1,8 @@
+### What the rules assistant proposes to do with one packing rule.
+enum: RuleAction
+serialized: byName
+values:
+  - add
+  - change
+  - disable
+  - enable

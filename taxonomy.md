@@ -41,7 +41,7 @@ One name per domain entity across models, providers, folders, routes and commit 
 | `Task`, `TaskList`, `TaskSuggestion` | Zadanie, lista, sugestia | Lists: mine / partner's / shared. A change on someone else's list is a `TaskSuggestion`. |
 | `Deadline` | Termin (sejf) | All-day event in "Dom"; `DeadlineType` (built-in category) or `categoryId`. |
 | `DeadlineCategory` | Kategoria terminu | Editable per household. Built-in categories exist without a row; a row with `kind` renames, re-icons, reorders or hides one, a row without `kind` is the household's own. Holds the reminder days. |
-| `Expense`, `ExpenseItem`, `Split`, `RecurringCharge` | Wydatek, pozycja, podział, stała opłata | `payer`: member or joint account. Amounts in grosze (`int`). |
+| `Expense`, `ExpenseItem`, `Split`, `RecurringCharge` | Wydatek, pozycja, podział, stała opłata | `payer`: member or joint account. Amounts in grosze (`int`). `ours` = what counts for A and B, `others` = the part for someone else ("dla kogoś innego"), outside the settlement and the totals. |
 | `InboxDocument` | Dokument do przejrzenia | From the household e-mail or shared into the app (`sender` "Udostępnione z telefonu"); saved only after approval. |
 | `Trip`, `TripList`, `TripItem` | Wyjazd, lista pakowania, zmiana na liście | Trip is shared (days follow its calendar event, weather from Open-Meteo); each person packs from their own `TripList`. Lines are worked out in the app; `TripItem` stores packed / quantity / left out per line (`lineKey`) or an item added by hand. |
 | `Note`, `NoteItem` | Notatka, punkt notatki | Shared by the household. `pinned` keeps it at the top of the list, `onToday` shows it on Dziś; `NoteItem` is one point of its checklist. |

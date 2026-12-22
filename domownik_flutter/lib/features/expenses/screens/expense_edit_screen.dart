@@ -1,4 +1,5 @@
 import "dart:async";
+import "dart:math" as math;
 
 import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
@@ -13,16 +14,15 @@ import "package:reactive_forms/reactive_forms.dart";
 import "../../../config/currency_config.dart";
 import "../../../config/household_config.dart";
 import "../../../config/spacing_config.dart";
-import "../../../core/text_scanner.dart";
-import "../../../hooks/use_ai_review.dart";
+import "../../../core/photo_taker.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../hooks/use_photo_on_open.dart";
+import "../../../hooks/use_photo_reading.dart";
 import "../../../hooks/use_single_run.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../models/pending_attachment.dart";
 import "../../../models/person_slot.dart";
-import "../../../models/scanned_photo.dart";
 import "../../../providers/attachments_provider.dart";
 import "../../../providers/category_ratios_provider.dart";
 import "../../../providers/household_provider.dart";
@@ -30,7 +30,6 @@ import "../../../providers/inbox_provider.dart";
 import "../../../providers/month_expenses_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
-import "../../../utils/ai_review.dart";
 import "../../../utils/category_ratio.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/expense_currency.dart";
@@ -40,8 +39,6 @@ import "../../../utils/expense_split.dart";
 import "../../../utils/money.dart";
 import "../../../utils/month_key.dart";
 import "../../../utils/personal_expense.dart";
-import "../../../utils/review_field.dart";
-import "../../../widgets/ai_review_card.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_chip.dart";
@@ -51,6 +48,7 @@ import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/empty_state.dart";
 import "../../../widgets/error_view.dart";
+import "../../../widgets/photo_reading_card.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../../../widgets/record_attachments.dart";
 import "../../../widgets/undo_snackbar.dart";
@@ -63,11 +61,11 @@ import "../api/store_history_provider.dart";
 import "../models/expense_form.dart";
 import "../models/receipt_line.dart";
 import "../utils/convert_currency.dart";
-import "../utils/receipt_review.dart";
-import "../utils/receipt_text.dart";
+import "../utils/entered_split.dart";
 import "../utils/scheme_summary.dart";
 import "../utils/store_hints.dart";
 import "../widgets/currency_field.dart";
+import "../widgets/custom_split_fields.dart";
 import "../widgets/line_sheet.dart";
 import "../widgets/payer_split_fields.dart";
 import "../widgets/receipt_lines.dart";
@@ -192,6 +190,12 @@ class _ExpenseEditForm extends HookConsumerWidget {
     final history = ref.watch(storeHistoryProvider).value ?? const IListConst<Expense>([]);
     final schemes = ref.watch(splitSchemesProvider).value ?? const IListConst<SplitScheme>([]);
     final exceptions = ref.watch(categoryRatiosProvider).value ?? const IMapConst<ExpenseCategory, int>({});
+    // How the saved expense was split, in the currency its amount was typed in.
+    final before = useMemoized(
+      () => expense == null
+          ? null
+          : enteredSplitOf(expense, defaultRatioA: household?.ratioA ?? HouseholdConfig.defaultRatioA),
+    );
     final form = ExpenseFormForm(
       useFormGroup(
         () => ExpenseFormForm.formElements(
@@ -204,6 +208,18 @@ class _ExpenseEditForm extends HookConsumerWidget {
             title: expense?.title ?? (inbox?.kind == InboxKind.receipt ? "" : inbox?.title ?? ""),
             store: expense?.store ?? store ?? (inbox?.kind == InboxKind.receipt ? inbox?.title ?? "" : ""),
             notes: expense?.notes ?? inbox?.subject ?? "",
+            shareA: switch (before?.shares) {
+              final typed? => formatMoneyInput(typed.a),
+              null => "",
+            },
+            shareB: switch (before?.shares) {
+              final typed? => formatMoneyInput(typed.b),
+              null => "",
+            },
+            others: switch (before?.others) {
+              final others? when others > 0 && before?.shares == null => formatMoneyInput(others),
+              _ => "",
+            },
           ),
         ),
       ),
@@ -220,11 +236,9 @@ class _ExpenseEditForm extends HookConsumerWidget {
     final convert = useState(expense == null || expense.inZloty);
     final payer = useState<UuidValue?>(expense == null ? household?.defaultPayerId : expense.payerId);
     final split = useState(expense?.split ?? SplitKind.household);
-    final customRatioA = useState(
-      expense == null || expense.amount == 0
-          ? household?.ratioA ?? HouseholdConfig.defaultRatioA
-          : _roundToStep(expense.shareA * HouseholdConfig.ratioScale ~/ expense.amount),
-    );
+    final customRatioA = useState(before?.ratioA ?? household?.ratioA ?? HouseholdConfig.defaultRatioA);
+    // "Inaczej" by typed amounts instead of percent.
+    final amountsMode = useState(before?.shares != null);
     final category = useState(expense?.category ?? inbox?.category ?? ExpenseCategory.groceries);
     final suggested = useState(false);
     final appliedScheme = useState<String?>(null);
@@ -232,16 +246,23 @@ class _ExpenseEditForm extends HookConsumerWidget {
     final pending = useState<List<PendingAttachment>>([]);
     final lineRules = useRef<String?>(null);
     final categoryTouched = useRef(expense != null || inbox?.category != null);
+    // A split picked by hand stays when the store's usual one shows up.
+    final splitTouched = useRef(expense != null);
     final amountText = useStream(form.amountControl.valueChanges, initialData: form.amountControl.value).data ?? "";
     final storeText = useStream(form.storeControl.valueChanges, initialData: form.storeControl.value).data ?? "";
+    final typedA = useStream(form.shareAControl.valueChanges, initialData: form.shareAControl.value).data ?? "";
+    final typedB = useStream(form.shareBControl.valueChanges, initialData: form.shareBControl.value).data ?? "";
+    final othersText = useStream(form.othersControl.valueChanges, initialData: form.othersControl.value).data ?? "";
     final monthExpenses = ref.watch(monthExpensesProvider(monthKey(day.value))).value ?? const IListConst<Expense>([]);
     final writer = ref.watch(expensesWriterProvider.notifier);
 
     void applyHint(String value) {
       if (categoryTouched.value) return;
       if (schemeFor(value, schemes) case final scheme?) {
-        split.value = scheme.split;
-        if (scheme.customRatioA case final ratio?) customRatioA.value = ratio;
+        if (!splitTouched.value) {
+          split.value = scheme.split;
+          if (scheme.customRatioA case final ratio?) customRatioA.value = ratio;
+        }
         if (scheme.category case final saved?) category.value = saved;
         lineRules.value = scheme.itemRules;
         appliedScheme.value = scheme.name;
@@ -252,7 +273,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
       final hint = storeHint(value, history);
       if (hint == null) return;
       category.value = hint.category;
-      split.value = hint.split;
+      if (!splitTouched.value) split.value = hint.split;
       suggested.value = true;
     }
 
@@ -275,14 +296,38 @@ class _ExpenseEditForm extends HookConsumerWidget {
     final payerSlot = household?.slotOf(payer.value);
     final byLines = split.value == SplitKind.items;
     final listed = lines.value.fold(0, (total, line) => total + line.amount);
-    final shares = byLines
-        ? splitLines(
-            amount: amount,
-            lines: lines.value.map((line) => (amount: line.amount, split: line.split)),
-            ratioA: householdRatioA,
-            payer: payerSlot,
-          )
-        : splitAmount(amount: amount, split: split.value, ratioA: ratio, payer: payerSlot);
+    final byAmounts = split.value == SplitKind.custom && amountsMode.value;
+    // Amounts typed for each person say on their own what is for someone else, and so do the receipt lines.
+    final withOthers = !byLines && !byAmounts;
+    final (enteredA, enteredB) = (parseMoney(typedA), parseMoney(typedB));
+    final others = withOthers ? parseMoney(othersText) ?? 0 : 0;
+    // Nothing to compare with until the amount of the expense is typed.
+    final excess = entered == 0 ? 0 : math.max(0, (byAmounts ? (enteredA ?? 0) + (enteredB ?? 0) : others) - entered);
+    final typed = byAmounts ? typedShares(amount: entered, a: enteredA, b: enteredB) : null;
+    final unfit = excess > 0 || (byAmounts && typed == null);
+    final Shares shares;
+    if (byLines) {
+      shares = splitLines(
+        amount: amount,
+        lines: lines.value.map((line) => (amount: line.amount, split: line.split)),
+        ratioA: householdRatioA,
+        payer: payerSlot,
+      );
+    } else if (byAmounts) {
+      shares = typed == null ? (a: 0, b: 0) : scaleShares(typed, from: entered, to: amount);
+    } else {
+      final ours = scaleShares((a: math.max(0, entered - others), b: 0), from: entered, to: amount).a;
+      shares = splitAmount(amount: ours, split: split.value, ratioA: ratio, payer: payerSlot);
+    }
+    // A field that is not shown must not block saving with a mistake left in it.
+    useEffect(() {
+      void enable(FormControl<String> control, {required bool shown}) =>
+          shown ? control.markAsEnabled() : control.markAsDisabled();
+      enable(form.shareAControl, shown: byAmounts);
+      enable(form.shareBControl, shown: byAmounts);
+      enable(form.othersControl, shown: withOthers);
+      return null;
+    }, [byAmounts, withOthers]);
     final storeName = storeText.trim().isEmpty ? null : storeText.trim();
     final duplicate = isDuplicate(
       store: storeName,
@@ -298,6 +343,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
         return;
       }
       if (byLines && listed > amount) return;
+      if (unfit) return;
       if (rate != null && !rate.hasValue) return;
       final model = form.model;
       final title = model.title.trim();
@@ -383,58 +429,58 @@ class _ExpenseEditForm extends HookConsumerWidget {
       showUndoSnackbar(context, message: t.expenses.ratios.schemeSaved(name: name));
     }
 
-    final scanner = ref.watch(textScannerProvider);
-    final review = useAiReview(ref);
-    void applyReceipt(ScannedPhoto scan) {
-      pending.value = [...pending.value, scan.file];
-      final found = parseReceipt(scan.text);
-      if (found.total case final total?) form.amountControl.value = formatMoneyInput(total);
-      if (found.store case final name?) form.storeControl.value = name;
-      if (found.day case final scanned?) day.value = scanned;
-      final nothing = found.total == null && found.store == null && found.day == null;
-      showUndoSnackbar(context, message: nothing ? t.expenses.scan.nothing : t.expenses.scan.check);
-      final scannedDay = day.value;
-      review.start((reviewer) async {
-        final ai = await reviewReceipt(reviewer, scan, found);
-        if (ai == null) return null;
-        return [
-          reviewField<int>(
-            key: "total",
+    final camera = ref.watch(photoTakerProvider);
+    final photo = usePhotoReading(ref);
+    void applyReceipt(PendingAttachment file) {
+      pending.value = [...pending.value, file];
+      bool put<T extends Object>(T? found, void Function(T value) fill) {
+        if (found == null) return false;
+        fill(found);
+        return true;
+      }
+
+      photo.start<ReceiptReading>(
+        read: (assistant) => assistant.receipt(file),
+        fields: [
+          (
             label: t.expenses.edit.amountLabel,
-            rules: found.total,
-            ai: ai.total,
-            show: formatMoney,
-            put: (value) => form.amountControl.value = value == null ? "" : formatMoneyInput(value),
-            current: () => parseMoney(form.amountControl.value ?? ""),
+            current: () => form.amountControl.value,
+            fill: (receipt) => put(receipt.total, (total) => form.amountControl.value = formatMoneyInput(total)),
           ),
-          reviewField<String>(
-            key: "store",
+          (
+            label: t.expenses.currency.title,
+            current: () => currency.value,
+            // Named only when it is another currency than the form had.
+            fill: (receipt) =>
+                receipt.total != null &&
+                receipt.currency != currency.value &&
+                [CurrencyConfig.home, ...CurrencyConfig.foreign].contains(receipt.currency) &&
+                put(receipt.currency, (code) => currency.value = code),
+          ),
+          (
             label: t.expenses.edit.storeLabel,
-            rules: found.store,
-            ai: ai.store,
-            show: (value) => value,
-            put: (value) => form.storeControl.value = value ?? "",
-            current: () => filledText(form.storeControl.value),
-            same: sameText,
-            close: closeText,
+            current: () => form.storeControl.value,
+            fill: (receipt) => put(receipt.store, (store) => form.storeControl.value = store),
           ),
-          reviewField<DateTime>(
-            key: "day",
+          (
             label: t.expenses.edit.dateLabel,
-            rules: found.day,
-            ai: ai.day,
-            show: formatDay,
-            put: (value) => day.value = value ?? scannedDay,
-            current: () => found.day == null && sameDay(day.value, scannedDay) ? null : day.value,
-            same: sameDay,
+            current: () => day.value,
+            fill: (receipt) => put(receipt.boughtOn, (bought) => day.value = readDay(bought)),
           ),
-        ];
-      });
+          (
+            label: t.expenses.edit.categoryLabel,
+            current: () => category.value,
+            // What this household usually picks for the store (applyHint) wins over a guess.
+            fill: (receipt) =>
+                !categoryTouched.value && !suggested.value && put(receipt.category, (guess) => category.value = guess),
+          ),
+        ],
+      );
     }
 
     Future<void> scanReceipt() async {
-      final scan = await scanner.scan(ScanSource.camera);
-      if (scan != null && context.mounted) applyReceipt(scan);
+      final file = await camera.take();
+      if (file != null && context.mounted) applyReceipt(file);
     }
 
     usePhotoOnOpen(ref, enabled: scanOnOpen, onPhoto: applyReceipt);
@@ -481,12 +527,14 @@ class _ExpenseEditForm extends HookConsumerWidget {
     final stores = knownStores(history)
         .where((name) => name.toLowerCase() != storeText.trim().toLowerCase())
         .take(_storeSuggestions);
+    final nameA = household?.memberBySlot(MemberSlot.a)?.name ?? "A";
+    final nameB = household?.memberBySlot(MemberSlot.b)?.name;
     final amountMessages = {AmountValidator.key: (_) => t.common.validation.amount};
     return AppScreen(
       title: expense == null ? t.expenses.edit.newTitle : t.expenses.edit.editTitle,
       leading: AppIconButton(icon: AppIcons.x, tooltip: t.common.cancel, onPressed: onDone),
       trailing: [
-        if (expense == null && scanner.isSupported)
+        if (expense == null && camera.isSupported)
           AppIconButton(
             icon: AppIcons.camera,
             tooltip: t.expenses.scan.button,
@@ -502,12 +550,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AiReviewCard(
-                  running: review.running,
-                  fields: review.fields,
-                  usingAi: review.usingAi,
-                  onPick: review.pick,
-                ),
+                PhotoReadingCard(reading: photo.state, onRetry: photo.retry),
                 ReactiveAppTextField<String>(
                   formControl: form.amountControl,
                   label: t.expenses.edit.amountLabel,
@@ -596,17 +639,51 @@ class _ExpenseEditForm extends HookConsumerWidget {
                         householdRatioA: householdRatioA,
                         allowItems: true,
                         onPayer: (value) => payer.value = value,
-                        onSplit: (value) => split.value = value,
+                        onSplit: (value) {
+                          splitTouched.value = true;
+                          split.value = value;
+                        },
                         onCustomRatioA: (value) => customRatioA.value = value,
+                        custom: CustomSplitFields(
+                          byAmounts: byAmounts,
+                          onByAmounts: (value) => amountsMode.value = value,
+                          ratioA: customRatioA.value,
+                          onRatioA: (value) => customRatioA.value = value,
+                          nameA: nameA,
+                          nameB: nameB ?? "B",
+                          shareA: form.shareAControl,
+                          shareB: form.shareBControl,
+                          amount: entered,
+                          excess: excess,
+                          shares: typed,
+                          currency: currency.value,
+                        ),
                       ),
+                      if (withOthers) ...[
+                        const Gap(AppSpacing.md),
+                        ReactiveAppTextField<String>(
+                          formControl: form.othersControl,
+                          label: t.expenses.edit.othersLabel,
+                          hint: t.expenses.edit.othersHint,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          validationMessages: amountMessages,
+                        ),
+                        if (excess > 0) ...[
+                          const Gap(AppSpacing.xs),
+                          Text(
+                            t.expenses.edit.othersTooMuch(amount: formatMoney(excess, currency: currency.value)),
+                            style: context.typo.secondary.copyWith(color: context.appColors.danger),
+                          ),
+                        ],
+                      ],
                       if (byLines) ...[
                         const Gap(AppSpacing.md),
                         ReceiptLines(
                           lines: lines.value,
                           amount: amount,
                           ratioA: householdRatioA,
-                          nameA: household?.memberBySlot(MemberSlot.a)?.name ?? "A",
-                          nameB: household?.memberBySlot(MemberSlot.b)?.name,
+                          nameA: nameA,
+                          nameB: nameB,
                           onAdd: () => unawaited(openLine(null)),
                           onEdit: (index) => unawaited(openLine(index)),
                           onSplit: (index, kind) => lines.value = [
@@ -649,15 +726,23 @@ class _ExpenseEditForm extends HookConsumerWidget {
                     ],
                   ),
                 ),
-                AppButton(
-                  label: t.expenses.ratios.saveScheme,
-                  icon: AppIcons.star,
-                  variant: AppButtonVariant.text,
-                  size: AppButtonSize.small,
-                  onPressed: () => unawaited(saveScheme()),
-                ),
+                // A scheme repeats a rule, not one receipt's amounts.
+                if (!byAmounts)
+                  AppButton(
+                    label: t.expenses.ratios.saveScheme,
+                    icon: AppIcons.star,
+                    variant: AppButtonVariant.text,
+                    size: AppButtonSize.small,
+                    onPressed: () => unawaited(saveScheme()),
+                  ),
                 const Gap(AppSpacing.sm),
-                _Summary(household: household, payer: payer.value, shares: shares),
+                _Summary(
+                  household: household,
+                  payer: payer.value,
+                  shares: shares,
+                  others: unfit ? 0 : math.max(0, amount - shares.a - shares.b),
+                  currency: converted ? CurrencyConfig.home : currency.value,
+                ),
                 const Gap(AppSpacing.md),
                 RecordAttachments(
                   kind: AttachmentOwner.expense,
@@ -695,15 +780,28 @@ class _ExpenseEditForm extends HookConsumerWidget {
 
 /// What lands on each person and who pays back whom for this one expense.
 class _Summary extends StatelessWidget {
-  const _Summary({required this.household, required this.payer, required this.shares});
+  const _Summary({
+    required this.household,
+    required this.payer,
+    required this.shares,
+    required this.others,
+    required this.currency,
+  });
 
   final HouseholdState? household;
   final UuidValue? payer;
   final Shares shares;
 
+  /// The part for someone else.
+  final int others;
+
+  /// The currency of [shares] and [others].
+  final String currency;
+
   @override
   Widget build(BuildContext context) {
     final t = context.t.expenses.edit;
+    String money(int amount) => formatMoney(amount, currency: currency);
     final c = context.appColors;
     final a = household?.memberBySlot(MemberSlot.a);
     final b = household?.memberBySlot(MemberSlot.b);
@@ -716,7 +814,7 @@ class _Summary extends StatelessWidget {
       final (from, to, owed) = payerSlot == PersonSlot.a ? (b, a, shares.b) : (a, b, shares.a);
       result = owed == 0 || from == null || to == null
           ? t.noDebt
-          : t.debt(from: from.name, to: to.name, amount: formatMoney(owed));
+          : t.debt(from: from.name, to: to.name, amount: money(owed));
     }
     return AppCard(
       color: c.cobaltSoft,
@@ -725,14 +823,15 @@ class _Summary extends StatelessWidget {
         children: [
           if (a != null)
             Text(
-              t.share(name: a.name, amount: formatMoney(shares.a)),
+              t.share(name: a.name, amount: money(shares.a)),
               style: style,
             ),
           if (b != null)
             Text(
-              t.share(name: b.name, amount: formatMoney(shares.b)),
+              t.share(name: b.name, amount: money(shares.b)),
               style: style,
             ),
+          if (others > 0) Text(t.othersShare(amount: money(others)), style: style),
           const Gap(AppSpacing.sm),
           Text(result, style: context.typo.bodyStrong.copyWith(color: c.onCobaltSoft)),
         ],
@@ -741,12 +840,9 @@ class _Summary extends StatelessWidget {
   }
 }
 
-int _roundToStep(int ratio) =>
-    ((ratio / HouseholdConfig.ratioStep).round() * HouseholdConfig.ratioStep).clamp(0, HouseholdConfig.ratioScale);
-
 /// A receipt line to save; the writer sets its expense and position.
 ExpenseItem _itemOf(ReceiptLine line, {required int ratioA, required PersonSlot? payer}) {
-  final shares = splitAmount(amount: line.amount, split: line.split, ratioA: ratioA, payer: payer);
+  final shares = splitLine(amount: line.amount, split: line.split, ratioA: ratioA, payer: payer);
   return ExpenseItem(
     expenseId: _unsaved,
     name: line.name,

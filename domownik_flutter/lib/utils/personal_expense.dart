@@ -2,6 +2,7 @@ import "package:domownik_client/domownik_client.dart";
 
 import "../models/household_state.dart";
 import "../models/person_slot.dart";
+import "expense_split.dart";
 
 /// A personal expense someone else paid for themselves. The spec shows the others only the month's sum. A household
 /// member outside the settlement sees the personal expenses of both A and B that way.
@@ -22,7 +23,7 @@ bool isPartnerPersonal(Expense expense, HouseholdState? household) {
   final names = <String>{};
   for (final expense in expenses) {
     if (!isPartnerPersonal(expense, household)) continue;
-    sum += expense.amount;
+    sum += expense.ours;
     if (household?.memberById(expense.payerId)?.name case final name?) names.add(name);
   }
   return (sum: sum, name: names.isEmpty ? null : names.join(", "));

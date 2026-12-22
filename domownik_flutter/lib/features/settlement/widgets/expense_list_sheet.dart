@@ -3,12 +3,14 @@ import "package:flutter/widgets.dart";
 import "package:gap/gap.dart";
 
 import "../../../config/spacing_config.dart";
+import "../../../i18n/strings.g.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/expense_labels.dart";
+import "../../../utils/expense_split.dart";
 import "../../../utils/money.dart";
 
-/// The expenses behind one number of the settlement.
+/// The expenses behind one number of the settlement, each with the amount counted there.
 class ExpenseListSheet extends StatelessWidget {
   const ExpenseListSheet({required this.expenses, super.key});
 
@@ -34,11 +36,21 @@ class ExpenseListSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(expense.title, style: context.typo.bodyStrong),
-                      Text(formatDay(readDay(expense.spentOn)), style: context.typo.secondary),
+                      Text(
+                        [
+                          formatDay(readDay(expense.spentOn)),
+                          if (expense.others > 0)
+                            context.t.settlement.withoutOthers(
+                              amount: formatMoney(expense.amount),
+                              others: formatMoney(expense.others),
+                            ),
+                        ].join(" · "),
+                        style: context.typo.secondary,
+                      ),
                     ],
                   ),
                 ),
-                Text(formatMoney(expense.amount), style: context.typo.body),
+                Text(formatMoney(expense.ours), style: context.typo.body),
               ],
             ),
           ),

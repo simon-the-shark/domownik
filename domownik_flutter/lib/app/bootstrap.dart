@@ -8,6 +8,7 @@ import "package:talker_riverpod_logger/talker_riverpod_logger.dart";
 
 import "../core/app_update.dart";
 import "../core/logger.dart";
+import "../core/old_ai_model.dart";
 import "../core/sentry.dart";
 import "../core/serverpod_client.dart";
 import "../i18n/strings.g.dart";
@@ -74,6 +75,7 @@ Future<void> bootstrap() async {
     final router = createRouter(appContainer, initialLocation: initialLink);
     unawaited(Incoming(appContainer, router).start());
     unawaited(AppUpdate.start());
+    unawaited(removeOldAiModel());
 
     runApp(
       UncontrolledProviderScope(

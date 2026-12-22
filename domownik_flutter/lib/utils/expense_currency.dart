@@ -29,23 +29,23 @@ Map<String, int> foreignBalancesA(Iterable<Expense> expenses, PersonSlot? Functi
   };
 }
 
-/// What was spent in each foreign currency the expenses were kept in.
+/// What A and B spent in each foreign currency the expenses were kept in.
 Map<String, int> foreignTotals(Iterable<Expense> expenses) {
   final totals = <String, int>{};
   for (final expense in expenses) {
     if (expense.inZloty) continue;
-    totals.update(expense.amountCurrency, (sum) => sum + expense.amount, ifAbsent: () => expense.amount);
+    totals.update(expense.amountCurrency, (sum) => sum + expense.ours, ifAbsent: () => expense.ours);
   }
   return totals;
 }
 
-/// What was spent from the joint account per currency of `amount`: złoty first, then the currencies expenses were
+/// What A and B spent from the joint account per currency of `amount`: złoty first, then the currencies expenses were
 /// kept in. Currencies with nothing spent are left out.
 Map<String, int> jointTotals(Iterable<Expense> expenses) {
   final totals = <String, int>{CurrencyConfig.home: 0};
   for (final expense in expenses) {
     if (expense.payerId != null) continue;
-    totals.update(expense.amountCurrency, (sum) => sum + expense.amount, ifAbsent: () => expense.amount);
+    totals.update(expense.amountCurrency, (sum) => sum + expense.ours, ifAbsent: () => expense.ours);
   }
   return {
     for (final MapEntry(key: currency, value: sum) in totals.entries)

@@ -99,6 +99,7 @@ class _SignedOutDiabetyk24 extends Diabetyk24 {
     checkedAt: null,
     problem: null,
     dismissed: const ISetConst<String>({}),
+    added: const IListConst<String>([]),
   );
 
   @override

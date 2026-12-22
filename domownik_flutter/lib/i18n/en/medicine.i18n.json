@@ -91,8 +91,6 @@
     "wearDaysHint": "e.g. 14 for a sensor",
     "countError": "Enter a number of pieces or days",
     "scan": "Scan the box",
-    "scanCheck": "Box read. Check the name and expiry date.",
-    "scanNothing": "Couldn't read the box. Enter it by hand.",
     "barcodeLooking": "Looking the medicine up in the register…",
     "barcodeFound": "Filled in from the register of medicines. Check and save.",
     "barcodeUnknown": "This code is not in the register of medicines. Type the details in.",
@@ -145,7 +143,7 @@
   },
   "diabetyk24": {
     "title": "Diabetyk24",
-    "hint": "Diabetyk24 orders suggest purchases by themselves. Sign in once on this phone; the app checks the orders once a day.",
+    "hint": "Your Diabetyk24 orders suggest purchases, and the supplies of the last year go to the cabinet. Sign in once on this phone, the app checks the orders once a day.",
     "connect": "Connect account",
     "signInTitle": "Sign in to Diabetyk24",
     "signInHint": "Tick “Zapamiętaj mnie” (remember me) so you don't have to sign in again soon.",
@@ -196,6 +194,7 @@
     "recordedAll(param=n)": {
       "one": "Recorded {n} purchase",
       "other": "Recorded {n} purchases"
-    }
+    },
+    "autoAdded": "Added to the cabinet from the last year's orders: {names}. The stock is 0 for now, enter what you have."
   }
 }

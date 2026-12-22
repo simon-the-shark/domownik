@@ -3,9 +3,15 @@
 abstract class Diabetyk24Config {
   static const baseUrl = "https://diabetyk24.pl";
 
-  /// The order history, newest first, ten orders per page; the first page is enough for a daily check. The WebView
-  /// opens it too: signed out, the shop shows the sign-in form and comes back here afterwards.
+  /// The order history, newest first, [ordersPerPage] per page. The WebView opens it too: signed out, the shop shows
+  /// the sign-in form and comes back here afterwards.
   static const ordersPath = "/account/orders-history";
+  static const ordersPerPage = 10;
+
+  /// How far back the orders are read for the supplies the household uses. The first check goes back page by page (at
+  /// most [maxPages]); later ones stop at an order they already know, usually on the first page.
+  static const historyDays = 365;
+  static const maxPages = 12;
 
   /// The shop agreed to an automatic check about once a day.
   static const refreshInterval = Duration(days: 1);
@@ -23,6 +29,11 @@ abstract class Diabetyk24Config {
   static const ordersKey = "diabetyk24.orders";
   static const checkedAtKey = "diabetyk24.checkedAt";
   static const dismissedKey = "diabetyk24.dismissed";
+
+  /// SharedPreferences keys: whether the whole [historyDays] were read once, and the supplies added from the orders
+  /// (one the person removed does not come back).
+  static const historyReadKey = "diabetyk24.historyRead";
+  static const addedKey = "diabetyk24.added";
 
   static const requestTimeout = Duration(seconds: 20);
 

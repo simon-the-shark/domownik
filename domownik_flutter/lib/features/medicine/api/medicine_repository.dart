@@ -9,6 +9,7 @@ import "../../../providers/attachments_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../utils/dates.dart";
 import "../models/imported_supply.dart";
+import "../utils/diabetyk24_history.dart";
 
 part "medicine_repository.g.dart";
 
@@ -198,6 +199,33 @@ class MedicineRepository extends _$MedicineRepository {
       }
     }
     return (medicines: medicines, purchases: purchases);
+  });
+
+  /// Adds the supplies [missing] finds against the cabinet (for the person using this phone), with nothing in stock:
+  /// what is really left is typed in or comes with the next purchase. Nothing without a household.
+  Future<List<OrderedSupply>> addOrderedSupplies(
+    List<OrderedSupply> Function(List<Medicine> supplies, List<MedicinePurchase> purchases) missing,
+  ) => writeInHousehold(ref, (session, transaction) async {
+    if (await Household.db.findFirstRow(session, transaction: transaction) == null) return const [];
+    final supplies = missing(
+      await Medicine.db.find(session, where: (t) => t.kind.equals(MedicineKind.diabetes), transaction: transaction),
+      await MedicinePurchase.db.find(session, transaction: transaction),
+    );
+    if (supplies.isEmpty) return const [];
+    final me = await myMemberId(ref, session, transaction: transaction);
+    final now = clock.now().toUtc();
+    await Medicine.db.insert(session, [
+      for (final supply in supplies)
+        Medicine(
+          name: supply.name,
+          kind: MedicineKind.diabetes,
+          memberId: me,
+          stock: 0,
+          wearDays: supply.wearDays,
+          createdAt: now,
+        ),
+    ], transaction: transaction);
+    return supplies;
   });
 
   Future<void> removeAddedSupplies(AddedSupplies added) => writeInHousehold(ref, (session, transaction) async {
