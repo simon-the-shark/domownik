@@ -110,8 +110,4 @@ class OnboardingRepository extends _$OnboardingRepository {
       );
     });
   }
-
-  Future<String> createInvite() => ref.read(householdActionsProvider.notifier).createInvite();
-
-  Future<void> setRatio(int ratioA) => ref.read(householdActionsProvider.notifier).updateRatio(ratioA);
 }
