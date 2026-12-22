@@ -13,6 +13,7 @@ import "package:widgetbook_annotation/widgetbook_annotation.dart" as widgetbook;
 Widget buildAppScreenUseCase(BuildContext context) => AppScreen(
   title: context.knobs.string(label: "title", initialValue: "Dziś"),
   subtitle: context.knobs.stringOrNull(label: "subtitle", initialValue: "czwartek, 3 grudnia"),
+  subtitleTrailing: context.knobs.boolean(label: "subtitleTrailing") ? const Text("zsynchronizowano") : null,
   slivers: const [SliverToBoxAdapter(child: Text("Treść"))],
   footer: context.knobs.boolean(label: "footer") ? AppButton(label: "Zapisz", expand: true, onPressed: () {}) : null,
 );

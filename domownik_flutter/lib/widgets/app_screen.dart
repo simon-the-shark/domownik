@@ -11,6 +11,7 @@ class AppScreen extends StatelessWidget {
     required this.title,
     required this.slivers,
     this.subtitle,
+    this.subtitleTrailing,
     this.trailing = const [],
     this.leading,
     this.titleColor,
@@ -22,6 +23,10 @@ class AppScreen extends StatelessWidget {
 
   final String title;
   final String? subtitle;
+
+  /// At the end of the subtitle's line, which then spans the whole width below the title and [trailing]. For screens
+  /// whose header would not fit in one row on a phone. Shown only with a [subtitle].
+  final Widget? subtitleTrailing;
   final List<Widget> trailing;
 
   /// E.g. a back button for screens pushed above the tabs.
@@ -43,6 +48,7 @@ class AppScreen extends StatelessWidget {
     final margin = width >= AppSizes.tabletBreakpoint ? AppSpacing.xxl : AppSpacing.lg;
     final horizontal = width > AppSizes.contentMax + margin * 2 ? (width - AppSizes.contentMax) / 2 : margin;
     final subtitle = this.subtitle;
+    final subtitleTrailing = this.subtitleTrailing;
     final leading = this.leading;
     final footer = this.footer;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
@@ -68,7 +74,7 @@ class AppScreen extends StatelessWidget {
                               header: true,
                               child: Text(title, style: context.typo.screenTitle.copyWith(color: titleColor)),
                             ),
-                            if (subtitle != null) ...[
+                            if (subtitle != null && subtitleTrailing == null) ...[
                               const Gap(AppSpacing.xxs),
                               Text(subtitle, style: context.typo.secondary),
                             ],
@@ -78,6 +84,16 @@ class AppScreen extends StatelessWidget {
                       for (final widget in trailing) ...[const Gap(AppSpacing.sm), widget],
                     ],
                   ),
+                  if (subtitle != null && subtitleTrailing != null) ...[
+                    const Gap(AppSpacing.xs),
+                    Row(
+                      children: [
+                        Expanded(child: Text(subtitle, style: context.typo.secondary)),
+                        const Gap(AppSpacing.sm),
+                        subtitleTrailing,
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),

@@ -79,9 +79,9 @@ class TodayScreen extends ConsumerWidget {
     return AppScreen(
       title: t.today.title,
       subtitle: t.today.date(weekday: t.common.dates.weekdaysLong[day.weekday - 1], day: formatDay(day)),
+      subtitleTrailing: const SyncPill(),
       titleColor: context.appColors.cobalt,
       trailing: [
-        const SyncPill(),
         AppIconButton(icon: AppIcons.magnifyingGlass, tooltip: t.search.button, onPressed: onOpenSearch),
         if (a != null && b != null)
           PersonAvatarPair(initialA: a.initial, initialB: b.initial, ringColor: context.appColors.bg),
