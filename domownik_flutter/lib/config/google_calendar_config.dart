@@ -37,6 +37,9 @@ abstract class GoogleCalendarConfig {
   /// The app user (auth user id) who connected Google on this phone.
   static const userKey = "${keyPrefix}user";
 
+  /// The household [knownKey] and the sync tokens belong to.
+  static const householdKey = "${keyPrefix}household";
+
   /// Rows this phone has in Google ({row id: [calendar, event]}), to notice rows deleted in the app.
   static const knownKey = "${keyPrefix}known";
 }

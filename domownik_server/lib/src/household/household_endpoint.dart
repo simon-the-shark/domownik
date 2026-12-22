@@ -79,4 +79,49 @@ class HouseholdEndpoint extends Endpoint {
       return invite.spaceUuid;
     });
   }
+
+  /// Takes the signed-in user out of the household [spaceUuid]: their phones stop seeing its data on the next sync.
+  /// What they wrote stays with the others. Leaving again (a retry after a lost answer) does nothing.
+  ///
+  /// The codes they made or came in with stop working, so coming back takes a new invitation. When nobody is left,
+  /// the household's connections (ToMojDom, Cookidoo, e-mail) are forgotten too.
+  Future<void> leave(Session session, UuidValue spaceUuid) {
+    final user = session.authenticated!.authUserId;
+    return session.db.transaction((transaction) async {
+      final spaces = session.offlineSync.spaces;
+      final role = await spaces.roleOf(user: user, space: spaceUuid, transaction: transaction);
+      // The personal space is always the user's own; there is nothing to leave.
+      if (role == null || spaceUuid == user) return;
+      await spaces.revoke(space: spaceUuid, user: user, transaction: transaction);
+      await HouseholdInvite.db.deleteWhere(
+        session,
+        where: (t) => t.spaceUuid.equals(spaceUuid) & (t.createdBy.equals(user) | t.usedBy.equals(user)),
+        transaction: transaction,
+      );
+
+      final left = await spaces.members(spaceUuid, transaction: transaction);
+      if (left.isNotEmpty) return;
+      await HouseholdInvite.db.deleteWhere(
+        session,
+        where: (t) => t.spaceUuid.equals(spaceUuid),
+        transaction: transaction,
+      );
+      await TomojdomLink.db.deleteWhere(session, where: (t) => t.spaceUuid.equals(spaceUuid), transaction: transaction);
+      await TomojdomAccount.db.deleteWhere(
+        session,
+        where: (t) => t.spaceUuid.equals(spaceUuid),
+        transaction: transaction,
+      );
+      await CookidooAccount.db.deleteWhere(
+        session,
+        where: (t) => t.spaceUuid.equals(spaceUuid),
+        transaction: transaction,
+      );
+      await HouseholdMailbox.db.deleteWhere(
+        session,
+        where: (t) => t.spaceUuid.equals(spaceUuid),
+        transaction: transaction,
+      );
+    });
+  }
 }

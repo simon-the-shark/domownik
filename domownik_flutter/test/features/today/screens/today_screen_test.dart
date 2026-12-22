@@ -7,6 +7,7 @@ import "package:domownik/theme/app_icons.dart";
 import "package:domownik/widgets/app_icon_button.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
+import "package:flutter/rendering.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:spot/spot.dart";
@@ -76,6 +77,9 @@ void main() {
       await tester.pump();
 
       spot<TodayScreen>().spotText(t.today.title).existsOnce();
+      // The buttons leave the title enough room on a phone: it stays on one line.
+      final title = tester.renderObject<RenderParagraph>(find.text(t.today.title).first);
+      expect(title.size.height, title.getMaxIntrinsicHeight(double.infinity));
       spotText("8 grudnia").existsOnce();
       spotText(t.common.inDays(n: 3)).existsOnce();
       spotText("calendar slot").existsOnce();

@@ -202,11 +202,27 @@ class GoogleCalendarSync {
     _me = me;
     _others = members.where((member) => member.userId != userId).toList();
     _mine = email ?? "primary";
+    await _forgetOtherHousehold(household.id!);
 
     await _prepare();
     await _pull(_mine, apiId: "primary");
     if (_home case final home?) await _pull(home);
     await _push();
+  }
+
+  /// After moving to another household, the previous one's rows are missing here because this person left, not because
+  /// they were deleted: forgets them, so they stay in Google (the others still use that "Dom"). Reads the calendars
+  /// from the start, too, as their events are not in this household yet.
+  Future<void> _forgetOtherHousehold(UuidValue household) async {
+    final previous = _prefs.getString(GoogleCalendarConfig.householdKey);
+    if (previous == household.uuid) return;
+    if (previous != null) {
+      await _prefs.remove(GoogleCalendarConfig.knownKey);
+      for (final key in _prefs.getKeys().where((key) => key.startsWith(GoogleCalendarConfig.syncTokenKey))) {
+        await _prefs.remove(key);
+      }
+    }
+    await _prefs.setString(GoogleCalendarConfig.householdKey, household.uuid);
   }
 
   /// Remembers this person's Google account, creates "Dom" on the founder's account and shares it.
@@ -518,6 +534,9 @@ class GoogleCalendarSync {
         }
       });
     }
+
+    // Left the household during this run: its rows may be missing above for that reason alone.
+    if (await Household.db.findById(session, _household.id!) == null) return;
 
     // Rows this phone had in Google that are gone locally were deleted in the app (here or on the other phone).
     final present = {for (final event in events) event.id!.uuid, for (final deadline in deadlines) deadline.id!.uuid};

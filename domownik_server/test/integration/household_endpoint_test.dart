@@ -105,6 +105,61 @@ void main() {
       );
     });
 
+    test("leaving takes the person out, keeps the others, and their old code no longer lets them in", () async {
+      final space = await endpoints.household.createSpace(as(founder));
+      final used = await endpoints.household.createInvite(as(founder), space);
+      await endpoints.household.joinWithCode(as(partner), used);
+      final made = await endpoints.household.createInvite(as(partner), space);
+      final others = await endpoints.household.createInvite(as(founder), space);
+
+      await endpoints.household.leave(as(partner), space);
+      // A retry after a lost answer.
+      await endpoints.household.leave(as(partner), space);
+
+      final members = await sessionBuilder.build().offlineSync.spaces.members(space);
+      expect(members.keys, [founder]);
+      for (final code in [used, made]) {
+        await expectLater(
+          () => endpoints.household.joinWithCode(as(partner), code),
+          throwsA(isA<HouseholdException>().having((e) => e.reason, "reason", HouseholdError.invalidCode)),
+        );
+      }
+      // A new invitation brings them back.
+      expect(await endpoints.household.joinWithCode(as(partner), others), space);
+    });
+
+    test("someone outside the household cannot take anything from it by leaving", () async {
+      final space = await endpoints.household.createSpace(as(founder));
+      final code = await endpoints.household.createInvite(as(founder), space);
+
+      await endpoints.household.leave(as(stranger), space);
+
+      expect(await endpoints.household.joinWithCode(as(partner), code), space);
+    });
+
+    test("the last person leaving also removes the household's connections and codes", () async {
+      final space = await endpoints.household.createSpace(as(founder));
+      final session = sessionBuilder.build();
+      final now = DateTime.now().toUtc();
+      await HouseholdMailbox.db.insertRow(
+        session,
+        HouseholdMailbox(
+          spaceUuid: space,
+          code: space.uuid,
+          ownerUserId: founder,
+          trustedSenders: const [],
+          createdAt: now,
+        ),
+      );
+      await endpoints.household.createInvite(as(founder), space);
+
+      await endpoints.household.leave(as(founder), space);
+
+      expect(await session.offlineSync.spaces.members(space), isEmpty);
+      expect(await HouseholdMailbox.db.count(session, where: (t) => t.spaceUuid.equals(space)), 0);
+      expect(await HouseholdInvite.db.count(session, where: (t) => t.spaceUuid.equals(space)), 0);
+    });
+
     test("an unknown code is rejected", () {
       expect(
         () => endpoints.household.joinWithCode(as(partner), "ZZZZZZ"),

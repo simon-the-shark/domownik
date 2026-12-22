@@ -122,6 +122,31 @@ void main() {
     expect(waiting.deletedInGoogleAt, now);
   });
 
+  test("moving to another household leaves the previous one's events in Google", () async {
+    final fake = await FakeHousehold.create();
+    final google = FakeGoogleCalendar();
+    final ref = fake.container().read(_ref);
+    final session = fake.session;
+    final now = DateTime.now().toUtc();
+    final event = await CalendarEvent.db.insertRow(
+      session,
+      CalendarEvent(title: "Odbiór komody", startsAt: DateTime.utc(2026, 12, 9, 15), allDay: false, createdAt: now),
+    );
+    await GoogleCalendarSync(ref, google, email: "ja@example.com").run();
+    final old = (await Household.db.findFirstRow(session))!;
+    final home = old.googleCalendarId!;
+    expect(google.event(home, googleIdOf(event.id!))?["summary"], "Odbiór komody");
+
+    // After leaving, the previous household's rows are gone from this phone and another household is there.
+    await CalendarEvent.db.deleteRow(session, event);
+    await Household.db.deleteRow(session, old);
+    await Household.db.insertRow(session, Household(name: "Nowy dom", createdAt: now));
+    await GoogleCalendarSync(ref, google, email: "ja@example.com").run();
+
+    expect(google.event(home, googleIdOf(event.id!))?["status"], isNot("cancelled"));
+    expect((await Household.db.findFirstRow(session))!.googleCalendarId, isNot(home));
+  });
+
   test("the partner's account gets access to Dom once their e-mail is known", () async {
     final fake = await FakeHousehold.create();
     final google = FakeGoogleCalendar();

@@ -36,7 +36,18 @@
     "ratio": "Split of shared expenses",
     "changeRatio": "Change",
     "rename": "Rename the household",
-    "nameLabel": "Household name"
+    "nameLabel": "Household name",
+    "leave": {
+      "button": "Leave",
+      "title": "Leave “{name}”?",
+      "access": "You will lose access to everything shared: shopping, calendar, expenses, deadlines, medicine, recipes and notes. Coming back takes a new invitation code.",
+      "stays": "What you added stays with the others, along with your name and the settlements.",
+      "lastPerson": "If nobody else is here, no one will be able to open this data again. Export it in Settings first.",
+      "confirm": "Leave the household",
+      "working": "Leaving…",
+      "notSynced": "This phone hasn't sent all its changes yet. Connect to the internet, wait for the sync and try again.",
+      "error": "Could not leave. Check the internet and try again."
+    }
   },
   "connections": "Connections",
   "board": {
