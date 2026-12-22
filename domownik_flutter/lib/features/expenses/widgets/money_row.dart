@@ -79,8 +79,8 @@ class MoneyRow extends StatelessWidget {
 String expenseDetail(Expense expense, HouseholdState? household) {
   final labels = t.expenses.row;
   final payer = household?.memberById(expense.payerId)?.name;
-  final a = household?.memberBySlot(MemberSlot.a)?.name ?? "A";
-  final b = household?.memberBySlot(MemberSlot.b)?.name ?? "B";
+  final a = household?.settlerBySlot(MemberSlot.a)?.name ?? "A";
+  final b = household?.settlerBySlot(MemberSlot.b)?.name ?? "B";
   final ratio = expense.ours == 0 ? "" : formatRatio(expense.shareA * HouseholdConfig.ratioScale ~/ expense.ours);
   final onlyOthers = expense.ours == 0 && expense.others > 0;
   return [

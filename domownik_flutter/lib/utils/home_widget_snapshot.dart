@@ -46,14 +46,14 @@ typedef HomeWidgetInputs = ({
 /// - `tasks`: my and shared tasks still to do, by due day (overdue first), with ids (a row can be ticked off on the
 ///   widget); the ones without a day come last, and only with `undatedTasks`;
 /// - `deadlines`: the nearest deadline as a big number of days, then the ones after it;
-/// - `balance`: the month's balance, `settled` when nobody owes anything;
+/// - `balance`: the month's balance, `settled` when nobody owes anything; empty while A or B is missing;
 /// - `expense`: the quick expense button.
 String homeWidgetSnapshot(HomeWidgetInputs inputs, HomeWidgetLinks links) {
   final (:shopping, :tasks, :medicines, :deadlines, :monthExpenses, :household, :undatedTasks) = inputs;
   final w = t.shortcuts.widgets;
   final day = today();
   final open = shopping.where((item) => item.checkedAt == null).toList();
-  final balance = household == null ? null : _balance(monthExpenses, household);
+  final balance = household == null || !household.hasSettlingPair ? null : _balance(monthExpenses, household);
   return jsonEncode({
     "updatedAt": formatTime(clock.now()),
     "shopping": {

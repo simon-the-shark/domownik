@@ -122,6 +122,10 @@ wymaganie akceptacji) albo Settings → Secrets and variables → Actions:
 2. Workflow „CD” wyśle build do Google Play (internal) i TestFlight. Testerzy dostaną aktualizację w Play Store
    i w aplikacji TestFlight.
 
+Gdy GitHub przez 15 minut nie znajdzie wolnego runnera (zwykle macOS), anuluje job, zanim ten ruszy. Wtedy „CD” samo
+ponawia nieudane joby, najwyżej 3 razy (`.github/workflows/cd_retry.yaml`). Joby, które padły w trakcie, zostają
+czerwone. Buildy odpalone ręcznie („CD - iOS” / „CD - Android”) nie są ponawiane.
+
 ## 6. Aktualizacje w apce (Android)
 
 `core/app_update.dart` (`in_app_update`) przy starcie pyta Google Play o nowszy build. Jeśli jest, Play pokazuje

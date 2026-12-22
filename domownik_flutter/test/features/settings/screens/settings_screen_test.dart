@@ -3,6 +3,7 @@ import "package:domownik/core/haptics.dart";
 import "package:domownik/features/settings/settings.dart";
 import "package:domownik/i18n/strings.g.dart";
 import "package:domownik/providers/app_version_provider.dart";
+import "package:domownik/providers/household_provider.dart";
 import "package:domownik/providers/settings_provider.dart";
 import "package:domownik/widgets/app_icon_button.dart";
 import "package:flutter/widgets.dart";
@@ -100,4 +101,32 @@ void main() {
     // The countdown hint's timer.
     await tester.pump(AboutConfig.tapPause);
   });
+
+  testWidgets("leaving the household asks first and says why it cannot go on before a sync", (tester) async {
+    await pumpApp(
+      tester,
+      SettingsScreen(onBack: () {}, onOpenRatios: () {}, onOpenBoard: () {}, onOpenLicenses: () {}, onOpenLogs: () {}),
+      overrides: [...widgetTestOverrides(), _version, householdActionsProvider.overrideWith(_UnsyncedActions.new)],
+    );
+    await tester.scrollUntilVisible(find.text(t.settings.household.leave.button), 200);
+    await tester.ensureVisible(find.text(t.settings.household.leave.button));
+    await tester.pumpAndSettle();
+    await act.tap(spotText(t.settings.household.leave.button));
+    await tester.pumpAndSettle();
+    spotText(t.settings.household.leave.title(name: "Dom")).existsOnce();
+    spotText(t.settings.household.leave.access).existsOnce();
+
+    await act.tap(spotText(t.settings.household.leave.confirm));
+    await tester.pumpAndSettle();
+    spotText(t.settings.household.leave.notSynced).existsOnce();
+
+    await act.tap(spotText(t.common.cancel));
+    await tester.pumpAndSettle();
+    spotText(t.settings.household.leave.access).doesNotExist();
+  });
+}
+
+class _UnsyncedActions extends HouseholdActions {
+  @override
+  Future<void> leave() => throw const NotSyncedException();
 }

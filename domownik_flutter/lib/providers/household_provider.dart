@@ -1,19 +1,29 @@
 import "dart:async";
 
 import "package:domownik_client/domownik_client.dart";
-import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 import "package:serverpod_database/serverpod_database.dart" show Transaction;
 import "package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart" show OfflineSyncDatabaseSession;
 
+import "../config/household_config.dart";
+import "../core/logger.dart";
 import "../core/serverpod_client.dart";
 import "../models/household_state.dart";
 import "auth_provider.dart";
+import "sync_request_provider.dart";
 import "sync_session_provider.dart";
 import "sync_status_provider.dart";
 
 part "household_provider.g.dart";
+
+/// Leaving the household was refused, because this phone may still hold changes the others don't have.
+class NotSyncedException implements Exception {
+  const NotSyncedException();
+
+  @override
+  String toString() => "NotSyncedException: leaving needs a finished sync";
+}
 
 /// The household and its members from the local database; updates when either table changes (also from sync).
 ///
@@ -36,7 +46,7 @@ Stream<HouseholdState> householdState(Ref ref) async* {
     }
     synced = true;
     final members = await Member.db.find(session, orderBy: (t) => t.joinedAt);
-    return HouseholdState(userId: userId, household: household, members: members.toIList());
+    return HouseholdState.of(userId: userId, household: household, all: members);
   });
 }
 
@@ -126,7 +136,36 @@ class HouseholdActions extends _$HouseholdActions {
     if (space == null) throw StateError("The household has no shared space yet");
     return ref.read(serverpodClientProvider).household.createInvite(space);
   }
+
+  /// Takes the signed-in person out of the household (server call). What they wrote stays with the others. The next
+  /// sync hides the household on this phone, and the router goes to onboarding.
+  ///
+  /// Needs a finished sync ([NotSyncedException] otherwise): once out, this phone can't send its last changes anymore.
+  Future<void> leave() async {
+    if (ref.read(syncStatusProvider) != SyncStatus.synced) throw const NotSyncedException();
+    final session = await ref.read(syncSessionProvider.future);
+    final household = await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt);
+    final space = household?.spaceUuid;
+    if (space == null) throw StateError("The household has no shared space yet");
+    await ref.read(serverpodClientProvider).household.leave(space);
+    appLogger.info("Leave: the server let the person go");
+    // Reconnecting brings the new list of spaces at once.
+    ref.read(syncRequestsProvider.notifier).syncNow();
+    try {
+      await Household.db
+          .watch(session, where: (t) => t.spaceUuid.equals(space))
+          .firstWhere((households) => households.isEmpty)
+          .timeout(HouseholdConfig.leaveSyncTimeout);
+    } on TimeoutException {
+      appLogger.warning("Leave: the household is still on this phone; it goes with the next sync");
+    }
+  }
 }
+
+/// The [Member] ids of the people who left the household.
+Future<Set<UuidValue>> departedMemberIds(OfflineSyncDatabaseSession session) async => {
+  for (final member in await Member.db.find(session, where: (t) => t.leftAt.notEquals(null))) ?member.id,
+};
 
 /// The signed-in person's [Member] id (who added, checked or paid), or null before onboarding.
 /// Reads the database directly for the same reason as [writeInHousehold].

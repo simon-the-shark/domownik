@@ -13,22 +13,27 @@ import "../models/tasks_data.dart";
 part "tasks_repository.g.dart";
 
 /// The task lists (mine, each other person's, shared: owner null) and suggestions.
-/// Changes to someone else's list are only suggestions, which the owner accepts or rejects.
+/// Changes to someone else's list are only suggestions, which the owner accepts or rejects. The own list of a person who
+/// left the household is not shown (nobody could answer the suggestions); it is back when they are.
 @riverpod
 class TasksRepository extends _$TasksRepository {
   @override
   Stream<TasksData> build() async* {
     final session = await ref.watch(syncSessionProvider.future);
-    yield* Task.db.watch(session, orderBy: (t) => t.createdAt, alsoTriggerOnTables: [TaskSuggestion.t]).asyncMap((
-      tasks,
-    ) async {
-      final suggestions = await TaskSuggestion.db.find(
-        session,
-        where: (t) => t.resolvedAt.equals(null),
-        orderBy: (t) => t.createdAt,
-      );
-      return TasksData(tasks: tasks.toIList(), openSuggestions: suggestions.toIList());
-    });
+    yield* Task.db
+        .watch(session, orderBy: (t) => t.createdAt, alsoTriggerOnTables: [TaskSuggestion.t, Member.t])
+        .asyncMap((tasks) async {
+          final departed = await departedMemberIds(session);
+          final suggestions = await TaskSuggestion.db.find(
+            session,
+            where: (t) => t.resolvedAt.equals(null),
+            orderBy: (t) => t.createdAt,
+          );
+          return TasksData(
+            tasks: tasks.where((task) => !departed.contains(task.ownerId)).toIList(),
+            openSuggestions: suggestions.toIList(),
+          );
+        });
   }
 
   Future<void> add({

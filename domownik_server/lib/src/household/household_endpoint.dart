@@ -5,6 +5,7 @@ import "package:serverpod_auth_idp_server/core.dart";
 import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart";
 
 import "../generated/protocol.dart";
+import "departed_members.dart";
 
 /// Household membership: the shared offline-sync space and invitations for new members.
 /// The data itself (Household, Member, everything else) is written by the clients into that space and synced.
@@ -77,6 +78,71 @@ class HouseholdEndpoint extends Endpoint {
       );
       await HouseholdInvite.db.updateRow(session, invite.copyWith(usedBy: user), transaction: transaction);
       return invite.spaceUuid;
+    });
+  }
+
+  /// Takes the signed-in user out of the household [spaceUuid]: their phones stop seeing its data on the next sync.
+  /// What they wrote stays with the others, who see them as gone ([Member.leftAt]). Leaving again (a retry after a lost
+  /// answer) changes nothing more.
+  ///
+  /// The codes they made or came in with stop working, so coming back takes a new invitation. When nobody is left,
+  /// the household's connections (ToMojDom, Cookidoo, e-mail) are forgotten too.
+  Future<void> leave(Session session, UuidValue spaceUuid) async {
+    final user = session.authenticated!.authUserId;
+    final left = await _revokeAccess(session, user, spaceUuid);
+    if (!left) return;
+    // In its own transaction, after the access is gone: the person is out even when this fails, and the next server
+    // start marks them (markAllDeparted).
+    try {
+      await markDeparted(session, spaceUuid);
+    } on Exception catch (error, stackTrace) {
+      session.log(
+        "Household: marking the departed member failed",
+        level: LogLevel.warning,
+        exception: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
+  /// The access part of [leave]. Returns false when [user] was not in the household.
+  Future<bool> _revokeAccess(Session session, UuidValue user, UuidValue spaceUuid) {
+    return session.db.transaction((transaction) async {
+      final spaces = session.offlineSync.spaces;
+      final role = await spaces.roleOf(user: user, space: spaceUuid, transaction: transaction);
+      // The personal space is always the user's own; there is nothing to leave.
+      if (role == null || spaceUuid == user) return false;
+      await spaces.revoke(space: spaceUuid, user: user, transaction: transaction);
+      await HouseholdInvite.db.deleteWhere(
+        session,
+        where: (t) => t.spaceUuid.equals(spaceUuid) & (t.createdBy.equals(user) | t.usedBy.equals(user)),
+        transaction: transaction,
+      );
+
+      final left = await spaces.members(spaceUuid, transaction: transaction);
+      if (left.isNotEmpty) return true;
+      await HouseholdInvite.db.deleteWhere(
+        session,
+        where: (t) => t.spaceUuid.equals(spaceUuid),
+        transaction: transaction,
+      );
+      await TomojdomLink.db.deleteWhere(session, where: (t) => t.spaceUuid.equals(spaceUuid), transaction: transaction);
+      await TomojdomAccount.db.deleteWhere(
+        session,
+        where: (t) => t.spaceUuid.equals(spaceUuid),
+        transaction: transaction,
+      );
+      await CookidooAccount.db.deleteWhere(
+        session,
+        where: (t) => t.spaceUuid.equals(spaceUuid),
+        transaction: transaction,
+      );
+      await HouseholdMailbox.db.deleteWhere(
+        session,
+        where: (t) => t.spaceUuid.equals(spaceUuid),
+        transaction: transaction,
+      );
+      return true;
     });
   }
 }

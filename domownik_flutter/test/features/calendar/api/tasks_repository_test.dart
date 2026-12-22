@@ -1,5 +1,6 @@
 import "package:domownik/features/calendar/api/tasks_repository.dart";
 import "package:domownik_client/domownik_client.dart";
+import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter_test/flutter_test.dart";
 
 import "../../../testing/fake_household.dart";
@@ -25,6 +26,30 @@ void main() {
     final done = (await Task.db.findById(fake.session, task.id!))!;
     expect(done.doneBy, fake.me.id);
     expect((await TaskSuggestion.db.findById(fake.session, suggestion.id!))?.accepted, isTrue);
+  });
+
+  test("the own list of a person who left is not shown, and is back when they are", () async {
+    final fake = await FakeHousehold.create();
+    final container = fake.container();
+    final repository = container.read(tasksRepositoryProvider.notifier);
+    container.listen(tasksRepositoryProvider, (_, _) {});
+    await repository.add(title: "Oddać książki", ownerId: fake.partner.id);
+    await repository.add(title: "Wynieść szkło", ownerId: null);
+    IList<String>? shown() => container.read(tasksRepositoryProvider).value?.tasks.map((task) => task.title).toIList();
+    Future<void> shows(List<String> titles) async {
+      for (var i = 0; i < 200 && shown() != titles.lock; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      expect(shown(), titles.lock);
+    }
+
+    await shows(["Oddać książki", "Wynieść szkło"]);
+
+    await Member.db.updateRow(fake.session, fake.partner.copyWith(leftAt: DateTime.utc(2026, 12, 20)));
+    await shows(["Wynieść szkło"]);
+
+    await Member.db.updateRow(fake.session, fake.partner);
+    await shows(["Oddać książki", "Wynieść szkło"]);
   });
 
   test("own and shared tasks change directly; repeating ones come back", () async {
