@@ -1,7 +1,7 @@
-import "dart:async";
 import "dart:convert";
 import "dart:io";
 
+import "../core/http_sender.dart";
 import "ai_model.dart";
 
 /// Sends one request to the Gemini API and returns the status code and the body. Replaced in tests.
@@ -110,13 +110,7 @@ class Gemini implements AiModel {
     final url = Uri.https("generativelanguage.googleapis.com", "/v1beta/models/$model:generateContent");
     try {
       return await _transport(url, {"x-goog-api-key": apiKey}, body, left);
-    } on TimeoutException {
-      throw const AiException("timeout");
-    } on SocketException catch (error) {
-      throw AiException(error.message);
-    } on HttpException catch (error) {
-      throw AiException(error.message);
-    } on TlsException catch (error) {
+    } on HttpUnreachable catch (error) {
       throw AiException(error.message);
     }
   }
@@ -127,22 +121,14 @@ class Gemini implements AiModel {
     String body,
     Duration timeout,
   ) async {
-    final client = HttpClient()..connectionTimeout = timeout;
-    Future<({int status, String body})> send() async {
-      final request = await client.postUrl(url);
-      request.headers.contentType = ContentType.json;
-      headers.forEach(request.headers.set);
-      request.add(utf8.encode(body));
-      final response = await request.close();
-      final text = await response.transform(const Utf8Decoder(allowMalformed: true)).join();
-      return (status: response.statusCode, body: text);
-    }
-
-    try {
-      return await send().timeout(timeout);
-    } finally {
-      client.close(force: true);
-    }
+    final answer = await sendHttp(
+      "POST",
+      url,
+      headers: {...headers, HttpHeaders.contentTypeHeader: "application/json; charset=utf-8"},
+      body: body,
+      timeout: timeout,
+    );
+    return (status: answer.status, body: answer.body);
   }
 }
 

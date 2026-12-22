@@ -1,6 +1,8 @@
 import "package:serverpod/serverpod.dart";
 import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart";
 
+import "../core/household_access.dart";
+import "../core/store_changes.dart";
 import "../generated/protocol.dart";
 
 /// Marks everyone who no longer has access to the household [space], but is still listed in it, as gone
@@ -10,10 +12,7 @@ import "../generated/protocol.dart";
 /// but never reach the phones. With nobody left there is no one to tell, so nothing is written.
 Future<int> markDeparted(Session session, UuidValue space) async {
   final spaces = session.offlineSync.spaces;
-  final writer = (await spaces.members(space)).entries
-      .where((member) => member.value == OfflineSyncSpaceRole.readWrite)
-      .firstOrNull
-      ?.key;
+  final writer = await householdWriter(session, space);
   if (writer == null) return 0;
   return session.db.transactionForUser(writer, (transaction) async {
     final present = await spaces.members(space, transaction: transaction);
@@ -24,11 +23,10 @@ Future<int> markDeparted(Session session, UuidValue space) async {
       transaction: transaction,
     );
     final now = DateTime.now().toUtc();
-    final departed = [
-      for (final member in listed)
-        if (!present.containsKey(member.userId)) member.copyWith(leftAt: now),
-    ];
-    if (departed.isNotEmpty) await Member.db.update(session, departed, transaction: transaction);
+    final departed = listed.where((member) => !present.containsKey(member.userId)).toList();
+    for (final member in departed) {
+      await member.copyWith(leftAt: now).storeChanges(session, since: member, transaction: transaction);
+    }
     return departed.length;
   }, spaceId: space);
 }

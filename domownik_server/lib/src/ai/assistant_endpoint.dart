@@ -1,9 +1,8 @@
 import "dart:typed_data";
 
 import "package:serverpod/serverpod.dart";
-import "package:serverpod_auth_idp_server/core.dart";
-import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart";
 
+import "../core/household_access.dart";
 import "../generated/protocol.dart";
 import "ai_model.dart";
 import "daily_limit.dart";
@@ -66,9 +65,11 @@ class AssistantEndpoint extends Endpoint {
       await _ask(session, space, ask) ?? (throw AssistantException(reason: AssistantError.failed));
 
   Future<T?> _ask<T extends Object>(Session session, UuidValue space, Future<T?> Function(AiModel ai) ask) async {
-    final user = session.authenticated!.authUserId;
-    final role = await session.offlineSync.spaces.roleOf(user: user, space: space);
-    if (role != OfflineSyncSpaceRole.readWrite) throw AssistantException(reason: AssistantError.notMember);
+    final user = await requireMember(
+      session,
+      space,
+      refuse: () => AssistantException(reason: AssistantError.notMember),
+    );
     final ai = model;
     if (ai == null) throw AssistantException(reason: AssistantError.notConfigured);
     if (!_limit.take(user.uuid, DateTime.now())) throw AssistantException(reason: AssistantError.limit);

@@ -1,5 +1,5 @@
 import "package:domownik_server/src/generated/protocol.dart";
-import "package:domownik_server/src/web/weather_endpoint.dart";
+import "package:domownik_server/src/web/weather_summary.dart";
 import "package:test/test.dart";
 
 void main() {

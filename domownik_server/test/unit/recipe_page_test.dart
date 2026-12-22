@@ -42,6 +42,11 @@ void main() {
     expect(draft.ingredients, isEmpty);
   });
 
+  test("a character number that doesn't exist doesn't break the page", () {
+    const html = "<title>Zupa &#x110000; &#xD800; &amp;amp; ry&#380;</title>";
+    expect(parseRecipePage(html, url)!.name, "Zupa &amp; ryż");
+  });
+
   test("gives up on a page without a recipe or a title", () {
     expect(parseRecipePage("<html><body>nic</body></html>", url), isNull);
   });

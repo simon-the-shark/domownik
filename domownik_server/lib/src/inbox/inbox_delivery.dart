@@ -7,6 +7,7 @@ import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart
 
 import "../ai/ai_model.dart";
 import "../attachments/attachment_storage.dart";
+import "../core/household_access.dart";
 import "../generated/protocol.dart";
 import "mail_ai_review.dart";
 import "mail_classifier.dart";
@@ -28,24 +29,13 @@ Future<DeliveryResult> deliverMail(Session session, MailParts mail, MailConfig c
   if (mailbox == null) return DeliveryResult.noMailbox;
 
   final members = await session.offlineSync.spaces.members(mailbox.spaceUuid);
-  final writers = [
-    for (final MapEntry(:key, :value) in members.entries)
-      if (value == OfflineSyncSpaceRole.readWrite) key,
-  ];
-  if (writers.isEmpty) return DeliveryResult.noMailbox;
+  final writer = pickWriter(members, preferred: mailbox.ownerUserId);
+  if (writer == null) return DeliveryResult.noMailbox;
   final allowed = {...await memberAddresses(session, members.keys.toSet()), ...mailbox.trustedSenders};
   if (!isAllowedSender(mail.senderAddress, allowed)) return DeliveryResult.senderRejected;
   if (config.requireSenderAuth && !mail.senderAuthenticated) return DeliveryResult.senderRejected;
 
-  final writer = writers.contains(mailbox.ownerUserId) ? mailbox.ownerUserId : writers.first;
-  final db = session.db as OfflineSyncDatabase;
-  final already = await db.transactionForUser(
-    writer,
-    (transaction) =>
-        InboxDocument.db.count(session, where: (t) => t.messageId.equals(mail.messageId), transaction: transaction),
-    spaceId: mailbox.spaceUuid,
-  );
-  if (already > 0) return DeliveryResult.duplicate;
+  if (await _isDelivered(session, mail, mailbox.spaceUuid, writer)) return DeliveryResult.duplicate;
 
   final rules = classifyMail(
     senderName: mail.senderName,
@@ -66,58 +56,103 @@ Future<DeliveryResult> deliverMail(Session session, MailParts mail, MailConfig c
       stackTrace: stackTrace,
     ),
   );
-  final now = DateTime.now().toUtc();
-  final documentId = const Uuid().v7obj();
-  final attachments = <Attachment>[];
-  for (final file in mail.files) {
-    final id = const Uuid().v7obj();
-    final path = "attachments/${mailbox.spaceUuid.uuid}/${id.uuid}.${extensionFor(file.mimeType)}";
-    await session.storage.storeFile(
-      storageId: attachmentStorageId,
-      path: path,
-      byteData: ByteData.sublistView(file.bytes),
-    );
-    attachments.add(
-      Attachment(
-        id: id,
-        ownerKind: AttachmentOwner.inbox,
-        ownerId: documentId,
-        storagePath: path,
-        fileName: file.name,
-        mimeType: file.mimeType,
-        sizeBytes: file.bytes.length,
-        uploadedAt: now,
-        createdAt: now,
-      ),
-    );
+  final attachments = [for (final file in mail.files) _attachment(file, mailbox.spaceUuid)];
+  try {
+    for (final (index, file) in mail.files.indexed) {
+      await session.storage.storeFile(
+        storageId: attachmentStorageId,
+        path: attachments[index].storagePath,
+        byteData: ByteData.sublistView(file.bytes),
+      );
+    }
+    await _insertDocument(session, mail, proposal, attachments, mailbox.spaceUuid, writer);
+  } on Object {
+    // The next pass delivers the message again under new names, so these files would never be used.
+    await _deleteFiles(session, attachments);
+    rethrow;
   }
-
-  await db.transactionForUser(writer, (transaction) async {
-    await InboxDocument.db.insertRow(
-      session,
-      InboxDocument(
-        id: documentId,
-        kind: proposal.kind,
-        status: InboxStatus.pending,
-        sender: mail.senderName.isEmpty ? mail.senderAddress : "${mail.senderName} <${mail.senderAddress}>",
-        subject: mail.subject,
-        receivedAt: mail.sentAt ?? now,
-        bodyText: mail.text.isEmpty ? null : mail.text,
-        title: proposal.title,
-        amount: proposal.amount,
-        currency: proposal.currency,
-        dueOn: proposal.dueOn,
-        issuedOn: proposal.issuedOn,
-        category: proposal.category,
-        deadlineType: proposal.deadlineType,
-        messageId: mail.messageId,
-        createdAt: now,
-      ),
-      transaction: transaction,
-    );
-    if (attachments.isNotEmpty) await Attachment.db.insert(session, attachments, transaction: transaction);
-  }, spaceId: mailbox.spaceUuid);
   return DeliveryResult.delivered;
+}
+
+/// Whether the household [space] has this message already.
+Future<bool> _isDelivered(Session session, MailParts mail, UuidValue space, UuidValue writer) =>
+    session.db.transactionForUser(writer, (transaction) async {
+      final count = await InboxDocument.db.count(
+        session,
+        // The writer may be in other households, too: a message sent to two of them is delivered to both.
+        where: (t) => t.messageId.equals(mail.messageId) & t.spaceEquals(space),
+        transaction: transaction,
+      );
+      return count > 0;
+    }, spaceId: space);
+
+/// The row of [file], not tied to its document yet.
+Attachment _attachment(MailFile file, UuidValue space) {
+  final id = const Uuid().v7obj();
+  final now = DateTime.now().toUtc();
+  return Attachment(
+    id: id,
+    ownerKind: AttachmentOwner.inbox,
+    ownerId: id,
+    storagePath: "attachments/${space.uuid}/${id.uuid}.${extensionFor(file.mimeType)}",
+    fileName: file.name,
+    mimeType: file.mimeType,
+    sizeBytes: file.bytes.length,
+    uploadedAt: now,
+    createdAt: now,
+  );
+}
+
+Future<void> _insertDocument(
+  Session session,
+  MailParts mail,
+  InboxProposal proposal,
+  List<Attachment> attachments,
+  UuidValue space,
+  UuidValue writer,
+) {
+  final now = DateTime.now().toUtc();
+  final document = InboxDocument(
+    id: const Uuid().v7obj(),
+    kind: proposal.kind,
+    status: InboxStatus.pending,
+    sender: mail.senderName.isEmpty ? mail.senderAddress : "${mail.senderName} <${mail.senderAddress}>",
+    subject: mail.subject,
+    receivedAt: mail.sentAt ?? now,
+    bodyText: mail.text.isEmpty ? null : mail.text,
+    title: proposal.title,
+    amount: proposal.amount,
+    currency: proposal.currency,
+    dueOn: proposal.dueOn,
+    issuedOn: proposal.issuedOn,
+    category: proposal.category,
+    deadlineType: proposal.deadlineType,
+    messageId: mail.messageId,
+    createdAt: now,
+  );
+  return session.db.transactionForUser(writer, (transaction) async {
+    await InboxDocument.db.insertRow(session, document, transaction: transaction);
+    if (attachments.isEmpty) return;
+    await Attachment.db.insert(session, [
+      for (final attachment in attachments) attachment.copyWith(ownerId: document.id),
+    ], transaction: transaction);
+  }, spaceId: space);
+}
+
+/// Removes the files of [attachments] that were stored; trouble here must not hide the error that led to it.
+Future<void> _deleteFiles(Session session, List<Attachment> attachments) async {
+  for (final Attachment(:storagePath) in attachments) {
+    try {
+      await session.storage.deleteFile(storageId: attachmentStorageId, path: storagePath);
+    } on Exception catch (error, stackTrace) {
+      session.log(
+        "Household e-mail: a file of a failed delivery is left in the storage",
+        level: LogLevel.warning,
+        exception: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
 }
 
 /// The e-mail addresses of [users]' accounts (e-mail and Google sign-in), lowercase.

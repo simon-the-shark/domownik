@@ -2,6 +2,7 @@ import "dart:typed_data";
 
 import "package:enough_mail/enough_mail.dart";
 
+import "../core/html_text.dart";
 import "sender_authentication.dart";
 
 /// A file attached to an e-mail that the household keeps (PDF or photo).
@@ -92,36 +93,15 @@ String _mimeType(String? declared, String? fileName) {
 
 /// Text of an HTML mail: line breaks for block elements and table cells, tags removed, entities decoded.
 String htmlToText(String html) {
-  var text = html
+  final text = html
       .replaceAll(RegExp(r"<(script|style|head)[^>]*>.*?</\1>", caseSensitive: false, dotAll: true), " ")
       .replaceAll(RegExp(r"<br\s*/?>", caseSensitive: false), "\n")
       .replaceAll(RegExp("</(p|div|tr|li|h[1-6]|table)>", caseSensitive: false), "\n")
       .replaceAll(RegExp("</t[dh]>", caseSensitive: false), " ")
       .replaceAll(RegExp("<[^>]+>"), "");
-  const entities = {
-    "&nbsp;": " ",
-    "&amp;": "&",
-    "&lt;": "<",
-    "&gt;": ">",
-    "&quot;": '"',
-    "&#39;": "'",
-    "&apos;": "'",
-    "&oacute;": "ó",
-    "&Oacute;": "Ó",
-  };
-  for (final MapEntry(:key, :value) in entities.entries) {
-    text = text.replaceAll(key, value);
-  }
-  text = text.replaceAllMapped(RegExp(r"&#(x[0-9a-f]{1,6}|\d{1,7});", caseSensitive: false), (m) {
-    final raw = m.group(1)!;
-    final code = raw.startsWith(RegExp("x", caseSensitive: false))
-        ? int.parse(raw.substring(1), radix: 16)
-        : int.parse(raw);
-    return code > 0 && code <= 0x10ffff ? String.fromCharCode(code) : " ";
-  });
-  return text
+  return decodeEntities(text)
       .split("\n")
-      .map((line) => line.replaceAll(RegExp(r"[ \t ]+"), " ").trim())
+      .map((line) => line.replaceAll(RegExp(r"\s+"), " ").trim())
       .where((line) => line.isNotEmpty)
       .join("\n");
 }

@@ -23,7 +23,9 @@ extension StoreChangesX<T extends TableRow<UuidValue?>> on T {
     final original = since ?? await session.db.findById<T>(id!, transaction: transaction);
     final old = original == null ? const <String, String>{} : _encoded(original);
     final now = _encoded(this);
-    final columns = table.managedColumns.where((column) => column.columnName != "id").toList();
+    // The sync engine keeps the id and the space itself.
+    const kept = {"id", "spaceId"};
+    final columns = table.managedColumns.where((column) => !kept.contains(column.columnName)).toList();
     final changed = {
       for (final Column(:columnName) in columns)
         if (old[columnName] != now[columnName]) columnName,

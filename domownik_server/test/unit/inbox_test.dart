@@ -7,6 +7,7 @@ import "package:domownik_server/src/inbox/inbox_endpoint.dart";
 import "package:domownik_server/src/inbox/mail_classifier.dart";
 import "package:domownik_server/src/inbox/mail_config.dart";
 import "package:domownik_server/src/inbox/mail_reader.dart";
+import "package:domownik_server/src/inbox/mail_values.dart";
 import "package:domownik_server/src/inbox/sender_authentication.dart";
 import "package:enough_mail/enough_mail.dart";
 import "package:test/test.dart";
@@ -186,6 +187,7 @@ void main() {
 
     test("htmlToText decodes entities and drops styles", () {
       expect(htmlToText("<style>p{}</style><p>A&amp;B</p><p>C</p>"), "A&B\nC");
+      expect(htmlToText("a &amp;lt; b"), "a &lt; b", reason: "decoded once");
       expect(htmlToText("Op&#322;ata &#x142;&#X141; &#9999999;"), "Opłata łŁ");
     });
   });

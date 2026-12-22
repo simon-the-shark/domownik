@@ -1,47 +1,30 @@
-import "dart:async";
-
 import "package:enough_mail/enough_mail.dart";
 import "package:serverpod/serverpod.dart";
 
 import "../ai/ai_model.dart";
+import "../core/poller.dart";
 import "inbox_delivery.dart";
 import "mail_config.dart";
 import "mail_reader.dart";
 
-/// Reads the household e-mail: every [interval] it fetches unseen messages from the IMAP inbox, delivers each to
-/// its household and marks it seen. Rejected and unaddressed messages are marked seen too, so they are read once.
-class InboxPoller {
-  InboxPoller(this._pod, this._config, {this.ai, this.interval = const Duration(minutes: 2)});
+/// Reads the household e-mail: every pass fetches unseen messages from the IMAP inbox, delivers each to its household
+/// and marks it seen. Rejected and unaddressed messages are marked seen too, so they are read once.
+class InboxPoller extends Poller {
+  InboxPoller(super.pod, this._config, {this.ai})
+    : super(name: "Household e-mail: IMAP pass", interval: const Duration(minutes: 2));
 
-  final Serverpod _pod;
   final MailConfig _config;
 
   /// Checks what the rules read from each message; null leaves the rules alone.
   final AiModel? ai;
-  final Duration interval;
-  Timer? _timer;
-  var _running = false;
 
   /// Largest number of messages handled in one pass; the rest wait for the next one.
   static const batchSize = 25;
 
-  void start() {
-    _timer ??= Timer.periodic(interval, (_) => unawaited(pollOnce()));
-    unawaited(pollOnce());
-  }
-
-  void stop() {
-    _timer?.cancel();
-    _timer = null;
-  }
-
-  Future<void> pollOnce() async {
-    if (_running) return;
-    _running = true;
-    Session? session;
+  @override
+  Future<void> poll(Session session) async {
     final client = ImapClient(defaultResponseTimeout: const Duration(seconds: 30));
     try {
-      session = await _pod.createSession(enableLogging: false);
       await client.connectToServer(_config.host, _config.port, isSecure: _config.secure);
       await client.login(_config.user, _config.password);
       await client.selectInbox();
@@ -58,15 +41,7 @@ class InboxPoller {
         await client.uidMarkSeen(MessageSequence.fromId(uid, isUid: true));
       }
       await client.logout();
-    } on Exception catch (error, stackTrace) {
-      session?.log(
-        "Household e-mail: IMAP pass failed",
-        level: LogLevel.warning,
-        exception: error,
-        stackTrace: stackTrace,
-      );
     } finally {
-      _running = false;
       if (client.isConnected) {
         try {
           await client.disconnect();
@@ -74,7 +49,6 @@ class InboxPoller {
           // The connection is gone already.
         }
       }
-      await session?.close();
     }
   }
 

@@ -1,10 +1,10 @@
-import "dart:async";
 import "dart:convert";
 import "dart:io";
 import "dart:math";
 
 import "package:crypto/crypto.dart";
 
+import "../core/http_sender.dart";
 import "../generated/protocol.dart";
 
 // Cookidoo has no public API. This client speaks the one the Cookidoo mobile app uses, as documented by the
@@ -49,7 +49,7 @@ class CookidooApiException implements Exception {
 
 class CookidooApi {
   CookidooApi({required this.locale, CookidooTransport? transport, DateTime Function()? now})
-    : _send = transport ?? ioTransport,
+    : _send = transport ?? _sendHttp,
       _now = now ?? (() => DateTime.now().toUtc());
 
   /// Cookidoo localization, e.g. "pl-PL".
@@ -352,39 +352,22 @@ String? _quantityText(Map<String, Object?> ingredient) {
 
 String _number(Object value) => value is double && value == value.roundToDouble() ? "${value.round()}" : "$value";
 
-/// The real transport: dart:io, no redirect following, 20 s timeout.
-Future<CookidooResponse> ioTransport(
+/// The real transport.
+Future<CookidooResponse> _sendHttp(
   String method,
   Uri url, {
   Map<String, String> headers = const {},
   String? body,
 }) async {
-  final client = HttpClient()..connectionTimeout = const Duration(seconds: 20);
   try {
-    final request = await client.openUrl(method, url).timeout(const Duration(seconds: 20));
-    request.followRedirects = false;
-    headers.forEach(request.headers.set);
-    if (body != null) request.add(utf8.encode(body));
-    final response = await request.close().timeout(const Duration(seconds: 30));
-    final text = await response
-        .transform(const Utf8Decoder(allowMalformed: true))
-        .join()
-        .timeout(const Duration(seconds: 30));
+    final answer = await sendHttp(method, url, headers: headers, body: body);
     return (
-      status: response.statusCode,
-      body: text,
-      location: response.headers.value(HttpHeaders.locationHeader),
-      setCookies: response.headers[HttpHeaders.setCookieHeader] ?? const <String>[],
+      status: answer.status,
+      body: answer.body,
+      location: answer.headers.value(HttpHeaders.locationHeader),
+      setCookies: answer.headers[HttpHeaders.setCookieHeader] ?? const <String>[],
     );
-  } on SocketException catch (error) {
+  } on HttpUnreachable catch (error) {
     throw CookidooApiException(CookidooError.unreachable, error.message);
-  } on TimeoutException {
-    throw const CookidooApiException(CookidooError.unreachable, "timeout");
-  } on HttpException catch (error) {
-    throw CookidooApiException(CookidooError.unreachable, error.message);
-  } on TlsException catch (error) {
-    throw CookidooApiException(CookidooError.unreachable, error.message);
-  } finally {
-    client.close(force: true);
   }
 }

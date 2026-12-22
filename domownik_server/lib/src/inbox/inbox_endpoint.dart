@@ -1,9 +1,9 @@
 import "dart:math";
 
 import "package:serverpod/serverpod.dart";
-import "package:serverpod_auth_idp_server/core.dart";
 import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart";
 
+import "../core/household_access.dart";
 import "../generated/protocol.dart";
 import "inbox_delivery.dart";
 import "mail_config.dart";
@@ -78,12 +78,8 @@ class InboxEndpoint extends Endpoint {
     );
   }
 
-  Future<UuidValue> _checkMember(Session session, UuidValue space) async {
-    final user = session.authenticated!.authUserId;
-    final role = await session.offlineSync.spaces.roleOf(user: user, space: space);
-    if (role != OfflineSyncSpaceRole.readWrite) throw HouseholdException(reason: HouseholdError.notAMember);
-    return user;
-  }
+  Future<UuidValue> _checkMember(Session session, UuidValue space) =>
+      requireMember(session, space, refuse: () => HouseholdException(reason: HouseholdError.notAMember));
 }
 
 /// A new household's alias: [length] letters and digits that are hard to mix up (no i, l, o, 0, 1).

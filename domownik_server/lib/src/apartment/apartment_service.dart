@@ -1,10 +1,11 @@
-import "dart:async";
-
 import "package:serverpod/serverpod.dart";
 
+import "../core/space_locks.dart";
 import "../generated/protocol.dart";
-import "apartment_sync.dart";
+import "apartment_snapshot.dart";
+import "apartment_writer.dart";
 import "tomojdom_api.dart";
+import "tomojdom_token.dart";
 
 /// The token is renewed when it has less than this left, or less than half its lifetime when that is longer.
 const tokenRefreshMargin = Duration(minutes: 10);
@@ -39,24 +40,11 @@ class ApartmentService {
 
   final TomojdomApi api;
 
-  static final _locks = <String, Future<void>>{};
+  static final _locks = SpaceLocks();
   static final _retriedAt = <String, DateTime>{};
 
   /// Runs [body] when nothing else is using the token of household [space] (the endpoint and the poller share it).
-  static Future<T> locked<T>(UuidValue space, Future<T> Function() body) async {
-    final key = space.uuid;
-    final previous = _locks[key];
-    final done = Completer<void>();
-    final mine = done.future;
-    _locks[key] = mine;
-    try {
-      if (previous != null) await previous;
-      return await body();
-    } finally {
-      done.complete();
-      if (identical(_locks[key], mine)) unawaited(_locks.remove(key));
-    }
-  }
+  static Future<T> locked<T>(UuidValue space, Future<T> Function() body) => _locks.run(space, body);
 
   /// The household's account as it is now in the database.
   static Future<TomojdomAccount?> current(Session session, UuidValue space) =>

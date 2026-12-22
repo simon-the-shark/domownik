@@ -25,6 +25,10 @@ class MedicineRegistry {
 
   static const _timeout = Duration(minutes: 2);
 
+  /// Told why a download failed: callers only learn that the register is unreachable, and not even that while the
+  /// previous one still answers. Set in `server.dart`, where it goes to the log.
+  void Function(Object error, StackTrace stackTrace)? onFailure;
+
   Map<String, MedicinePack>? _packs;
   DateTime? _loadedAt;
   Future<Map<String, MedicinePack>>? _loading;
@@ -36,6 +40,9 @@ class MedicineRegistry {
     if (gtin == null) return null;
     return (await packs())[gtin];
   }
+
+  /// Downloads the register unless it is there already, without waiting for it: see [onFailure].
+  void preload() => unawaited(packs().then((_) {}, onError: (_) {}));
 
   /// The register, downloading it when missing or a day old (then the old one answers until the new one is in).
   Future<Map<String, MedicinePack>> packs() async {
@@ -54,7 +61,8 @@ class MedicineRegistry {
       _packs = packs;
       _loadedAt = DateTime.now();
       return packs;
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      onFailure?.call(error, stackTrace);
       throw WebFetchException(reason: WebFetchError.unreachable);
     } finally {
       _loading = null;

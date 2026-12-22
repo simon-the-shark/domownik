@@ -4,6 +4,7 @@ import "package:serverpod/serverpod.dart";
 import "package:serverpod_auth_idp_server/core.dart";
 import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart";
 
+import "../core/household_access.dart";
 import "../generated/protocol.dart";
 import "departed_members.dart";
 
@@ -30,9 +31,11 @@ class HouseholdEndpoint extends Endpoint {
   /// Creates an invitation code for [spaceUuid]. Only a member of the space can invite, and only while the household
   /// is not full.
   Future<String> createInvite(Session session, UuidValue spaceUuid) async {
-    final user = session.authenticated!.authUserId;
-    final role = await session.offlineSync.spaces.roleOf(user: user, space: spaceUuid);
-    if (role != OfflineSyncSpaceRole.readWrite) throw HouseholdException(reason: HouseholdError.notAMember);
+    final user = await requireMember(
+      session,
+      spaceUuid,
+      refuse: () => HouseholdException(reason: HouseholdError.notAMember),
+    );
     final members = await session.offlineSync.spaces.members(spaceUuid);
     if (members.length >= maxMembers) throw HouseholdException(reason: HouseholdError.householdFull);
 
