@@ -307,16 +307,18 @@ class TripScreen extends HookConsumerWidget {
       onTap: mine ? () => _openLine(context, ref, trip, ownerId, line) : null,
     );
 
+    // Every tick works the list out again, which is an AsyncLoading that still has the previous lines: keep showing
+    // them, or the list would collapse to the skeleton for a frame and lose its scroll position.
     return switch (lines) {
       AsyncError(:final error, :final stackTrace) => [
         SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace)),
       ],
-      AsyncData(value: null) when !mine => [
+      AsyncValue(hasValue: true, value: null) when !mine => [
         SliverToBoxAdapter(
           child: Text(t.partnerEmpty(name: owner?.name ?? ""), style: context.typo.secondary),
         ),
       ],
-      AsyncData(value: null) => [
+      AsyncValue(hasValue: true, value: null) => [
         SliverToBoxAdapter(
           child: AppCard(
             child: Column(
@@ -336,7 +338,7 @@ class TripScreen extends HookConsumerWidget {
           ),
         ),
       ],
-      AsyncData(value: final all?) => [
+      AsyncValue(value: final all?) => [
         SliverToBoxAdapter(
           child: Row(
             children: [
