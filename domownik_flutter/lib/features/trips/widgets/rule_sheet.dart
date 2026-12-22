@@ -14,12 +14,12 @@ import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/validate_form.dart";
+import "../../../utils/whole_number_validator.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_sheet_body.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../api/trips_repository.dart";
-import "../models/number_validator.dart";
 import "../models/rule_form.dart";
 import "../utils/packing.dart";
 import "../utils/trip_labels.dart";
@@ -97,12 +97,12 @@ class RuleSheet extends HookConsumerWidget {
       final saved = base.copyWith(
         name: model.name.trim(),
         category: category.value,
-        amount: parseNumber(model.amount) ?? 1,
-        everyDays: parseNumber(model.everyDays),
-        extra: parseNumber(model.extra) ?? 0,
-        coldBelow: parseNumber(model.coldBelow),
-        hotFrom: parseNumber(model.hotFrom),
-        minNights: parseNumber(model.minNights),
+        amount: parseWholeNumber(model.amount) ?? 1,
+        everyDays: parseWholeNumber(model.everyDays),
+        extra: parseWholeNumber(model.extra) ?? 0,
+        coldBelow: parseWholeNumber(model.coldBelow),
+        hotFrom: parseWholeNumber(model.hotFrom),
+        minNights: parseWholeNumber(model.minNights),
         tag: tagValue,
         notTag: notTagValue,
         rain: rain.value,

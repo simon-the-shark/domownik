@@ -25,6 +25,7 @@ import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/app_text_field.dart";
 import "../../../widgets/empty_state.dart";
+import "../../../widgets/section_label.dart";
 import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/status_badge.dart";
 import "../../../widgets/undo_snackbar.dart";
@@ -332,9 +333,7 @@ class _SectionCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(title.toUpperCase(), style: context.typo.caption.copyWith(color: c.inkMuted)),
-              ),
+              Expanded(child: SectionLabel(title)),
               Text("${groups.length}", style: context.typo.caption.copyWith(color: c.inkMuted)),
             ],
           ),

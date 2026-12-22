@@ -22,6 +22,7 @@ import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/empty_state.dart";
+import "../../../widgets/section_label.dart";
 import "../../../widgets/sliver_error_view.dart";
 import "../api/trips_provider.dart";
 import "../api/trips_repository.dart";
@@ -135,7 +136,7 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) => SliverToBoxAdapter(
     child: Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: Text(label.toUpperCase(), style: context.typo.caption.copyWith(color: context.appColors.inkMuted)),
+      child: SectionLabel(label),
     ),
   );
 }

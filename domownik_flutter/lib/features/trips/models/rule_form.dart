@@ -1,7 +1,7 @@
 import "package:freezed_annotation/freezed_annotation.dart";
 import "package:reactive_forms_annotations/reactive_forms_annotations.dart";
 
-import "number_validator.dart";
+import "../../../utils/whole_number_validator.dart";
 
 part "rule_form.freezed.dart";
 part "rule_form.gform.dart";
@@ -14,9 +14,9 @@ abstract class RuleForm with _$RuleForm {
     @RfControl(validators: [RequiredValidator()]) @Default("") String name,
     @RfControl(validators: [RequiredValidator(), WholeNumberValidator()]) @Default("1") String amount,
     @RfControl(validators: [WholeNumberValidator()]) @Default("") String everyDays,
-    @RfControl(validators: [WholeNumberValidator(signed: true)]) @Default("") String extra,
-    @RfControl(validators: [WholeNumberValidator(signed: true)]) @Default("") String coldBelow,
-    @RfControl(validators: [WholeNumberValidator(signed: true)]) @Default("") String hotFrom,
+    @RfControl(validators: [WholeNumberValidator(min: null)]) @Default("") String extra,
+    @RfControl(validators: [WholeNumberValidator(min: null)]) @Default("") String coldBelow,
+    @RfControl(validators: [WholeNumberValidator(min: null)]) @Default("") String hotFrom,
     @RfControl(validators: [WholeNumberValidator()]) @Default("") String minNights,
     @RfControl<String>() @Default("") String tag,
     @RfControl<String>() @Default("") String notTag,

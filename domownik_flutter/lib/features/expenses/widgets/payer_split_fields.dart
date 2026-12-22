@@ -49,10 +49,13 @@ class PayerSplitFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.expenses.edit;
-    final a = household?.memberBySlot(MemberSlot.a);
-    final b = household?.memberBySlot(MemberSlot.b);
-    final nameA = a?.name ?? "A";
-    final nameB = b?.name ?? "B";
+    final (a: nameA, b: nameB) = household.settlerNames;
+    final hasB = household?.memberBySlot(MemberSlot.b) != null;
+    // Someone who left can't pay any more, but stays on what they paid.
+    final payers = [
+      for (final slot in MemberSlot.values)
+        if (household?.settlerBySlot(slot) case final member? when member.leftAt == null || member.id == payer) member,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -62,7 +65,7 @@ class PayerSplitFields extends StatelessWidget {
           spacing: AppSpacing.xs,
           runSpacing: AppSpacing.xs,
           children: [
-            for (final member in [?a, ?b])
+            for (final member in payers)
               AppChip(label: member.name, selected: payer == member.id, onTap: () => onPayer(member.id)),
             AppChip(label: t.joint, icon: AppIcons.bank, selected: payer == null, onTap: () => onPayer(null)),
           ],
@@ -77,7 +80,7 @@ class PayerSplitFields extends StatelessWidget {
             for (final (kind, label) in [
               (SplitKind.household, t.splitShared(ratio: formatRatio(householdRatioA))),
               (SplitKind.onlyA, t.splitOnly(name: nameA)),
-              if (b != null) (SplitKind.onlyB, t.splitOnly(name: nameB)),
+              if (hasB) (SplitKind.onlyB, t.splitOnly(name: nameB)),
               (SplitKind.custom, t.splitCustom),
               if (allowItems) (SplitKind.items, t.splitItems),
             ])

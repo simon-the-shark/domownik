@@ -24,6 +24,7 @@ import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/empty_state.dart";
 import "../../../widgets/person_avatar.dart";
+import "../../../widgets/section_label.dart";
 import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/status_badge.dart";
 import "../../../widgets/undo_snackbar.dart";
@@ -189,10 +190,7 @@ class _RecipeView extends HookConsumerWidget {
                 const Gap(AppSpacing.xs),
                 Text(t.recipes.markMissingHint, style: context.typo.secondary),
                 for (final MapEntry(key: section, value: items) in sections.entries) ...[
-                  if (section != null) ...[
-                    const Gap(AppSpacing.sm),
-                    Text(section.toUpperCase(), style: context.typo.caption.copyWith(color: c.inkMuted)),
-                  ],
+                  if (section != null) ...[const Gap(AppSpacing.sm), SectionLabel(section)],
                   for (final item in items)
                     IngredientRow(
                       ingredient: item,

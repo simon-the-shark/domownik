@@ -1,7 +1,7 @@
 import "package:freezed_annotation/freezed_annotation.dart";
 import "package:reactive_forms_annotations/reactive_forms_annotations.dart";
 
-import "count_validator.dart";
+import "../../../utils/whole_number_validator.dart";
 
 part "medicine_form.freezed.dart";
 part "medicine_form.gform.dart";
@@ -18,7 +18,7 @@ abstract class MedicineForm with _$MedicineForm {
     @RfControl<String>() @Default("") String quantity,
     @RfControl<String>() @Default("") String location,
     @RfControl<String>() @Default("") String notes,
-    @RfControl(validators: [CountValidator()]) @Default("") String stock,
-    @RfControl(validators: [CountValidator()]) @Default("") String wearDays,
+    @RfControl(validators: [WholeNumberValidator()]) @Default("") String stock,
+    @RfControl(validators: [WholeNumberValidator()]) @Default("") String wearDays,
   }) = _MedicineForm;
 }

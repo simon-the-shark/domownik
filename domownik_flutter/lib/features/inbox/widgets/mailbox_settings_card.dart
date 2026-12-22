@@ -19,6 +19,7 @@ import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
+import "../../../widgets/card_header.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../models/alias_form.dart";
 import "../models/sender_form.dart";
@@ -48,13 +49,7 @@ class MailboxSettingsCard extends HookConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(AppIcons.at, size: AppSizes.icon, color: context.appColors.inkMuted),
-              const Gap(AppSpacing.md),
-              Expanded(child: Text(t.addressTitle, style: context.typo.section)),
-            ],
-          ),
+          CardHeader(icon: AppIcons.at, title: t.addressTitle),
           const Gap(AppSpacing.xs),
           if (mailbox?.address case final address?)
             _Address(address: address)

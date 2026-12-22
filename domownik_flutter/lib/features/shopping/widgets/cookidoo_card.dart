@@ -17,6 +17,7 @@ import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_checkbox.dart";
+import "../../../widgets/card_header.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../api/cookidoo_repository.dart";
 import "../models/cookidoo_sign_in_form.dart";
@@ -59,13 +60,7 @@ class CookidooCard extends HookConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(AppIcons.cookingPot, size: AppSizes.icon, color: context.appColors.inkMuted),
-              const Gap(AppSpacing.md),
-              Expanded(child: Text(t.title, style: context.typo.section)),
-            ],
-          ),
+          CardHeader(icon: AppIcons.cookingPot, title: t.title),
           const Gap(AppSpacing.xs),
           Text(t.hint, style: context.typo.secondary),
           const Gap(AppSpacing.md),

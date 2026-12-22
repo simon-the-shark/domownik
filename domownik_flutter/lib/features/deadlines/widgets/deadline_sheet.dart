@@ -28,9 +28,10 @@ import "../../../utils/deadline_labels.dart";
 import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
-import "../../../widgets/app_date_picker.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/app_sheet_body.dart";
+import "../../../widgets/date_chip_field.dart";
+import "../../../widgets/member_picker.dart";
 import "../../../widgets/photo_reading_card.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../../../widgets/record_attachments.dart";
@@ -177,7 +178,6 @@ class DeadlineSheet extends HookConsumerWidget {
       return null;
     }, const []);
 
-    final me = household?.me;
     return AppSheetBody(
       footer: AppButton(label: context.t.common.save, expand: true, onPressed: save),
       child: ReactiveForm(
@@ -193,41 +193,11 @@ class DeadlineSheet extends HookConsumerWidget {
             const Gap(AppSpacing.md),
             ReactiveAppTextField<String>(formControl: form.titleControl, label: t.titleLabel, hint: t.titleHint),
             const Gap(AppSpacing.md),
-            Text(t.dueLabel, style: context.typo.secondary),
-            const Gap(AppSpacing.xs),
-            Wrap(
-              children: [
-                AppChip(
-                  label: formatDay(due.value),
-                  icon: AppIcons.calendarBlank,
-                  selected: true,
-                  onTap: () => unawaited(
-                    showAppDatePicker(context, initial: due.value).then((day) {
-                      if (day != null) due.value = day;
-                    }),
-                  ),
-                ),
-              ],
-            ),
+            DateChipField(label: t.dueLabel, day: due.value, onChanged: (day) => due.value = day),
             const Gap(AppSpacing.md),
             Text(t.whoLabel, style: context.typo.secondary),
             const Gap(AppSpacing.xs),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                AppChip(
-                  label: context.t.common.shared,
-                  icon: AppIcons.users,
-                  selected: whose.value == null,
-                  onTap: () => whose.value = null,
-                ),
-                if (me != null)
-                  AppChip(label: me.name, selected: whose.value == me.id, onTap: () => whose.value = me.id),
-                for (final other in household?.others ?? const IListConst<Member>([]))
-                  AppChip(label: other.name, selected: whose.value == other.id, onTap: () => whose.value = other.id),
-              ],
-            ),
+            MemberPicker(household: household, selected: whose.value, onSelected: (value) => whose.value = value),
             const Gap(AppSpacing.md),
             Text(t.repeatLabel, style: context.typo.secondary),
             const Gap(AppSpacing.xs),

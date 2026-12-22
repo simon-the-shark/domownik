@@ -19,10 +19,10 @@ import "../../../utils/money.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_chip.dart";
-import "../../../widgets/app_date_picker.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_sheet.dart";
+import "../../../widgets/date_chip_field.dart";
 import "../../../widgets/photo_reading_card.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../../../widgets/record_attachments.dart";
@@ -189,11 +189,6 @@ class _WhatAndWhen extends StatelessWidget {
     final form = editing.form;
     final draft = editing.draft.value;
 
-    Future<void> pickDay() async {
-      final picked = await showAppDatePicker(context, initial: draft.day);
-      if (picked != null) editing.edit((draft) => draft.copyWith(day: picked));
-    }
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -245,17 +240,10 @@ class _WhatAndWhen extends StatelessWidget {
           textInputAction: TextInputAction.next,
         ),
         const Gap(AppSpacing.md),
-        Text(t.dateLabel, style: context.typo.secondary),
-        const Gap(AppSpacing.xs),
-        Wrap(
-          children: [
-            AppChip(
-              label: formatDay(draft.day),
-              icon: AppIcons.calendarBlank,
-              selected: true,
-              onTap: () => unawaited(pickDay()),
-            ),
-          ],
+        DateChipField(
+          label: t.dateLabel,
+          day: draft.day,
+          onChanged: (value) => editing.edit((draft) => draft.copyWith(day: value)),
         ),
         if (editing.duplicate) ...[
           const Gap(AppSpacing.sm),

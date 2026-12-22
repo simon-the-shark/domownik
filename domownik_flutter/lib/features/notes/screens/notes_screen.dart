@@ -7,11 +7,11 @@ import "package:skeletonizer/skeletonizer.dart";
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
-import "../../../theme/theme_context.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/empty_state.dart";
+import "../../../widgets/section_label.dart";
 import "../../../widgets/sliver_error_view.dart";
 import "../api/notes_provider.dart";
 import "../models/note_view.dart";
@@ -82,7 +82,7 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) => SliverToBoxAdapter(
     child: Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: Text(label.toUpperCase(), style: context.typo.caption.copyWith(color: context.appColors.inkMuted)),
+      child: SectionLabel(label),
     ),
   );
 }

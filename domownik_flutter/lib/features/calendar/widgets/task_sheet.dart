@@ -19,11 +19,11 @@ import "../../../utils/dates.dart";
 import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
+import "../../../widgets/date_chip_field.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../api/tasks_repository.dart";
 import "../models/task_form.dart";
 import "../utils/task_labels.dart";
-import "date_field.dart";
 
 /// Edit a task. On someone else's list, delete and "move to shared" become requests ([onResult] says which).
 class TaskSheet extends HookConsumerWidget {
@@ -79,7 +79,8 @@ class TaskSheet extends HookConsumerWidget {
             if (editable) ...[
               ReactiveAppTextField<String>(formControl: form.titleControl, label: t.sheet.titleLabel),
               const Gap(AppSpacing.md),
-              DateField(
+              DateChipField(
+                relative: true,
                 label: t.sheet.dueLabel,
                 day: due.value,
                 onChanged: (value) => due.value = value,

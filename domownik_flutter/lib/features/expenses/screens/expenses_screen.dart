@@ -9,6 +9,7 @@ import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:skeletonizer/skeletonizer.dart";
 
+import "../../../config/currency_config.dart";
 import "../../../config/household_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
@@ -32,6 +33,7 @@ import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/empty_state.dart";
+import "../../../widgets/section_label.dart";
 import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/expenses_writer.dart";
@@ -98,7 +100,7 @@ class ExpensesScreen extends HookConsumerWidget {
         Expense(
           title: charge.title,
           amount: amount,
-          currency: "PLN",
+          currency: CurrencyConfig.home,
           category: charge.category,
           spentOn: storeDay(chargeDay(charge, monthKey(today()))),
           payerId: charge.payerId,
@@ -236,10 +238,7 @@ List<Widget> _days(
       SliverToBoxAdapter(
         child: Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-          child: Text(
-            formatRelativeDay(day).toUpperCase(),
-            style: context.typo.caption.copyWith(color: context.appColors.inkMuted),
-          ),
+          child: SectionLabel(formatRelativeDay(day)),
         ),
       ),
       SliverToBoxAdapter(

@@ -21,6 +21,7 @@ import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_shapes.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/pressable.dart";
+import "../../../widgets/section_label.dart";
 import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/status_badge.dart";
 import "../../../widgets/undo_snackbar.dart";
@@ -134,10 +135,7 @@ class PackingRulesScreen extends ConsumerWidget {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                child: Text(
-                  categoryName(category).toUpperCase(),
-                  style: context.typo.caption.copyWith(color: context.appColors.inkMuted),
-                ),
+                child: SectionLabel(categoryName(category)),
               ),
             ),
             SliverToBoxAdapter(

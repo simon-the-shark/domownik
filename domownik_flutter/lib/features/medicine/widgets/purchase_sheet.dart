@@ -16,12 +16,12 @@ import "../../../theme/theme_context.dart";
 import "../../../utils/blank_to_null.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/validate_form.dart";
+import "../../../utils/whole_number_validator.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_date_picker.dart";
 import "../../../widgets/app_sheet_body.dart";
 import "../../../widgets/reactive_app_text_field.dart";
-import "../models/count_validator.dart";
 import "../models/purchase_form.dart";
 
 /// What the purchase sheet hands back to the screen, which writes it and offers undo.
@@ -79,7 +79,7 @@ class PurchaseSheet extends HookWidget {
         purchasedOn: day.value,
         coverageDays: days.value,
         quantity: form.model.quantity.blankToNull,
-        units: parseCount(form.model.units),
+        units: parseWholeNumber(form.model.units),
         externalRef: prefill?.externalRef,
       ));
       if (context.mounted) Navigator.of(context).pop();
@@ -157,7 +157,7 @@ class PurchaseSheet extends HookWidget {
               label: t.unitsLabel,
               hint: t.unitsHint,
               keyboardType: TextInputType.number,
-              validationMessages: {CountValidator.key: (_) => context.t.medicine.sheet.countError},
+              validationMessages: {WholeNumberValidator.key: (_) => context.t.medicine.sheet.countError},
             ),
           ],
         ),
