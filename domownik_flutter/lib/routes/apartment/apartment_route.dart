@@ -12,6 +12,6 @@ class ApartmentRoute extends GoRouteData with $ApartmentRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) => ApartmentScreen(
     onBack: () => context.canPop() ? context.pop() : const MoreRoute().go(context),
-    onOpenSettings: () => const SettingsRoute().go(context),
+    onOpenSettings: () => const SettingsRoute().push<void>(context),
   );
 }

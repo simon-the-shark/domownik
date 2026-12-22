@@ -18,10 +18,10 @@ class SettingsRoute extends GoRouteData with $SettingsRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) => SettingsScreen(
     onBack: () => context.canPop() ? context.pop() : const MoreRoute().go(context),
-    onOpenRatios: () => const SplitRulesRoute().go(context),
-    onOpenBoard: () => const BoardRoute().go(context),
-    onOpenLicenses: () => const LicensesRoute().go(context),
-    onOpenLogs: () => const LogsRoute().go(context),
+    onOpenRatios: () => const SplitRulesRoute().push<void>(context),
+    onOpenBoard: () => const BoardRoute().push<void>(context),
+    onOpenLicenses: () => const LicensesRoute().push<void>(context),
+    onOpenLogs: () => const LogsRoute().push<void>(context),
     connections: const [GoogleCalendarCard(), MailboxSettingsCard(), CookidooCard(), TomojdomCard()],
   );
 }
