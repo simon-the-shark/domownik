@@ -20,8 +20,8 @@ import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_shapes.dart";
 import "../../../widgets/app_sheet.dart";
-import "../../../widgets/error_view.dart";
 import "../../../widgets/pressable.dart";
+import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/status_badge.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/packing_provider.dart";
@@ -114,7 +114,7 @@ class PackingRulesScreen extends ConsumerWidget {
     return AppScreen(
       title: t.title,
       subtitle: t.subtitle,
-      leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: context.t.common.back, onPressed: onBack),
+      onBack: onBack,
       trailing: [
         if (assistant != null && me != null)
           AppIconButton(
@@ -128,7 +128,7 @@ class PackingRulesScreen extends ConsumerWidget {
         SliverToBoxAdapter(child: Text(t.hint, style: context.typo.secondary)),
         const SliverGap(AppSpacing.md),
         if (rows case AsyncError(:final error, :final stackTrace))
-          SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace))
+          SliverErrorView(error, stackTrace: stackTrace)
         else if (me != null)
           for (final (category, rules) in _byCategory(effective)) ...[
             SliverToBoxAdapter(

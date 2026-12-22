@@ -70,7 +70,7 @@ abstract class HouseholdState with _$HouseholdState {
   };
 
   /// Basis points of person A's share (6000 = 60/40).
-  int get ratioA => household?.ratioA ?? 5000;
+  int get ratioA => household?.ratioA ?? HouseholdConfig.defaultRatioA;
 
   /// The person with [id], also one who left: who paid, added or checked something stays known.
   Member? memberById(UuidValue? id) =>
@@ -105,6 +105,13 @@ abstract class HouseholdState with _$HouseholdState {
     PersonSlot.b => PersonTone.b,
     null => member.outsideTone,
   };
+}
+
+extension SettlerNamesX on HouseholdState? {
+  /// The names of A and B, also of someone who left, for screens about past expenses and settlements. "A" and "B"
+  /// where nobody has joined yet.
+  ({String a, String b}) get settlerNames =>
+      (a: this?.settlerBySlot(MemberSlot.a)?.name ?? "A", b: this?.settlerBySlot(MemberSlot.b)?.name ?? "B");
 }
 
 extension MemberX on Member {

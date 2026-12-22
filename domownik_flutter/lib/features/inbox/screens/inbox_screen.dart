@@ -14,10 +14,9 @@ import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
-import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/empty_state.dart";
-import "../../../widgets/error_view.dart";
+import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../widgets/inbox_card.dart";
 import "inbox_screen_fixtures.dart";
@@ -70,14 +69,12 @@ class InboxScreen extends ConsumerWidget {
     return AppScreen(
       title: t.title,
       subtitle: inbox.value == null ? null : t.subtitle(n: inbox.value!.length),
-      leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: context.t.common.back, onPressed: onBack),
+      onBack: onBack,
       slivers: [
         const SliverToBoxAdapter(child: _AddressCard()),
         const SliverGap(AppSpacing.md),
         ...switch (inbox) {
-          AsyncError(:final error, :final stackTrace) => [
-            SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace)),
-          ],
+          AsyncError(:final error, :final stackTrace) => [SliverErrorView(error, stackTrace: stackTrace)],
           AsyncData(:final value) when value.isEmpty => [
             SliverToBoxAdapter(
               child: EmptyState(message: t.empty, icon: AppIcons.tray),

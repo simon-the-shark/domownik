@@ -15,6 +15,7 @@ import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_chip.dart";
@@ -39,10 +40,7 @@ class TomojdomCard extends HookConsumerWidget {
     );
 
     Future<void> connect() async {
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
+      if (!validateForm(form.form)) return;
       final model = form.model;
       final number = parseUserNumber(model.userNumber);
       if (number == null) return;

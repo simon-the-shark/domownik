@@ -20,17 +20,19 @@ import "../../../models/photo_field.dart";
 import "../../../providers/attachments_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/blank_to_null.dart";
 import "../../../utils/format_quantity.dart";
+import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_text_field.dart";
 import "../../../widgets/empty_state.dart";
-import "../../../widgets/error_view.dart";
 import "../../../widgets/photo_reading_card.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../../../widgets/record_attachments.dart";
+import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/recipe_detail_provider.dart";
 import "../api/recipe_importer.dart";
@@ -101,7 +103,7 @@ class RecipeEditScreen extends ConsumerWidget {
       AsyncError(:final error, :final stackTrace) => AppScreen(
         title: t.recipes.edit.editTitle,
         leading: back,
-        slivers: [SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace))],
+        slivers: [SliverErrorView(error, stackTrace: stackTrace)],
       ),
       _ => AppScreen(title: t.recipes.edit.editTitle, leading: back, slivers: const []),
     };
@@ -186,22 +188,18 @@ class _RecipeEditForm extends HookConsumerWidget {
     }, const <Object?>[]);
 
     Future<void> save() async {
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
+      if (!validateForm(form.form)) return;
       final model = form.model;
-      String? optional(String value) => value.trim().isEmpty ? null : value.trim();
       UuidValue? id;
       final ok = await action.run(() async {
         id = await repository.save((
           title: model.title,
           servings: int.parse(model.servings.trim()),
           totalMinutes: int.tryParse(model.minutes.trim()),
-          source: optional(model.source),
-          sourceUrl: optional(model.sourceUrl),
+          source: model.source.blankToNull,
+          sourceUrl: model.sourceUrl.blankToNull,
           tags: joinTags(model.tags.split(",")),
-          notes: optional(model.notes),
+          notes: model.notes.blankToNull,
           ingredients: parseIngredients(model.ingredients),
           steps: parseSteps(model.steps),
         ), existing: detail?.recipe);

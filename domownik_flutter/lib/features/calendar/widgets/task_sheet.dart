@@ -9,11 +9,14 @@ import "package:reactive_forms/reactive_forms.dart";
 
 import "../../../config/spacing_config.dart";
 import "../../../hooks/use_form_group.dart";
+import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/blank_to_null.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/reactive_app_text_field.dart";
@@ -46,26 +49,20 @@ class TaskSheet extends HookConsumerWidget {
     final me = household?.me?.id;
     final editable = task.ownerId == null || task.ownerId == me;
 
-    void save() {
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
-      final notes = form.model.notes.trim();
+    final save = useSave(() async {
+      if (!validateForm(form.form)) return;
       final day = due.value;
-      unawaited(
-        repository.save(
-          task.copyWith(
-            title: form.model.title.trim(),
-            notes: notes.isEmpty ? null : notes,
-            dueOn: day == null ? null : storeDay(day),
-            repeat: day == null ? TaskRepeat.none : repeat.value,
-          ),
-          before: task,
+      await repository.save(
+        task.copyWith(
+          title: form.model.title.trim(),
+          notes: form.model.notes.blankToNull,
+          dueOn: day == null ? null : storeDay(day),
+          repeat: day == null ? TaskRepeat.none : repeat.value,
         ),
+        before: task,
       );
-      Navigator.of(context).pop();
-    }
+      if (context.mounted) Navigator.of(context).pop();
+    });
 
     void act(Future<bool> Function(Task task) action, {required bool deleted}) {
       Navigator.of(context).pop();

@@ -26,12 +26,14 @@ class AppNotifications {
   final _plugin = FlutterLocalNotificationsPlugin();
   final _actions = StreamController<NotificationAction>.broadcast();
   Future<bool>? _initialized;
+  AppLocale? _labelled;
+  var _launchReplayed = false;
   var _permissionAsked = false;
   var _nextInstantId = _instantBase;
 
   /// Buttons pressed on deadline reminders (also the one that started the app).
   Stream<NotificationAction> get actions {
-    unawaited(_init());
+    unawaited(_guard(_init));
     return _actions.stream;
   }
 
@@ -113,9 +115,23 @@ class AppNotifications {
     );
   }
 
-  /// Initialises the plugin once (without asking for permission) and replays the action that opened the app.
-  Future<bool> _init() => _initialized ??= () async {
+  /// Initialises the plugin (without asking for permission) and replays the action that opened the app. Done once, and
+  /// again after a failure or a change of language: iOS keeps the buttons' labels from here.
+  Future<bool> _init() async {
     if (kIsWeb) return false;
+    final locale = LocaleSettings.currentLocale;
+    if (_labelled != locale) _initialized = null;
+    _labelled = locale;
+    final initialized = _initialized ??= _initialize();
+    try {
+      return await initialized;
+    } on Object {
+      if (identical(_initialized, initialized)) _initialized = null;
+      rethrow;
+    }
+  }
+
+  Future<bool> _initialize() async {
     try {
       final actions = [
         DarwinNotificationAction.plain(
@@ -143,7 +159,9 @@ class AppNotifications {
         ),
         onDidReceiveNotificationResponse: _onResponse,
       );
+      if (_launchReplayed) return true;
       final launch = await _plugin.getNotificationAppLaunchDetails();
+      _launchReplayed = true;
       final response = launch?.notificationResponse;
       if ((launch?.didNotificationLaunchApp ?? false) && response != null) _onResponse(response);
       return true;
@@ -151,7 +169,7 @@ class AppNotifications {
       appLogger.warning("Notifications are not available here", e, stackTrace);
       return false;
     }
-  }();
+  }
 
   Future<void> _askPermission() async {
     if (_permissionAsked) return;

@@ -8,11 +8,13 @@ import "package:reactive_forms/reactive_forms.dart";
 
 import "../../../config/spacing_config.dart";
 import "../../../hooks/use_form_group.dart";
+import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/deadline_category_info.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/deadline_labels.dart";
+import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_sheet_body.dart";
 import "../../../widgets/pressable.dart";
@@ -39,19 +41,16 @@ class DeadlineCategorySheet extends HookConsumerWidget {
     final icon = useState(category?.icon ?? deadlineCategoryIcons.keys.last);
     final repository = ref.watch(deadlineCategoriesRepositoryProvider.notifier);
 
-    void save() {
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
+    final save = useSave(() async {
+      if (!validateForm(form.form)) return;
       final name = form.model.name;
-      unawaited(
-        category == null
-            ? repository.add(name: name, icon: icon.value, position: position)
-            : repository.edit(category, name: name, icon: icon.value),
-      );
-      Navigator.of(context).pop();
-    }
+      if (category == null) {
+        await repository.add(name: name, icon: icon.value, position: position);
+      } else {
+        await repository.edit(category, name: name, icon: icon.value);
+      }
+      if (context.mounted) Navigator.of(context).pop();
+    });
 
     return AppSheetBody(
       footer: AppButton(label: context.t.common.save, expand: true, onPressed: save),

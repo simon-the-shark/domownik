@@ -12,6 +12,7 @@ import "package:reactive_forms/reactive_forms.dart";
 import "../../../config/household_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../hooks/use_form_group.dart";
+import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../providers/category_ratios_provider.dart";
@@ -20,6 +21,7 @@ import "../../../theme/theme_context.dart";
 import "../../../utils/category_ratio.dart";
 import "../../../utils/expense_labels.dart";
 import "../../../utils/money.dart";
+import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_checkbox.dart";
 import "../../../widgets/app_chip.dart";
@@ -65,11 +67,8 @@ class ChargeSheet extends HookConsumerWidget {
     final writer = ref.watch(expensesWriterProvider.notifier);
     final messages = context.t.common.validation;
 
-    void save() {
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
+    final save = useSave(() async {
+      if (!validateForm(form.form)) return;
       final model = form.model;
       final row =
           (charge ??
@@ -94,9 +93,9 @@ class ChargeSheet extends HookConsumerWidget {
                 variable: variable.value,
                 active: active.value,
               );
-      unawaited(writer.saveCharge(row, before: charge));
-      Navigator.of(context).pop();
-    }
+      await writer.saveCharge(row, before: charge);
+      if (context.mounted) Navigator.of(context).pop();
+    });
 
     return AppSheetBody(
       footer: AppButton(label: context.t.common.save, expand: true, onPressed: save),

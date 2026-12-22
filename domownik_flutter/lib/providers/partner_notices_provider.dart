@@ -21,8 +21,9 @@ Stream<int> partnerNotices(Ref ref) async* {
   final notifications = ref.read(appNotificationsProvider);
   final since = clock.now().toUtc();
   final shown = <UuidValue>{};
-  final r = t.reminders;
   yield* Task.db.watch(session, alsoTriggerOnTables: [TaskSuggestion.t]).asyncMap((tasks) async {
+    // Read now, not when the stream starts: the language can change meanwhile.
+    final r = t.reminders;
     final mine = {
       for (final task in tasks)
         if (task.ownerId == me && task.id != null) task.id!: task,

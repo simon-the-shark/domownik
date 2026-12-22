@@ -183,8 +183,7 @@ class _BalanceHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.today.balance;
     final c = context.appColors;
-    final a = household.memberBySlot(MemberSlot.a)?.name ?? "A";
-    final b = household.memberBySlot(MemberSlot.b)?.name ?? "B";
+    final (:a, :b) = household.settlerNames;
     final partner = household.partner?.name ?? "";
     // Someone outside the settlement sees the balance between A and B.
     final (mine, label) = switch (household.slotOf(household.me?.id)) {

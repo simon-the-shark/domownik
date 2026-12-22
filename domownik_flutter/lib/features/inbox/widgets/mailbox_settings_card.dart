@@ -15,6 +15,7 @@ import "../../../i18n/strings.g.dart";
 import "../../../providers/inbox_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
@@ -38,10 +39,7 @@ class MailboxSettingsCard extends HookConsumerWidget {
     Future<void> save(List<String> next) => ref.read(inboxActionsProvider.notifier).setTrustedSenders(next);
 
     Future<void> add() async {
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
+      if (!validateForm(form.form)) return;
       final sender = form.model.sender.trim().toLowerCase();
       if (await action.run(() => save([...senders, sender]))) form.form.reset();
     }
@@ -138,10 +136,7 @@ class _Address extends HookConsumerWidget {
     );
 
     Future<void> save() async {
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
+      if (!validateForm(form.form)) return;
       final alias = form.model.alias.trim().toLowerCase();
       if (alias == current) {
         editing.value = false;

@@ -22,9 +22,9 @@ class EventsRepository extends _$EventsRepository {
 
   /// Inserts a new event (no id) or stores what changed in an existing one since [before], the row it was made from.
   /// Google gets it a few seconds later.
-  Future<void> save(CalendarEvent event, {CalendarEvent? before}) async {
+  Future<CalendarEvent> save(CalendarEvent event, {CalendarEvent? before}) async {
     final now = clock.now().toUtc();
-    await writeInHousehold(
+    final saved = await writeInHousehold(
       ref,
       (session, transaction) => event.id == null
           ? CalendarEvent.db.insertRow(
@@ -35,6 +35,7 @@ class EventsRepository extends _$EventsRepository {
           : event.copyWith(updatedAt: now).storeChanges(session, since: before, transaction: transaction),
     );
     _schedule();
+    return saved;
   }
 
   /// Deletes an event; a series takes its changed and cancelled days with it.
@@ -53,8 +54,8 @@ class EventsRepository extends _$EventsRepository {
     _schedule();
   }
 
-  /// Leaves out one day of a series ([occurrence] as unfolded by `expandEvents`).
-  Future<void> skipOccurrence(CalendarEvent occurrence) => save(
+  /// Leaves out one day of a series ([occurrence] as unfolded by `expandEvents`); returns the row that says so.
+  Future<CalendarEvent> skipOccurrence(CalendarEvent occurrence) => save(
     CalendarEvent(
       title: occurrence.title,
       startsAt: occurrence.startsAt,
@@ -67,6 +68,29 @@ class EventsRepository extends _$EventsRepository {
       createdAt: clock.now().toUtc(),
     ),
   );
+
+  /// Takes back [skipOccurrence]. Once Google knows the day is off, the row stays as an ordinary changed day, so
+  /// Google gets the event back.
+  Future<void> undoSkip(CalendarEvent skipped, CalendarEvent occurrence) async {
+    await writeInHousehold(ref, (session, transaction) async {
+      final row = await CalendarEvent.db.findById(session, skipped.id!, transaction: transaction);
+      if (row == null) return;
+      if (row.googleSyncedAt == null) {
+        await CalendarEvent.db.deleteRow(session, row, transaction: transaction);
+        return;
+      }
+      await row
+          .copyWith(
+            cancelled: false,
+            endsAt: occurrence.endsAt,
+            place: occurrence.place,
+            notes: occurrence.notes,
+            updatedAt: clock.now().toUtc(),
+          )
+          .storeChanges(session, since: row, transaction: transaction);
+    });
+    _schedule();
+  }
 
   Future<void> restore(CalendarEvent event) async {
     await writeInHousehold(

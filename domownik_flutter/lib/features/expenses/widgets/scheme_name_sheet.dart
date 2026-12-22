@@ -7,6 +7,7 @@ import "../../../config/spacing_config.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../models/scheme_form.dart";
@@ -27,10 +28,7 @@ class SchemeNameSheet extends HookWidget {
     final form = SchemeFormForm(useFormGroup(() => SchemeFormForm.formElements(SchemeForm(name: initial))), null, null);
 
     void save() {
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
+      if (!validateForm(form.form)) return;
       Navigator.of(context).pop(form.model.name.trim());
     }
 

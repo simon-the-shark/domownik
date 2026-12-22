@@ -27,8 +27,8 @@ import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_shapes.dart";
 import "../../../widgets/app_sheet.dart";
-import "../../../widgets/error_view.dart";
 import "../../../widgets/pressable.dart";
+import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/status_badge.dart";
 import "../api/settlement_approvals_provider.dart";
 import "../api/settlement_correction_provider.dart";
@@ -171,7 +171,7 @@ class SettlementScreen extends ConsumerWidget {
     return AppScreen(
       title: t.settlement.title,
       subtitle: t.settlement.subtitle(month: monthName, ratio: formatRatio(ratioA)),
-      leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: t.common.back, onPressed: onBack),
+      onBack: onBack,
       trailing: [
         AppIconButton(
           icon: AppIcons.arrowLeft,
@@ -185,9 +185,7 @@ class SettlementScreen extends ConsumerWidget {
         ),
       ],
       slivers: switch (expenses) {
-        AsyncError(:final error, :final stackTrace) => [
-          SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace)),
-        ],
+        AsyncError(:final error, :final stackTrace) => [SliverErrorView(error, stackTrace: stackTrace)],
         AsyncData(:final value) => content(value.reversed.toList(), interactive: true),
         _ => [Skeletonizer.sliver(child: SliverMainAxisGroup(slivers: content(const [], interactive: false)))],
       },
@@ -206,8 +204,7 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.settlement;
     final c = context.appColors;
-    final a = household?.settlerBySlot(MemberSlot.a)?.name ?? "A";
-    final b = household?.settlerBySlot(MemberSlot.b)?.name ?? "B";
+    final (:a, :b) = household.settlerNames;
     final (from, to) = balanceA >= 0 ? (b, a) : (a, b);
     final settlement = this.settlement;
     final transferredAt = settlement?.transferredAt;
@@ -260,8 +257,7 @@ class _Foreign extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.settlement.foreign;
     final c = context.appColors;
-    final a = household?.settlerBySlot(MemberSlot.a)?.name ?? "A";
-    final b = household?.settlerBySlot(MemberSlot.b)?.name ?? "B";
+    final (:a, :b) = household.settlerNames;
     return AppCard(
       color: c.cobaltSoft,
       child: Column(
@@ -307,8 +303,7 @@ class _Steps extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.settlement;
-    final a = household?.settlerBySlot(MemberSlot.a)?.name ?? "A";
-    final b = household?.settlerBySlot(MemberSlot.b)?.name ?? "B";
+    final (:a, :b) = household.settlerNames;
     final common = breakdown.categories.isEmpty ? ratioA : breakdown.commonRatioA;
     String signed(int value) => value > 0 ? "+${formatMoney(value)}" : formatMoney(value);
 

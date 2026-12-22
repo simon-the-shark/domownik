@@ -1,5 +1,3 @@
-import "dart:async";
-
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:gap/gap.dart";
@@ -8,8 +6,10 @@ import "package:reactive_forms/reactive_forms.dart";
 
 import "../../../config/spacing_config.dart";
 import "../../../hooks/use_form_group.dart";
+import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../providers/household_provider.dart";
+import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../models/household_name_form.dart";
@@ -30,12 +30,11 @@ class HouseholdNameSheet extends HookConsumerWidget {
       null,
     );
 
-    void save() {
-      form.form.markAllAsTouched();
-      if (!form.form.valid) return;
-      unawaited(ref.read(householdActionsProvider.notifier).rename(form.model.name));
-      Navigator.of(context).pop();
-    }
+    final save = useSave(() async {
+      if (!validateForm(form.form)) return;
+      await ref.read(householdActionsProvider.notifier).rename(form.model.name);
+      if (context.mounted) Navigator.of(context).pop();
+    });
 
     return ReactiveForm(
       formGroup: form.form,

@@ -14,12 +14,11 @@ import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/money.dart";
 import "../../../widgets/app_card.dart";
-import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_text_field.dart";
 import "../../../widgets/empty_state.dart";
-import "../../../widgets/error_view.dart";
 import "../../../widgets/module_tone.dart";
+import "../../../widgets/sliver_error_view.dart";
 import "../api/search_results_provider.dart";
 import "../models/search_hit.dart";
 import "../utils/search_text.dart";
@@ -41,7 +40,7 @@ class SearchScreen extends HookConsumerWidget {
     final tooShort = foldForSearch(query).length < SearchConfig.minLength;
     return AppScreen(
       title: t.search.title,
-      leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: t.common.back, onPressed: onBack),
+      onBack: onBack,
       slivers: [
         SliverToBoxAdapter(
           child: AppTextField(
@@ -59,9 +58,7 @@ class SearchScreen extends HookConsumerWidget {
           )
         else
           switch (ref.watch(searchResultsProvider(query))) {
-            AsyncError(:final error, :final stackTrace) => SliverToBoxAdapter(
-              child: ErrorView(error, stackTrace: stackTrace),
-            ),
+            AsyncError(:final error, :final stackTrace) => SliverErrorView(error, stackTrace: stackTrace),
             AsyncData(:final value) when value.isEmpty => SliverToBoxAdapter(
               child: EmptyState(icon: AppIcons.magnifyingGlass, message: t.search.empty),
             ),

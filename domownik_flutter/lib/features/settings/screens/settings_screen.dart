@@ -12,7 +12,6 @@ import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
-import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_segmented_control.dart";
 import "../../../widgets/app_sheet.dart";
@@ -58,7 +57,7 @@ class SettingsScreen extends ConsumerWidget {
     final household = ref.watch(householdStateProvider).value;
     return AppScreen(
       title: t.title,
-      leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: context.t.common.back, onPressed: onBack),
+      onBack: onBack,
       slivers: [
         SliverToBoxAdapter(
           child: AppCard(

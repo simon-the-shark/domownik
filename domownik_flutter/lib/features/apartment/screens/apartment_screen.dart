@@ -21,7 +21,7 @@ import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_segmented_control.dart";
 import "../../../widgets/empty_state.dart";
-import "../../../widgets/error_view.dart";
+import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/status_badge.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/apartment_providers.dart";
@@ -49,16 +49,12 @@ class ApartmentScreen extends ConsumerWidget {
     return AppScreen(
       title: t.title,
       subtitle: community ?? t.subtitle,
-      leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: context.t.common.back, onPressed: onBack),
+      onBack: onBack,
       slivers: [
         switch ((balances, entries, notices)) {
           (AsyncError(:final error, :final stackTrace), _, _) ||
           (_, AsyncError(:final error, :final stackTrace), _) ||
-          (
-            _,
-            _,
-            AsyncError(:final error, :final stackTrace),
-          ) => SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace)),
+          (_, _, AsyncError(:final error, :final stackTrace)) => SliverErrorView(error, stackTrace: stackTrace),
           (AsyncData(value: final b), AsyncData(value: final e), AsyncData()) when b.isEmpty && e.isEmpty =>
             SliverToBoxAdapter(
               child: EmptyState(

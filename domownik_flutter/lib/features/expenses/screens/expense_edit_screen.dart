@@ -18,7 +18,7 @@ import "../../../core/photo_taker.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../hooks/use_photo_on_open.dart";
 import "../../../hooks/use_photo_reading.dart";
-import "../../../hooks/use_single_run.dart";
+import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../models/pending_attachment.dart";
@@ -30,6 +30,7 @@ import "../../../providers/inbox_provider.dart";
 import "../../../providers/month_expenses_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/blank_to_null.dart";
 import "../../../utils/category_ratio.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/expense_currency.dart";
@@ -39,6 +40,7 @@ import "../../../utils/expense_split.dart";
 import "../../../utils/money.dart";
 import "../../../utils/month_key.dart";
 import "../../../utils/personal_expense.dart";
+import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_chip.dart";
@@ -47,10 +49,10 @@ import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/empty_state.dart";
-import "../../../widgets/error_view.dart";
 import "../../../widgets/photo_reading_card.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../../../widgets/record_attachments.dart";
+import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/exchange_rate_provider.dart";
 import "../api/expense_by_id_provider.dart";
@@ -117,7 +119,7 @@ class ExpenseEditScreen extends ConsumerWidget {
         AsyncError(:final error, :final stackTrace) => AppScreen(
           title: t.expenses.edit.newTitle,
           leading: close,
-          slivers: [SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace))],
+          slivers: [SliverErrorView(error, stackTrace: stackTrace)],
         ),
         _ => AppScreen(title: t.expenses.edit.newTitle, leading: close, slivers: const []),
       };
@@ -151,7 +153,7 @@ class ExpenseEditScreen extends ConsumerWidget {
       AsyncError(:final error, :final stackTrace) => AppScreen(
         title: t.expenses.edit.editTitle,
         leading: close,
-        slivers: [SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace))],
+        slivers: [SliverErrorView(error, stackTrace: stackTrace)],
       ),
       _ => AppScreen(title: t.expenses.edit.editTitle, leading: close, slivers: const []),
     };
@@ -328,7 +330,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
       enable(form.othersControl, shown: withOthers);
       return null;
     }, [byAmounts, withOthers]);
-    final storeName = storeText.trim().isEmpty ? null : storeText.trim();
+    final storeName = storeText.blankToNull;
     final duplicate = isDuplicate(
       store: storeName,
       spentOn: storeDay(day.value),
@@ -337,17 +339,13 @@ class _ExpenseEditForm extends HookConsumerWidget {
       expenses: monthExpenses,
     );
 
-    Future<void> save() async {
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
+    final save = useSave(() async {
+      if (!validateForm(form.form)) return;
       if (byLines && listed > amount) return;
       if (unfit) return;
       if (rate != null && !rate.hasValue) return;
       final model = form.model;
       final title = model.title.trim();
-      final notes = model.notes.trim();
       final row =
           (expense ??
                   Expense(
@@ -373,7 +371,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
                 split: split.value,
                 shareA: shares.a,
                 shareB: shares.b,
-                notes: notes.isEmpty ? null : notes,
+                notes: model.notes.blankToNull,
               );
       final saved = await writer.save(
         row,
@@ -397,9 +395,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
         }
       }
       onDone();
-    }
-
-    final saveOnce = useSingleRun(save);
+    });
 
     Future<void> saveScheme() async {
       final custom = split.value == SplitKind.custom ? customRatioA.value : null;
@@ -543,7 +539,7 @@ class _ExpenseEditForm extends HookConsumerWidget {
           ),
       ],
       bottomPadding: AppSpacing.xl,
-      footer: AppButton(label: t.expenses.edit.save, expand: true, onPressed: () => unawaited(saveOnce())),
+      footer: AppButton(label: t.expenses.edit.save, expand: true, onPressed: save),
       slivers: [
         SliverToBoxAdapter(
           child: ReactiveForm(

@@ -19,7 +19,7 @@ import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
-import "../../../widgets/error_view.dart";
+import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/status_badge.dart";
 import "../api/month_report_provider.dart";
 import "../models/month_report.dart";
@@ -75,7 +75,7 @@ class ReportScreen extends ConsumerWidget {
     return AppScreen(
       title: t.reports.title,
       subtitle: t.reports.subtitle(month: monthName),
-      leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: t.common.back, onPressed: onBack),
+      onBack: onBack,
       trailing: [
         AppIconButton(
           icon: AppIcons.arrowLeft,
@@ -89,9 +89,7 @@ class ReportScreen extends ConsumerWidget {
         ),
       ],
       slivers: switch (ref.watch(monthReportProvider(month))) {
-        AsyncError(:final error, :final stackTrace) => [
-          SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace)),
-        ],
+        AsyncError(:final error, :final stackTrace) => [SliverErrorView(error, stackTrace: stackTrace)],
         AsyncData(:final value) => content(value),
         _ => [Skeletonizer.sliver(child: SliverMainAxisGroup(slivers: content(reportFixture(month))))],
       },
@@ -138,8 +136,7 @@ class _Split extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.reports.split;
-    final a = household?.settlerBySlot(MemberSlot.a)?.name ?? "A";
-    final b = household?.settlerBySlot(MemberSlot.b)?.name ?? "B";
+    final (:a, :b) = household.settlerNames;
     return _Section(
       title: t.title,
       rows: [
@@ -228,8 +225,7 @@ class _SettlementCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.reports.settlement;
-    final a = household?.settlerBySlot(MemberSlot.a)?.name ?? "A";
-    final b = household?.settlerBySlot(MemberSlot.b)?.name ?? "B";
+    final (:a, :b) = household.settlerNames;
     final balance = report.balanceA;
     final (from, to) = balance >= 0 ? (b, a) : (a, b);
     final settlement = report.settlement;

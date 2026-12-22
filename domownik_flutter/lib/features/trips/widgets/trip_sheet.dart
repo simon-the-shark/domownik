@@ -1,5 +1,3 @@
-import "dart:async";
-
 import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter/widgets.dart";
@@ -10,9 +8,12 @@ import "package:reactive_forms/reactive_forms.dart";
 
 import "../../../config/spacing_config.dart";
 import "../../../hooks/use_form_group.dart";
+import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/blank_to_null.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_sheet_body.dart";
 import "../../../widgets/reactive_app_text_field.dart";
@@ -49,18 +50,14 @@ class TripSheet extends HookConsumerWidget {
     final endError = useState<String?>(null);
     final onDelete = this.onDelete;
 
-    Future<void> save() async {
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
+    final save = useSave(() async {
+      if (!validateForm(form.form)) return;
       if (end.value.isBefore(start.value)) {
         endError.value = t.endBeforeStart;
         return;
       }
       final model = form.model;
-      final destination = model.destination.trim();
-      final placeChanged = destination != (trip?.destination ?? "");
+      final placeChanged = model.destination.blankToNull != trip?.destination;
       final row =
           (trip ??
                   Trip(
@@ -71,7 +68,7 @@ class TripSheet extends HookConsumerWidget {
                   ))
               .copyWith(
                 title: model.title.trim(),
-                destination: destination.isEmpty ? null : destination,
+                destination: model.destination.blankToNull,
                 startsOn: linked ? trip!.startsOn : storeDay(start.value),
                 endsOn: linked ? trip!.endsOn : storeDay(end.value),
               );
@@ -81,10 +78,10 @@ class TripSheet extends HookConsumerWidget {
       if (!context.mounted) return;
       Navigator.of(context).pop();
       onSaved(saved);
-    }
+    });
 
     return AppSheetBody(
-      footer: AppButton(expand: true, label: context.t.common.save, onPressed: () => unawaited(save())),
+      footer: AppButton(expand: true, label: context.t.common.save, onPressed: save),
       child: ReactiveForm(
         formGroup: form.form,
         child: Column(

@@ -11,14 +11,17 @@ import "package:reactive_forms/reactive_forms.dart";
 
 import "../../../config/spacing_config.dart";
 import "../../../hooks/use_form_group.dart";
+import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/blank_to_null.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/google_event_mapping.dart";
 import "../../../utils/recurrence.dart";
 import "../../../utils/trip_detection.dart";
+import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_sheet_body.dart";
@@ -35,6 +38,7 @@ class EventSheet extends HookConsumerWidget {
     required this.day,
     required this.household,
     required this.onDeleted,
+    required this.onSkipped,
     required this.onPlanTrip,
     super.key,
   });
@@ -44,6 +48,9 @@ class EventSheet extends HookConsumerWidget {
   final DateTime day;
   final HouseholdState? household;
   final ValueChanged<CalendarEvent> onDeleted;
+
+  /// One day of a series was left out: the row that says so and the day as it was.
+  final void Function(CalendarEvent skipped, CalendarEvent occurrence) onSkipped;
 
   /// Plans a trip for the event (by id); offered when the event looks like one.
   final ValueChanged<String> onPlanTrip;
@@ -90,17 +97,14 @@ class EventSheet extends HookConsumerWidget {
     final conflict = useState(event?.conflictNote);
     final timeMessages = {TimeValidator.key: (_) => context.t.common.validation.time};
 
-    void save() {
+    final save = useSave(() async {
       final model = form.model;
       final start = parseTime(model.start);
       final end = parseTime(model.end);
       if (!allDay.value && start == null) {
         form.startControl.setErrors({ValidationMessage.required: true});
       }
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
+      if (!validateForm(form.form)) return;
       final day = selectedDay.value;
       final lastDay = endDay.value;
       if (lastDay.isBefore(day)) {
@@ -124,30 +128,27 @@ class EventSheet extends HookConsumerWidget {
         return;
       }
       endError.value = null;
-      String? optional(String value) => value.trim().isEmpty ? null : value.trim();
       final recurrence = repeatTouched.value
           ? (repeat.value == null ? null : recurrenceOf(repeat.value!))
           : event?.recurrence;
       if (occurrence && !wholeSeries.value) {
         // One day of a series: an exception row in the series' calendar.
-        unawaited(
-          repository.save(
-            CalendarEvent(
-              title: model.title.trim(),
-              startsAt: startsAt,
-              endsAt: endTime,
-              allDay: allDay.value,
-              place: optional(model.place),
-              notes: optional(model.notes),
-              memberId: event.memberId,
-              googleCalendarId: event.googleCalendarId,
-              recurringEventId: event.googleEventId ?? googleIdOf(event.id!),
-              originalStartsAt: event.originalStartsAt,
-              createdAt: clock.now().toUtc(),
-            ),
+        await repository.save(
+          CalendarEvent(
+            title: model.title.trim(),
+            startsAt: startsAt,
+            endsAt: endTime,
+            allDay: allDay.value,
+            place: model.place.blankToNull,
+            notes: model.notes.blankToNull,
+            memberId: event.memberId,
+            googleCalendarId: event.googleCalendarId,
+            recurringEventId: event.googleEventId ?? googleIdOf(event.id!),
+            originalStartsAt: event.originalStartsAt,
+            createdAt: clock.now().toUtc(),
           ),
         );
-        Navigator.of(context).pop();
+        if (context.mounted) Navigator.of(context).pop();
         return;
       }
       var base = event ?? CalendarEvent(title: "", startsAt: startsAt, allDay: false, createdAt: clock.now().toUtc());
@@ -167,15 +168,15 @@ class EventSheet extends HookConsumerWidget {
         startsAt: rowStart,
         endsAt: rowEnd,
         allDay: allDay.value,
-        place: optional(model.place),
-        notes: optional(model.notes),
+        place: model.place.blankToNull,
+        notes: model.notes.blankToNull,
         memberId: whose.value,
         recurrence: recurrence,
         originalStartsAt: null,
       );
-      unawaited(repository.save(row, before: base));
-      Navigator.of(context).pop();
-    }
+      await repository.save(row, before: base);
+      if (context.mounted) Navigator.of(context).pop();
+    });
 
     final me = household?.me;
     final eventId = event?.id;
@@ -365,7 +366,7 @@ class EventSheet extends HookConsumerWidget {
                 onPressed: () {
                   Navigator.of(context).pop();
                   if (occurrence && !wholeSeries.value) {
-                    unawaited(repository.skipOccurrence(event));
+                    unawaited(repository.skipOccurrence(event).then((skipped) => onSkipped(skipped, event)));
                     return;
                   }
                   final row = occurrence

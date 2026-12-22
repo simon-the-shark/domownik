@@ -7,11 +7,10 @@ import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
-import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_shapes.dart";
-import "../../../widgets/error_view.dart";
 import "../../../widgets/pressable.dart";
+import "../../../widgets/sliver_error_view.dart";
 import "../api/licenses_provider.dart";
 import "../models/package_license.dart";
 import "licenses_fixtures.dart";
@@ -30,12 +29,10 @@ class LicensesScreen extends ConsumerWidget {
     return AppScreen(
       title: t.title,
       subtitle: licenses.value == null ? null : t.packages(n: licenses.value!.length),
-      leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: context.t.common.back, onPressed: onBack),
+      onBack: onBack,
       slivers: [
         switch (licenses) {
-          AsyncError(:final error, :final stackTrace) => SliverToBoxAdapter(
-            child: ErrorView(error, stackTrace: stackTrace),
-          ),
+          AsyncError(:final error, :final stackTrace) => SliverErrorView(error, stackTrace: stackTrace),
           AsyncData(:final value) => _List(licenses: value, onOpen: onOpenPackage),
           _ => Skeletonizer.sliver(child: _List(licenses: licensesFixture, onOpen: null)),
         },

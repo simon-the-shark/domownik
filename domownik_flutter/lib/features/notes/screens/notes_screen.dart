@@ -12,7 +12,7 @@ import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/empty_state.dart";
-import "../../../widgets/error_view.dart";
+import "../../../widgets/sliver_error_view.dart";
 import "../api/notes_provider.dart";
 import "../models/note_view.dart";
 import "../widgets/note_card.dart";
@@ -57,12 +57,10 @@ class NotesScreen extends ConsumerWidget {
 
     return AppScreen(
       title: t.title,
-      leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: context.t.common.back, onPressed: onBack),
+      onBack: onBack,
       trailing: [AppIconButton(icon: AppIcons.plus, tooltip: t.add, onPressed: add)],
       slivers: switch (ref.watch(notesProvider)) {
-        AsyncError(:final error, :final stackTrace) => [
-          SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace)),
-        ],
+        AsyncError(:final error, :final stackTrace) => [SliverErrorView(error, stackTrace: stackTrace)],
         AsyncData(:final value) when value.isEmpty => [
           SliverToBoxAdapter(
             child: EmptyState(message: t.empty, icon: AppIcons.notepad, actionLabel: t.add, onAction: add),

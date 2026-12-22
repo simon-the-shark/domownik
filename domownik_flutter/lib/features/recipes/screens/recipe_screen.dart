@@ -23,8 +23,8 @@ import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/empty_state.dart";
-import "../../../widgets/error_view.dart";
 import "../../../widgets/person_avatar.dart";
+import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/status_badge.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/recipe_detail_provider.dart";
@@ -48,16 +48,15 @@ class RecipeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
-    final back = AppIconButton(icon: AppIcons.caretLeft, tooltip: t.common.back, onPressed: onBack);
     return switch (ref.watch(recipeDetailProvider(id))) {
       AsyncError(:final error, :final stackTrace) => AppScreen(
         title: t.recipes.title,
-        leading: back,
-        slivers: [SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace))],
+        onBack: onBack,
+        slivers: [SliverErrorView(error, stackTrace: stackTrace)],
       ),
       AsyncData(value: null) => AppScreen(
         title: t.recipes.title,
-        leading: back,
+        onBack: onBack,
         slivers: [
           SliverToBoxAdapter(
             child: EmptyState(message: t.recipes.notFound, icon: AppIcons.cookingPot),
@@ -67,12 +66,12 @@ class RecipeScreen extends ConsumerWidget {
       AsyncData(value: final detail?) => _RecipeView(
         key: ValueKey(id),
         detail: detail,
-        leading: back,
+        onBack: onBack,
         onEdit: onEdit,
         onCook: onCook,
       ),
       _ => Skeletonizer(
-        child: _RecipeView(detail: recipeScreenFixture, leading: back, onEdit: () {}, onCook: (_) {}),
+        child: _RecipeView(detail: recipeScreenFixture, onBack: onBack, onEdit: () {}, onCook: (_) {}),
       ),
     };
   }
@@ -81,14 +80,14 @@ class RecipeScreen extends ConsumerWidget {
 class _RecipeView extends HookConsumerWidget {
   const _RecipeView({
     required this.detail,
-    required this.leading,
+    required this.onBack,
     required this.onEdit,
     required this.onCook,
     super.key,
   });
 
   final RecipeDetail detail;
-  final Widget leading;
+  final VoidCallback onBack;
   final VoidCallback onEdit;
   final ValueChanged<int> onCook;
 
@@ -146,7 +145,7 @@ class _RecipeView extends HookConsumerWidget {
     return AppScreen(
       title: recipe.title,
       subtitle: subtitle,
-      leading: leading,
+      onBack: onBack,
       trailing: [
         AppIconButton(
           icon: recipe.favorite ? AppIcons.heartFill : AppIcons.heart,

@@ -25,7 +25,7 @@ import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/app_text_field.dart";
 import "../../../widgets/empty_state.dart";
-import "../../../widgets/error_view.dart";
+import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/status_badge.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/cookidoo_repository.dart";
@@ -166,9 +166,7 @@ class ShoppingScreen extends HookConsumerWidget {
         ),
         const SliverGap(AppSpacing.lg),
         ...switch (list) {
-          AsyncError(:final error, :final stackTrace) => [
-            SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace)),
-          ],
+          AsyncError(:final error, :final stackTrace) => [SliverErrorView(error, stackTrace: stackTrace)],
           AsyncData(:final value) when value.isEmpty => [
             SliverToBoxAdapter(
               child: EmptyState(message: t.shopping.empty, icon: AppIcons.basket),

@@ -31,7 +31,7 @@ import "../../../widgets/app_segmented_control.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/app_text_field.dart";
 import "../../../widgets/empty_state.dart";
-import "../../../widgets/error_view.dart";
+import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/medicine_purchases_provider.dart";
 import "../api/medicine_repository.dart";
@@ -78,8 +78,10 @@ class MedicineScreen extends HookConsumerWidget {
     final all = medicines.value ?? const IListConst<Medicine>([]);
     final supplies = all.where((item) => item.kind == MedicineKind.diabetes).toList();
 
-    void open(Medicine? medicine, {PendingAttachment? photo, PackCode? code}) => unawaited(
-      showAppSheet<void>(
+    Future<void> open(Medicine? medicine, {PendingAttachment? photo, PackCode? code}) async {
+      final household = await ref.read(householdStateProvider.future);
+      if (!context.mounted) return;
+      await showAppSheet<void>(
         context,
         title: medicine != null
             ? t.medicine.sheet.editTitle
@@ -101,15 +103,15 @@ class MedicineScreen extends HookConsumerWidget {
             );
           },
         ),
-      ),
-    );
+      );
+    }
 
     // At the pharmacy: the box's barcode opens a new medicine filled from the register of medicinal products.
     Future<void> scanCode() async {
       final code = await BarcodeSheet.show(context);
       if (code == null || !context.mounted) return;
       section.value = MedicineKind.medicine;
-      open(null, code: code);
+      await open(null, code: code);
     }
 
     usePhotoOnOpen(
@@ -117,7 +119,7 @@ class MedicineScreen extends HookConsumerWidget {
       enabled: scanOnOpen,
       onPhoto: (photo) {
         section.value = MedicineKind.medicine;
-        open(null, photo: photo);
+        unawaited(open(null, photo: photo));
       },
     );
 
@@ -155,8 +157,7 @@ class MedicineScreen extends HookConsumerWidget {
         showAppSheet<void>(
           context,
           title: t.medicine.purchase.title,
-          builder: (_) =>
-              PurchaseSheet(supplies: supplies, initial: initial, onSave: (input) => unawaited(record(input))),
+          builder: (_) => PurchaseSheet(supplies: supplies, initial: initial, onSave: record),
         ),
       );
     }
@@ -174,7 +175,7 @@ class MedicineScreen extends HookConsumerWidget {
             coverageDays: proposal.coverageDays,
             externalRef: proposal.ref,
           ),
-          onSave: (input) => unawaited(record(input)),
+          onSave: record,
         ),
       ),
     );
@@ -282,7 +283,7 @@ class MedicineScreen extends HookConsumerWidget {
     return AppScreen(
       title: t.medicine.title,
       subtitle: owner == null ? t.medicine.subtitleShared : t.medicine.subtitleDiabetes(name: owner),
-      leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: t.common.back, onPressed: onBack),
+      onBack: onBack,
       trailing: [
         if (barcodeScannerSupported)
           AppIconButton(
@@ -290,7 +291,7 @@ class MedicineScreen extends HookConsumerWidget {
             tooltip: t.medicine.barcode.scan,
             onPressed: () => unawaited(scanCode()),
           ),
-        AppIconButton(icon: AppIcons.plus, tooltip: t.medicine.add, onPressed: () => open(null)),
+        AppIconButton(icon: AppIcons.plus, tooltip: t.medicine.add, onPressed: () => unawaited(open(null))),
       ],
       slivers: [
         SliverToBoxAdapter(
@@ -316,9 +317,7 @@ class MedicineScreen extends HookConsumerWidget {
           const SliverGap(AppSpacing.md),
         ],
         ...switch (medicines) {
-          AsyncError(:final error, :final stackTrace) => [
-            SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace)),
-          ],
+          AsyncError(:final error, :final stackTrace) => [SliverErrorView(error, stackTrace: stackTrace)],
           AsyncData(:final value) => content(value, interactive: true),
           _ => [
             Skeletonizer.sliver(

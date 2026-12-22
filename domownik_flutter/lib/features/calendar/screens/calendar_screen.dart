@@ -27,7 +27,7 @@ import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/app_text_field.dart";
 import "../../../widgets/empty_state.dart";
-import "../../../widgets/error_view.dart";
+import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/events_repository.dart";
 import "../api/tasks_repository.dart";
@@ -103,8 +103,10 @@ class CalendarScreen extends HookConsumerWidget {
       showUndoSnackbar(context, message: t.tasks.requestSent(name: owner.name));
     }
 
-    void openEvent(CalendarEvent? event) => unawaited(
-      showAppSheet<void>(
+    Future<void> openEvent(CalendarEvent? event) async {
+      final household = await ref.read(householdStateProvider.future);
+      if (!context.mounted) return;
+      await showAppSheet<void>(
         context,
         title: event == null ? t.event.newTitle : t.event.editTitle,
         builder: (_) => EventSheet(
@@ -120,9 +122,17 @@ class CalendarScreen extends HookConsumerWidget {
               onUndo: () => unawaited(eventsRepository.restore(deleted)),
             );
           },
+          onSkipped: (skipped, occurrence) {
+            if (!context.mounted) return;
+            showUndoSnackbar(
+              context,
+              message: context.t.common.deleted(name: occurrence.title),
+              onUndo: () => unawaited(eventsRepository.undoSkip(skipped, occurrence)),
+            );
+          },
         ),
-      ),
-    );
+      );
+    }
 
     void openTask(Task task) => unawaited(
       showAppSheet<void>(
@@ -193,7 +203,7 @@ class CalendarScreen extends HookConsumerWidget {
         week: context.t.common.dates.week(n: isoWeek(day.value)),
       ),
       trailing: [
-        AppIconButton(icon: AppIcons.calendarPlus, tooltip: t.addEvent, onPressed: () => openEvent(null)),
+        AppIconButton(icon: AppIcons.calendarPlus, tooltip: t.addEvent, onPressed: () => unawaited(openEvent(null))),
         AppIconButton(icon: AppIcons.camera, tooltip: context.t.common.camera, onPressed: onCamera, filled: true),
       ],
       slivers: [
@@ -212,7 +222,7 @@ class CalendarScreen extends HookConsumerWidget {
         ),
         const SliverGap(AppSpacing.md),
         if (events case AsyncError(:final error, :final stackTrace))
-          SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace))
+          SliverErrorView(error, stackTrace: stackTrace)
         else if (agenda.isEmpty)
           SliverToBoxAdapter(
             child: Padding(
@@ -277,7 +287,7 @@ class CalendarScreen extends HookConsumerWidget {
         ),
         const SliverGap(AppSpacing.sm),
         if (tasks case AsyncError(:final error, :final stackTrace))
-          SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace))
+          SliverErrorView(error, stackTrace: stackTrace)
         else
           SliverToBoxAdapter(
             child: _TaskSection(open: visibleTasks, done: doneTasks, row: taskRow),

@@ -11,10 +11,7 @@ DateTime? nextDeadline(DateTime dueOn, DeadlineRepeat repeat) => switch (repeat)
 };
 
 /// 29 February moves to 28 February in a common year.
-DateTime _addYears(DateTime day, int years) {
-  final lastDay = DateTime.utc(day.year + years, day.month + 1, 0).day;
-  return DateTime.utc(day.year + years, day.month, day.day > lastDay ? lastDay : day.day);
-}
+DateTime _addYears(DateTime day, int years) => storeDay(addMonths(day, years * DateTime.monthsPerYear));
 
 enum DeadlineGroup { week, soon, later }
 

@@ -27,7 +27,7 @@ import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/app_text_field.dart";
 import "../../../widgets/empty_state.dart";
-import "../../../widgets/error_view.dart";
+import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/packing_provider.dart";
 import "../api/trips_provider.dart";
@@ -75,15 +75,15 @@ class TripScreen extends HookConsumerWidget {
     if (viewAsync case AsyncError(:final error, :final stackTrace)) {
       return AppScreen(
         title: t.trips.title,
-        leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: t.common.back, onPressed: onBack),
-        slivers: [SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace))],
+        onBack: onBack,
+        slivers: [SliverErrorView(error, stackTrace: stackTrace)],
       );
     }
     if (view == null) {
       final loading = viewAsync.isLoading;
       return AppScreen(
         title: loading ? tripsScreenFixture.first.trip.title : t.trips.title,
-        leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: t.common.back, onPressed: onBack),
+        onBack: onBack,
         slivers: [
           SliverToBoxAdapter(
             child: loading
@@ -192,7 +192,7 @@ class TripScreen extends HookConsumerWidget {
     return AppScreen(
       title: trip.title,
       subtitle: [tripDatesLabel(view.start, view.end), ?destination].join(" · "),
-      leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: t.common.back, onPressed: onBack),
+      onBack: onBack,
       trailing: [AppIconButton(icon: AppIcons.pencilSimple, tooltip: t.trips.sheet.editTitle, onPressed: edit)],
       slivers: [
         SliverToBoxAdapter(
@@ -310,9 +310,7 @@ class TripScreen extends HookConsumerWidget {
     // Every tick works the list out again, which is an AsyncLoading that still has the previous lines: keep showing
     // them, or the list would collapse to the skeleton for a frame and lose its scroll position.
     return switch (lines) {
-      AsyncError(:final error, :final stackTrace) => [
-        SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace)),
-      ],
+      AsyncError(:final error, :final stackTrace) => [SliverErrorView(error, stackTrace: stackTrace)],
       AsyncValue(hasValue: true, value: null) when !mine => [
         SliverToBoxAdapter(
           child: Text(t.partnerEmpty(name: owner?.name ?? ""), style: context.typo.secondary),

@@ -25,7 +25,6 @@ Stream<int> apartmentNoticeAlerts(Ref ref) async* {
   final stored = prefs.getInt(ApartmentConfig.noticesSeenKey);
   var seen = stored == null ? clock.now().toUtc() : DateTime.fromMillisecondsSinceEpoch(stored, isUtc: true);
   if (stored == null) await prefs.setInt(ApartmentConfig.noticesSeenKey, seen.millisecondsSinceEpoch);
-  final a = t.apartment;
 
   yield* ApartmentNotice.db.watch(session).asyncMap((notices) async {
     final now = clock.now().toUtc();
@@ -34,6 +33,8 @@ Stream<int> apartmentNoticeAlerts(Ref ref) async* {
     seen = fresh.map((notice) => notice.createdAt).reduce((a, b) => a.isAfter(b) ? a : b);
     await prefs.setInt(ApartmentConfig.noticesSeenKey, seen.millisecondsSinceEpoch);
     final news = fresh.where((notice) => isNews(notice, now)).toList();
+    // Read now, not when the stream starts: the language can change meanwhile.
+    final a = t.apartment;
     if (news.length > _maxSingleAlerts) {
       await notifications.showNow(a.title, a.card.news(n: news.length));
       return news.length;

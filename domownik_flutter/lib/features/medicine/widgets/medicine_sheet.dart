@@ -14,14 +14,16 @@ import "../../../core/barcode_scanner.dart";
 import "../../../core/photo_taker.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../hooks/use_photo_reading.dart";
-import "../../../hooks/use_single_run.dart";
+import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../models/pending_attachment.dart";
 import "../../../providers/attachments_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/blank_to_null.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_sheet_body.dart";
@@ -97,7 +99,6 @@ class MedicineSheet extends HookConsumerWidget {
     final pending = useState<List<PendingAttachment>>([?photo]);
     final diabetes = kind.value == MedicineKind.diabetes;
 
-    String? text(String value) => value.trim().isEmpty ? null : value.trim();
     DateTime? store(DateTime? day) => day == null ? null : storeDay(day);
 
     final reader = usePhotoReading(ref);
@@ -150,20 +151,17 @@ class MedicineSheet extends HookConsumerWidget {
       return null;
     }, const <Object?>[]);
 
-    Future<void> save() async {
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
+    final save = useSave(() async {
+      if (!validateForm(form.form)) return;
       final model = form.model;
       final row = (medicine ?? Medicine(name: "", kind: kind.value, createdAt: clock.now().toUtc())).copyWith(
         name: model.name.trim(),
         kind: kind.value,
-        substance: text(model.substance),
-        strength: text(model.strength),
-        quantity: text(model.quantity),
-        location: text(model.location),
-        notes: text(model.notes),
+        substance: model.substance.blankToNull,
+        strength: model.strength.blankToNull,
+        quantity: model.quantity.blankToNull,
+        location: model.location.blankToNull,
+        notes: model.notes.blankToNull,
         memberId: whose.value,
         expiresOn: store(expires.value),
         prescriptionExpiresOn: diabetes ? store(prescription.value) : null,
@@ -180,14 +178,12 @@ class MedicineSheet extends HookConsumerWidget {
             .addPending(kind: AttachmentOwner.medicine, ownerId: id, pending: pending.value);
       }
       if (context.mounted) Navigator.of(context).pop();
-    }
-
-    final saveOnce = useSingleRun(save);
+    });
 
     final presets = context.t.medicine.supplies.presets;
     final me = household?.me;
     return AppSheetBody(
-      footer: AppButton(label: context.t.common.save, expand: true, onPressed: () => unawaited(saveOnce())),
+      footer: AppButton(label: context.t.common.save, expand: true, onPressed: save),
       child: ReactiveForm(
         formGroup: form.form,
         child: Column(

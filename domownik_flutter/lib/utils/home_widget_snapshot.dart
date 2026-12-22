@@ -229,8 +229,7 @@ String _inDays(DateTime day) => switch (daysFromToday(day)) {
   final b = t.today.balance;
   // Only złoty: expenses kept in a foreign currency are settled in it, apart from this balance.
   final balance = balanceA(zlotyExpenses(expenses), household.slotOf);
-  final nameA = household.memberBySlot(MemberSlot.a)?.name ?? "A";
-  final nameB = household.memberBySlot(MemberSlot.b)?.name ?? "B";
+  final (a: nameA, b: nameB) = household.settlerNames;
   final partner = household.partner?.name ?? "";
   // Someone outside the settlement sees the balance between A and B.
   final (mine, label) = switch (household.slotOf(household.me?.id)) {

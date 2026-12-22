@@ -14,6 +14,7 @@ import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/normalize_server_url.dart";
+import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/oczko.dart";
@@ -37,10 +38,7 @@ class SignInScreen extends HookConsumerWidget {
     );
 
     Future<void> signIn() async {
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
+      if (!validateForm(form.form)) return;
       final url = normalizeServerUrl(form.model.serverUrl);
       if (url != null) await google.signIn(url);
     }
