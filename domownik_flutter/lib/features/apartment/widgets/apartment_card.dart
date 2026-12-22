@@ -10,8 +10,6 @@ import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/money.dart";
 import "../../../widgets/app_card.dart";
-import "../../../widgets/app_shapes.dart";
-import "../../../widgets/pressable.dart";
 import "../api/apartment_providers.dart";
 import "../utils/apartment_ledger.dart";
 
@@ -41,37 +39,34 @@ class ApartmentCard extends ConsumerWidget {
     };
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: Pressable(
+      child: AppCard(
         onTap: onOpen,
-        shape: AppShapes.rounded(AppRadius.md),
         semanticLabel: headline,
-        child: AppCard(
-          color: background,
-          child: Row(
-            children: [
-              Icon(icon, size: AppSizes.icon, color: foreground),
-              const Gap(AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(headline, style: context.typo.bodyStrong.copyWith(color: foreground)),
-                    if (rent != null && rent > 0)
-                      Text(
-                        t.monthly(amount: formatMoney(rent)),
-                        style: context.typo.secondary.copyWith(color: foreground),
-                      ),
-                    if (news > 0)
-                      Text(
-                        t.news(n: news),
-                        style: context.typo.secondary.copyWith(color: foreground),
-                      ),
-                  ],
-                ),
+        color: background,
+        child: Row(
+          children: [
+            Icon(icon, size: AppSizes.icon, color: foreground),
+            const Gap(AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(headline, style: context.typo.bodyStrong.copyWith(color: foreground)),
+                  if (rent != null && rent > 0)
+                    Text(
+                      t.monthly(amount: formatMoney(rent)),
+                      style: context.typo.secondary.copyWith(color: foreground),
+                    ),
+                  if (news > 0)
+                    Text(
+                      t.news(n: news),
+                      style: context.typo.secondary.copyWith(color: foreground),
+                    ),
+                ],
               ),
-              Icon(AppIcons.caretRight, size: AppSizes.iconSmall, color: foreground),
-            ],
-          ),
+            ),
+            Icon(AppIcons.caretRight, size: AppSizes.iconSmall, color: foreground),
+          ],
         ),
       ),
     );

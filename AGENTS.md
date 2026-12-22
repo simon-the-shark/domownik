@@ -41,7 +41,7 @@ Guidance for AI coding agents (Claude Code, Cursor, Codex, …) working in this 
 | `index.ts` | `<feature>.dart` barrel | public API of the feature |
 
 ```
-domownik_server/             Serverpod server (endpoints, *.spy.yaml models, migrations)
+domownik_server/             Serverpod server (endpoints, *.spy.yaml models, migrations); lib/src/<feature>/ + lib/src/core/
 domownik_client/             Generated client + generated SQLite migrations (do not edit)
 domownik_flutter/lib/        (Dart package name: `domownik`)
   main.dart                  only calls bootstrap()
@@ -49,6 +49,7 @@ domownik_flutter/lib/        (Dart package name: `domownik`)
   app/                       APPLICATION LAYER: composes features, nothing else imports it
     app.dart                 root widget (theme, MaterialApp.router, locale)
     bootstrap.dart           init order: env → Sentry → serverpod client → sync session → router
+    background_work.dart     what runs next to the screens (reminders, notices, uploads, Google Calendar)
   routes/                    APPLICATION LAYER, typed go_router routes (see Navigation). Thin wrappers only.
   features/                  FEATURE MODULES (see below)
   widgets/                   shared widgets (buttons, tiles, skeletons, error/offline views)
@@ -63,7 +64,6 @@ domownik_flutter/lib/        (Dart package name: `domownik`)
   models/                    shared UI models / typedefs / extension types
   utils/                     small pure helpers, one concern per file
 domownik_flutter/test/       mirrors lib/; test/testing/ holds fakes, fixtures, pump helpers
-domownik_flutter/integration_test/  smoke tests (patrol)
 packages/widgetbook/         Widgetbook catalogue for widgets/
 bricks/                      mason bricks (feature)
 scripts/                     check_imports.sh, check_metrics.sh, generate_passwords.sh, generate_icons.sh, mcp.sh
@@ -134,7 +134,7 @@ Use these; ask before adding anything else.
 | Diabetyk24 order import | `flutter_inappwebview`, `flutter_secure_storage`, `html` | approved 2026-12-16; personal use, allowed by the shop. Sign-in in a WebView (`core/diabetyk24_sign_in_view.dart`, the shop's reCAPTCHA needs a real browser), session cookies only in secure storage (`core/diabetyk24_session_store.dart`), account pages over `dio` (`core/diabetyk24_api.dart`) parsed in `features/medicine/utils/diabetyk24_orders.dart`. Phones only: the shop refuses cloud servers, and on web CORS blocks it. At most one automatic check a day. The first check reads a year of orders page by page, later ones only the new ones; every check adds the diabetes supplies the cabinet lacks with stock 0 (`features/medicine/utils/diabetyk24_history.dart`), one the person removed does not come back |
 | Server mail (IMAP), hashing | `enough_mail`, `crypto` (server) | household e-mail poller in `domownik_server/lib/src/inbox/` |
 | AI (server) | none: Gemini REST over `dart:io` | approved 2026-12-21, replaces the on-device model and OCR; everything in `domownik_server/lib/src/ai/` (`AiModel`, `Gemini`), on only with `geminiApiKey`, the cheapest Flash-Lite model the key can reach. Reads photos and answers the packing assistant (`AssistantEndpoint`) and checks household e-mails: there the rules propose first, the answer is validated field by field (`inbox/mail_ai_review.dart`) and a failure keeps the rules' proposal. See AI assistant |
-| Tests | `flutter_test`, `spot`, `mocktail`, `patrol` (E2E) | |
+| Tests | `flutter_test`, `spot`, `mocktail`, `patrol` (E2E, none yet) | |
 | Scaffolding (dev tool) | `mason` | bricks in `bricks/`, e.g. `mason make feature` |
 | Agent tooling | Serverpod MCP (`serverpod mcp-server`) + Dart & Flutter MCP (`dart mcp-server`) | migrations, hot reload, logs, analyzer, tests |
 
@@ -242,7 +242,7 @@ The runner: `serverpod start` (in `domownik_server`) runs codegen, the server an
 
 **Widgetbook.** Every widget in `widgets/` gets a use case in `packages/widgetbook` with `@widgetbook.UseCase(name: ..., type: ...)`; knobs for each public parameter. Run with `melos widgetbook`.
 
-**Tests.** `spot` for widget-test selectors and assertions (`spot<NoteTile>().withChild(spotText(...)).existsOnce()`, `act.tap(...)`), with its timeline report on failure. `mocktail` for fakes of classes you don't own (no codegen mocks). `patrol` for E2E in `integration_test/`: covers sign-in, offline create → reconnect → synced, and deep link cold start.
+**Tests.** `spot` for widget-test selectors and assertions (`spot<NoteTile>().withChild(spotText(...)).existsOnce()`, `act.tap(...)`), with its timeline report on failure. `mocktail` for fakes of classes you don't own (no codegen mocks). There are no E2E tests yet; when they come, they use `patrol` in `domownik_flutter/integration_test/` and cover sign-in, offline create → reconnect → synced, and deep link cold start.
 
 ## Dart style
 
@@ -357,7 +357,17 @@ class NotesRepository extends _$NotesRepository {
 }
 ```
 
+- **Update rows with `storeChanges`, not `updateRow`** (`utils/store_changes.dart`; the server has its own copy in `lib/src/core/`). Sync merges field by field and a plain `updateRow` stamps every column as new, so it undoes what the other person changed meanwhile. Pass `since:` the row the edit started from, and `together:` for columns that only make sense as a set (an amount and its shares).
+- Clear a field of a Serverpod model with `row.copyWith(...)..field = null`. `dart fix` removes a literal `field: null` from `copyWith`, and the old value stays.
+- Write into the household with `writeInHousehold`; its space for server calls comes from `householdSpace(ref)`, the row from `currentHousehold(session)`.
+
 Verify the exact local-DB query/watch API against current Serverpod docs. The client database and offline sync are still evolving (offline sync is experimental).
+
+### On the server
+
+- `domownik_server/lib/src/core/` holds what endpoints share: `requireMember` (first line of every method that takes a space), `householdWriter`, `storeChanges`, `SpaceLocks` (tokens of outside services: one call per household at a time), `sendHttp`, `Poller`, `RecentCache`.
+- Reads of a synced table cover every household the acting user is in. Filter with `t.spaceEquals(space)`, also in deletes and counts.
+- Addresses people paste are fetched only through `WebFetch` (it keeps them out of the server's network).
 
 ## Sync & session lifecycle
 
@@ -381,7 +391,9 @@ Verify the exact local-DB query/watch API against current Serverpod docs. The cl
 - Styling via `context.appColors`, `context.typo` and theme extensions (see Design). No `Color(0x…)` outside `theme/` (lint `avoid_hardcoded_color`).
 - Haptics: only via the wrapper in `core/haptics.dart` (`AppHaptics.wrapperLight(...)`), registered as `haptic_wrappers` in the root `analysis_options.yaml`. A shared widget that triggers haptics itself goes into `haptic_owning_widgets` there; its callers then pass business-only callbacks.
 - Accessibility: icon buttons have tooltip + semanticLabel; respect text scaling; never convey state by color alone.
-- Reuse `widgets/` before writing new ones. New shared widgets get a Widgetbook story.
+- Saving a form goes through `useSave` (one save per double tap, a snackbar when it fails), actions on the server through `useAsyncAction`.
+- Reuse `widgets/` before writing new ones: `DateChipField`, `MemberPicker`, `SectionLabel`, `CardHeader`, `SliverErrorView`, `AppCard(onTap:)` for a tappable card, `Pressable` instead of a bare `GestureDetector`.
+- Keep `build` short: a big screen is composed of section widgets with their own providers and hooks, and what a sheet saves is worked out by a pure, tested function in the feature's `utils/`. New shared widgets get a Widgetbook story.
 - Offline is a normal state, not an error: show local data with a subtle offline/syncing indicator.
 
 ## Design

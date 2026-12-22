@@ -27,7 +27,15 @@ class RecipesRepository extends _$RecipesRepository {
   Future<UuidValue> save(RecipeDraft draft, {Recipe? existing}) {
     final now = clock.now().toUtc();
     return writeInHousehold(ref, (session, transaction) async {
-      final fields = (
+      final blank = Recipe(
+        title: "",
+        servings: draft.servings,
+        tags: "",
+        favorite: false,
+        createdAt: now,
+        updatedAt: now,
+      );
+      final edited = (existing ?? blank).copyWith(
         title: draft.title.trim(),
         servings: draft.servings,
         totalMinutes: draft.totalMinutes,
@@ -35,38 +43,13 @@ class RecipesRepository extends _$RecipesRepository {
         sourceUrl: draft.sourceUrl,
         tags: draft.tags,
         notes: draft.notes,
+        updatedAt: now,
       );
       final Recipe recipe;
       if (existing == null) {
-        recipe = await Recipe.db.insertRow(
-          session,
-          Recipe(
-            title: fields.title,
-            servings: fields.servings,
-            totalMinutes: fields.totalMinutes,
-            source: fields.source,
-            sourceUrl: fields.sourceUrl,
-            tags: fields.tags,
-            notes: fields.notes,
-            favorite: false,
-            createdAt: now,
-            updatedAt: now,
-          ),
-          transaction: transaction,
-        );
+        recipe = await Recipe.db.insertRow(session, edited, transaction: transaction);
       } else {
-        recipe = await existing
-            .copyWith(
-              title: fields.title,
-              servings: fields.servings,
-              totalMinutes: fields.totalMinutes,
-              source: fields.source,
-              sourceUrl: fields.sourceUrl,
-              tags: fields.tags,
-              notes: fields.notes,
-              updatedAt: now,
-            )
-            .storeChanges(session, since: existing, transaction: transaction);
+        recipe = await edited.storeChanges(session, since: existing, transaction: transaction);
         await Ingredient.db.deleteWhere(session, where: (t) => t.recipeId.equals(recipe.id), transaction: transaction);
         await RecipeStep.db.deleteWhere(session, where: (t) => t.recipeId.equals(recipe.id), transaction: transaction);
       }

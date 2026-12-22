@@ -7,6 +7,7 @@ import "package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart
 import "package:shared_preferences/shared_preferences.dart";
 
 import "../config/google_calendar_config.dart";
+import "../utils/current_household.dart";
 import "../utils/google_event_mapping.dart";
 import "../utils/store_changes.dart";
 import "google_calendar_api.dart";
@@ -59,7 +60,7 @@ class GoogleCalendarSync {
   /// Pulls Google's changes, then pushes the app's. Returns the deadlines whose change made in the app gave way to one
   /// made in Google (events keep a note about it themselves).
   Future<List<OverwrittenDeadline>> run() async {
-    final household = await Household.db.findFirstRow(_session, orderBy: (t) => t.createdAt);
+    final household = await currentHousehold(_session);
     final members = await Member.db.find(_session, where: (t) => t.leftAt.equals(null));
     final me = members.where((member) => member.userId == _userId).firstOrNull;
     if (household == null || me == null) return const [];

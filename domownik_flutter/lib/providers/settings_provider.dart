@@ -74,20 +74,22 @@ class SettingsNotifier extends _$SettingsNotifier {
   Future<void> setHaptics({required bool enabled}) async {
     AppHaptics.enabled = enabled;
     state = state.copyWith(haptics: enabled);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_hapticsKey, enabled);
+    await _storeFlag(_hapticsKey, enabled);
   }
 
   Future<void> setAssistant({required bool enabled}) async {
     state = state.copyWith(assistant: enabled);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_assistantKey, enabled);
+    await _storeFlag(_assistantKey, enabled);
   }
 
   Future<void> setWidgetUndatedTasks({required bool enabled}) async {
     state = state.copyWith(widgetUndatedTasks: enabled);
+    await _storeFlag(_widgetUndatedTasksKey, enabled);
+  }
+
+  Future<void> _storeFlag(String key, bool value) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_widgetUndatedTasksKey, enabled);
+    await prefs.setBool(key, value);
   }
 
   /// A language picked by hand; null goes back to the phone's language.

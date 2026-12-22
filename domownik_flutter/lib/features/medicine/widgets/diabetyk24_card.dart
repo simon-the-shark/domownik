@@ -18,6 +18,7 @@ import "../../../widgets/app_card.dart";
 import "../../../widgets/app_checkbox.dart";
 import "../../../widgets/card_header.dart";
 import "../api/diabetyk24_repository.dart";
+import "../models/diabetyk24_status.dart";
 import "../models/imported_supply.dart";
 import "../utils/diabetyk24_proposals.dart";
 import "../utils/diabetyk24_setup.dart";
@@ -88,7 +89,7 @@ class Diabetyk24Card extends HookConsumerWidget {
     }
 
     final proposals = diabetyk24Proposals(
-      orders: status.orders,
+      orders: status.orders.unlock,
       purchases: purchases,
       supplies: supplies,
       dismissed: status.dismissed,

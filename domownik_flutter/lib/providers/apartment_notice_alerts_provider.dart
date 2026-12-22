@@ -10,9 +10,6 @@ import "sync_session_provider.dart";
 
 part "apartment_notice_alerts_provider.g.dart";
 
-/// More new notices than this at once come as one summary instead of one notification each.
-const _maxSingleAlerts = 3;
-
 /// Tells this phone about news from the housing community (resolutions, announcements, meetings) that the server
 /// brought from ToMojDom. Like the other notices it works while the app runs (no server push yet); what came while
 /// it was closed is announced on the next start. Old announcements arriving with the first sync are not news.
@@ -35,7 +32,7 @@ Stream<int> apartmentNoticeAlerts(Ref ref) async* {
     final news = fresh.where((notice) => isNews(notice, now)).toList();
     // Read now, not when the stream starts: the language can change meanwhile.
     final a = t.apartment;
-    if (news.length > _maxSingleAlerts) {
+    if (news.length > ApartmentConfig.maxSingleAlerts) {
       await notifications.showNow(a.title, a.card.news(n: news.length));
       return news.length;
     }

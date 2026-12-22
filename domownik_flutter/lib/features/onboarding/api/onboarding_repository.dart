@@ -12,6 +12,7 @@ import "../../../providers/auth_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/sync_request_provider.dart";
 import "../../../providers/sync_session_provider.dart";
+import "../../../utils/current_household.dart";
 import "../../../utils/store_changes.dart";
 
 part "onboarding_repository.g.dart";
@@ -31,7 +32,7 @@ class OnboardingRepository extends _$OnboardingRepository {
     final prefs = await SharedPreferences.getInstance();
     final pendingKey = "${HouseholdConfig.pendingSpaceKey}${userId.uuid}";
 
-    final existing = await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt);
+    final existing = await currentHousehold(session);
     if (existing?.spaceUuid != null) return;
     final kept = prefs.getString(pendingKey);
     final space = kept == null ? await client.household.createSpace() : UuidValue.fromString(kept);
@@ -39,7 +40,7 @@ class OnboardingRepository extends _$OnboardingRepository {
     // The local database learns about the new space on the next sync round.
     await client.offlineSync.syncOnce(session);
     // The same account founded a household on another phone and it has just arrived: don't found a second one.
-    final synced = await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt);
+    final synced = await currentHousehold(session);
     if (synced?.spaceUuid != null) {
       await prefs.remove(pendingKey);
       return;

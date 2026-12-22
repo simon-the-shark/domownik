@@ -7,6 +7,7 @@ import "package:riverpod_annotation/riverpod_annotation.dart";
 import "../../../core/serverpod_client.dart";
 import "../../../providers/attachments_provider.dart";
 import "../../../providers/household_provider.dart";
+import "../../../utils/current_household.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/store_changes.dart";
 import "../models/imported_supply.dart";
@@ -208,7 +209,7 @@ class MedicineRepository extends _$MedicineRepository {
   Future<List<OrderedSupply>> addOrderedSupplies(
     List<OrderedSupply> Function(List<Medicine> supplies, List<MedicinePurchase> purchases) missing,
   ) => writeInHousehold(ref, (session, transaction) async {
-    if (await Household.db.findFirstRow(session, transaction: transaction) == null) return const [];
+    if (await currentHousehold(session, transaction: transaction) == null) return const [];
     final supplies = missing(
       await Medicine.db.find(session, where: (t) => t.kind.equals(MedicineKind.diabetes), transaction: transaction),
       await MedicinePurchase.db.find(session, transaction: transaction),

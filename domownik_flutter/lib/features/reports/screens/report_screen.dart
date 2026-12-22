@@ -172,8 +172,8 @@ class _Changes extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.reports.changes;
-    final up = report.rising.take(_changesShown);
-    final down = report.falling.take(_changesShown);
+    final up = report.rising.take(ReportConfig.changesShown);
+    final down = report.falling.take(ReportConfig.changesShown);
     final lines = [
       for (final c in up) t.up(category: expenseCategoryName(c.category), amount: formatMoney(c.amount - c.previous)),
       for (final c in down)
@@ -323,6 +323,3 @@ class _Section extends StatelessWidget {
     ),
   );
 }
-
-/// How many categories go up or down in "what changed".
-const _changesShown = 2;

@@ -29,12 +29,11 @@ class PayoutDetailsNotifier extends _$PayoutDetailsNotifier {
   }
 
   Future<void> save({required String account, required String name, required String blik}) async {
+    final details = PayoutDetails(account: account.replaceAll(RegExp(r"\s"), ""), name: name.trim(), blik: blik.trim());
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_account, account.replaceAll(RegExp(r"\s"), ""));
-    await prefs.setString(_name, name.trim());
-    await prefs.setString(_blik, blik.trim());
-    state = AsyncData(
-      PayoutDetails(account: account.replaceAll(RegExp(r"\s"), ""), name: name.trim(), blik: blik.trim()),
-    );
+    await prefs.setString(_account, details.account);
+    await prefs.setString(_name, details.name);
+    await prefs.setString(_blik, details.blik);
+    state = AsyncData(details);
   }
 }

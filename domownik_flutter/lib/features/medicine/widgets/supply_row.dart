@@ -2,6 +2,7 @@ import "package:domownik_client/domownik_client.dart";
 import "package:flutter/widgets.dart";
 import "package:gap/gap.dart";
 
+import "../../../config/medicine_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
@@ -135,7 +136,7 @@ class _SupplyBar extends StatelessWidget {
             FractionallySizedBox(
               alignment: Alignment.centerLeft,
               widthFactor: left,
-              child: ColoredBox(color: left < _lowSupply ? c.warning : c.sage),
+              child: ColoredBox(color: left < MedicineConfig.lowSupply ? c.warning : c.sage),
             ),
           ],
         ),
@@ -143,6 +144,3 @@ class _SupplyBar extends StatelessWidget {
     );
   }
 }
-
-/// Below this share of the last purchase the bar turns to the warning colour.
-const _lowSupply = 0.2;

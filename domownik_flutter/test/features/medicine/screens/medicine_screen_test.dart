@@ -1,7 +1,7 @@
 import "package:clock/clock.dart";
 import "package:domownik/features/medicine/api/diabetyk24_repository.dart";
 import "package:domownik/features/medicine/medicine.dart";
-import "package:domownik/features/medicine/models/diabetyk24_order.dart";
+import "package:domownik/features/medicine/models/diabetyk24_status.dart";
 import "package:domownik/i18n/strings.g.dart";
 import "package:domownik/providers/medicines_provider.dart";
 import "package:domownik/widgets/app_button.dart";
@@ -108,14 +108,7 @@ void main() {
 
 class _SignedOutDiabetyk24 extends Diabetyk24 {
   @override
-  Future<Diabetyk24Status> build() async => (
-    connected: false,
-    orders: const <Diabetyk24Order>[],
-    checkedAt: null,
-    problem: null,
-    dismissed: const ISetConst<String>({}),
-    added: const IListConst<String>([]),
-  );
+  Future<Diabetyk24Status> build() async => const Diabetyk24Status();
 
   @override
   Future<void> refresh({bool force = false}) async {}

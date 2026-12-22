@@ -1,5 +1,6 @@
 import "package:domownik_client/domownik_client.dart";
 
+import "../../../config/deadlines_config.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/deadline_labels.dart";
 
@@ -18,8 +19,6 @@ enum DeadlineGroup { week, soon, later }
 /// Overdue and the next 7 days, then the next ~2 months, then the rest.
 DeadlineGroup deadlineGroup(Deadline deadline) => switch (daysFromToday(readDay(deadline.dueOn))) {
   <= deadlineWarningDays => DeadlineGroup.week,
-  <= _soonDays => DeadlineGroup.soon,
+  <= DeadlinesConfig.soonDays => DeadlineGroup.soon,
   _ => DeadlineGroup.later,
 };
-
-const _soonDays = 60;

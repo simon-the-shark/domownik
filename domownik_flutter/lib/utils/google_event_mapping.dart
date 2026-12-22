@@ -2,6 +2,7 @@ import "package:domownik_client/domownik_client.dart";
 
 import "../config/google_calendar_config.dart";
 import "dates.dart";
+import "month_key.dart";
 
 /// A Google event as Domownik reads it.
 typedef GoogleEvent = ({
@@ -47,13 +48,8 @@ String instanceId(String seriesId, DateTime originalStartsAt, {required bool all
   return allDay ? "${seriesId}_$day" : "${seriesId}_${day}T${two(utc.hour)}${two(utc.minute)}${two(utc.second)}Z";
 }
 
-String _date(DateTime day) {
-  String two(int value) => value.toString().padLeft(2, "0");
-  return "${day.year}-${two(day.month)}-${two(day.day)}";
-}
-
 Map<String, Object?> _time(DateTime at, {required bool allDay}) => allDay
-    ? {"date": _date(at)}
+    ? {"date": dayKey(at)}
     : {"dateTime": at.toUtc().toIso8601String(), "timeZone": GoogleCalendarConfig.timeZone};
 
 /// The Google body of [event]. All-day ends are exclusive in Google and inclusive in the app.
@@ -86,8 +82,8 @@ Map<String, Object?> deadlineToGoogle(Deadline deadline) {
     "id": deadline.googleEventId ?? googleIdOf(deadline.id!),
     "summary": deadline.title,
     "description": deadline.notes ?? "",
-    "start": {"date": _date(day)},
-    "end": {"date": _date(addDays(day, 1))},
+    "start": {"date": dayKey(day)},
+    "end": {"date": dayKey(addDays(day, 1))},
     "colorId": GoogleCalendarConfig.deadlineColorId,
     "transparency": "transparent",
     "reminders": {

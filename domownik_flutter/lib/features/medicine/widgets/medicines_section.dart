@@ -62,8 +62,7 @@ class MedicinesSection extends StatelessWidget {
       ];
     }
     final expired = found.where((item) => expiryState(item.expiresOn) == ExpiryState.expired).toList();
-    final valid = found.where((item) => expiryState(item.expiresOn) != ExpiryState.expired).toList()
-      ..sort((a, b) => (a.expiresOn ?? _never).compareTo(b.expiresOn ?? _never));
+    final valid = found.where((item) => expiryState(item.expiresOn) != ExpiryState.expired).toList()..sort(byExpiry);
 
     List<Widget> group(String title, List<Medicine> rows, {String? hint}) => [
       SliverToBoxAdapter(
@@ -115,6 +114,3 @@ class MedicinesSection extends StatelessWidget {
     ];
   }
 }
-
-/// Sorts medicines without an expiry date last.
-final _never = DateTime.utc(9999);

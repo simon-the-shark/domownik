@@ -40,13 +40,6 @@ ignore:
   - analyzer
   # Approved stack, installed up front for the features to come. Remove a package from this list once lib/ or
   # test/ uses it, so the validator starts guarding it.
-  - clock
-  - fast_immutable_collections
-  - flutter_animate
-  - gap
-  - motor
-  - skeletonizer
-  - reactive_forms_annotations
   - integration_test
   - mocktail
   - patrol

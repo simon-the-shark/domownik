@@ -1,3 +1,4 @@
+import "package:gap/gap.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../config/spacing_config.dart";
@@ -51,9 +52,9 @@ class AppSheet extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const Gap(AppSpacing.lg),
             Text(title, style: context.typo.title),
-            const SizedBox(height: AppSpacing.lg),
+            const Gap(AppSpacing.lg),
             Flexible(child: child),
           ],
         ),

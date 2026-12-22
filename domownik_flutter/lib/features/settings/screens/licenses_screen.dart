@@ -1,5 +1,6 @@
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/widgets.dart";
+import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:skeletonizer/skeletonizer.dart";
 
@@ -77,7 +78,7 @@ class _List extends StatelessWidget {
                   children: [
                     Expanded(child: Text(license.name, style: context.typo.bodyStrong)),
                     Text(context.t.settings.licenses.count(n: license.texts.length), style: context.typo.secondary),
-                    const SizedBox(width: AppSpacing.xs),
+                    const Gap(AppSpacing.xs),
                     Icon(AppIcons.caretRight, size: AppSizes.iconSmall, color: c.inkMuted),
                   ],
                 ),
