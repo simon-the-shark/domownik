@@ -66,7 +66,6 @@ class DeadlinesScreen extends HookConsumerWidget {
           deadline: deadline,
           photo: photo,
           inbox: inbox,
-          household: household,
           onDeleted: (deleted, files) {
             if (!context.mounted) return;
             showUndoSnackbar(

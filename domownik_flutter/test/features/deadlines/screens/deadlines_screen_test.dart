@@ -7,6 +7,7 @@ import "package:domownik/providers/active_deadlines_provider.dart";
 import "package:domownik/providers/deadline_categories_provider.dart";
 import "package:domownik/providers/pending_photo_provider.dart";
 import "package:domownik/utils/deadline_categories.dart";
+import "package:domownik/widgets/app_chip.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -102,6 +103,57 @@ void main() {
       spotText(t.common.photo.filled(fields: "${t.deadlines.sheet.typeLabel}, ${t.deadlines.sheet.dueLabel}"))
           .existsOnce();
       expect(find.textContaining("polisa.jpg"), findsOneWidget);
+    });
+  });
+
+  testWidgets("opened from an ID photo: its name, whose it is, and no repeating", (tester) async {
+    usePhoneSize(tester);
+    final assistant = FakeAssistant(
+      () => DocumentReading(
+        type: DeadlineType.idCard,
+        title: "Dowód osobisty",
+        dueOn: DateTime.utc(2031, 3, 25),
+        person: "Ola",
+      ),
+    );
+    await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
+      await pumpApp(
+        tester,
+        DeadlinesScreen(onBack: () {}, scanOnOpen: true),
+        overrides: [
+          ...widgetTestOverrides(assistant: assistant),
+          activeDeadlinesProvider.overrideWith((ref) => Stream.value(const IListConst([]))),
+          deadlineCategoriesProvider.overrideWith(
+            (ref) => Future.syncValue(resolveDeadlineCategories(const IListConst([]), const IListConst([]))),
+          ),
+          pendingPhotoProvider.overrideWith(_Photo.new),
+        ],
+      );
+      await tester.pumpAndSettle();
+      expect(assistant.people.single, ["Szymon", "Ola"]);
+      spotText("Dowód osobisty").existsAtLeastOnce();
+      expect(find.text("25 marca 2031"), findsOneWidget);
+      bool selected(String label) =>
+          tester.widget<AppChip>(find.byWidgetPredicate((w) => w is AppChip && w.label == label)).selected;
+      expect(selected("Ola"), isTrue);
+      expect(selected(t.common.shared), isFalse);
+      expect(selected(t.deadlines.repeat.once), isTrue);
+
+      // A category that comes back every year changes it, until the person picks.
+      Future<void> tapChip(String label) async {
+        final chip = find.byWidgetPredicate((w) => w is AppChip && w.label == label);
+        await tester.ensureVisible(chip);
+        await tester.pumpAndSettle();
+        await tester.tap(chip);
+        await tester.pumpAndSettle();
+      }
+
+      await tapChip(t.common.deadlineTypes.carInspection);
+      expect(selected(t.deadlines.repeat.yearly), isTrue);
+      spotText("Dowód osobisty").existsAtLeastOnce();
+      await tapChip(t.deadlines.repeat.everyTwoYears);
+      await tapChip(t.common.deadlineTypes.idCard);
+      expect(selected(t.deadlines.repeat.everyTwoYears), isTrue);
     });
   });
 }

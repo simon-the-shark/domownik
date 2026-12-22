@@ -3,3 +3,8 @@ class: MedicineBoxReading
 fields:
   name: String?
   expiresOn: DateTime?
+  substance: String?
+  ### Strength and form, e.g. "500 mg, tabletki powlekane".
+  strength: String?
+  ### Contents of the package, written as in the register of medicinal products, e.g. "20 tabl.", "5 × 3 ml".
+  contents: String?

@@ -308,8 +308,9 @@ class _AssistantEndpoint {
   _ida.Future<_i6wxqgwu.DocumentReading> document(
     _ist.TestSessionBuilder sessionBuilder,
     _is.UuidValue space,
-    _idt.ByteData photo,
-  ) async {
+    _idt.ByteData photo, {
+    List<String>? people,
+  }) async {
     return _ist.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
         endpoint: 'assistant',
@@ -320,7 +321,7 @@ class _AssistantEndpoint {
           createSessionCallback: (_) => _localUniqueSession,
           endpointPath: 'assistant',
           methodName: 'document',
-          parameters: _ist.testObjectToJson({'space': space, 'photo': photo}),
+          parameters: _ist.testObjectToJson({'space': space, 'photo': photo, 'people': people}),
           serializationManager: _serializationManager,
         );
         var _localReturnValue = await (_localCallContext.method.call(
@@ -369,8 +370,9 @@ class _AssistantEndpoint {
     String request,
     List<_ie2ahgj4.ListedRule> rules,
     List<String> tags,
-    List<_iubdfvau.RuleProposal> previous,
-  ) async {
+    List<_iubdfvau.RuleProposal> previous, {
+    List<String>? earlier,
+  }) async {
     return _ist.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
         endpoint: 'assistant',
@@ -387,6 +389,7 @@ class _AssistantEndpoint {
             'rules': rules,
             'tags': tags,
             'previous': previous,
+            'earlier': earlier,
           }),
           serializationManager: _serializationManager,
         );

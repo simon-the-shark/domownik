@@ -16,6 +16,18 @@ DateTime _addYears(DateTime day, int years) {
   return DateTime.utc(day.year + years, day.month, day.day > lastDay ? lastDay : day.day);
 }
 
+/// How often a deadline of [type] usually comes back, until the person picks it. An ID, a warranty, a lease or a bill
+/// ends once, on its date; a new one gets a date of its own.
+DeadlineRepeat usualRepeat(DeadlineType? type) => switch (type) {
+  DeadlineType.idCard ||
+  DeadlineType.passport ||
+  DeadlineType.drivingLicence ||
+  DeadlineType.warranty ||
+  DeadlineType.lease ||
+  DeadlineType.invoice => DeadlineRepeat.once,
+  _ => DeadlineRepeat.yearly,
+};
+
 enum DeadlineGroup { week, soon, later }
 
 /// Overdue and the next 7 days, then the next ~2 months, then the rest.

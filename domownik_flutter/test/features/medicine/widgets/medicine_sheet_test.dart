@@ -120,4 +120,38 @@ void main() {
         .existsOnce();
     expect(find.textContaining("pudelko.jpg"), findsOneWidget);
   });
+
+  testWidgets("a photo fills the details a medicine box shows, but not what the register gave", (tester) async {
+    usePhoneSize(tester);
+    await pumpApp(
+      tester,
+      MedicineSheet(
+        medicine: Medicine(name: "Lantus", kind: MedicineKind.medicine, createdAt: DateTime.utc(2026)),
+        photo: fakePhoto("pudelko.jpg"),
+        kind: MedicineKind.medicine,
+        household: null,
+        onDeleted: (_, _) {},
+      ),
+      overrides: [
+        ...widgetTestOverrides(
+          assistant: FakeAssistant(
+            () => MedicineBoxReading(
+              name: "LANTUS SoloStar",
+              substance: "Insulinum glarginum",
+              strength: "100 j./ml",
+              contents: "5 × 3 ml",
+            ),
+          ),
+        ),
+        medicineRepositoryProvider.overrideWith(_Registry.new),
+      ],
+    );
+    await tester.pumpAndSettle();
+    spotText("Lantus").existsAtLeastOnce();
+    expect(find.text("LANTUS SoloStar"), findsNothing);
+    spotText("Insulinum glarginum").existsAtLeastOnce();
+    spotText("100 j./ml").existsAtLeastOnce();
+    spotText("5 × 3 ml").existsAtLeastOnce();
+    expect(_stock(tester), "5");
+  });
 }

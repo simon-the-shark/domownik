@@ -82,6 +82,19 @@ void main() {
     expect(await ask(ai), {"model": "a"});
   });
 
+  test("an answer that is not JSON goes to the next model, and is no answer when all fail", () async {
+    Gemini broken(Set<String> models) => Gemini(
+      apiKey: "key",
+      models: const ["a", "b"],
+      transport: (url, _, _, _) async {
+        final model = url.path.split("/").last.split(":").first;
+        return (status: HttpStatus.ok, body: models.contains(model) ? "{}" : _body({"model": model}));
+      },
+    );
+    expect(await ask(broken({"a"})), {"model": "b"});
+    expect(await ask(broken({"a", "b"})), isNull);
+  });
+
   test("a bad request is not repeated with other models", () async {
     await expectLater(ask(gemini({"a": HttpStatus.badRequest})), throwsA(isA<AiException>()));
     expect(called, ["a"]);

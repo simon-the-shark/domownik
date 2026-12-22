@@ -11,8 +11,12 @@ const _instruction =
     "or snow is expected, for trips tagged tag, never for trips tagged notTag, or for trips of at least minNights "
     "nights. Read the person's request and answer with the smallest set of changes that does what they asked: add a "
     "new rule, change a rule (give the whole rule after the change, with its key), disable or enable a rule (by key). "
-    "Never touch rules the request is not about. Prefer changing an existing rule over adding a similar one. Write "
-    "names in Polish, like the existing ones.";
+    "Never touch rules the request is not about. Prefer changing an existing rule over adding a similar one, and "
+    "enabling a disabled one over adding it again. In a changed rule copy every value that stays, conditions included. "
+    "When the person no longer wants something packed, disable its rule. Use a condition only when they mention one; "
+    "for a kind of trip use a tag in use when one fits. When you already proposed changes, answer with the complete new "
+    "set: the earlier changes that still hold together with the corrected ones. Write names in Polish, like the "
+    "existing ones.";
 
 final _schema = objectSchema({
   "changes": {
@@ -43,7 +47,7 @@ const _maxDays = 365;
 const _maxDegrees = 60;
 
 /// Asks how to change [rules] for [request]; [previous] is what the assistant proposed before, when the person asks
-/// again. Null when the model gave no answer. The app checks the changes against its rules and shows them to the
+/// again after the [earlier] requests. Null when the model gave no answer. The app checks the changes against its rules and shows them to the
 /// person, who picks what to save.
 Future<RulesAnswer?> proposeRules(
   AiModel ai, {
@@ -51,6 +55,7 @@ Future<RulesAnswer?> proposeRules(
   required List<ListedRule> rules,
   required List<String> tags,
   required List<RuleProposal> previous,
+  List<String> earlier = const [],
 }) async {
   final answer = await ai.ask(
     instruction: _instruction,
@@ -58,6 +63,7 @@ Future<RulesAnswer?> proposeRules(
       "Rules (one JSON object per line):",
       for (final rule in rules) jsonEncode(_ruleJson(rule)),
       if (tags.isNotEmpty) "Trip tags in use: ${tags.join(", ")}",
+      if (earlier.isNotEmpty) ...["The person asked before:", for (final text in earlier) "- $text"],
       if (previous.isNotEmpty) ...[
         "You proposed before (the person wants it different):",
         for (final change in previous) jsonEncode({"action": change.action.name, ..._ruleJson(change.rule)}),

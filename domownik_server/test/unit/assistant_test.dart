@@ -63,6 +63,82 @@ void main() {
     expect(await readPhotoKind(FakeAiModel({"kind": null}), _photo), isNull);
   });
 
+  test("an ID: its name, whose it is and the expiry date, but no notes", () async {
+    final ai = FakeAiModel({
+      "type": "idCard",
+      "title": "Dowód osobisty",
+      "issuedOn": "2021-03-25",
+      "dueOn": "2031-03-25",
+      "person": "Olcia",
+      "notes": "ABC 123456",
+    });
+    final id = await readDocument(ai, _photo, now: _now, people: ["Szymon", "Olcia"]);
+    expect(
+      (id?.type, id?.title, id?.dueOn, id?.person, id?.notes),
+      (DeadlineType.idCard, "Dowód osobisty", DateTime.utc(2031, 3, 25), "Olcia", null),
+    );
+    expect(ai.prompts.single, contains('["Szymon","Olcia"]'));
+  });
+
+  test("a document: a stranger is nobody's and the date of issue is not the deadline", () async {
+    final document = await readDocument(
+      FakeAiModel({
+        "type": "warranty",
+        "title": "Gwarancja na pralkę\nBosch",
+        "issuedOn": "2026-12-01",
+        "dueOn": "2026-12-01",
+        "person": "Jan Kowalski",
+        "notes": "Media Expert",
+      }),
+      _photo,
+      now: _now,
+      people: ["Szymon"],
+    );
+    expect(
+      (document?.title, document?.dueOn, document?.person, document?.notes),
+      ("Gwarancja na pralkę Bosch", null, null, "Media Expert"),
+    );
+  });
+
+  test("a medicine box: the substance, the strength and the contents", () async {
+    final box = await readMedicineBox(
+      FakeAiModel({"name": "Apap", "substance": "Paracetamolum", "strength": "500 mg", "contents": "24 tabl."}),
+      _photo,
+      now: _now,
+    );
+    expect((box?.substance, box?.strength, box?.contents), ("Paracetamolum", "500 mg", "24 tabl."));
+  });
+
+  test("a receipt from the future has a misread date", () async {
+    final receipt = await readReceipt(FakeAiModel({"total": 10, "boughtOn": "2028-12-20"}), _photo, now: _now);
+    expect((receipt?.total, receipt?.boughtOn), (1000, null));
+  });
+
+  test("fractions of ingredients become decimals", () {
+    expect(
+      [
+        "½ szklanki mleka",
+        "1 ½ łyżki oleju",
+        "1½ łyżki oleju",
+        "1/2 cebuli",
+        "2 1/4 szklanki mąki",
+        "10 g soli",
+        "2 jajka",
+        "12/0 x",
+      ].map(decimalAmount),
+      [
+        "0,5 szklanki mleka",
+        "1,5 łyżki oleju",
+        "1,5 łyżki oleju",
+        "0,5 cebuli",
+        "2,25 szklanki mąki",
+        "10 g soli",
+        "2 jajka",
+        "12/0 x",
+      ],
+    );
+  });
+
   test("a recipe keeps one line per ingredient and step", () async {
     final recipe = await readRecipe(
       FakeAiModel({
@@ -98,8 +174,12 @@ void main() {
       rules: [ListedRule(key: "r1", name: "Gogle", category: PackingCategory.gear, amount: 1, tag: "narty")],
       tags: ["narty"],
       previous: const [],
+      earlier: ["Na narty kask"],
     );
-    expect(ai.prompts.single, allOf(contains('"name":"Gogle"'), contains("Request: Na narty kask")));
+    expect(
+      ai.prompts.single,
+      allOf(contains('"name":"Gogle"'), contains("- Na narty kask\n"), contains("Request: Na narty kask i")),
+    );
     expect(answer?.reply, "Dodałem kask.");
     final [add, change, disable] = answer!.changes;
     expect((add.action, add.rule.key, add.rule.name, add.rule.tag), (RuleAction.add, null, "Kask", "narty"));
