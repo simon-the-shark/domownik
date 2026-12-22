@@ -12,7 +12,7 @@ env:
 
 jobs:
   deploy:
-    runs-on: macos-26
+    runs-on: xcode-27 # macOS 27; GitHub names this image after Xcode, there is no macos-27
     environment: cd
     steps:
       - uses: actions/checkout@v4
