@@ -63,4 +63,58 @@ void main() {
     expect(me?.name, "Ola");
     expect(me?.slot, MemberSlot.b);
   });
+
+  /// Joins a household where [others] are already listed; returns the signed-in person's rows after it.
+  Future<List<Member>> joinWith(List<Member> Function(UuidValue me) others) async {
+    final fake = await FakeHousehold.create(withHousehold: false);
+    final client = _Client(fake.userId);
+    addTearDown(client.close);
+    final container = createContainer(
+      overrides: [...fake.overrides, serverpodClientProvider.overrideWithValue(client)],
+    );
+    container.read(syncStatusProvider.notifier).report(SyncStatus.synced);
+    container.listen(syncRequestsProvider, (_, _) async {
+      final now = clock.now().toUtc();
+      await fake.session.db.transactionForUser(fake.userId, (transaction) async {
+        await Member.db.insert(fake.session, others(fake.userId), transaction: transaction);
+        await Household.db.insertRow(
+          fake.session,
+          Household(name: "Dom", createdAt: now, spaceUuid: fake.userId),
+          transaction: transaction,
+        );
+      });
+    });
+    await container.read(onboardingRepositoryProvider.notifier).join(code: "k7q2px", myName: "Ola");
+    return Member.db.find(fake.session, where: (t) => t.userId.equals(fake.userId));
+  }
+
+  final joinedAt = DateTime.utc(2026, 12);
+  final leftAt = DateTime.utc(2026, 12, 20);
+  final founder = Member(userId: const Uuid().v7obj(), name: "Szymon", slot: MemberSlot.a, joinedAt: joinedAt);
+
+  test("coming back brings the person's own row back instead of adding a second one", () async {
+    final id = const Uuid().v7obj();
+    final rows = await joinWith(
+      (me) => [
+        founder,
+        Member(id: id, userId: me, name: "Aleksandra", slot: MemberSlot.b, joinedAt: joinedAt, leftAt: leftAt),
+      ],
+    );
+
+    expect(rows.single.id, id);
+    expect(rows.single.leftAt, isNull);
+    expect(rows.single.name, "Ola");
+    expect(rows.single.slot, MemberSlot.b);
+  });
+
+  test("the next person to join after B left is B", () async {
+    final rows = await joinWith(
+      (_) => [
+        founder,
+        Member(userId: const Uuid().v7obj(), name: "Ala", slot: MemberSlot.b, joinedAt: joinedAt, leftAt: leftAt),
+      ],
+    );
+
+    expect(rows.single.slot, MemberSlot.b);
+  });
 }

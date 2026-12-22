@@ -58,6 +58,27 @@ void main() {
     expect(signedInAs(late, [a, b, late].lock).iSettle, isFalse);
   });
 
+  test("someone who left is gone from the household, but keeps their name and side in what is already written", () {
+    final left = b.copyWith(leftAt: DateTime.utc(2026, 2));
+    final state = HouseholdState.of(userId: a.userId, household: null, all: [a, left, kid]);
+
+    expect(state.members, [a, kid]);
+    expect(state.others, [kid]);
+    expect(state.partner, isNull);
+    expect(state.memberBySlot(MemberSlot.b), isNull);
+    expect(state.hasSettlingPair, isFalse);
+    expect(state.memberById(b.id)?.name, "Ola");
+    expect(state.settlerBySlot(MemberSlot.b)?.name, "Ola");
+    expect(state.slotOf(b.id), PersonSlot.b, reason: "their past expenses still count as B's");
+
+    final next = member(6, MemberSlot.b, "Ala");
+    final after = HouseholdState.of(userId: a.userId, household: null, all: [a, left, kid, next]);
+    expect(after.partner, next);
+    expect(after.settlerBySlot(MemberSlot.b), next);
+    expect(after.slotOf(next.id), PersonSlot.b);
+    expect(after.slotOf(b.id), PersonSlot.b);
+  });
+
   test("room for new people up to the limit", () {
     expect(signedInAs(a).hasRoom, isTrue);
     final full = [for (var n = 1; n <= 8; n++) member(n, n == 1 ? MemberSlot.a : MemberSlot.other, "$n")].lock;

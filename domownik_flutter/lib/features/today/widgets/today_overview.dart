@@ -116,7 +116,8 @@ class TodayOverview extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (expenses != null && household != null) ...[
+        // No balance to show while A or B is missing (nobody joined yet, or they left).
+        if (expenses != null && household != null && household.hasSettlingPair) ...[
           _BalanceHero(
             balanceA: balanceA(expenses, household.slotOf),
             count: expenses.length,

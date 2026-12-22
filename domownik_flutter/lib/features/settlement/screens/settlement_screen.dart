@@ -206,8 +206,8 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.settlement;
     final c = context.appColors;
-    final a = household?.memberBySlot(MemberSlot.a)?.name ?? "A";
-    final b = household?.memberBySlot(MemberSlot.b)?.name ?? "B";
+    final a = household?.settlerBySlot(MemberSlot.a)?.name ?? "A";
+    final b = household?.settlerBySlot(MemberSlot.b)?.name ?? "B";
     final (from, to) = balanceA >= 0 ? (b, a) : (a, b);
     final settlement = this.settlement;
     final transferredAt = settlement?.transferredAt;
@@ -260,8 +260,8 @@ class _Foreign extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.settlement.foreign;
     final c = context.appColors;
-    final a = household?.memberBySlot(MemberSlot.a)?.name ?? "A";
-    final b = household?.memberBySlot(MemberSlot.b)?.name ?? "B";
+    final a = household?.settlerBySlot(MemberSlot.a)?.name ?? "A";
+    final b = household?.settlerBySlot(MemberSlot.b)?.name ?? "B";
     return AppCard(
       color: c.cobaltSoft,
       child: Column(
@@ -307,8 +307,8 @@ class _Steps extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.settlement;
-    final a = household?.memberBySlot(MemberSlot.a)?.name ?? "A";
-    final b = household?.memberBySlot(MemberSlot.b)?.name ?? "B";
+    final a = household?.settlerBySlot(MemberSlot.a)?.name ?? "A";
+    final b = household?.settlerBySlot(MemberSlot.b)?.name ?? "B";
     final common = breakdown.categories.isEmpty ? ratioA : breakdown.commonRatioA;
     String signed(int value) => value > 0 ? "+${formatMoney(value)}" : formatMoney(value);
 

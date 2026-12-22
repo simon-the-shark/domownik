@@ -1,7 +1,6 @@
 import "dart:async";
 
 import "package:domownik_client/domownik_client.dart";
-import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 import "package:serverpod_database/serverpod_database.dart" show Transaction;
@@ -47,7 +46,7 @@ Stream<HouseholdState> householdState(Ref ref) async* {
     }
     synced = true;
     final members = await Member.db.find(session, orderBy: (t) => t.joinedAt);
-    return HouseholdState(userId: userId, household: household, members: members.toIList());
+    return HouseholdState.of(userId: userId, household: household, all: members);
   });
 }
 
@@ -162,6 +161,11 @@ class HouseholdActions extends _$HouseholdActions {
     }
   }
 }
+
+/// The [Member] ids of the people who left the household.
+Future<Set<UuidValue>> departedMemberIds(OfflineSyncDatabaseSession session) async => {
+  for (final member in await Member.db.find(session, where: (t) => t.leftAt.notEquals(null))) ?member.id,
+};
 
 /// The signed-in person's [Member] id (who added, checked or paid), or null before onboarding.
 /// Reads the database directly for the same reason as [writeInHousehold].

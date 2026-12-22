@@ -8,6 +8,7 @@ import "src/apartment/apartment_poller.dart";
 import "src/attachments/attachment_storage.dart";
 import "src/cache_busting.dart";
 import "src/generated/serverpod.dart";
+import "src/household/departed_members.dart";
 import "src/inbox/inbox_poller.dart";
 import "src/inbox/mail_config.dart";
 import "src/medicine/medicine_registry.dart";
@@ -68,6 +69,9 @@ Future<void> run(List<String> args) async {
   // Start the server.
   await pod.start();
 
+  // People who left a household before the app kept track of it: marked now that the migrations are in.
+  if (pod.config.role.name == "monolith") unawaited(_markDeparted(pod));
+
   // Household e-mail: polls the IMAP mailbox when `inboxImapHost` and its login are in passwords.yaml.
   // Only the monolith (or a single maintenance-free instance) reads mail, so a message is delivered once.
   final mailConfig = MailConfig.fromPasswords(pod);
@@ -78,4 +82,21 @@ Future<void> run(List<String> args) async {
 
   // The register of medicinal products (barcode lookups): downloaded now, so the first scan does not wait for it.
   unawaited(MedicineRegistry.instance.packs().then((_) {}, onError: (_) {}));
+}
+
+Future<void> _markDeparted(Serverpod pod) async {
+  Session? session;
+  try {
+    session = await pod.createSession(enableLogging: false);
+    await markAllDeparted(session);
+  } on Exception catch (error, stackTrace) {
+    session?.log(
+      "Household: looking for departed members failed",
+      level: LogLevel.warning,
+      exception: error,
+      stackTrace: stackTrace,
+    );
+  } finally {
+    await session?.close();
+  }
 }

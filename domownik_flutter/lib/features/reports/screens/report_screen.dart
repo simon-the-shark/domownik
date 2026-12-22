@@ -138,8 +138,8 @@ class _Split extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.reports.split;
-    final a = household?.memberBySlot(MemberSlot.a)?.name ?? "A";
-    final b = household?.memberBySlot(MemberSlot.b)?.name ?? "B";
+    final a = household?.settlerBySlot(MemberSlot.a)?.name ?? "A";
+    final b = household?.settlerBySlot(MemberSlot.b)?.name ?? "B";
     return _Section(
       title: t.title,
       rows: [
@@ -228,8 +228,8 @@ class _SettlementCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.reports.settlement;
-    final a = household?.memberBySlot(MemberSlot.a)?.name ?? "A";
-    final b = household?.memberBySlot(MemberSlot.b)?.name ?? "B";
+    final a = household?.settlerBySlot(MemberSlot.a)?.name ?? "A";
+    final b = household?.settlerBySlot(MemberSlot.b)?.name ?? "B";
     final balance = report.balanceA;
     final (from, to) = balance >= 0 ? (b, a) : (a, b);
     final settlement = report.settlement;

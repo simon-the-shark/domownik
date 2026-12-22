@@ -10,6 +10,9 @@ fields:
   joinedAt: DateTime
   ### The Google account this person connected for the calendar; the founder's phone shares "Dom" with it.
   googleEmail: String?
+  ### When this person left the household; null while they are in it. The row stays, because expenses, settlements and
+  ### everything else they wrote point to it.
+  leftAt: DateTime?
 indexes:
   member_user_idx:
     fields: userId

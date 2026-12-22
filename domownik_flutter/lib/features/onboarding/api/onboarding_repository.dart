@@ -60,7 +60,8 @@ class OnboardingRepository extends _$OnboardingRepository {
   }
 
   /// Joins with a code from someone in the household. The first to join becomes person B and settles the expenses with
-  /// A; everyone after that is a household member outside the settlement.
+  /// A; everyone after that is a household member outside the settlement. When B has left, the next person to join is B.
+  /// Someone who comes back gets their own row again, with what they wrote before.
   Future<void> join({required String code, required String myName}) async {
     final client = ref.read(serverpodClientProvider);
     final session = await ref.read(syncSessionProvider.future);
@@ -72,11 +73,20 @@ class OnboardingRepository extends _$OnboardingRepository {
     ref.read(syncRequestsProvider.notifier).syncNow();
     await _joinedHousehold(session, space).timeout(HouseholdConfig.joinSyncTimeout);
     appLogger.info("Join: the household arrived");
-    // A retry after the member was written already.
-    if (await Member.db.findFirstRow(session, where: (t) => t.userId.equals(userId)) == null) {
+    final existing = await Member.db.findFirstRow(session, where: (t) => t.userId.equals(userId));
+    if (existing == null) {
       await _writeJoinedMember(session, userId: userId, space: space, myName: myName);
       appLogger.info("Join: wrote the new member");
+    } else if (existing.leftAt != null) {
+      final back = existing.copyWith(name: myName.trim(), joinedAt: clock.now().toUtc(), leftAt: null);
+      await session.db.transactionForUser(
+        userId,
+        spaceId: space,
+        (transaction) => Member.db.updateRow(session, back, transaction: transaction),
+      );
+      appLogger.info("Join: the member is back");
     }
+    // Otherwise a retry after the member was written already.
     await householdReady(ref).timeout(HouseholdConfig.joinReadyTimeout);
     appLogger.info("Join: the household is ready");
   }
@@ -96,7 +106,9 @@ class OnboardingRepository extends _$OnboardingRepository {
   }) async {
     // The members came with the sync above. Two people joining at once may both see no B: the household keeps the
     // earlier one as B (HouseholdState.memberBySlot) and treats the other as a member outside the settlement.
-    final hasB = await Member.db.findFirstRow(session, where: (t) => t.slot.equals(MemberSlot.b)) != null;
+    final hasB =
+        await Member.db.findFirstRow(session, where: (t) => t.slot.equals(MemberSlot.b) & t.leftAt.equals(null)) !=
+        null;
     await session.db.transactionForUser(userId, spaceId: space, (transaction) async {
       await Member.db.insertRow(
         session,
