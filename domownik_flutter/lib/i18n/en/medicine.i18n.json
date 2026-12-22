@@ -87,6 +87,11 @@
     "noDosage": "The app never suggests a dosage. Always follow your doctor and the leaflet.",
     "stockLabel": "In stock",
     "stockHint": "e.g. 4",
+    "piecesLabel": "Pieces in stock (cartridges, pens, sachets)",
+    "addPack(param=n)": {
+      "one": "Add a box: {n} piece",
+      "other": "Add a box: {n} pieces"
+    },
     "wearDaysLabel": "Days per piece",
     "wearDaysHint": "e.g. 14 for a sensor",
     "countError": "Enter a number of pieces or days",

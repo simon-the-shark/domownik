@@ -1,7 +1,9 @@
 import "package:domownik/features/medicine/api/medicine_repository.dart";
 import "package:domownik/features/medicine/widgets/medicine_sheet.dart";
 import "package:domownik/i18n/strings.g.dart";
+import "package:domownik/widgets/app_text_field.dart";
 import "package:domownik_client/domownik_client.dart" hide MedicineRepository;
+import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:spot/spot.dart";
 
@@ -11,9 +13,17 @@ import "../../../testing/pump_app.dart";
 
 class _Registry extends MedicineRepository {
   @override
-  Future<MedicinePack?> findPack(String gtin) async => gtin == "05909990022991"
-      ? MedicinePack(gtin: gtin, name: "Apap", substance: "Paracetamolum", strength: "500 mg", contents: "24 tabl.")
-      : null;
+  Future<MedicinePack?> findPack(String gtin) async => switch (gtin) {
+    "05909990022991" => MedicinePack(
+      gtin: gtin,
+      name: "Apap",
+      substance: "Paracetamolum",
+      strength: "500 mg",
+      contents: "24 tabl.",
+    ),
+    "05909990000005" => MedicinePack(gtin: gtin, name: "Fiasp", contents: "5 × 3 ml"),
+    _ => null,
+  };
 }
 
 class _Offline extends MedicineRepository {
@@ -38,6 +48,16 @@ Future<void> _pump(WidgetTester tester, MedicineRepository Function() repository
   await tester.pump();
 }
 
+String _stock(WidgetTester tester) => tester
+    .widget<EditableText>(
+      find.descendant(
+        of: find.byWidgetPredicate((widget) => widget is AppTextField && widget.label == t.medicine.sheet.piecesLabel),
+        matching: find.byType(EditableText),
+      ),
+    )
+    .controller
+    .text;
+
 void main() {
   testWidgets("a scanned code fills the medicine from the register", (tester) async {
     await _pump(tester, _Registry.new, "05909990022991");
@@ -46,7 +66,22 @@ void main() {
     spotText("Paracetamolum").existsAtLeastOnce();
     spotText("500 mg").existsAtLeastOnce();
     spotText("24 tabl.").existsAtLeastOnce();
+    expect(_stock(tester), isEmpty, reason: "tablets are not counted one by one");
+    expect(find.text(t.medicine.sheet.addPack(n: 24)), findsNothing);
     spotTextWhere((text) => text.contains("2027")).existsAtLeastOnce();
+  });
+
+  testWidgets("a box of cartridges fills the stock with their number, another box adds to it", (tester) async {
+    await _pump(tester, _Registry.new, "05909990000005");
+    spotText("5 × 3 ml").existsAtLeastOnce();
+    expect(_stock(tester), "5");
+
+    final addPack = find.text(t.medicine.sheet.addPack(n: 5));
+    await tester.ensureVisible(addPack);
+    await tester.pump();
+    await tester.tap(addPack);
+    await tester.pump();
+    expect(_stock(tester), "10");
   });
 
   testWidgets("an unknown code keeps the expiry date from the 2D code", (tester) async {

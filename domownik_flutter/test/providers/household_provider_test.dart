@@ -56,13 +56,21 @@ void main() {
     await pumpEventQueue();
     expect(container.read(householdStateProvider).hasValue, isFalse);
 
-    // The first sync round brings the household founded on the other phone.
+    // The first sync round brings the household founded on the other phone. In one transaction: on a busy machine the
+    // first query can still be running here, and it must not see the household without its member.
     final now = clock.now().toUtc();
-    await Household.db.insertRow(fake.session, Household(name: "Dom", createdAt: now));
-    await Member.db.insertRow(
-      fake.session,
-      Member(userId: fake.userId, name: "Szymon", slot: MemberSlot.a, joinedAt: now),
-    );
+    await fake.session.db.transactionForUser(fake.userId, (transaction) async {
+      await Household.db.insertRow(
+        fake.session,
+        Household(name: "Dom", createdAt: now),
+        transaction: transaction,
+      );
+      await Member.db.insertRow(
+        fake.session,
+        Member(userId: fake.userId, name: "Szymon", slot: MemberSlot.a, joinedAt: now),
+        transaction: transaction,
+      );
+    });
     container.read(syncStatusProvider.notifier).report(SyncStatus.synced);
     final state = await future;
 
