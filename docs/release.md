@@ -123,7 +123,7 @@ wymaganie akceptacji) albo Settings → Secrets and variables → Actions:
    i w aplikacji TestFlight.
 
 Gdy GitHub przez 15 minut nie znajdzie wolnego runnera (zwykle macOS), anuluje job, zanim ten ruszy. Wtedy „CD” samo
-ponawia nieudane joby, najwyżej 3 razy (`.github/workflows/cd_retry.yaml`). Joby, które padły w trakcie, zostają
+ponawia nieudane joby, najwyżej 11 razy (`.github/workflows/cd_retry.yaml`). Joby, które padły w trakcie, zostają
 czerwone. Buildy odpalone ręcznie („CD - iOS” / „CD - Android”) nie są ponawiane.
 
 ## 6. Aktualizacje w apce (Android)

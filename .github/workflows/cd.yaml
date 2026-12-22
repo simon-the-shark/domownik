@@ -10,9 +10,11 @@ on:
 permissions:
   contents: read
 
+# One deploy at a time. `queue: max` lets all the others wait their turn; by default a newer one cancels the one waiting.
 concurrency:
-  group: cd-${{ github.ref }}
+  group: deploy-${{ github.ref }}
   cancel-in-progress: false
+  queue: max
 
 jobs:
   check-version:
