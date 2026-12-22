@@ -13,7 +13,7 @@ env:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     environment: cd
     steps:
       # A release build (Gradle caches, R8, the bundle) fills the runner's disk; drop toolchains we never use.

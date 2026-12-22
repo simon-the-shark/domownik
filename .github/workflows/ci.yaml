@@ -6,10 +6,6 @@ on:
   pull_request:
     branches: ["**"]
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
 env:
   SERVERPOD_VERSION: "4.2.0"
 

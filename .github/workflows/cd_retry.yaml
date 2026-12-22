@@ -16,13 +16,13 @@ permissions:
   actions: write
 
 env:
-  # The first try + 3 retries.
-  MAX_ATTEMPTS: 4
+  # The first try + 11 retries: about 3 hours of waiting for a runner.
+  MAX_ATTEMPTS: 12
 
 jobs:
   retry:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
