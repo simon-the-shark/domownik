@@ -126,6 +126,8 @@
   },
   "google": {
     "overwritten": "Google nadpisało Twoją zmianę: {parts}",
+    "deadlineOverwritten": "Google zmienił termin „{title}”",
+    "deadlineBefore": "W apce było: {title}, {day}",
     "parts": {
       "title": "tytuł",
       "time": "czas",
