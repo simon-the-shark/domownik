@@ -13,9 +13,9 @@ class CalendarRoute extends GoRouteData with $CalendarRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) => CalendarScreen(
-    onOpenDeadlines: () => const DeadlinesRoute().go(context),
-    onOpenMedicine: () => const MedicineRoute().go(context),
+    onOpenDeadlines: () => const DeadlinesRoute().push<void>(context),
+    onOpenMedicine: () => const MedicineRoute().push<void>(context),
     onCamera: () => const CameraRoute().push<void>(context),
-    onPlanTrip: (eventId) => TripsRoute(eventId: eventId).go(context),
+    onPlanTrip: (eventId) => TripsRoute(eventId: eventId).push<void>(context),
   );
 }

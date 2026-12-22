@@ -47,6 +47,7 @@ Widget buildTabShellUseCase(BuildContext context) => TabShell(
   ],
   currentIndex: context.knobs.int.slider(label: "currentIndex", max: 4),
   onSelect: (_) {},
+  onBackToFirst: () {},
   child: const Center(child: Text("Treść zakładki")),
 );
 

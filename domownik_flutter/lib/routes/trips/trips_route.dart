@@ -16,6 +16,6 @@ class TripsRoute extends GoRouteData with $TripsRoute {
   Widget build(BuildContext context, GoRouterState state) => TripsScreen(
     eventId: eventId,
     onBack: () => context.canPop() ? context.pop() : const MoreRoute().go(context),
-    onOpenTrip: (id) => TripRoute(id: id).go(context),
+    onOpenTrip: (id) => TripRoute(id: id).push<void>(context),
   );
 }

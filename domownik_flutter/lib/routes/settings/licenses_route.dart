@@ -12,6 +12,6 @@ class LicensesRoute extends GoRouteData with $LicensesRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) => LicensesScreen(
     onBack: () => context.canPop() ? context.pop() : const SettingsRoute().go(context),
-    onOpenPackage: (name) => PackageLicenseRoute(name: name).go(context),
+    onOpenPackage: (name) => PackageLicenseRoute(name: name).push<void>(context),
   );
 }

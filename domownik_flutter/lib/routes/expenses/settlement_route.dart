@@ -21,7 +21,7 @@ class SettlementRoute extends GoRouteData with $SettlementRoute {
       month: shown,
       onBack: () => context.canPop() ? context.pop() : const ExpensesRoute().go(context),
       onMonth: (value) => SettlementRoute(month: value).replace(context),
-      onOpenReport: () => ReportRoute(month: shown).go(context),
+      onOpenReport: () => ReportRoute(month: shown).push<void>(context),
     );
   }
 }

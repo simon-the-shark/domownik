@@ -12,6 +12,6 @@ class NotesRoute extends GoRouteData with $NotesRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) => NotesScreen(
     onBack: () => context.canPop() ? context.pop() : const MoreRoute().go(context),
-    onOpenNote: (id) => NoteRoute(id: id).go(context),
+    onOpenNote: (id) => NoteRoute(id: id).push<void>(context),
   );
 }

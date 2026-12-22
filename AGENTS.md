@@ -465,7 +465,7 @@ class NotesRoute extends GoRouteData with $NotesRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) => NotesListScreen(
     tag: tag,
-    onOpenNote: (id) => NoteRoute(id: id).go(context),
+    onOpenNote: (id) => NoteRoute(id: id).push<void>(context),
   );
 }
 ```
@@ -474,6 +474,7 @@ class NotesRoute extends GoRouteData with $NotesRoute {
 
 - Features never navigate by themselves. Screens expose callbacks (`onOpenNote`, `onDone`, …); the route file maps them to typed route calls. Features never import `go_router`, so swapping the router only touches `lib/routes/` and `app/`.
 - Use only generated, typed navigation: `XRoute(...).go(context)` / `.push<T>(context)` / `.replace(context)`, `await XRoute().push<T>(context)` for results, `.location` when a URL string is needed. No hand-built URI strings, no `context.go("/…")`.
+- Back returns to where the person came from. Opening a screen is `.push<void>(context)`, also across tabs (it lands on the current tab's stack); `.go(context)` replaces the history, so keep it for switching to a tab's root, sign-in / onboarding, board mode and the fallback when there is nothing to pop. Back on a tab's root goes to Today, and only from Today out of the app (`TabShell.onBackToFirst`). Covered by `test/routes/back_navigation_test.dart`.
 - Auth gating: one top-level `redirect` in `createRouter()` calling `requireSignedIn(state)` from `routes/_guards.dart` (returns the sign-in `location` or null; added together with the sign-in route), with `refreshListenable` driven by `authProvider` so sign-in/out re-runs it. The helper reads auth state from `appContainer` created in `app/bootstrap.dart`. An anonymous account counts as signed in. A per-route rule overrides `redirect(context, state)` on the route class.
 - Unsaved-changes protection: override `onExit(context, state)` on the route class; the screen reports dirtiness through a callback or a feature provider.
 - Deep links / cold start: every route must render from its URL alone (path + query params). Load data by id from the local DB, never pass objects in memory (`$extra` is not allowed: it doesn't survive a cold start or a web refresh).
