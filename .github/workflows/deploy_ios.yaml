@@ -53,7 +53,14 @@ jobs:
 
       - name: Flutter build settings for Xcode
         working-directory: domownik_flutter
-        run: flutter build ios --release --config-only
+        # Resolves the Swift packages, where xcodebuild itself sometimes crashes ("insertObjects:atIndexes:", the
+        # 2026-12-22 build of 0.17.0) while the builds before and after it pass, so try again before failing the deploy.
+        run: |
+          for attempt in 1 2 3; do
+            if flutter build ios --release --config-only; then exit 0; fi
+            echo "::warning::Attempt $attempt of 3 failed"
+          done
+          exit 1
 
       - uses: ruby/setup-ruby@v1
         with:
