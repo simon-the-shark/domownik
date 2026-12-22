@@ -20,9 +20,10 @@ import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/person_avatar.dart";
 import "household_name_sheet.dart";
+import "leave_household_sheet.dart";
 
 /// Household name, its people (who settles the expenses and who doesn't), the ratio and a new invitation code while
-/// there is room.
+/// there is room, and the way out of the household.
 class HouseholdCard extends HookConsumerWidget {
   const HouseholdCard({required this.state, required this.onOpenRatios, super.key});
 
@@ -132,6 +133,20 @@ class HouseholdCard extends HookConsumerWidget {
                 _ => t.inviteError,
               }, style: context.typo.caption.copyWith(color: context.appColors.danger)),
             ],
+          ],
+          if (state.joined) ...[
+            const Gap(AppSpacing.md),
+            AppButton(
+              label: t.leave.button,
+              icon: AppIcons.signOut,
+              size: AppButtonSize.small,
+              variant: AppButtonVariant.outlined,
+              onPressed: () => showAppSheet<void>(
+                context,
+                title: t.leave.title(name: household?.name ?? t.title),
+                builder: (_) => const LeaveHouseholdSheet(),
+              ),
+            ),
           ],
         ],
       ),

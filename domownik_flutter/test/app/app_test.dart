@@ -8,6 +8,7 @@ import "package:domownik/providers/auth_provider.dart";
 import "package:domownik/providers/sync_session_provider.dart";
 import "package:domownik/widgets/tab_shell.dart";
 import "package:domownik_client/domownik_client.dart";
+import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart" show AuthSuccess;
 import "package:spot/spot.dart";
@@ -38,6 +39,31 @@ void main() {
     await act.tap(spotText(t.common.tabs.more));
     await tester.pumpAndSettle();
     spotText(t.more.modules.settings).existsOnce();
+  });
+
+  testWidgets("leaving the household closes the open sheet and goes to onboarding", (tester) async {
+    final states = StreamController<HouseholdState>();
+    addTearDown(states.close);
+    final container = createContainer(overrides: widgetTestOverrides(household: (ref) => states.stream));
+    states.add(fixtureHouseholdState());
+    await pumpRouterApp(tester, container);
+    await act.tap(spotText(t.common.tabs.more));
+    await tester.pumpAndSettle();
+    await act.tap(spotText(t.more.modules.settings));
+    await tester.pumpAndSettle();
+    final leave = find.text(t.settings.household.leave.button);
+    await tester.scrollUntilVisible(leave, 200, scrollable: find.byType(Scrollable).last);
+    await tester.ensureVisible(leave);
+    await tester.pumpAndSettle();
+    await act.tap(spotText(t.settings.household.leave.button));
+    await tester.pumpAndSettle();
+    spotText(t.settings.household.leave.confirm).existsOnce();
+
+    states.add(fixtureHouseholdState(withHousehold: false));
+    await tester.pumpAndSettle();
+
+    spot<OnboardingScreen>().existsOnce();
+    spotText(t.settings.household.leave.confirm).doesNotExist();
   });
 
   testWidgets("signing in after an account without a household doesn't show that account's onboarding", (tester) async {

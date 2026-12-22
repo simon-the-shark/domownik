@@ -26,4 +26,8 @@ abstract class HouseholdConfig {
   /// How long joining waits for the background sync to bring the joined household. A stuck sync ends in an error
   /// message instead of a button that stays disabled (joining again is safe).
   static const joinSyncTimeout = Duration(seconds: 30);
+
+  /// How long leaving waits for the household to disappear from this phone. The server has let the person go by then,
+  /// so a slow sync only means the screen changes a moment later.
+  static const leaveSyncTimeout = Duration(seconds: 20);
 }

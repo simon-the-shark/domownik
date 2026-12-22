@@ -36,7 +36,18 @@
     "ratio": "Podział wspólnych wydatków",
     "changeRatio": "Zmień",
     "rename": "Zmień nazwę gospodarstwa",
-    "nameLabel": "Nazwa gospodarstwa"
+    "nameLabel": "Nazwa gospodarstwa",
+    "leave": {
+      "button": "Wypisz się",
+      "title": "Wypisać się z „{name}”?",
+      "access": "Stracisz dostęp do wszystkiego, co wspólne: zakupów, kalendarza, wydatków, terminów, apteczki, przepisów i notatek. Wrócić można tylko z nowym kodem zaproszenia.",
+      "stays": "Wszystko, co tu jest od Ciebie, zostaje u pozostałych domowników razem z Twoim imieniem i rozliczeniami.",
+      "lastPerson": "Jeśli nikogo więcej tu nie ma, tych danych nie otworzy już nikt. Najpierw zrób eksport w Ustawieniach.",
+      "confirm": "Wypisz mnie",
+      "working": "Wypisuję…",
+      "notSynced": "Telefon nie wysłał jeszcze wszystkich zmian. Połącz się z internetem, poczekaj na synchronizację i spróbuj ponownie.",
+      "error": "Nie udało się wypisać. Sprawdź internet i spróbuj ponownie."
+    }
   },
   "connections": "Połączenia",
   "board": {
