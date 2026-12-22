@@ -39,7 +39,7 @@ Future<void> _pump(WidgetTester tester, MedicineRepository Function() repository
       medicine: null,
       code: (gtin: gtin, expires: DateTime(2027, 12, 31), batch: "AB12"),
       kind: MedicineKind.medicine,
-      household: null,
+      household: fixtureHouseholdState(),
       onDeleted: (_, _) {},
     ),
     overrides: [...widgetTestOverrides(), medicineRepositoryProvider.overrideWith(repository)],
@@ -103,7 +103,7 @@ void main() {
         medicine: null,
         photo: fakePhoto("pudelko.jpg"),
         kind: MedicineKind.medicine,
-        household: null,
+        household: fixtureHouseholdState(),
         onDeleted: (_, _) {},
       ),
       overrides: [
@@ -129,7 +129,7 @@ void main() {
         medicine: Medicine(name: "Lantus", kind: MedicineKind.medicine, createdAt: DateTime.utc(2026)),
         photo: fakePhoto("pudelko.jpg"),
         kind: MedicineKind.medicine,
-        household: null,
+        household: fixtureHouseholdState(),
         onDeleted: (_, _) {},
       ),
       overrides: [

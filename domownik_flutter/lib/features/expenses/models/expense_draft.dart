@@ -3,7 +3,6 @@ import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:freezed_annotation/freezed_annotation.dart";
 
 import "../../../config/currency_config.dart";
-import "../../../config/household_config.dart";
 import "../../../models/household_state.dart";
 import "../../../models/pending_attachment.dart";
 import "../../../utils/dates.dart";
@@ -57,16 +56,16 @@ abstract class ExpenseDraft with _$ExpenseDraft {
   const ExpenseDraft._();
 
   /// A new expense, also one filled from a message of the household e-mail.
-  factory ExpenseDraft.fresh({required HouseholdState? household, InboxDocument? inbox}) => ExpenseDraft(
+  factory ExpenseDraft.fresh({required HouseholdState household, InboxDocument? inbox}) => ExpenseDraft(
     day: switch (inbox?.issuedOn) {
       final issued? => readDay(issued),
       null => today(),
     },
     currency: inbox?.currency ?? CurrencyConfig.home,
     convert: true,
-    payerId: household?.defaultPayerId,
+    payerId: household.defaultPayerId,
     split: SplitKind.household,
-    customRatioA: household?.ratioA ?? HouseholdConfig.defaultRatioA,
+    customRatioA: household.ratioA,
     amountsMode: false,
     category: inbox?.category ?? ExpenseCategory.groceries,
     categoryTouched: inbox?.category != null,

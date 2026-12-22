@@ -14,6 +14,8 @@ import "../testing/fake_household.dart";
 
 final _ref = Provider<Ref>((ref) => ref);
 
+bool _connected() => true;
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -26,8 +28,10 @@ void main() {
     // Close to the real time: the sync layer's hybrid clock rejects a drift of more than a minute.
     var now = DateTime.fromMillisecondsSinceEpoch(DateTime.now().millisecondsSinceEpoch, isUtc: true);
 
-    Future<void> sync() =>
-        withClock(Clock.fixed(now), () => runGoogleCalendarSync(ref, google, email: "ja@example.com"));
+    Future<void> sync() => withClock(
+      Clock.fixed(now),
+      () => runGoogleCalendarSync(ref, google, email: "ja@example.com", active: _connected),
+    );
 
     final dentist = await CalendarEvent.db.insertRow(
       session,
@@ -129,8 +133,10 @@ void main() {
     final google = FakeGoogleCalendar();
     final ref = fake.container().read(_ref);
     var now = DateTime.fromMillisecondsSinceEpoch(DateTime.now().millisecondsSinceEpoch, isUtc: true);
-    Future<List<OverwrittenDeadline>> sync() =>
-        withClock(Clock.fixed(now), () => runGoogleCalendarSync(ref, google, email: "ja@example.com"));
+    Future<List<OverwrittenDeadline>> sync() => withClock(
+      Clock.fixed(now),
+      () => runGoogleCalendarSync(ref, google, email: "ja@example.com", active: _connected),
+    );
     final insurance = await Deadline.db.insertRow(
       fake.session,
       Deadline(
@@ -194,7 +200,7 @@ void main() {
       session,
       CalendarEvent(title: "Odbiór komody", startsAt: DateTime.utc(2026, 12, 9, 15), allDay: false, createdAt: now),
     );
-    await runGoogleCalendarSync(ref, google, email: "ja@example.com");
+    await runGoogleCalendarSync(ref, google, email: "ja@example.com", active: _connected);
     final old = (await Household.db.findFirstRow(session))!;
     final home = old.googleCalendarId!;
     expect(google.event(home, googleIdOf(event.id!))?["summary"], "Odbiór komody");
@@ -203,7 +209,7 @@ void main() {
     await CalendarEvent.db.deleteRow(session, event);
     await Household.db.deleteRow(session, old);
     await Household.db.insertRow(session, Household(name: "Nowy dom", createdAt: now));
-    await runGoogleCalendarSync(ref, google, email: "ja@example.com");
+    await runGoogleCalendarSync(ref, google, email: "ja@example.com", active: _connected);
 
     expect(google.event(home, googleIdOf(event.id!))?["status"], isNot("cancelled"));
     expect((await Household.db.findFirstRow(session))!.googleCalendarId, isNot(home));
@@ -215,7 +221,7 @@ void main() {
     final ref = fake.container().read(_ref);
     await Member.db.updateRow(fake.session, fake.partner.copyWith(googleEmail: "Ola@Example.com"));
 
-    await runGoogleCalendarSync(ref, google, email: "ja@example.com");
+    await runGoogleCalendarSync(ref, google, email: "ja@example.com", active: _connected);
 
     final home = (await Household.db.findFirstRow(fake.session))!.googleCalendarId!;
     expect(google.acl[home], {"ola@example.com"});
@@ -225,7 +231,7 @@ void main() {
     final fake = await FakeHousehold.create();
     final google = FakeGoogleCalendar();
     final ref = fake.container().read(_ref);
-    Future<void> sync() => runGoogleCalendarSync(ref, google, email: "ja@example.com");
+    Future<void> sync() => runGoogleCalendarSync(ref, google, email: "ja@example.com", active: _connected);
 
     await sync();
     google

@@ -27,7 +27,7 @@ class PayerSplitFields extends StatelessWidget {
     super.key,
   });
 
-  final HouseholdState? household;
+  final HouseholdState household;
 
   /// Member who paid; null for the joint account.
   final UuidValue? payer;
@@ -50,11 +50,11 @@ class PayerSplitFields extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.expenses.edit;
     final (a: nameA, b: nameB) = household.settlerNames;
-    final hasB = household?.memberBySlot(MemberSlot.b) != null;
+    final hasB = household.memberBySlot(MemberSlot.b) != null;
     // Someone who left can't pay any more, but stays on what they paid.
     final payers = [
       for (final slot in MemberSlot.values)
-        if (household?.settlerBySlot(slot) case final member? when member.leftAt == null || member.id == payer) member,
+        if (household.settlerBySlot(slot) case final member? when member.leftAt == null || member.id == payer) member,
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

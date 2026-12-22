@@ -62,7 +62,7 @@ class MedicineSheet extends HookConsumerWidget {
 
   /// Section of a new item; an existing one keeps its own.
   final MedicineKind kind;
-  final HouseholdState? household;
+  final HouseholdState household;
   final void Function(Medicine medicine, MedicineHistory history) onDeleted;
 
   @override
@@ -88,7 +88,7 @@ class MedicineSheet extends HookConsumerWidget {
       null,
     );
     final kind = useState(medicine?.kind ?? this.kind);
-    final whose = useState<UuidValue?>(medicine?.memberId ?? (medicine == null ? household?.me?.id : null));
+    final whose = useState<UuidValue?>(medicine?.memberId ?? (medicine == null ? household.me?.id : null));
     DateTime? read(DateTime? stored) => stored == null ? null : readDay(stored);
     final expires = useState(read(medicine?.expiresOn));
     final prescription = useState(read(medicine?.prescriptionExpiresOn));

@@ -39,21 +39,15 @@ class SettlementSteps extends StatelessWidget {
     final common = breakdown.categories.isEmpty ? ratioA : breakdown.commonRatioA;
     String signed(int value) => value > 0 ? "+${formatMoney(value)}" : formatMoney(value);
 
-    Widget row(String label, PerPerson? values, {String Function(int)? format, bool strong = false}) {
+    Widget row(String label, PerPerson values, {String Function(int)? format, bool strong = false}) {
       final style = strong ? context.typo.bodyStrong : context.typo.body;
       final show = format ?? formatMoney;
       return _TableRow(
         label: label,
         style: style,
         cells: [
-          (
-            text: show(values?.a ?? 0),
-            onTap: values == null ? null : () => onShow(t.expensesOf(label: label, name: a), values.expensesA),
-          ),
-          (
-            text: show(values?.b ?? 0),
-            onTap: values == null ? null : () => onShow(t.expensesOf(label: label, name: b), values.expensesB),
-          ),
+          (text: show(values.a), onTap: () => onShow(t.expensesOf(label: label, name: a), values.expensesA)),
+          (text: show(values.b), onTap: () => onShow(t.expensesOf(label: label, name: b), values.expensesB)),
         ],
       );
     }

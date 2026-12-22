@@ -194,13 +194,13 @@ Future<List<OverwrittenDeadline>> runGoogleCalendarSync(
   Ref ref,
   GoogleCalendarApi api, {
   required String? email,
-  bool Function()? active,
+  required bool Function() active,
 }) async => GoogleCalendarSync(
   session: await ref.read(syncSessionProvider.future),
   write: <R>(action) => writeInHousehold<R>(ref, action),
   api: api,
   prefs: await SharedPreferences.getInstance(),
   userId: ref.read(authProvider)?.authUserId,
-  active: active ?? () => true,
+  active: active,
   email: email,
 ).run();

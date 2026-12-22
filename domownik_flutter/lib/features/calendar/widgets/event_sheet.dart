@@ -44,7 +44,7 @@ class EventSheet extends HookConsumerWidget {
   /// Null for a new event on [day].
   final CalendarEvent? event;
   final DateTime day;
-  final HouseholdState? household;
+  final HouseholdState household;
   final ValueChanged<CalendarEvent> onDeleted;
 
   /// One day of a series was left out: the row that says so and the day as it was.
@@ -85,7 +85,7 @@ class EventSheet extends HookConsumerWidget {
       (final event?, final end?) => event.allDay ? readDay(end) : dateOnly(end),
     });
     final allDay = useState(event?.allDay ?? false);
-    final whose = useState<UuidValue?>(event == null ? household?.me?.id : event.memberId);
+    final whose = useState<UuidValue?>(event == null ? household.me?.id : event.memberId);
     final endError = useState<String?>(null);
     final repository = ref.watch(eventsRepositoryProvider.notifier);
     final occurrence = event != null && event.recurrence != null && event.originalStartsAt != null;

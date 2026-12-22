@@ -22,7 +22,7 @@ class ExpenseSummary extends StatelessWidget {
     super.key,
   });
 
-  final HouseholdState? household;
+  final HouseholdState household;
   final UuidValue? payer;
   final Shares shares;
 
@@ -37,10 +37,10 @@ class ExpenseSummary extends StatelessWidget {
     final t = context.t.expenses.edit;
     String money(int amount) => formatMoney(amount, currency: currency);
     final c = context.appColors;
-    final a = household?.settlerBySlot(MemberSlot.a);
-    final b = household?.settlerBySlot(MemberSlot.b);
+    final a = household.settlerBySlot(MemberSlot.a);
+    final b = household.settlerBySlot(MemberSlot.b);
     final style = context.typo.body.copyWith(color: c.onCobaltSoft);
-    final payerSlot = household?.slotOf(payer);
+    final payerSlot = household.slotOf(payer);
     final String result;
     if (payer == null) {
       result = t.jointNote;

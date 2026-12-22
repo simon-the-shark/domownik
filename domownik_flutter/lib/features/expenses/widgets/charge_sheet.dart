@@ -9,7 +9,6 @@ import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:reactive_forms/reactive_forms.dart";
 
-import "../../../config/household_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../hooks/use_save.dart";
@@ -36,7 +35,7 @@ class ChargeSheet extends HookConsumerWidget {
   const ChargeSheet({required this.charge, required this.household, required this.onDeleted, super.key});
 
   final RecurringCharge? charge;
-  final HouseholdState? household;
+  final HouseholdState household;
   final ValueChanged<RecurringCharge> onDeleted;
 
   @override
@@ -56,9 +55,9 @@ class ChargeSheet extends HookConsumerWidget {
       null,
       null,
     );
-    final payer = useState<UuidValue?>(charge == null ? household?.defaultPayerId : charge.payerId);
+    final payer = useState<UuidValue?>(charge == null ? household.defaultPayerId : charge.payerId);
     final split = useState(charge?.split ?? SplitKind.household);
-    final customRatioA = useState(charge?.customRatioA ?? household?.ratioA ?? HouseholdConfig.defaultRatioA);
+    final customRatioA = useState(charge?.customRatioA ?? household.ratioA);
     final category = useState(charge?.category ?? ExpenseCategory.bills);
     final variable = useState(charge?.variable ?? false);
     final active = useState(charge?.active ?? true);
@@ -127,7 +126,7 @@ class ChargeSheet extends HookConsumerWidget {
               payer: payer.value,
               split: split.value,
               customRatioA: customRatioA.value,
-              householdRatioA: ratioFor(category.value, exceptions, household?.ratioA ?? HouseholdConfig.defaultRatioA),
+              householdRatioA: ratioFor(category.value, exceptions, household.ratioA),
               onPayer: (value) => payer.value = value,
               onSplit: (value) => split.value = value,
               onCustomRatioA: (value) => customRatioA.value = value,
