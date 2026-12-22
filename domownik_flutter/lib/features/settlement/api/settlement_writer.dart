@@ -45,9 +45,14 @@ class SettlementWriter extends _$SettlementWriter {
     return _close(session, transaction, month: month, balanceA: balanceA, ratioA: ratioA, correctionA: correctionA);
   });
 
-  /// The member ids of A and B, the earliest of each slot as in `HouseholdState.memberBySlot`.
+  /// The member ids of A and B who are here now, the earliest of each slot as in `HouseholdState.memberBySlot`.
   Future<(UuidValue?, UuidValue?)> _settling(OfflineSyncDatabaseSession session, Transaction transaction) async {
-    final members = await Member.db.find(session, orderBy: (t) => t.joinedAt, transaction: transaction);
+    final members = await Member.db.find(
+      session,
+      where: (t) => t.leftAt.equals(null),
+      orderBy: (t) => t.joinedAt,
+      transaction: transaction,
+    );
     UuidValue? first(MemberSlot slot) => members.where((member) => member.slot == slot).firstOrNull?.id;
     return (first(MemberSlot.a), first(MemberSlot.b));
   }

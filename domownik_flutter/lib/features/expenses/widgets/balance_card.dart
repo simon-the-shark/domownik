@@ -37,8 +37,8 @@ class BalanceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.expenses.balance;
     final c = context.appColors;
-    final a = household?.memberBySlot(MemberSlot.a)?.name ?? "A";
-    final b = household?.memberBySlot(MemberSlot.b)?.name ?? "B";
+    final a = household?.settlerBySlot(MemberSlot.a)?.name ?? "A";
+    final b = household?.settlerBySlot(MemberSlot.b)?.name ?? "B";
     // Złoty first, then each foreign currency; the first one is the big number.
     final balances = [
       if (balanceA != 0 || foreignA.isEmpty) (amount: balanceA, currency: CurrencyConfig.home),

@@ -3,6 +3,7 @@ import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 
 import "../../../config/search_config.dart";
+import "../../../providers/household_provider.dart";
 import "../../../providers/sync_session_provider.dart";
 import "../../../utils/expense_currency.dart";
 import "../models/search_hit.dart";
@@ -56,9 +57,11 @@ Future<IList<SearchHit>> searchResults(Ref ref, String query) async {
           titled: title(deadline.title),
         ),
   ];
+  final departed = await departedMemberIds(session);
   final tasks = [
     for (final task in (await Task.db.find(session, orderBy: (t) => t.createdAt)).reversed)
-      if (title(task.title) || any([task.notes]))
+      // The lists of people who left the household are not shown anywhere.
+      if (!departed.contains(task.ownerId) && (title(task.title) || any([task.notes])))
         _hit(
           SearchKind.task,
           task.id,

@@ -10,16 +10,31 @@ import "person_tone.dart";
 
 part "household_state.freezed.dart";
 
-/// The household as seen by the signed-in user: the household row (null before onboarding) and its members.
+/// The household as seen by the signed-in user: the household row (null before onboarding), the people in it and the
+/// ones who left. Those who left keep their name and side of the settlement in what is already written, and show up
+/// nowhere else.
 @freezed
 abstract class HouseholdState with _$HouseholdState {
   const factory HouseholdState({
     required UuidValue userId,
     Household? household,
     @Default(IListConst([])) IList<Member> members,
+    @Default(IListConst([])) IList<Member> departed,
   }) = _HouseholdState;
 
   const HouseholdState._();
+
+  /// From every member row of the household ([Member.leftAt] tells who is gone).
+  factory HouseholdState.of({
+    required UuidValue userId,
+    required Household? household,
+    required Iterable<Member> all,
+  }) => HouseholdState(
+    userId: userId,
+    household: household,
+    members: all.where((member) => member.leftAt == null).toIList(),
+    departed: all.where((member) => member.leftAt != null).toIList(),
+  );
 
   Member? get me => members.where((m) => m.userId == userId).firstOrNull;
 
@@ -35,6 +50,9 @@ abstract class HouseholdState with _$HouseholdState {
     PersonSlot.b => memberBySlot(MemberSlot.a),
     null => null,
   };
+
+  /// Whether A and B are both here, so there is a balance between them to show.
+  bool get hasSettlingPair => memberBySlot(MemberSlot.a) != null && memberBySlot(MemberSlot.b) != null;
 
   /// Whether the signed-in person settles the expenses (A or B). Others see expenses, but no balance.
   bool get iSettle => slotOf(me?.id) != null;
@@ -54,18 +72,31 @@ abstract class HouseholdState with _$HouseholdState {
   /// Basis points of person A's share (6000 = 60/40).
   int get ratioA => household?.ratioA ?? 5000;
 
-  Member? memberById(UuidValue? id) => id == null ? null : members.where((m) => m.id == id).firstOrNull;
+  /// The person with [id], also one who left: who paid, added or checked something stays known.
+  Member? memberById(UuidValue? id) =>
+      id == null ? null : members.followedBy(departed).where((m) => m.id == id).firstOrNull;
 
-  /// The person in [slot]; the earliest one when two phones gave the same slot while offline.
+  /// The person in [slot] now; the earliest one when two phones gave the same slot while offline.
   Member? memberBySlot(MemberSlot slot) => members.where((m) => m.slot == slot).firstOrNull;
 
+  /// The person in [slot], or the last one who was in it when nobody is now. For screens about past expenses and
+  /// settlements.
+  Member? settlerBySlot(MemberSlot slot) =>
+      memberBySlot(slot) ??
+      departed.sort((a, b) => a.leftAt!.compareTo(b.leftAt!)).where((m) => m.slot == slot).lastOrNull;
+
   /// The member's side in the settlement. Null for the joint account, members outside the settlement and a second
-  /// A or B (two people joining offline at once): those count as household members only.
+  /// A or B (two people joining offline at once): those count as household members only. Someone who left keeps their
+  /// side, so months already settled don't change.
   PersonSlot? slotOf(UuidValue? memberId) {
     if (memberId == null) return null;
     if (memberBySlot(MemberSlot.a)?.id == memberId) return PersonSlot.a;
     if (memberBySlot(MemberSlot.b)?.id == memberId) return PersonSlot.b;
-    return null;
+    return switch (departed.where((m) => m.id == memberId).firstOrNull?.slot) {
+      MemberSlot.a => PersonSlot.a,
+      MemberSlot.b => PersonSlot.b,
+      MemberSlot.other || null => null,
+    };
   }
 
   /// The member's colour (see [PersonTone]).

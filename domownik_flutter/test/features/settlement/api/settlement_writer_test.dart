@@ -45,6 +45,16 @@ void main() {
     expect(await SettlementApproval.db.count(fake.session), 2);
   });
 
+  test("the month closes right away once the other person has left", () async {
+    final fake = await FakeHousehold.create();
+    await Member.db.updateRow(fake.session, fake.partner.copyWith(leftAt: DateTime.utc(2026, 12)));
+    final writer = fake.container().read(settlementWriterProvider.notifier);
+
+    final closed = await writer.approve(month: "2026-11", balanceA: 6200, ratioA: 6000, correctionA: 0);
+
+    expect(closed?.balanceA, 6200);
+  });
+
   test("a month the other phone closed is not closed again here", () async {
     final fake = await FakeHousehold.create();
     final writer = fake.container().read(settlementWriterProvider.notifier);

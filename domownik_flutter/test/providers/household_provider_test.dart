@@ -25,6 +25,18 @@ void main() {
     expect(state.partner?.initial, "O");
   });
 
+  test("a person who left disappears once their row syncs in as gone", () async {
+    final fake = await FakeHousehold.create();
+    await Member.db.updateRow(fake.session, fake.partner.copyWith(leftAt: clock.now().toUtc()));
+    final container = fake.container();
+
+    final state = await readAsync(container, householdStateProvider, container.read(householdStateProvider.future));
+
+    expect(state.members.map((member) => member.name), ["Szymon"]);
+    expect(state.departed.map((member) => member.name), ["Ola"]);
+    expect(state.partner, isNull);
+  });
+
   test("is empty before onboarding, once a sync round has finished", () async {
     final fake = await FakeHousehold.create(withHousehold: false);
     final container = fake.container();

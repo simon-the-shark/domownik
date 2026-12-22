@@ -185,7 +185,7 @@ class GoogleCalendarSync {
   late Household _household;
   late Member _me;
 
-  /// Everyone else in the household: the founder shares "Dom" with each of them.
+  /// Everyone else in the household now: the founder shares "Dom" with each of them.
   List<Member> _others = const [];
   String? _home;
   late final String _mine;
@@ -195,7 +195,7 @@ class GoogleCalendarSync {
     final session = await _ref.read(syncSessionProvider.future);
     final household = await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt);
     final userId = _ref.read(authProvider)?.authUserId;
-    final members = await Member.db.find(session);
+    final members = await Member.db.find(session, where: (t) => t.leftAt.equals(null));
     final me = members.where((member) => member.userId == userId).firstOrNull;
     if (household == null || me == null) return;
     _household = household;
