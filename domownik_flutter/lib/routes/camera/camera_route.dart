@@ -1,8 +1,8 @@
+import "package:domownik_client/domownik_client.dart";
 import "package:flutter/widgets.dart";
 import "package:go_router/go_router.dart";
 
 import "../../features/camera/camera.dart";
-import "../../models/photo_kind.dart";
 import "../app_routes.dart";
 import "../deadlines/deadlines_route.dart";
 import "../expenses/expense_new_route.dart";

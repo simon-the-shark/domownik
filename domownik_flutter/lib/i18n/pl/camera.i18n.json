@@ -1,6 +1,6 @@
 {
   "title": "Zdjęcie",
-  "reading": "Czytam zdjęcie…",
+  "reading": "Robię zdjęcie…",
   "question": "Co jest na zdjęciu?",
   "again": "Zrób zdjęcie jeszcze raz",
   "kinds": {
@@ -9,6 +9,5 @@
     "document": "Dokument z terminem (polisa, przegląd, dowód)",
     "recipe": "Przepis"
   },
-  "aiThinking": "AI sprawdza, co to jest…",
-  "aiGuess": "AI: to chyba to"
+  "guessing": "Sprawdzam, co to jest. Możesz też wybrać od razu."
 }

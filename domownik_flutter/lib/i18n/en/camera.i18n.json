@@ -1,6 +1,6 @@
 {
   "title": "Photo",
-  "reading": "Reading the photo…",
+  "reading": "Taking a photo…",
   "question": "What's in the photo?",
   "again": "Take the photo again",
   "kinds": {
@@ -9,6 +9,5 @@
     "document": "Document with a deadline (policy, inspection, ID)",
     "recipe": "Recipe"
   },
-  "aiThinking": "AI is checking what this is…",
-  "aiGuess": "AI: probably this"
+  "guessing": "Checking what it is. You can also pick right away."
 }

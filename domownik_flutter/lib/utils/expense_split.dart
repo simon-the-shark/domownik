@@ -3,8 +3,21 @@ import "package:domownik_client/domownik_client.dart";
 import "../config/household_config.dart";
 import "../models/person_slot.dart";
 
-/// Shares of persons A and B in an amount (grosze), which always add up to it.
+/// Shares of persons A and B in an amount (grosze). They add up to it, or to less when a part of the expense is for
+/// someone outside the settlement (see [ExpenseSharesX.others]).
 typedef Shares = ({int a, int b});
+
+/// The split of a receipt line for someone else (a friend's shopping on the same receipt): nobody's share. A line has
+/// no custom split of its own.
+const othersLine = SplitKind.custom;
+
+extension ExpenseSharesX on Expense {
+  /// What the expense cost A and B: the settlement, the month's total and the reports count this.
+  int get ours => shareA + shareB;
+
+  /// The part for someone else, outside the settlement: what is left of `amount`.
+  int get others => amount - ours;
+}
 
 /// Splits [amount] for [split]. [ratioA] is the household's (or the custom) share of A in basis points;
 /// the grosz left over by rounding goes to whoever paid (A for the joint account). [SplitKind.items] is split line
@@ -41,7 +54,8 @@ int balanceA(Iterable<Expense> expenses, PersonSlot? Function(UuidValue? memberI
 }
 
 /// Shares of a receipt split per line: each line by its own [SplitKind] (shared lines by [ratioA]),
-/// whatever the lines don't cover by [ratioA] too. Lines over [amount] are not checked here.
+/// whatever the lines don't cover by [ratioA] too. Lines for someone else ([othersLine]) are in nobody's share. Lines
+/// over [amount] are not checked here.
 Shares splitLines({
   required int amount,
   required Iterable<({int amount, SplitKind split})> lines,
@@ -52,8 +66,7 @@ Shares splitLines({
   var b = 0;
   var listed = 0;
   for (final line in lines) {
-    final split = line.split == SplitKind.items ? SplitKind.household : line.split;
-    final shares = splitAmount(amount: line.amount, split: split, ratioA: ratioA, payer: payer);
+    final shares = splitLine(amount: line.amount, split: line.split, ratioA: ratioA, payer: payer);
     a += shares.a;
     b += shares.b;
     listed += line.amount;
@@ -61,3 +74,7 @@ Shares splitLines({
   final rest = splitAmount(amount: amount - listed, split: SplitKind.household, ratioA: ratioA, payer: payer);
   return (a: a + rest.a, b: b + rest.b);
 }
+
+/// Shares of one receipt line, see [splitLines].
+Shares splitLine({required int amount, required SplitKind split, required int ratioA, PersonSlot? payer}) =>
+    split == othersLine ? (a: 0, b: 0) : splitAmount(amount: amount, split: split, ratioA: ratioA, payer: payer);

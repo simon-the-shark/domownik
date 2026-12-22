@@ -1,6 +1,7 @@
 import "package:html/dom.dart";
 import "package:html/parser.dart" as html;
 
+import "../../../config/diabetyk24_config.dart";
 import "../models/diabetyk24_order.dart";
 
 /// Reads the orders from the Diabetyk24 order history page (`/account/orders-history`). Each order is a
@@ -10,6 +11,29 @@ List<Diabetyk24Order> parseDiabetyk24Orders(String page) {
   final document = html.parse(page);
   return [for (final order in document.querySelectorAll(".orders-history .order")) ?_order(order)];
 }
+
+/// The address of the page after [page] of the order history, read from the pager of [html]; null when [page] is the
+/// last one. A full page without any pager is followed by the shop's usual "?page=" address.
+String? nextOrdersPath(String page, {required int number}) {
+  final list = Uri.parse("${Diabetyk24Config.baseUrl}${Diabetyk24Config.ordersPath}");
+  final pages = <int, String>{};
+  for (final link in html.parse(page).querySelectorAll("a[href]")) {
+    final href = Uri.tryParse(link.attributes["href"] ?? "");
+    if (href == null) continue;
+    final address = list.resolveUri(href);
+    // Only this list on this shop: the request carries the session.
+    if (address.replace(query: "").removeFragment() != list.replace(query: "")) continue;
+    if (int.tryParse(address.queryParameters[_pageParameter] ?? "") case final target?) {
+      pages[target] = "${address.path}?${address.query}";
+    }
+  }
+  if (pages.isNotEmpty) return pages[number + 1];
+  return parseDiabetyk24Orders(page).length < Diabetyk24Config.ordersPerPage
+      ? null
+      : "${Diabetyk24Config.ordersPath}?$_pageParameter=${number + 1}";
+}
+
+const _pageParameter = "page";
 
 Diabetyk24Order? _order(Element order) {
   final details = <String, String>{

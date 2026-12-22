@@ -1,5 +1,6 @@
 import "package:domownik/models/person_slot.dart";
 import "package:domownik/utils/expense_currency.dart";
+import "package:domownik/utils/expense_split.dart";
 import "package:domownik/utils/money.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -62,5 +63,13 @@ void main() {
   test("money in a foreign currency is formatted with its code", () {
     expect(formatMoney(4550, currency: "EUR"), "45,50 EUR");
     expect(formatMoney(4550), "45,50 zł");
+  });
+
+  test("the part for someone else is not counted as spent by the household", () {
+    Expense partOf(int amount, {required int a, required int b, String currency = "PLN"}) =>
+        _expense(amount, currency: currency).copyWith(shareA: a, shareB: b);
+    expect((partOf(10000, a: 3000, b: 5000).ours, partOf(10000, a: 3000, b: 5000).others), (8000, 2000));
+    expect(jointTotals([partOf(10000, a: 3000, b: 5000)]), {"PLN": 8000});
+    expect(foreignTotals([partOf(5000, a: 1000, b: 1000, currency: "EUR")]), {"EUR": 2000});
   });
 }

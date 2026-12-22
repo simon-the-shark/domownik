@@ -1,0 +1,5 @@
+### What the assistant read from a photo of a document with a deadline.
+class: DocumentReading
+fields:
+  type: DeadlineType?
+  dueOn: DateTime?

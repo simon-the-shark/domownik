@@ -1,0 +1,8 @@
+### What a photo taken with the camera button shows.
+enum: PhotoKind
+serialized: byName
+values:
+  - receipt
+  - medicine
+  - document
+  - recipe

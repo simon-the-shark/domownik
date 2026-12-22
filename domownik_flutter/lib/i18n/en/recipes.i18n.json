@@ -71,8 +71,8 @@
       "offline": "Getting a recipe needs the internet."
     },
     "photo": "Recipe from a photo",
-    "aiIngredients": "Ingredients",
-    "aiSteps": "Steps"
+    "ingredientsShort": "Ingredients",
+    "stepsShort": "Steps"
   },
   "cooking": {
     "stepOf": "Step {current} of {total}",

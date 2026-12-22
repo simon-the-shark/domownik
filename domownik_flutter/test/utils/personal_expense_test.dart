@@ -31,7 +31,7 @@ void main() {
     payerId: payer,
     split: split,
     shareA: split == SplitKind.onlyA ? amount : 0,
-    shareB: amount,
+    shareB: split == SplitKind.onlyA ? 0 : amount,
     createdAt: DateTime.utc(2026),
   );
 

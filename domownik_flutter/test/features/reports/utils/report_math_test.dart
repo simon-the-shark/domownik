@@ -8,7 +8,14 @@ void main() {
   final b = UuidValue.fromString("01900000-0000-7000-8000-0000000000b1");
   PersonSlot? slotOf(UuidValue? id) => id == a ? PersonSlot.a : (id == b ? PersonSlot.b : null);
 
-  Expense expense(int amount, SplitKind split, {UuidValue? payer, String? store, ExpenseCategory? category}) => Expense(
+  Expense expense(
+    int amount,
+    SplitKind split, {
+    UuidValue? payer,
+    String? store,
+    ExpenseCategory? category,
+    int others = 0,
+  }) => Expense(
     title: "x",
     store: store,
     amount: amount,
@@ -17,8 +24,8 @@ void main() {
     spentOn: DateTime.utc(2026, 11, 5),
     payerId: payer,
     split: split,
-    shareA: 0,
-    shareB: 0,
+    shareA: split == SplitKind.onlyB ? 0 : amount - others,
+    shareB: split == SplitKind.onlyB ? amount - others : 0,
     createdAt: DateTime.utc(2026),
   );
 
@@ -48,5 +55,20 @@ void main() {
     final travel = spending.categories.firstWhere((c) => c.category == ExpenseCategory.travel);
     expect((travel.amount, travel.previous), (0, 1000));
     expect(spending.stores.first, (store: "Biedronka", amount: 15000, count: 2));
+  });
+
+  test("what was paid for someone else is left out", () {
+    final spending = spendingOf(
+      expenses: [
+        expense(10000, SplitKind.household, payer: a, store: "Biedronka", others: 2000),
+        expense(5000, SplitKind.custom, payer: a, store: "Kwiaciarnia", category: ExpenseCategory.gifts, others: 5000),
+        expense(3000, SplitKind.onlyB, payer: b, others: 500),
+      ],
+      previous: [expense(12000, SplitKind.household, payer: a, others: 12000)],
+      slotOf: slotOf,
+    );
+    expect((spending.total, spending.shared, spending.personalB), (10500, 8000, 2500));
+    expect(spending.categories, [(category: ExpenseCategory.groceries, amount: 10500, previous: 0)]);
+    expect(spending.stores, [(store: "Biedronka", amount: 8000, count: 1)]);
   });
 }

@@ -2,6 +2,7 @@ import "package:domownik_client/domownik_client.dart";
 
 import "../../../config/household_config.dart";
 import "../../../models/person_slot.dart";
+import "../../../utils/expense_split.dart";
 
 /// One number of the step-by-step breakdown for both persons, with the expenses it comes from.
 typedef PerPerson = ({int a, int b, List<Expense> expensesA, List<Expense> expensesB});
@@ -10,7 +11,8 @@ typedef PerPerson = ({int a, int b, List<Expense> expensesA, List<Expense> expen
 /// (null when they differ).
 typedef CategoryTotal = ({ExpenseCategory category, int amount, int? ratioA, List<Expense> expenses});
 
-/// The month's settlement, the same steps as in the spec: S_A = P_A − U_A + Z_A→B − Z_B→A.
+/// The month's settlement, the same steps as in the spec: S_A = P_A − U_A + Z_A→B − Z_B→A. Parts of expenses paid for
+/// someone else are left out.
 class MonthBreakdown {
   MonthBreakdown._({
     required this.paidShared,
@@ -30,6 +32,8 @@ class MonthBreakdown {
     final joint = <Expense>[];
     final shared = <Expense>[];
     for (final expense in expenses) {
+      // Paid only for someone else.
+      if (expense.ours == 0) continue;
       final payer = slotOf(expense.payerId);
       final isShared =
           expense.split == SplitKind.household || expense.split == SplitKind.custom || expense.split == SplitKind.items;
@@ -58,20 +62,20 @@ class MonthBreakdown {
     }
     final categories = [
       for (final MapEntry(key: category, value: items) in byCategory.entries)
-        (category: category, amount: sum(items, (e) => e.amount), ratioA: _commonRatio(items), expenses: items),
+        (category: category, amount: sum(items, (e) => e.ours), ratioA: _commonRatio(items), expenses: items),
     ]..sort((x, y) => y.amount.compareTo(x.amount));
     return MonthBreakdown._(
-      paidShared: (a: sum(paidA, (e) => e.amount), b: sum(paidB, (e) => e.amount), expensesA: paidA, expensesB: paidB),
+      paidShared: (a: sum(paidA, (e) => e.ours), b: sum(paidB, (e) => e.ours), expensesA: paidA, expensesB: paidB),
       shareShared: (
         a: sum(shared, (e) => e.shareA),
         b: sum(shared, (e) => e.shareB),
         expensesA: shared,
         expensesB: shared,
       ),
-      forOther: (a: sum(forB, (e) => e.amount), b: sum(forA, (e) => e.amount), expensesA: forB, expensesB: forA),
+      forOther: (a: sum(forB, (e) => e.ours), b: sum(forA, (e) => e.ours), expensesA: forB, expensesB: forA),
       categories: categories,
-      joint: (amount: sum(joint, (e) => e.amount), expenses: joint),
-      sharedTotal: sum(shared, (e) => e.amount),
+      joint: (amount: sum(joint, (e) => e.ours), expenses: joint),
+      sharedTotal: sum(shared, (e) => e.ours),
     );
   }
 
@@ -103,13 +107,18 @@ class MonthBreakdown {
   }
 }
 
-/// The split used by all [expenses] (rounded to the ratio step, as grosze are rounded), or null when they differ.
+/// The split used by all [expenses] in ratio steps, or null when they differ or one was split by typed amounts.
 int? _commonRatio(List<Expense> expenses) {
-  final ratios = {
-    for (final expense in expenses)
-      if (expense.amount > 0)
-        (expense.shareA * HouseholdConfig.ratioScale / expense.amount / HouseholdConfig.ratioStep).round() *
-            HouseholdConfig.ratioStep,
-  };
+  int? ratioOf(Expense expense) {
+    const step = HouseholdConfig.ratioStep;
+    final ratio = (expense.shareA * HouseholdConfig.ratioScale / expense.ours / step).round() * step;
+    final byRatio = expense.ours * ratio / HouseholdConfig.ratioScale;
+    return (expense.shareA - byRatio).abs() <= _roundingSlack ? ratio : null;
+  }
+
+  final ratios = {for (final expense in expenses) ratioOf(expense)};
   return ratios.length == 1 ? ratios.single : null;
 }
+
+/// How far (grosze) a share may be from its ratio because every receipt line is rounded on its own.
+const _roundingSlack = 10;

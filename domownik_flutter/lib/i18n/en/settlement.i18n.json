@@ -73,7 +73,8 @@
       "expenses": "Expenses",
       "splits": "Splits",
       "corrections": "Corrections"
-    }
+    },
+    "others": "For someone else (gr)"
   },
   "qr": {
     "button": "Transfer QR",
@@ -100,5 +101,6 @@
     "both": "You have both approved the balance. Close the month.",
     "onlySettling": "{a} and {b} approve and settle the balance."
   },
-  "openReport": "Monthly report"
+  "openReport": "Monthly report",
+  "withoutOthers": "of {amount}, the rest ({others}) for someone else"
 }

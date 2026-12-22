@@ -146,20 +146,14 @@
     "other": "Other"
   },
   "copy": "Copy",
-  "ai": {
-    "title": "AI checked the photo",
-    "checking": "AI is checking the photo…",
-    "allConfirmed": "AI checked: everything matches",
-    "confirmed": "Matches: {fields}",
-    "filled": "{field}: filled in by AI",
-    "corrected": "{field}: corrected by AI",
-    "conflict": "{field}: two versions, pick one",
-    "fromText": "From the text: {value}",
-    "fromAi": "AI: {value}",
-    "empty": "none",
-    "lines(param=n)": {
-      "one": "{n} line",
-      "other": "{n} lines"
-    }
+  "photo": {
+    "reading": "Reading the photo… You can already fill in the form.",
+    "filled": "Filled in from the photo: {fields}. Check before saving.",
+    "nothing": "Nothing could be read from the photo. Type it in; the photo stays attached.",
+    "offline": "Photos can't be read without internet. Type it in; the photo stays attached.",
+    "notConfigured": "This server does not read photos. Type it in; the photo stays attached.",
+    "limit": "Today's limit of photos to read is used up. Type it in; the photo stays attached.",
+    "failed": "The photo could not be read. Try again or type it in.",
+    "retry": "Try again"
   }
 }

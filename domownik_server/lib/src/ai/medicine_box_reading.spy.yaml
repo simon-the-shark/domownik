@@ -1,0 +1,5 @@
+### What the assistant read from a photo of a medicine box.
+class: MedicineBoxReading
+fields:
+  name: String?
+  expiresOn: DateTime?

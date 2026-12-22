@@ -32,7 +32,7 @@ List<Diabetyk24Proposal> diabetyk24Proposals({
   final proposals = <Diabetyk24Proposal>[];
   for (final order in orders) {
     if (daysFromToday(order.placedOn) < -Diabetyk24Config.proposalWindowDays) continue;
-    if (order.status.toLowerCase().contains(_cancelled)) continue;
+    if (isCancelled(order)) continue;
     for (final item in order.items) {
       final ref = diabetyk24Ref(order.number, item.slug);
       if (recorded.contains(ref) || dismissed.contains(ref)) continue;
@@ -47,10 +47,10 @@ List<Diabetyk24Proposal> diabetyk24Proposals({
   return proposals..sort((a, b) => b.order.placedOn.compareTo(a.order.placedOn));
 }
 
-/// The supply this product was recorded as before; otherwise the one whose name shares the most words with it,
-/// counting a supply of the same kind (a sensor for a sensor) as one more shared word. A supply of another kind
-/// never matches, so "Pojemnik … MiniMed" doesn't land on "Sensor … MiniMed".
-Medicine? _supplyFor(Diabetyk24Item item, IList<MedicinePurchase> purchases, List<Medicine> supplies) {
+bool isCancelled(Diabetyk24Order order) => order.status.toLowerCase().contains(_cancelled);
+
+/// The supply a purchase of this product was recorded for before.
+Medicine? recordedSupply(Diabetyk24Item item, Iterable<MedicinePurchase> purchases, List<Medicine> supplies) {
   final byId = {for (final supply in supplies) supply.id: supply};
   final suffix = ":${item.slug}";
   for (final purchase in purchases) {
@@ -58,6 +58,16 @@ Medicine? _supplyFor(Diabetyk24Item item, IList<MedicinePurchase> purchases, Lis
       if (byId[purchase.medicineId] case final known?) return known;
     }
   }
+  return null;
+}
+
+/// The supply this product was recorded for before, else the one with this product's own name; otherwise the one whose
+/// name shares the most words with it, counting a supply of the same kind (a sensor for a sensor) as one more shared
+/// word. A supply of another kind never matches, so "Pojemnik … MiniMed" doesn't land on "Sensor … MiniMed".
+Medicine? _supplyFor(Diabetyk24Item item, IList<MedicinePurchase> purchases, List<Medicine> supplies) {
+  if (recordedSupply(item, purchases, supplies) case final known?) return known;
+  final name = supplyName(item.name).toLowerCase();
+  if (supplies.where((supply) => supply.name.trim().toLowerCase() == name).firstOrNull case final same?) return same;
   final words = _stems(item.name);
   final type = guessSupply(item.name)?.type;
   Medicine? best;

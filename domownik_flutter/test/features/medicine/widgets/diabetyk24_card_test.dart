@@ -64,9 +64,41 @@ void main() {
     expect(added.single.map((s) => s.name), ["Sensor CGM Simplera Sync", "Pojemnik na insulinę 3 ml"]);
     expect(added.single.first.purchases.single.externalRef, "diabetyk24:2002588152:sensor");
   });
+
+  testWidgets("says which supplies the check added by itself", (tester) async {
+    await withClock(Clock.fixed(DateTime(2026, 12, 18, 9)), () async {
+      await pumpApp(
+        tester,
+        SingleChildScrollView(
+          child: Diabetyk24Card(
+            supplies: const [],
+            purchases: const IListConst<MedicinePurchase>([]),
+            onConnect: () {},
+            onRecord: (_) {},
+            onRecordAll: (_) async {},
+            onAddSupplies: (_) async {},
+          ),
+        ),
+        overrides: [
+          ...widgetTestOverrides(),
+          diabetyk24Provider.overrideWith(
+            () => _ConnectedDiabetyk24(const IListConst(["Sensor CGM Simplera Sync", "Pojemnik na insulinę 3 ml"])),
+          ),
+        ],
+      );
+      await tester.pump(const Duration(seconds: 1));
+
+      spotText(t.medicine.diabetyk24.autoAdded(names: "Sensor CGM Simplera Sync, Pojemnik na insulinę 3 ml"))
+          .existsOnce();
+    });
+  });
 }
 
 class _ConnectedDiabetyk24 extends Diabetyk24 {
+  _ConnectedDiabetyk24([this.added = const IListConst<String>([])]);
+
+  final IList<String> added;
+
   @override
   Future<Diabetyk24Status> build() async => (
     connected: true,
@@ -94,6 +126,7 @@ class _ConnectedDiabetyk24 extends Diabetyk24 {
     checkedAt: DateTime(2026, 12, 18, 8),
     problem: null,
     dismissed: const ISetConst<String>({}),
+    added: added,
   );
 
   @override

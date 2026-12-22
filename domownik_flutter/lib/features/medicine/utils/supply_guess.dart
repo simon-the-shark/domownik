@@ -12,6 +12,7 @@ typedef SupplyGuess = ({SupplyType type, int? wearDays});
 SupplyGuess? guessSupply(String name) {
   final text = name.toLowerCase();
   bool has(List<String> words) => words.any(text.contains);
+  if (has(_accessories)) return null;
   final extended = has(_extended);
   if (has(_reservoir)) {
     return (
@@ -50,6 +51,9 @@ String supplyName(String productName) {
   name = name.replaceAll(RegExp(r"[\s,.;:\-–|]+$"), "");
   return name.isEmpty ? productName.trim() : name;
 }
+
+// Cases, bags and pump belts, even "na insulinę" or "na sensor".
+const _accessories = ["etui", "pokrowiec", "futerał", "saszetk", "torb", "plecak", "chłodz", "pasek do pomp", "pas do"];
 
 // Checked in this order: a reservoir is "pojemnik na insulinę", so it goes before insulin, and "transmiter do
 // sensora" is a transmitter, so it goes before a sensor.

@@ -15,7 +15,7 @@ import "../../../core/barcode_scanner.dart";
 import "../../../hooks/use_photo_on_open.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
-import "../../../models/scanned_photo.dart";
+import "../../../models/pending_attachment.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/medicines_provider.dart";
 import "../../../providers/shopping_list_writer.dart";
@@ -78,7 +78,7 @@ class MedicineScreen extends HookConsumerWidget {
     final all = medicines.value ?? const IListConst<Medicine>([]);
     final supplies = all.where((item) => item.kind == MedicineKind.diabetes).toList();
 
-    void open(Medicine? medicine, {ScannedPhoto? scanned, PackCode? code}) => unawaited(
+    void open(Medicine? medicine, {PendingAttachment? photo, PackCode? code}) => unawaited(
       showAppSheet<void>(
         context,
         title: medicine != null
@@ -88,7 +88,7 @@ class MedicineScreen extends HookConsumerWidget {
             : t.medicine.sheet.newMedicine,
         builder: (_) => MedicineSheet(
           medicine: medicine,
-          scanned: scanned,
+          photo: photo,
           code: code,
           kind: section.value,
           household: household,
@@ -117,7 +117,7 @@ class MedicineScreen extends HookConsumerWidget {
       enabled: scanOnOpen,
       onPhoto: (photo) {
         section.value = MedicineKind.medicine;
-        open(null, scanned: photo);
+        open(null, photo: photo);
       },
     );
 

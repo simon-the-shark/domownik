@@ -123,7 +123,7 @@ class ExpensesScreen extends HookConsumerWidget {
     final total = zloty == null
         ? null
         : [
-            formatMoney(zloty.fold(0, (sum, expense) => sum + expense.amount)),
+            formatMoney(zloty.fold(0, (sum, expense) => sum + expense.ours)),
             for (final MapEntry(key: currency, value: sum) in foreignTotals(values!).entries)
               formatMoney(sum, currency: currency),
           ].join(" + ");

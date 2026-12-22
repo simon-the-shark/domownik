@@ -1,4 +1,5 @@
-### A receipt line of an expense split per line. Amounts in grosze; amount is after discount.
+### A receipt line of an expense split per line. Amounts in grosze; amount is after discount. A line split
+### `custom` is for someone else: both shares are 0.
 class: ExpenseItem
 table: expense_item
 database: sync

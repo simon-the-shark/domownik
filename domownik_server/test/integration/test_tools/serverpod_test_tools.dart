@@ -15,6 +15,14 @@ import 'dart:async' as _ida;
 import 'dart:io' as _idi;
 import 'dart:typed_data' as _idt;
 
+import 'package:domownik_server/src/generated/ai/document_reading.dart' as _i6wxqgwu;
+import 'package:domownik_server/src/generated/ai/listed_rule.dart' as _ie2ahgj4;
+import 'package:domownik_server/src/generated/ai/medicine_box_reading.dart' as _i4rtqel6;
+import 'package:domownik_server/src/generated/ai/photo_kind.dart' as _iszis0sm;
+import 'package:domownik_server/src/generated/ai/receipt_reading.dart' as _irxzhu35;
+import 'package:domownik_server/src/generated/ai/recipe_reading.dart' as _i2terwax;
+import 'package:domownik_server/src/generated/ai/rule_proposal.dart' as _iubdfvau;
+import 'package:domownik_server/src/generated/ai/rules_answer.dart' as _i8g2hdi6;
 import 'package:domownik_server/src/generated/apartment/apartment_status.dart' as _ijwqo5z4;
 import 'package:domownik_server/src/generated/cookidoo/cookidoo_change.dart' as _ih3me55p;
 import 'package:domownik_server/src/generated/cookidoo/cookidoo_list.dart' as _itrsy25c;
@@ -160,6 +168,8 @@ void withServerpod(
 }
 
 class TestEndpoints {
+  late final _AssistantEndpoint assistant;
+
   late final _ApartmentEndpoint apartment;
 
   late final _AttachmentEndpoint attachment;
@@ -186,6 +196,7 @@ class TestEndpoints {
 class _InternalTestEndpoints extends TestEndpoints implements _ist.InternalTestEndpoints {
   @override
   void initialize(_is.SerializationManager serializationManager, _is.EndpointDispatch endpoints) {
+    assistant = _AssistantEndpoint(endpoints, serializationManager);
     apartment = _ApartmentEndpoint(endpoints, serializationManager);
     attachment = _AttachmentEndpoint(endpoints, serializationManager);
     googleIdp = _GoogleIdpEndpoint(endpoints, serializationManager);
@@ -197,6 +208,197 @@ class _InternalTestEndpoints extends TestEndpoints implements _ist.InternalTestE
     exchangeRate = _ExchangeRateEndpoint(endpoints, serializationManager);
     recipeImport = _RecipeImportEndpoint(endpoints, serializationManager);
     weather = _WeatherEndpoint(endpoints, serializationManager);
+  }
+}
+
+class _AssistantEndpoint {
+  _AssistantEndpoint(this._endpointDispatch, this._serializationManager);
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_iszis0sm.PhotoKind?> photoKind(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue space,
+    _idt.ByteData photo,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'assistant',
+        method: 'photoKind',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'assistant',
+          methodName: 'photoKind',
+          parameters: _ist.testObjectToJson({'space': space, 'photo': photo}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_iszis0sm.PhotoKind?>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_irxzhu35.ReceiptReading> receipt(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue space,
+    _idt.ByteData photo,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'assistant',
+        method: 'receipt',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'assistant',
+          methodName: 'receipt',
+          parameters: _ist.testObjectToJson({'space': space, 'photo': photo}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_irxzhu35.ReceiptReading>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i4rtqel6.MedicineBoxReading> medicineBox(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue space,
+    _idt.ByteData photo,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'assistant',
+        method: 'medicineBox',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'assistant',
+          methodName: 'medicineBox',
+          parameters: _ist.testObjectToJson({'space': space, 'photo': photo}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i4rtqel6.MedicineBoxReading>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i6wxqgwu.DocumentReading> document(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue space,
+    _idt.ByteData photo,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'assistant',
+        method: 'document',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'assistant',
+          methodName: 'document',
+          parameters: _ist.testObjectToJson({'space': space, 'photo': photo}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i6wxqgwu.DocumentReading>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i2terwax.RecipeReading> recipe(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue space,
+    _idt.ByteData photo,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'assistant',
+        method: 'recipe',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'assistant',
+          methodName: 'recipe',
+          parameters: _ist.testObjectToJson({'space': space, 'photo': photo}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i2terwax.RecipeReading>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i8g2hdi6.RulesAnswer> packingRules(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue space,
+    String request,
+    List<_ie2ahgj4.ListedRule> rules,
+    List<String> tags,
+    List<_iubdfvau.RuleProposal> previous,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'assistant',
+        method: 'packingRules',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'assistant',
+          methodName: 'packingRules',
+          parameters: _ist.testObjectToJson({
+            'space': space,
+            'request': request,
+            'rules': rules,
+            'tags': tags,
+            'previous': previous,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i8g2hdi6.RulesAnswer>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
   }
 }
 

@@ -1,8 +1,9 @@
 import "package:clock/clock.dart";
-import "package:domownik/core/local_ai.dart";
+import "package:domownik/core/assistant.dart";
 import "package:domownik/core/notifications.dart";
 import "package:domownik/core/serverpod_client.dart";
 import "package:domownik/models/household_state.dart";
+import "package:domownik/providers/assistant_provider.dart";
 import "package:domownik/providers/auth_provider.dart";
 import "package:domownik/providers/household_provider.dart";
 import "package:domownik/providers/sync_session_provider.dart";
@@ -15,7 +16,6 @@ import "package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart" show
 import "package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart" show OfflineSyncDatabaseSession, Uuid;
 
 import "create_container.dart";
-import "fake_local_ai.dart";
 import "fake_notifications.dart";
 import "local_session.dart";
 
@@ -71,7 +71,7 @@ List<Override> widgetTestOverrides({
   bool signedIn = true,
   bool withHousehold = true,
   FakeNotifications? notifications,
-  LocalAi? ai,
+  Assistant? assistant,
   Auth Function()? auth,
   Stream<HouseholdState> Function(Ref ref)? household,
 }) {
@@ -83,7 +83,7 @@ List<Override> widgetTestOverrides({
     authProvider.overrideWith(auth ?? () => FakeAuth(signedIn ? state.userId : null)),
     householdStateProvider.overrideWith(household ?? (ref) => Stream.value(state)),
     appNotificationsProvider.overrideWithValue(notifications ?? FakeNotifications()),
-    localAiProvider.overrideWithValue(ai ?? FakeLocalAi()),
+    assistantProvider.overrideWith((ref) => Future.syncValue(assistant)),
   ];
 }
 

@@ -1,0 +1,18 @@
+### A packing rule (see PackingRule) as the rules assistant sees and proposes it.
+class: ListedRule
+fields:
+  ### A name of the rule within one question ("r1"); null for a new one.
+  key: String?
+  name: String
+  category: PackingCategory?
+  amount: int
+  everyDays: int?
+  extra: int, default=0
+  coldBelow: int?
+  hotFrom: int?
+  rain: bool, default=false
+  snow: bool, default=false
+  tag: String?
+  notTag: String?
+  minNights: int?
+  enabled: bool, default=true

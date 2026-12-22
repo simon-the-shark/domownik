@@ -1,0 +1,8 @@
+### A recipe the assistant read from a photo.
+class: RecipeReading
+fields:
+  name: String?
+  servings: int?
+  minutes: int?
+  ingredients: List<String>
+  steps: List<String>

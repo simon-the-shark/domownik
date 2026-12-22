@@ -1,3 +1,4 @@
+import "package:domownik/core/photo_taker.dart";
 import "package:domownik/features/recipes/api/recipe_importer.dart";
 import "package:domownik/features/recipes/recipes.dart";
 import "package:domownik/i18n/strings.g.dart";
@@ -6,6 +7,7 @@ import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:spot/spot.dart";
 
+import "../../../testing/fake_assistant.dart";
 import "../../../testing/fake_household.dart";
 import "../../../testing/pump_app.dart";
 
@@ -54,5 +56,36 @@ void main() {
     await act.tap(spotText(t.recipes.edit.import.button));
     await tester.pump();
     spotText(t.recipes.edit.import.notFound).existsOnce();
+  });
+
+  testWidgets("a photo of a recipe fills the empty fields and leaves what is not on it", (tester) async {
+    usePhoneSize(tester);
+    await pumpApp(
+      tester,
+      RecipeEditScreen(id: null, onSaved: (_) {}, onCancel: () {}, onDeleted: () {}),
+      overrides: [
+        ...widgetTestOverrides(
+          assistant: FakeAssistant(
+            () => RecipeReading(
+              name: "Szarlotka",
+              ingredients: ["1 kg jabłek", "3 jajka"],
+              steps: ["Zagnieć.", "Piecz."],
+            ),
+          ),
+        ),
+        photoTakerProvider.overrideWithValue(FakePhotoTaker()),
+      ],
+    );
+    await tester.pump();
+    String field(int index) =>
+        tester.widgetList<EditableText>(find.byType(EditableText)).elementAt(index).controller.text;
+    final servings = field(2);
+    await tester.tap(find.bySemanticsLabel(t.recipes.edit.photo).first);
+    await tester.pumpAndSettle();
+    expect(field(1), "Szarlotka");
+    expect(field(2), servings);
+    expect(field(4), "1 kg jabłek\n3 jajka");
+    expect(field(5), "Zagnieć.\nPiecz.");
+    spotTextWhere((text) => text.contains(t.recipes.edit.ingredientsShort)).existsAtLeastOnce();
   });
 }
