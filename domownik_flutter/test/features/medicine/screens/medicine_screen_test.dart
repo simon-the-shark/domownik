@@ -50,6 +50,8 @@ void main() {
                   name: "Apap",
                   kind: MedicineKind.medicine,
                   substance: "paracetamol",
+                  quantity: "20 sasz.",
+                  stock: 3,
                   expiresOn: DateTime.utc(2027, 8),
                   createdAt: DateTime.utc(2026),
                 ),
@@ -82,11 +84,24 @@ void main() {
       await tester.pump();
       spotText(t.medicine.medicines.expiredHint).existsOnce();
       spotText("Apap").existsOnce();
+      spotTextWhere((text) => text.contains("20 sasz. · ${t.medicine.supplies.stock(n: 3)}")).existsOnce();
+      // Only the counted medicine can have a new piece opened.
+      spot<AppButton>().withChild(spotText(t.medicine.supplies.used)).existsOnce();
 
       await tester.enterText(find.byType(EditableText), "para");
       await tester.pump();
       spotText("Ibuprofen").doesNotExist();
       spotText("Apap").existsOnce();
+
+      // Another box bought: editing offers to add its pieces to the stock.
+      await act.tap(spotText("Apap"));
+      await tester.pumpAndSettle();
+      final addPack = find.text(t.medicine.sheet.addPack(n: 20));
+      await tester.ensureVisible(addPack);
+      await tester.pumpAndSettle();
+      await tester.tap(addPack);
+      await tester.pump();
+      expect(find.text("23"), findsOneWidget);
     });
   });
 }

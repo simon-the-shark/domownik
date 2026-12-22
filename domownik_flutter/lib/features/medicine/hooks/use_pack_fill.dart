@@ -7,10 +7,11 @@ import "../../../core/logger.dart";
 import "../../../i18n/strings.g.dart";
 import "../models/medicine_form.dart";
 import "../utils/pack_code.dart";
+import "../utils/pack_pieces.dart";
 
 /// Fills the medicine form from a box's barcode: the expiry date from the 2D code at once; name, substance, strength
 /// and contents from the register of medicinal products ([findPack], online only), each only into an empty field, so
-/// nothing typed is lost. [note] tells the person what happened.
+/// nothing typed is lost. A box of separate pieces (5 cartridges) also fills the stock with their number. [note] tells the person what happened.
 Future<void> Function(PackCode code) usePackFill({
   required MedicineFormForm form,
   required ValueNotifier<DateTime?> expires,
@@ -44,6 +45,7 @@ Future<void> Function(PackCode code) usePackFill({
     fill(form.substanceControl, pack.substance);
     fill(form.strengthControl, [?pack.strength, ?pack.form].join(", "));
     fill(form.quantityControl, pack.contents);
+    fill(form.stockControl, packPieces(pack.contents)?.toString());
     note.value = t.barcodeFound;
   };
 }

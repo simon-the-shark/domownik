@@ -18,7 +18,7 @@ fields:
   nextPurchaseOn: DateTime?
   ### Diabetes supplies: the order allows the next purchase only from this day.
   earliestPurchaseOn: DateTime?
-  ### Diabetes supplies: units in stock (sensors, pens, boxes), lowered by "zużyte".
+  ### Units in stock (sensors, pens, the cartridges inside a medicine's box), lowered by "zużyte". Null: not counted.
   stock: int?
   ### Diabetes supplies: how many days one unit lasts (a sensor: 14).
   wearDays: int?

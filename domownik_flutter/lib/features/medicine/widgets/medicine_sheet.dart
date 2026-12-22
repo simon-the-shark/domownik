@@ -33,6 +33,7 @@ import "../hooks/use_pack_fill.dart";
 import "../models/count_validator.dart";
 import "../models/medicine_form.dart";
 import "../utils/pack_code.dart";
+import "../utils/pack_pieces.dart";
 import "barcode_sheet.dart";
 import "optional_date_field.dart";
 
@@ -167,7 +168,7 @@ class MedicineSheet extends HookConsumerWidget {
         expiresOn: store(expires.value),
         prescriptionExpiresOn: diabetes ? store(prescription.value) : null,
         earliestPurchaseOn: diabetes ? store(earliest.value) : null,
-        stock: diabetes ? parseCount(model.stock) : null,
+        stock: parseCount(model.stock),
         wearDays: diabetes ? parseCount(model.wearDays) : null,
         inUseSince: diabetes ? medicine?.inUseSince : null,
       );
@@ -279,20 +280,20 @@ class MedicineSheet extends HookConsumerWidget {
               label: t.quantityLabel,
               hint: t.quantityHint,
             ),
-            if (diabetes) ...[
-              const Gap(AppSpacing.md),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: ReactiveAppTextField<String>(
-                      formControl: form.stockControl,
-                      label: t.stockLabel,
-                      hint: t.stockHint,
-                      keyboardType: TextInputType.number,
-                      validationMessages: {CountValidator.key: (_) => t.countError},
-                    ),
+            const Gap(AppSpacing.md),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: ReactiveAppTextField<String>(
+                    formControl: form.stockControl,
+                    label: diabetes ? t.stockLabel : t.piecesLabel,
+                    hint: t.stockHint,
+                    keyboardType: TextInputType.number,
+                    validationMessages: {CountValidator.key: (_) => t.countError},
                   ),
+                ),
+                if (diabetes) ...[
                   const Gap(AppSpacing.sm),
                   Expanded(
                     child: ReactiveAppTextField<String>(
@@ -304,8 +305,27 @@ class MedicineSheet extends HookConsumerWidget {
                     ),
                   ),
                 ],
-              ),
-            ],
+              ],
+            ),
+            ReactiveValueListenableBuilder<String>(
+              formControl: form.quantityControl,
+              builder: (_, quantity, _) => switch (packPieces(quantity.value)) {
+                final pieces? => Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xs),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: AppChip(
+                      label: t.addPack(n: pieces),
+                      icon: AppIcons.plus,
+                      selected: false,
+                      onTap: () =>
+                          form.stockControl.value = "${(parseCount(form.stockControl.value ?? "") ?? 0) + pieces}",
+                    ),
+                  ),
+                ),
+                null => const SizedBox.shrink(),
+              },
+            ),
             const Gap(AppSpacing.md),
             ReactiveAppTextField<String>(
               formControl: form.locationControl,

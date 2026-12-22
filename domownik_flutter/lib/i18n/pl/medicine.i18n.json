@@ -91,6 +91,13 @@
     "noDosage": "Apka nie podpowiada dawkowania. Zawsze według zaleceń lekarza i ulotki.",
     "stockLabel": "W zapasie",
     "stockHint": "np. 4",
+    "piecesLabel": "Sztuk w zapasie (wkłady, peny, saszetki)",
+    "addPack(param=n)": {
+      "one": "Dolicz opakowanie: {n} sztuka",
+      "few": "Dolicz opakowanie: {n} sztuki",
+      "many": "Dolicz opakowanie: {n} sztuk",
+      "other": "Dolicz opakowanie: {n} sztuki"
+    },
     "wearDaysLabel": "Jedna sztuka na dni",
     "wearDaysHint": "np. 14 dla sensora",
     "countError": "Wpisz liczbę sztuk albo dni",

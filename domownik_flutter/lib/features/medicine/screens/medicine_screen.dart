@@ -274,6 +274,7 @@ class MedicineScreen extends HookConsumerWidget {
             query: query,
             household: household,
             onOpen: interactive ? open : (_) {},
+            onUse: interactive ? (medicine) => unawaited(use(medicine)) : (_) {},
             onRunningOut: interactive ? (medicine) => unawaited(runningOut(medicine)) : (_) {},
             onReview: interactive ? openReview : () {},
           );
@@ -391,6 +392,7 @@ List<Widget> _medicines(
   required String query,
   required HouseholdState? household,
   required ValueChanged<Medicine?> onOpen,
+  required ValueChanged<Medicine> onUse,
   required ValueChanged<Medicine> onRunningOut,
   required VoidCallback onReview,
 }) {
@@ -442,6 +444,7 @@ List<Widget> _medicines(
               medicine: medicine,
               household: household,
               onTap: () => onOpen(medicine),
+              onUse: () => onUse(medicine),
               onRunningOut: () => onRunningOut(medicine),
             ),
           ),
