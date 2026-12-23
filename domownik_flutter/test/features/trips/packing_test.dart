@@ -205,6 +205,52 @@ void main() {
     expect(_quantity(_list(trip, rules: [skipped.copyWith(memberId: _partner)]), "rule:underwear"), 10);
   });
 
+  Medicine medicine(int n, {UuidValue? member, MedicineKind kind = MedicineKind.medicine, DateTime? expiresOn}) =>
+      Medicine(
+        id: UuidValue.fromString("0190a0a0-0000-7000-8000-0000000000c$n"),
+        name: "Lek $n",
+        strength: "500 mg",
+        kind: kind,
+        memberId: member,
+        expiresOn: expiresOn,
+        createdAt: _now,
+      );
+
+  test("medicines to pick: mine and the shared ones, without diabetes supplies", () {
+    final (:own, :shared) = pickableMedicines([
+      medicine(1, member: _me),
+      medicine(2),
+      medicine(3, member: _partner),
+      medicine(4, member: _me, kind: MedicineKind.diabetes),
+    ], _me);
+    expect(own.map((medicine) => medicine.name), ["Lek 1"]);
+    expect(shared.map((medicine) => medicine.name), ["Lek 2"]);
+  });
+
+  test("only picked medicines are on the list, with the expiry date when it passes during the trip", () {
+    TripItem pick(int n) => TripItem(
+      tripId: _me,
+      memberId: _me,
+      lineKey: medicineLineKey(medicine(n).id!),
+      name: "Lek $n 500 mg",
+      category: PackingCategory.health,
+      updatedAt: _now,
+    );
+    final lines = _list(
+      _trip(),
+      medicines: [
+        medicine(1, expiresOn: DateTime.utc(2026, 12, 24)),
+        medicine(2, expiresOn: DateTime.utc(2026, 12, 28)),
+        medicine(3),
+      ],
+      // Medicine 4 was picked and then deleted from the cabinet.
+      items: [pick(1), pick(2), pick(4)],
+    ).where((line) => line.reason is MedicineReason).toList();
+    expect(lines.map((line) => line.name), ["Lek 1 500 mg", "Lek 2 500 mg", "Lek 4 500 mg"]);
+    expect(lines.map((line) => (line.reason as MedicineReason).expiresOn), [DateTime(2026, 12, 24), null, null]);
+    expect(lines.every((line) => line.category == PackingCategory.health && line.quantity == 1), isTrue);
+  });
+
   test("tag choices: the usual ones, my and shared rule tags, then the trip's own, each once", () {
     PackingRule rule(String tag, UuidValue? member) =>
         PackingRule(name: "x", category: PackingCategory.other, amount: 1, tag: tag, memberId: member, updatedAt: _now);

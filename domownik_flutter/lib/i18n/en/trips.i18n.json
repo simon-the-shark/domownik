@@ -80,6 +80,15 @@
     "hint": "The list is worked out from the trip's length, the weather and your supplies in the medicine cabinet. Change it any way you like.",
     "button": "Pack for me"
   },
+  "pickMedicines": {
+    "title": "Which medicines are you taking?",
+    "hint": "Tick what needs packing. Diabetes supplies get on the list by themselves.",
+    "own": "Yours",
+    "shared": "Shared",
+    "create": "Create the list",
+    "open": "Add medicines",
+    "add": "Add to the list"
+  },
   "partnerEmpty": "{name}: no list yet",
   "categories": {
     "clothes": "Clothes",
@@ -109,10 +118,12 @@
     "purchases": "{need} from purchases",
     "unknown": "No usage data: set the quantity",
     "reserve": "× {reserve} reserve",
+    "medicine": "from the medicine cabinet",
     "manual": "added by you",
     "computed": "worked out: {n}"
   },
   "warnings": {
+    "expires": "expires {day}",
     "short": "You have {stock}, {need} needed",
     "buyFrom": "can buy from {day}",
     "prescription": "prescription ends {day}"

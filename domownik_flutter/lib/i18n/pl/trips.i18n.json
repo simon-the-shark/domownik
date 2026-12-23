@@ -88,6 +88,15 @@
     "hint": "Lista policzy się z długości wyjazdu, pogody i Twoich zapasów z Apteczki. Potem zmieniasz ją jak chcesz.",
     "button": "Spakuj mnie"
   },
+  "pickMedicines": {
+    "title": "Które leki zabierasz?",
+    "hint": "Zaznacz, co trzeba spakować. Sprzęt cukrzycowy trafi na listę sam.",
+    "own": "Twoje",
+    "shared": "Wspólne",
+    "create": "Utwórz listę",
+    "open": "Dodaj leki",
+    "add": "Dodaj do listy"
+  },
   "partnerEmpty": "{name}: lista jeszcze nie powstała",
   "categories": {
     "clothes": "Ubrania",
@@ -119,10 +128,12 @@
     "purchases": "{need} szt. wg wykupów",
     "unknown": "Brak danych o zużyciu: ustaw ilość",
     "reserve": "× {reserve} zapasu",
+    "medicine": "z Apteczki",
     "manual": "dodane przez Ciebie",
     "computed": "policzone: {n}"
   },
   "warnings": {
+    "expires": "ważny do {day}",
     "short": "Masz {stock}, potrzeba {need}",
     "buyFrom": "wykup możliwy od {day}",
     "prescription": "zlecenie kończy się {day}"

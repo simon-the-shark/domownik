@@ -10,7 +10,7 @@ import "../../../widgets/pressable.dart";
 import "../utils/packing.dart";
 import "../utils/trip_labels.dart";
 
-/// A line of a packing list: packed or not, name, quantity, why that many and, for a diabetes supply, what is short.
+/// A line of a packing list: packed or not, name, quantity, why that many and what to watch out for.
 /// Without [onPacked] the line is someone else's and only shown.
 class PackingLineRow extends StatelessWidget {
   const PackingLineRow({required this.line, required this.onTap, required this.onPacked, super.key});
@@ -22,7 +22,7 @@ class PackingLineRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
-    final warning = supplyWarning(line);
+    final warning = lineWarning(line);
     final muted = line.skipped || line.packed;
     final nameStyle = context.typo.body.copyWith(
       color: muted ? c.inkMuted : null,

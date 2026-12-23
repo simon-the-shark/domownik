@@ -6,7 +6,8 @@ fields:
   tripId: UuidValue
   ### Whose list.
   memberId: UuidValue
-  ### The worked-out line this changes ("rule:<key>", "supply:<medicine id>"); null for an item added by hand.
+  ### The worked-out line this changes ("rule:<key>", "supply:<medicine id>"), or a medicine picked for
+  ### the trip ("medicine:<medicine id>", with its name and category); null for an item added by hand.
   lineKey: String?
   ### An item added by hand: its name and category.
   name: String?

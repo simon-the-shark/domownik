@@ -106,13 +106,16 @@ String reasonLabel(PackingLine line) {
       },
       r.reserve(reserve: formatQuantity(reserve, null)),
     ].join(" "),
+    MedicineReason() => r.medicine,
     ManualReason() => r.manual,
   };
   return line.changed ? "$text · ${r.computed(n: line.computed)}" : text;
 }
 
-/// What a diabetes supply's stock and papers say, or null when all is fine.
-String? supplyWarning(PackingLine line) {
+/// What to watch out for: a medicine that expires before the trip is over, or what a diabetes supply's stock and papers
+/// say. Null when all is fine.
+String? lineWarning(PackingLine line) {
+  if (line.reason case MedicineReason(:final expiresOn?)) return t.trips.warnings.expires(day: formatDay(expiresOn));
   final check = line.check;
   if (check == null) return null;
   final w = t.trips.warnings;
