@@ -1,4 +1,5 @@
 import "package:flutter/widgets.dart";
+import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
 
 import "../config/spacing_config.dart";
@@ -8,13 +9,19 @@ import "../theme/theme_context.dart";
 import "app_icon_button.dart";
 
 /// Screen layout: our own large title (no system app bar), optional subtitle and trailing widgets, then [slivers].
-/// Margins grow on tablets and content is capped at `size-content-max`.
-class AppScreen extends StatelessWidget {
+///
+/// Fits the room it gets, not the window: margins grow from `size-window-medium`, one column is capped at
+/// `size-content-max`. A screen with a [side] splits into two columns once they fit; a [wide] one lets its grids of
+/// cards (`SliverCards`, `MasonryColumns`) use up to `size-content-wide`.
+class AppScreen extends HookWidget {
   const AppScreen({
     required this.title,
     required this.slivers,
     this.subtitle,
     this.subtitleTrailing,
+    this.side = const [],
+    this.sideFirst = false,
+    this.wide = false,
     this.trailing = const [],
     this.onBack,
     this.leading,
@@ -25,6 +32,9 @@ class AppScreen extends StatelessWidget {
     super.key,
   });
 
+  static const _mainFlex = 3;
+  static const _sideFlex = 2;
+
   final String title;
   final String? subtitle;
 
@@ -33,13 +43,23 @@ class AppScreen extends StatelessWidget {
   final Widget? subtitleTrailing;
   final List<Widget> trailing;
 
-  /// The back button of a screen opened from another one.
+  /// The back button of a screen opened from another one: above the title on a phone, next to it with more room.
   final VoidCallback? onBack;
 
   /// Another button in place of the back one, e.g. "Anuluj" of a form.
   final Widget? leading;
   final Color? titleColor;
   final List<Widget> slivers;
+
+  /// The second, narrower column (a summary, a filter, what goes with the main content). Without room for two columns
+  /// it is shown below [slivers], or above them with [sideFirst].
+  final List<Widget> side;
+
+  /// Whether the [side] is read before [slivers]: above them in one column, on the left in two.
+  final bool sideFirst;
+
+  /// Whether content without a [side] may go wider than one column, for grids of cards.
+  final bool wide;
   final Future<void> Function()? onRefresh;
 
   /// Room below the content, e.g. for the undo snackbar.
@@ -51,9 +71,37 @@ class AppScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    final margin = width >= AppSizes.tabletBreakpoint ? AppSpacing.xxl : AppSpacing.lg;
-    final horizontal = width > AppSizes.contentMax + margin * 2 ? (width - AppSizes.contentMax) / 2 : margin;
+    // Both columns keep their state (the picked day, a typed text) when the window is resized past the split.
+    final mainKey = useMemoized(GlobalKey.new);
+    final sideKey = useMemoized(GlobalKey.new);
+    return LayoutBuilder(
+      builder: (context, constraints) => _layout(context, constraints.maxWidth, mainKey: mainKey, sideKey: sideKey),
+    );
+  }
+
+  /// The content below the header: one column, or the main one and the [side] next to each other.
+  List<Widget> _body({required bool twoColumns, required GlobalKey mainKey, required GlobalKey sideKey}) {
+    if (side.isEmpty) return slivers;
+    final main = SliverMainAxisGroup(key: mainKey, slivers: slivers);
+    final aside = SliverMainAxisGroup(key: sideKey, slivers: side);
+    if (!twoColumns) return sideFirst ? [aside, main] : [main, aside];
+    final columns = [
+      SliverCrossAxisExpanded(flex: _mainFlex, sliver: main),
+      const SliverConstrainedCrossAxis(
+        maxExtent: AppSpacing.xl,
+        sliver: SliverToBoxAdapter(child: SizedBox.shrink()),
+      ),
+      SliverCrossAxisExpanded(flex: _sideFlex, sliver: aside),
+    ];
+    return [SliverCrossAxisGroup(slivers: sideFirst ? columns.reversed.toList() : columns)];
+  }
+
+  Widget _layout(BuildContext context, double width, {required GlobalKey mainKey, required GlobalKey sideKey}) {
+    final roomy = width >= AppSizes.windowMedium;
+    final margin = roomy ? AppSpacing.xxl : AppSpacing.lg;
+    final twoColumns = side.isNotEmpty && width - margin * 2 >= AppSizes.twoColumnsMin;
+    final contentMax = wide || twoColumns ? AppSizes.contentWide : AppSizes.contentMax;
+    final horizontal = width > contentMax + margin * 2 ? (width - contentMax) / 2 : margin;
     final subtitle = this.subtitle;
     final subtitleTrailing = this.subtitleTrailing;
     final onBack = this.onBack;
@@ -74,10 +122,11 @@ class AppScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (leading != null) ...[leading, const Gap(AppSpacing.sm)],
+                  if (leading != null && !roomy) ...[leading, const Gap(AppSpacing.sm)],
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                    crossAxisAlignment: roomy ? CrossAxisAlignment.center : CrossAxisAlignment.end,
                     children: [
+                      if (leading != null && roomy) ...[leading, const Gap(AppSpacing.lg)],
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -110,7 +159,7 @@ class AppScreen extends StatelessWidget {
               ),
             ),
           ),
-          for (final sliver in slivers)
+          for (final sliver in _body(twoColumns: twoColumns, mainKey: mainKey, sideKey: sideKey))
             SliverPadding(
               padding: EdgeInsets.symmetric(horizontal: horizontal),
               sliver: sliver,

@@ -8,3 +8,12 @@ Własny pasek zakładek, identyczny na iOS i Androidzie: Dziś, Zakupy, Kalendar
 - Więcej: ikona `dotsThreeCircle` (wypełniona, gdy aktywna), bo wypełnione samo `dotsThree` zlewa się w kleks.
 - Przepisy, Apteczka, Sejf terminów, Rozliczenie i Ustawienia są pod „Więcej” oraz dostępne z kafli na ekranie Dziś.
 - W go_routerze to `StatefulShellRoute.indexedStack` w `routes/app_routes.dart`; pasek dostaje indeks i callback, sam nie nawiguje.
+
+## Szyna i panel boczny (`AppSideBar`)
+
+Od `size-window-medium` (600) te same zakładki stoją z boku, a pasek na dole znika.
+
+- **Szyna** (600–1199): szerokość `size-rail` 88, zakładki wyglądają jak w pasku.
+- **Panel** (od `size-window-wide` 1200): szerokość `size-sidebar` 240, u góry nazwa aplikacji w `cobalt`. Pozycja: ikona i etykieta `button`, wysokość `size-sidebar-row` 44, aktywna na `cobalt-soft`. Pod zakładkami, za linią `line`, moduły z „Więcej”, więc każdy jest o jedno kliknięcie; przy „Do przejrzenia” liczba nowych dokumentów.
+- Tło `surface`, od treści oddziela linia `line`. Przy niskim oknie zawartość się przewija.
+- Moduł z panelu otwiera się przez `.go`, jak zakładka: przełączanie nie odkłada ekranów na stos, a wstecz prowadzi przez „Więcej” na Dziś.

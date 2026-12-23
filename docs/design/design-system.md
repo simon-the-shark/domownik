@@ -49,16 +49,32 @@ Własna skala zamiast Materialowej: `screen-title` 30, `amount` 36, `title` 22, 
 
 ## Kształty i odstępy
 
-- Siatka 4 px, skala `space-2xs` 2 → `space-3xl` 48. Margines ekranu `space-lg` (16), na tablecie `space-2xl` (32), treść max `size-content-max` (600).
+- Siatka 4 px, skala `space-2xs` 2 → `space-3xl` 48. Margines ekranu `space-lg` (16), przy treści od `size-window-medium` (600) `space-2xl` (32). Szerokości treści: „Większe ekrany” niżej.
 - Zaokrąglenia: checkbox `radius-xs` 6, pola `radius-sm` 10, kafle `radius-md` 16, karty `radius-lg` 22, arkusze `radius-xl` 30, przyciski i plakietki `radius-full`. Rogi rysujemy jako superelipsę (`ContinuousRectangleBorder` / squircle), żeby wyglądały tak samo miękko na obu platformach.
 - Dotyk minimum `size-tap` 48, wiersz listy minimum `size-row` 52.
+
+## Większe ekrany
+
+Nawigacja i arkusze zależą od szerokości **okna** (`context.windowSize`), układ treści od miejsca, które ekran **dostał** (`AppScreen`), więc zmiana rozmiaru okna działa tak samo jak inny sprzęt.
+
+| Okno | Nawigacja | Arkusze |
+| --- | --- | --- |
+| do 599 (telefon) | pasek zakładek na dole | z dołu, z uchwytem |
+| 600–1199 (tablet, telefon poziomo, małe okno) | szyna `size-rail` (88) z zakładkami | okno na środku, max `size-dialog` (560), przycisk „Zamknij” |
+| od 1200 (komputer) | panel `size-sidebar` (240) z zakładkami i modułami z „Więcej” | jak wyżej |
+
+- **Jedna kolumna** (formularze, teksty, listy do czytania): max `size-content-max` (600), na środku.
+- **Dwie kolumny** (`AppScreen(side: …)`), gdy na treść jest `size-two-columns-min` (840): główna i węższa w stosunku 3:2, razem max `size-content-wide` (1120). W węższej jest podsumowanie, filtr albo to, co się przydaje obok treści (składniki przy krokach przepisu). Węziej ta sama treść stoi pod główną albo nad nią (`sideFirst`).
+- **Siatka kart** (`AppScreen(wide: true)` ze `SliverCards` albo `MasonryColumns`): tyle kolumn, ile zmieści się kart po `size-card-min` (320). Pole wyszukiwania i przełączniki nad siatką zostają w jednej kolumnie (`ReadingWidth`).
+- Pełnoekranowe formularze i gotowanie nie mają panelu bocznego.
+- **Mysz:** kursor dłoni i warstwa `ink` z kryciem `hover-overlay`, przyciski z samą ikoną mają dymek z nazwą. **Klawiatura:** Tab przechodzi po elementach (obwódka `cobalt`), Enter i spacja naciskają, Escape zamyka okno, strzałki zmieniają krok gotowania.
 
 ## Zachowanie: jeden wygląd, obie platformy
 
 - **Naciśnięcie:** bez Materialowego ripple (`splashFactory: NoSplash.splashFactory`). Element zmniejsza się do 0.97 i dostaje warstwę `ink` z kryciem `pressed-overlay`, plus lekka haptyka z `core/haptics.dart`.
 - **Przewijanie:** `BouncingScrollPhysics` wszędzie, bez glow na Androidzie.
 - **Przejścia:** natywne dla platformy: na iOS przejście Cupertino z gestem wstecz od krawędzi, na Androidzie predictive back. Bez własnego buildera (zabiera gest wstecz na iOS).
-- **Arkusze zamiast dialogów:** formularze i potwierdzenia jako bottom sheet `radius-xl`, z uchwytem.
+- **Arkusze zamiast dialogów:** formularze i potwierdzenia jako bottom sheet `radius-xl`, z uchwytem. Na szerszym oknie ten sam arkusz otwiera się na środku.
 - **Zakładki:** własny pasek `surface` z 5 ikonami i etykietami `caption`, aktywna w `cobalt` z wypełnioną ikoną.
 - **Usunięcie:** snackbar „Usunięto „Mleko”” z akcją „Cofnij” (`inverse`), nigdy „Na pewno?”.
 
@@ -99,6 +115,6 @@ Kwoty i daty nie skaczą ani nie liczą się animowanie.
 | `theme/app_theme.dart` | `AppTheme.light()` / `.dark()`: `ThemeData` tylko jako baza (rozszerzenia, `NoSplash`, `scaffoldBackgroundColor`, kursor i zaznaczenie tekstu w `cobalt`, domyślny `pageTransitionsTheme`, czyli natywne przejścia) |
 | `config/spacing_config.dart` | `AppSpacing`, `AppRadius`, `AppSizes` |
 | `config/motion_config.dart` | czasy i presety `motor` |
-| `widgets/` | `AppButton`, `AppCard`, `ModuleTile`, `AppCheckbox`, `PersonAvatar`, `StatusBadge`, `AppSheet`, `AppTabBar`, `UndoSnackbar`, `Oczko` (CustomPainter), każdy z historyjką w Widgetbooku |
+| `widgets/` | `AppButton`, `AppCard`, `ModuleTile`, `AppCheckbox`, `PersonAvatar`, `StatusBadge`, `AppSheet`, `AppTabBar`, `AppSideBar`, `UndoSnackbar`, `Oczko` (CustomPainter), każdy z historyjką w Widgetbooku |
 
 W widgetach: `context.appColors.cobalt`, `context.typo.section`, `Gap(AppSpacing.md)`. Motyw jasny lub ciemny według systemu, z wyborem w ustawieniach (`settings_provider.dart`).

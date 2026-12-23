@@ -19,6 +19,7 @@ import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
+import "../../../widgets/masonry_columns.dart";
 import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/status_badge.dart";
 import "../api/month_report_provider.dart";
@@ -48,34 +49,24 @@ class ReportScreen extends ConsumerWidget {
     final household = ref.watch(householdStateProvider).value;
     final monthName = formatMonthYear(monthStart(month));
 
-    List<Widget> content(MonthReport report) => [
-      SliverToBoxAdapter(child: _Total(report: report)),
-      const SliverGap(AppSpacing.md),
-      SliverToBoxAdapter(
-        child: _Split(report: report, household: household),
+    Widget content(MonthReport report) => SliverToBoxAdapter(
+      child: MasonryColumns(
+        children: [
+          _Total(report: report),
+          _Split(report: report, household: household),
+          if (report.categories.isNotEmpty) ...[_Categories(report: report), _Changes(report: report)],
+          if (report.stores.isNotEmpty) _Stores(report: report),
+          _SettlementCard(report: report, household: household, onOpen: onOpenSettlement),
+          _Home(report: report),
+        ],
       ),
-      const SliverGap(AppSpacing.md),
-      if (report.categories.isNotEmpty) ...[
-        SliverToBoxAdapter(child: _Categories(report: report)),
-        const SliverGap(AppSpacing.md),
-        SliverToBoxAdapter(child: _Changes(report: report)),
-        const SliverGap(AppSpacing.md),
-      ],
-      if (report.stores.isNotEmpty) ...[
-        SliverToBoxAdapter(child: _Stores(report: report)),
-        const SliverGap(AppSpacing.md),
-      ],
-      SliverToBoxAdapter(
-        child: _SettlementCard(report: report, household: household, onOpen: onOpenSettlement),
-      ),
-      const SliverGap(AppSpacing.md),
-      SliverToBoxAdapter(child: _Home(report: report)),
-    ];
+    );
 
     return AppScreen(
       title: t.reports.title,
       subtitle: t.reports.subtitle(month: monthName),
       onBack: onBack,
+      wide: true,
       trailing: [
         AppIconButton(
           icon: AppIcons.arrowLeft,
@@ -90,8 +81,8 @@ class ReportScreen extends ConsumerWidget {
       ],
       slivers: switch (ref.watch(monthReportProvider(month))) {
         AsyncError(:final error, :final stackTrace) => [SliverErrorView(error, stackTrace: stackTrace)],
-        AsyncData(:final value) => content(value),
-        _ => [Skeletonizer.sliver(child: SliverMainAxisGroup(slivers: content(reportFixture(month))))],
+        AsyncData(:final value) => [content(value)],
+        _ => [Skeletonizer.sliver(child: content(reportFixture(month)))],
       },
     );
   }

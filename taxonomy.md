@@ -30,7 +30,7 @@ One name per domain entity across models, providers, folders, routes and commit 
 | Entity (model) | pl | Notes |
 | --- | --- | --- |
 | `Household` | Gospodarstwo | Up to 8 members (`HouseholdConfig.maxMembers` = `HouseholdEndpoint.maxMembers`); every synced record belongs to one. Shared offline-sync space. |
-| `Member` | Domownik / osoba | Person A (founder, `person-a`) and person B (first to join, `person-b`) settle the expenses; later members are `MemberSlot.other`, outside the settlement (`person-c` / `person-d`). Someone who left keeps their row with `leftAt` set (written by the server) and is in `HouseholdState.departed`, not `members`: only their name and side in past expenses remain. `PersonSlot` = side in the settlement, `PersonTone` = colour. |
+| `Member` | Domownik / osoba | Person A (founder, `person-a`) and person B (first to join, `person-b`) settle the expenses; later members are `MemberSlot.other`, outside the settlement (`person-c` / `person-d`). Someone who left keeps their row with `leftAt` set (written by the server) and is in `HouseholdState.departed`, not `members`: only their name and side in past expenses remain. The profile photo (zdjęcie profilowe) is their newest `Attachment` with `AttachmentOwner.member` (`memberPhotosProvider`). `PersonSlot` = side in the settlement, `PersonTone` = colour. |
 | `HouseholdInvite` | Zaproszenie | Server only: 6-character code → household space, valid 7 days. |
 | `Recipe`, `Ingredient`, `RecipeStep` | Przepis, składnik, krok | `CookLog` = "kiedy robione", `RecipeRating` per member. |
 | `ShoppingItem` | Pozycja na liście | `source`: manual / recipe / cookidoo / medicine. |

@@ -5,14 +5,13 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
-import "../../../models/household_state.dart";
 import "../../../providers/household_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
-import "../../../widgets/person_avatar.dart";
+import "../../../widgets/member_avatar.dart";
 import "../widgets/sync_pill.dart";
 import "../widgets/today_overview.dart";
 
@@ -83,8 +82,7 @@ class TodayScreen extends ConsumerWidget {
       titleColor: context.appColors.cobalt,
       trailing: [
         AppIconButton(icon: AppIcons.magnifyingGlass, tooltip: t.search.button, onPressed: onOpenSearch),
-        if (a != null && b != null)
-          PersonAvatarPair(initialA: a.initial, initialB: b.initial, ringColor: context.appColors.bg),
+        if (a != null && b != null) MemberAvatarPair(a: a, b: b, ringColor: context.appColors.bg),
         AppIconButton(icon: AppIcons.camera, tooltip: t.common.camera, onPressed: onCamera, filled: true),
       ],
       slivers: [
@@ -93,8 +91,8 @@ class TodayScreen extends ConsumerWidget {
         SliverToBoxAdapter(child: tripSlot),
         SliverToBoxAdapter(child: apartmentSlot),
         SliverToBoxAdapter(child: notesSlot),
-        SliverToBoxAdapter(child: calendarSlot),
       ],
+      side: [SliverToBoxAdapter(child: calendarSlot)],
     );
   }
 }

@@ -1,5 +1,6 @@
 import "package:domownik/config/about_config.dart";
 import "package:domownik/core/haptics.dart";
+import "package:domownik/core/photo_taker.dart";
 import "package:domownik/features/settings/settings.dart";
 import "package:domownik/i18n/strings.g.dart";
 import "package:domownik/providers/app_version_provider.dart";
@@ -13,6 +14,7 @@ import "package:material_ui/material_ui.dart" show ThemeMode;
 import "package:shared_preferences/shared_preferences.dart";
 import "package:spot/spot.dart";
 
+import "../../../testing/fake_assistant.dart";
 import "../../../testing/fake_household.dart";
 import "../../../testing/pump_app.dart";
 
@@ -123,6 +125,29 @@ void main() {
     await act.tap(spotText(t.common.cancel));
     await tester.pumpAndSettle();
     spotText(t.settings.household.leave.access).doesNotExist();
+  });
+
+  testWidgets("only my own row offers a profile photo; a file that is no photo says so", (tester) async {
+    await pumpApp(
+      tester,
+      SettingsScreen(onBack: () {}, onOpenRatios: () {}, onOpenBoard: () {}, onOpenLicenses: () {}, onOpenLogs: () {}),
+      overrides: [...widgetTestOverrides(), _version, photoTakerProvider.overrideWithValue(FakePhotoTaker())],
+    );
+    final photo = t.settings.profilePhoto;
+    final button = find.byWidgetPredicate((widget) => widget is AppIconButton && widget.tooltip == photo.title);
+    await tester.scrollUntilVisible(button, 200);
+    expect(button, findsOneWidget);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    spotText(photo.take).existsOnce();
+    spotText(photo.remove).doesNotExist();
+
+    await tester.runAsync(() async {
+      await tester.tap(find.text(photo.choose));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pumpAndSettle();
+    spotText(photo.error).existsOnce();
   });
 }
 

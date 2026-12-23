@@ -1,5 +1,6 @@
 import "package:material_ui/material_ui.dart";
 
+import "../config/spacing_config.dart";
 import "../gen/fonts.gen.dart";
 import "app_colors.dart";
 import "app_page_transitions.dart";
@@ -33,6 +34,12 @@ abstract class AppTheme {
         cursorColor: colors.cobalt,
         selectionColor: colors.cobaltSoft,
         selectionHandleColor: colors.cobalt,
+      ),
+      // Names of icon buttons under the mouse.
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(color: colors.inverse, borderRadius: BorderRadius.circular(AppRadius.sm)),
+        textStyle: typography.caption.copyWith(color: colors.onInverse),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
       ),
       // Native page transitions per platform (swipe-back on iOS kept), each page on an opaque background.
       pageTransitionsTheme: AppPageTransitions.theme(),

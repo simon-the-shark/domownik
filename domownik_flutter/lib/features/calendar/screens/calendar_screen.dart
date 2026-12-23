@@ -127,8 +127,8 @@ class CalendarScreen extends HookConsumerWidget {
           onOpenMedicine: onOpenMedicine,
         ),
         const SliverGap(AppSpacing.xl),
-        TasksSection(onOpenTask: openTask, onRequestSent: requestSent),
       ],
+      side: [TasksSection(onOpenTask: openTask, onRequestSent: requestSent)],
     );
   }
 }

@@ -23,6 +23,7 @@ import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/empty_state.dart";
 import "../../../widgets/section_label.dart";
+import "../../../widgets/sliver_cards.dart";
 import "../../../widgets/sliver_error_view.dart";
 import "../api/trips_provider.dart";
 import "../api/trips_repository.dart";
@@ -74,22 +75,20 @@ class TripsScreen extends HookConsumerWidget {
       final from = today();
       final upcoming = views.where((view) => !view.end.isBefore(from)).toList();
       final past = views.where((view) => view.end.isBefore(from)).toList().reversed.toList();
-      Widget card(TripView view) => Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-        child: TripCard(
-          view: view,
-          memberId: interactive ? me : null,
-          onTap: interactive ? () => onOpenTrip(view.trip.id.toString()) : () {},
-        ),
+      Widget card(TripView view) => TripCard(
+        key: ValueKey(view.trip.id),
+        view: view,
+        memberId: interactive ? me : null,
+        onTap: interactive ? () => onOpenTrip(view.trip.id.toString()) : () {},
       );
       return [
         if (upcoming.isNotEmpty) ...[
           _Header(t.upcoming),
-          SliverList.list(children: [for (final view in upcoming) card(view)]),
+          SliverCards(children: [for (final view in upcoming) card(view)]),
         ],
         if (past.isNotEmpty) ...[
           _Header(t.past),
-          SliverList.list(children: [for (final view in past) card(view)]),
+          SliverCards(children: [for (final view in past) card(view)]),
         ],
       ];
     }
@@ -97,17 +96,14 @@ class TripsScreen extends HookConsumerWidget {
     return AppScreen(
       title: t.title,
       onBack: onBack,
+      wide: true,
       trailing: [AppIconButton(icon: AppIcons.plus, tooltip: t.add, onPressed: add)],
       slivers: [
         if (suggestions.isNotEmpty) ...[
           _Header(t.suggestions.title),
-          SliverList.list(
+          SliverCards(
             children: [
-              for (final event in suggestions)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  child: _Suggestion(event: event, onPlan: () => unawaited(plan(event.id!))),
-                ),
+              for (final event in suggestions) _Suggestion(event: event, onPlan: () => unawaited(plan(event.id!))),
             ],
           ),
           const SliverGap(AppSpacing.sm),

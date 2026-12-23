@@ -23,7 +23,7 @@ import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/empty_state.dart";
-import "../../../widgets/person_avatar.dart";
+import "../../../widgets/member_avatar.dart";
 import "../../../widgets/section_label.dart";
 import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/status_badge.dart";
@@ -157,7 +157,8 @@ class _RecipeView extends HookConsumerWidget {
         ),
         AppIconButton(icon: AppIcons.pencilSimple, tooltip: t.common.edit, onPressed: onEdit),
       ],
-      slivers: [
+      sideFirst: true,
+      side: [
         if (tags.isNotEmpty || minutes != null) ...[
           SliverToBoxAdapter(
             child: Wrap(
@@ -217,6 +218,8 @@ class _RecipeView extends HookConsumerWidget {
           ),
         ),
         const SliverGap(AppSpacing.md),
+      ],
+      slivers: [
         if (detail.steps.isNotEmpty) ...[
           SliverToBoxAdapter(
             child: AppCard(
@@ -270,11 +273,7 @@ class _RecipeView extends HookConsumerWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      PersonAvatar(
-                        tone: household?.toneOf(member) ?? member.tone,
-                        initial: member.initial,
-                        size: AppSizes.avatarSmall,
-                      ),
+                      MemberAvatar(member: member, size: AppSizes.avatarSmall),
                       const Gap(AppSpacing.xs),
                       Text(
                         t.recipes.rating(name: member.name, rating: rating),

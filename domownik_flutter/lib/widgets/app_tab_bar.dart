@@ -31,7 +31,7 @@ class AppTabBar extends StatelessWidget {
             children: [
               for (final (index, item) in items.indexed)
                 Expanded(
-                  child: _Tab(item: item, active: index == currentIndex, onTap: () => onSelect(index)),
+                  child: AppTab(item: item, active: index == currentIndex, onTap: () => onSelect(index)),
                 ),
             ],
           ),
@@ -41,8 +41,9 @@ class AppTabBar extends StatelessWidget {
   }
 }
 
-class _Tab extends StatelessWidget {
-  const _Tab({required this.item, required this.active, required this.onTap});
+/// One tab: icon over label, `cobalt` with a filled icon when active. Shared by the tab bar and the side rail.
+class AppTab extends StatelessWidget {
+  const AppTab({required this.item, required this.active, required this.onTap, super.key});
 
   final AppTabItem item;
   final bool active;

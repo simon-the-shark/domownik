@@ -26,8 +26,10 @@ import "../../../widgets/app_shapes.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/app_text_field.dart";
 import "../../../widgets/empty_state.dart";
+import "../../../widgets/masonry_columns.dart";
 import "../../../widgets/pressable.dart";
 import "../../../widgets/section_label.dart";
+import "../../../widgets/sliver_cards.dart";
 import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/status_badge.dart";
 import "../../../widgets/undo_snackbar.dart";
@@ -140,7 +142,8 @@ class ShoppingScreen extends HookConsumerWidget {
           StatusBadge(label: t.shopping.cookidoo.offline, tone: StatusTone.warning),
         AppIconButton(icon: AppIcons.camera, tooltip: t.common.camera, onPressed: onCamera, filled: true),
       ],
-      slivers: [
+      sideFirst: true,
+      side: [
         SliverToBoxAdapter(
           child: _StoreCard(
             store: ref.watch(selectedStoreProvider),
@@ -166,6 +169,8 @@ class ShoppingScreen extends HookConsumerWidget {
           ),
         ),
         const SliverGap(AppSpacing.lg),
+      ],
+      slivers: [
         ...switch (list) {
           AsyncError(:final error, :final stackTrace) => [SliverErrorView(error, stackTrace: stackTrace)],
           AsyncData(:final value) when value.isEmpty => [
@@ -189,18 +194,15 @@ class ShoppingScreen extends HookConsumerWidget {
           _ => [
             SliverToBoxAdapter(
               child: Skeletonizer(
-                child: Column(
+                child: MasonryColumns(
                   children: [
                     for (final (section, groups) in shoppingScreenFixture.sections)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                        child: _SectionCard(
-                          title: sectionName(section),
-                          groups: groups,
-                          household: null,
-                          onChecked: (_, _) {},
-                          onEdit: (_) {},
-                        ),
+                      _SectionCard(
+                        title: sectionName(section),
+                        groups: groups,
+                        household: null,
+                        onChecked: (_, _) {},
+                        onEdit: (_) {},
                       ),
                   ],
                 ),
@@ -223,18 +225,21 @@ class ShoppingScreen extends HookConsumerWidget {
   }) {
     final t = context.t.shopping;
     return [
-      for (final (section, groups) in view.sections) ...[
-        SliverToBoxAdapter(
-          child: _SectionCard(
-            title: sectionName(section),
-            groups: groups,
-            household: household,
-            onChecked: onChecked,
-            onEdit: onEdit,
-          ),
+      if (view.sections.isNotEmpty)
+        SliverCards(
+          spacing: AppSpacing.md,
+          children: [
+            for (final (section, groups) in view.sections)
+              _SectionCard(
+                key: ValueKey(section),
+                title: sectionName(section),
+                groups: groups,
+                household: household,
+                onChecked: onChecked,
+                onEdit: onEdit,
+              ),
+          ],
         ),
-        const SliverGap(AppSpacing.md),
-      ],
       if (view.checked.isNotEmpty) ...[
         SliverToBoxAdapter(
           child: _SectionCard(
@@ -315,6 +320,7 @@ class _SectionCard extends StatelessWidget {
     required this.household,
     required this.onChecked,
     required this.onEdit,
+    super.key,
   });
 
   final String title;

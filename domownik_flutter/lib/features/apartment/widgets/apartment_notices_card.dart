@@ -67,10 +67,12 @@ class _NoticeRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
+        Wrap(
+          spacing: AppSpacing.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             StatusBadge(label: label, tone: tone, icon: icon),
-            if (when != null) ...[const Gap(AppSpacing.sm), Text(when, style: context.typo.caption)],
+            if (when != null) Text(when, style: context.typo.caption),
           ],
         ),
         const Gap(AppSpacing.xs),

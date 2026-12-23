@@ -75,7 +75,10 @@ class FakePhotoTaker extends PhotoTaker {
   bool get isSupported => true;
 
   @override
-  Future<PendingAttachment?> take() async => fakePhoto(fileName);
+  Future<PendingAttachment?> take({double maxSide = 0}) async => fakePhoto(fileName);
+
+  @override
+  Future<PendingAttachment?> choose({double maxSide = 0}) async => fakePhoto(fileName);
 }
 
 PendingAttachment fakePhoto(String fileName) =>

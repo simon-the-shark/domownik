@@ -110,19 +110,30 @@ void main() {
     expect(AppSizes.row, px(values["size-row"]), reason: "size-row");
     expect(AppSizes.button, px(values["size-button"]), reason: "size-button");
     expect(AppSizes.avatar, px(values["size-avatar"]), reason: "size-avatar");
+    expect(AppSizes.avatarLarge, px(values["size-avatar-large"]), reason: "size-avatar-large");
     expect(AppSizes.icon, px(values["size-icon"]), reason: "size-icon");
     expect(AppSizes.tabBar, px(values["size-tabbar"]), reason: "size-tabbar");
     expect(AppSizes.contentMax, px(values["size-content-max"]), reason: "size-content-max");
-    expect(values.length, 7);
+    expect(AppSizes.contentWide, px(values["size-content-wide"]), reason: "size-content-wide");
+    expect(AppSizes.twoColumnsMin, px(values["size-two-columns-min"]), reason: "size-two-columns-min");
+    expect(AppSizes.cardMin, px(values["size-card-min"]), reason: "size-card-min");
+    expect(AppSizes.rail, px(values["size-rail"]), reason: "size-rail");
+    expect(AppSizes.sideBar, px(values["size-sidebar"]), reason: "size-sidebar");
+    expect(AppSizes.sideBarRow, px(values["size-sidebar-row"]), reason: "size-sidebar-row");
+    expect(AppSizes.dialog, px(values["size-dialog"]), reason: "size-dialog");
+    expect(AppSizes.windowMedium, px(values["size-window-medium"]), reason: "size-window-medium");
+    expect(AppSizes.windowWide, px(values["size-window-wide"]), reason: "size-window-wide");
+    expect(values.length, 17);
   });
 
   test("opacities match tokens.json", () {
     final values = group("opacity");
     expect(AppOpacity.pressedOverlay, double.parse(values["pressed-overlay"]! as String), reason: "pressed-overlay");
+    expect(AppOpacity.hoverOverlay, double.parse(values["hover-overlay"]! as String), reason: "hover-overlay");
     expect(AppOpacity.checkedItem, double.parse(values["checked-item"]! as String), reason: "checked-item");
     expect(AppOpacity.disabled, double.parse(values["disabled"]! as String), reason: "disabled");
     expect(AppOpacity.scrim, double.parse(values["scrim-opacity"]! as String), reason: "scrim-opacity");
     expect(AppOpacity.oczkoRing, double.parse(values["oczko-ring-opacity"]! as String), reason: "oczko-ring-opacity");
-    expect(values.length, 5);
+    expect(values.length, 6);
   });
 }

@@ -7,6 +7,7 @@ import "../config/motion_config.dart";
 import "../config/spacing_config.dart";
 import "../i18n/strings.g.dart";
 import "../theme/theme_context.dart";
+import "../utils/window_size.dart";
 import "app_shapes.dart";
 import "pressable.dart";
 
@@ -73,7 +74,7 @@ class UndoSnackbar extends StatelessWidget {
 OverlayEntry? _current;
 Timer? _timer;
 
-/// Shows an [UndoSnackbar] above the tab bar for 5 s, replacing the previous one. [actionLabel] replaces "Cofnij".
+/// Shows an [UndoSnackbar] at the bottom (above the tab bar) for 5 s, replacing the previous one. [actionLabel] replaces "Cofnij".
 void showUndoSnackbar(BuildContext context, {required String message, VoidCallback? onUndo, String? actionLabel}) {
   final overlay = Overlay.of(context, rootOverlay: true);
   final reduceMotion = context.reduceMotion;
@@ -81,7 +82,8 @@ void showUndoSnackbar(BuildContext context, {required String message, VoidCallba
   late final OverlayEntry entry;
   entry = OverlayEntry(
     builder: (context) {
-      final bottom = MediaQuery.paddingOf(context).bottom + AppSizes.tabBar + AppSpacing.md;
+      final tabBar = context.windowSize == WindowSize.compact ? AppSizes.tabBar : 0;
+      final bottom = MediaQuery.paddingOf(context).bottom + tabBar + AppSpacing.md;
       final bar = UndoSnackbar(
         message: message,
         actionLabel: actionLabel,

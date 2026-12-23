@@ -1,19 +1,17 @@
 import "package:flutter/widgets.dart";
 import "package:gap/gap.dart";
-import "package:hooks_riverpod/hooks_riverpod.dart";
 
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
-import "../../../providers/inbox_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_shapes.dart";
 import "../../../widgets/pressable.dart";
-import "../../../widgets/status_badge.dart";
+import "../widgets/pending_inbox_badge.dart";
 
-class MoreScreen extends ConsumerWidget {
+class MoreScreen extends StatelessWidget {
   const MoreScreen({
     required this.onOpenRecipes,
     required this.onOpenMedicine,
@@ -44,9 +42,8 @@ class MoreScreen extends ConsumerWidget {
   final VoidCallback onOpenSettings;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final t = context.t.more;
-    final pending = ref.watch(pendingInboxProvider).value?.length ?? 0;
     return AppScreen(
       title: t.title,
       slivers: [
@@ -77,12 +74,7 @@ class MoreScreen extends ConsumerWidget {
                   icon: AppIcons.tray,
                   label: t.modules.inbox,
                   onTap: onOpenInbox,
-                  badge: pending == 0
-                      ? null
-                      : StatusBadge(
-                          label: t.inboxBadge(n: pending),
-                          tone: StatusTone.warning,
-                        ),
+                  badge: const PendingInboxBadge(),
                 ),
                 _ModuleLink(icon: AppIcons.gear, label: t.modules.settings, onTap: onOpenSettings),
               ],

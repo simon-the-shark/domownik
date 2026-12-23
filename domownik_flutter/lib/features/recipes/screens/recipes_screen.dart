@@ -15,6 +15,8 @@ import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_text_field.dart";
 import "../../../widgets/empty_state.dart";
+import "../../../widgets/reading_width.dart";
+import "../../../widgets/sliver_cards.dart";
 import "../../../widgets/sliver_error_view.dart";
 import "../api/ingredient_index_provider.dart";
 import "../api/recipes_repository.dart";
@@ -49,14 +51,17 @@ class RecipesScreen extends HookConsumerWidget {
     return AppScreen(
       title: t.recipes.title,
       onBack: onBack,
+      wide: true,
       trailing: [AppIconButton(icon: AppIcons.plus, tooltip: t.recipes.add, onPressed: onAdd)],
       slivers: [
         SliverToBoxAdapter(
-          child: AppTextField(
-            controller: search,
-            hint: t.recipes.searchHint,
-            textInputAction: TextInputAction.search,
-            textCapitalization: TextCapitalization.none,
+          child: ReadingWidth(
+            child: AppTextField(
+              controller: search,
+              hint: t.recipes.searchHint,
+              textInputAction: TextInputAction.search,
+              textCapitalization: TextCapitalization.none,
+            ),
           ),
         ),
         const SliverGap(AppSpacing.md),
@@ -103,11 +108,7 @@ class RecipesScreen extends HookConsumerWidget {
               favoritesOnly: favoritesOnly.value,
             ),
           ),
-          _ => [
-            SliverToBoxAdapter(
-              child: Skeletonizer(child: Column(children: _tiles(recipesScreenFixture))),
-            ),
-          ],
+          _ => [Skeletonizer.sliver(child: SliverCards(children: _tiles(recipesScreenFixture)))],
         },
       ],
     );
@@ -119,13 +120,9 @@ class RecipesScreen extends HookConsumerWidget {
             child: EmptyState(message: context.t.recipes.noResults, icon: AppIcons.magnifyingGlass),
           ),
         ]
-      : [SliverList.list(children: _tiles(recipes))];
+      : [SliverCards(children: _tiles(recipes))];
 
   List<Widget> _tiles(Iterable<Recipe> recipes) => [
-    for (final recipe in recipes)
-      Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-        child: RecipeTile(recipe: recipe, onTap: () => onOpen(recipe.id!)),
-      ),
+    for (final recipe in recipes) RecipeTile(key: ValueKey(recipe.id), recipe: recipe, onTap: () => onOpen(recipe.id!)),
   ];
 }

@@ -5,11 +5,13 @@ import "../features/apartment/apartment.dart";
 import "../features/auth/auth.dart";
 import "../features/calendar/calendar.dart";
 import "../features/inbox/inbox.dart";
+import "../features/more/more.dart";
 import "../features/onboarding/onboarding.dart";
 import "../features/shopping/shopping.dart";
 import "../features/today/today.dart";
 import "../i18n/strings.g.dart";
 import "../theme/app_icons.dart";
+import "../widgets/app_side_bar.dart";
 import "../widgets/tab_shell.dart";
 import "apartment/apartment_route.dart";
 import "calendar/calendar_route.dart";
@@ -153,8 +155,32 @@ class AppShellRoute extends StatefulShellRouteData {
       ],
       currentIndex: navigationShell.currentIndex,
       onSelect: (index) => navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex),
+      modules: _modules(context, state.uri.path),
       child: navigationShell,
     );
+  }
+
+  /// The side bar's modules. Like the tabs they are places to switch between, so they go instead of being pushed.
+  List<AppSideBarModule> _modules(BuildContext context, String path) {
+    final t = context.t.more.modules;
+    AppSideBarModule module(IconData icon, String label, GoRouteData route, {Widget? badge}) => (
+      icon: icon,
+      label: label,
+      active: path == route.location || path.startsWith("${route.location}/"),
+      onTap: () => route.go(context),
+      badge: badge,
+    );
+    return [
+      module(AppIcons.cookingPot, t.recipes, const RecipesRoute()),
+      module(AppIcons.firstAidKit, t.medicine, const MedicineRoute()),
+      module(AppIcons.suitcaseRolling, t.trips, const TripsRoute()),
+      module(AppIcons.notepad, t.notes, const NotesRoute()),
+      module(AppIcons.shieldCheck, t.deadlines, const DeadlinesRoute()),
+      module(AppIcons.buildingApartment, t.apartment, const ApartmentRoute()),
+      module(AppIcons.chartBar, t.report, const ReportRoute()),
+      module(AppIcons.tray, t.inbox, const InboxRoute(), badge: const PendingInboxBadge(short: true)),
+      module(AppIcons.gear, t.settings, const SettingsRoute()),
+    ];
   }
 }
 

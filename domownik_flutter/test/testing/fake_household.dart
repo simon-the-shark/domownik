@@ -6,6 +6,7 @@ import "package:domownik/models/household_state.dart";
 import "package:domownik/providers/assistant_provider.dart";
 import "package:domownik/providers/auth_provider.dart";
 import "package:domownik/providers/household_provider.dart";
+import "package:domownik/providers/member_photo_provider.dart";
 import "package:domownik/providers/sync_session_provider.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
@@ -82,6 +83,7 @@ List<Override> widgetTestOverrides({
     serverpodClientProvider.overrideWithValue(client),
     authProvider.overrideWith(auth ?? () => FakeAuth(signedIn ? state.userId : null)),
     householdStateProvider.overrideWith(household ?? (ref) => Stream.value(state)),
+    memberPhotosProvider.overrideWith((ref) => Stream.value(const IMapConst({}))),
     appNotificationsProvider.overrideWithValue(notifications ?? FakeNotifications()),
     assistantProvider.overrideWith((ref) => Future.syncValue(assistant)),
   ];
