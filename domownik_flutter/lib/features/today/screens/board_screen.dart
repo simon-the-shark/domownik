@@ -10,14 +10,13 @@ import "../../../core/screen_awake.dart";
 import "../../../hooks/use_keep_screen_on.dart";
 import "../../../hooks/use_now.dart";
 import "../../../i18n/strings.g.dart";
-import "../../../models/household_state.dart";
 import "../../../providers/household_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/window_size.dart";
 import "../../../widgets/app_icon_button.dart";
-import "../../../widgets/person_avatar.dart";
+import "../../../widgets/member_avatar.dart";
 import "../widgets/sync_pill.dart";
 import "../widgets/today_overview.dart";
 
@@ -101,7 +100,7 @@ class BoardScreen extends HookConsumerWidget {
                   if (!compact) const SyncPill(),
                   if (a != null && b != null) ...[
                     const Gap(AppSpacing.sm),
-                    PersonAvatarPair(initialA: a.initial, initialB: b.initial, ringColor: context.appColors.bg),
+                    MemberAvatarPair(a: a, b: b, ringColor: context.appColors.bg),
                   ],
                   const Gap(AppSpacing.sm),
                   AppIconButton(icon: AppIcons.x, tooltip: t.today.board.exit, onPressed: onExit),

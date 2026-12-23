@@ -110,6 +110,7 @@ void main() {
     expect(AppSizes.row, px(values["size-row"]), reason: "size-row");
     expect(AppSizes.button, px(values["size-button"]), reason: "size-button");
     expect(AppSizes.avatar, px(values["size-avatar"]), reason: "size-avatar");
+    expect(AppSizes.avatarLarge, px(values["size-avatar-large"]), reason: "size-avatar-large");
     expect(AppSizes.icon, px(values["size-icon"]), reason: "size-icon");
     expect(AppSizes.tabBar, px(values["size-tabbar"]), reason: "size-tabbar");
     expect(AppSizes.contentMax, px(values["size-content-max"]), reason: "size-content-max");
@@ -122,7 +123,7 @@ void main() {
     expect(AppSizes.dialog, px(values["size-dialog"]), reason: "size-dialog");
     expect(AppSizes.windowMedium, px(values["size-window-medium"]), reason: "size-window-medium");
     expect(AppSizes.windowWide, px(values["size-window-wide"]), reason: "size-window-wide");
-    expect(values.length, 16);
+    expect(values.length, 17);
   });
 
   test("opacities match tokens.json", () {

@@ -28,6 +28,7 @@ abstract class AppSizes {
   static const double buttonSmall = 34;
   static const double avatar = 28;
   static const double avatarSmall = 20;
+  static const double avatarLarge = 96;
   static const double icon = 22;
   static const double iconSmall = 18;
   static const double iconBadge = 14;

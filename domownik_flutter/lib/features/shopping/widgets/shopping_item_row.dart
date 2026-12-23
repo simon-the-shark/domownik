@@ -11,7 +11,7 @@ import "../../../theme/theme_context.dart";
 import "../../../utils/format_quantity.dart";
 import "../../../widgets/app_checkbox.dart";
 import "../../../widgets/app_shapes.dart";
-import "../../../widgets/person_avatar.dart";
+import "../../../widgets/member_avatar.dart";
 import "../../../widgets/pressable.dart";
 import "../../../widgets/status_badge.dart";
 import "../models/shopping_group.dart";
@@ -142,11 +142,7 @@ class _Trailing extends StatelessWidget {
     }
     return switch (first.source) {
       ShoppingSource.manual => switch (household?.memberById(first.addedBy)) {
-        final member? => PersonAvatar(
-          tone: household?.toneOf(member) ?? member.tone,
-          initial: member.initial,
-          size: AppSizes.avatarSmall,
-        ),
+        final member? => MemberAvatar(member: member, size: AppSizes.avatarSmall),
         null => const SizedBox.shrink(),
       },
       ShoppingSource.medicine => StatusBadge(label: _sourceName(first.source), tone: StatusTone.success),

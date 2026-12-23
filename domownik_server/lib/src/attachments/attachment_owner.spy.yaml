@@ -7,3 +7,5 @@ values:
   - recipe
   - inbox
   - note
+  ### A household member's profile photo; the newest one counts.
+  - member

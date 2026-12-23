@@ -24,6 +24,15 @@
     "always": "Always show",
     "datedOnly": "Only with a date"
   },
+  "profilePhoto": {
+    "title": "Profile photo",
+    "hint": "Everyone in the household will see it.",
+    "choose": "Choose a photo",
+    "take": "Take a photo",
+    "remove": "Remove the photo",
+    "removed": "Profile photo removed",
+    "error": "That photo could not be set. Choose another one, preferably JPG or PNG."
+  },
   "household": {
     "title": "Household",
     "newInvite": "New invitation code",

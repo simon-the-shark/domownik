@@ -18,9 +18,10 @@ import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_sheet.dart";
-import "../../../widgets/person_avatar.dart";
+import "../../../widgets/member_avatar.dart";
 import "household_name_sheet.dart";
 import "leave_household_sheet.dart";
+import "profile_photo_sheet.dart";
 
 /// Household name, its people (who settles the expenses and who doesn't), the ratio and a new invitation code while
 /// there is room, and the way out of the household.
@@ -61,7 +62,7 @@ class HouseholdCard extends HookConsumerWidget {
           for (final member in state.members) ...[
             Row(
               children: [
-                PersonAvatar(tone: state.toneOf(member), initial: member.initial),
+                MemberAvatar(member: member),
                 const Gap(AppSpacing.md),
                 Expanded(
                   child: Column(
@@ -76,6 +77,16 @@ class HouseholdCard extends HookConsumerWidget {
                     ],
                   ),
                 ),
+                if (member.id == state.me?.id)
+                  AppIconButton(
+                    icon: AppIcons.camera,
+                    tooltip: context.t.settings.profilePhoto.title,
+                    onPressed: () => showAppSheet<void>(
+                      context,
+                      title: context.t.settings.profilePhoto.title,
+                      builder: (_) => ProfilePhotoSheet(me: member),
+                    ),
+                  ),
               ],
             ),
             const Gap(AppSpacing.sm),

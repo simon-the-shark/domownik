@@ -6,10 +6,10 @@ import "package:file_picker/file_picker.dart";
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
-import "package:image_picker/image_picker.dart";
 
 import "../config/attachment_config.dart";
 import "../core/logger.dart";
+import "../core/photo_taker.dart";
 import "../core/share.dart";
 import "../i18n/strings.g.dart";
 import "../models/pending_attachment.dart";
@@ -91,33 +91,12 @@ class RecordAttachments extends ConsumerWidget {
 
     return AttachmentList(
       names: names,
-      onAddPhoto: () => unawaited(_photo().then(take)),
+      onAddPhoto: () => unawaited(ref.read(photoTakerProvider).choose().then(take)),
       anyFile: anyFile,
       onAddFile: () => unawaited(_file(anyFile: anyFile).then(take)),
       onOpen: (index) => unawaited(openAt(index)),
       onRemove: (index) => unawaited(removeAt(index)),
     );
-  }
-}
-
-Future<PendingAttachment?> _photo() async {
-  try {
-    // Scaled down and re-encoded as JPEG: full-size phone photos are large and may come as HEIC.
-    final photo = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      maxWidth: AttachmentConfig.maxPhotoSide,
-      maxHeight: AttachmentConfig.maxPhotoSide,
-      imageQuality: AttachmentConfig.photoQuality,
-      requestFullMetadata: false,
-    );
-    if (photo == null) return null;
-    return PendingAttachment(fileName: photo.name, mimeType: "image/jpeg", bytes: await photo.readAsBytes());
-  } on MissingPluginException catch (error, stackTrace) {
-    appLogger.warning("The photo picker is not available here", error, stackTrace);
-    return null;
-  } on PlatformException catch (error, stackTrace) {
-    appLogger.warning("Picking a photo failed", error, stackTrace);
-    return null;
   }
 }
 

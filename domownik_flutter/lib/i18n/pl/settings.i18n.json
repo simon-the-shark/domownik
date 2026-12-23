@@ -24,6 +24,15 @@
     "always": "Zawsze pokazuj",
     "datedOnly": "Tylko z terminem"
   },
+  "profilePhoto": {
+    "title": "Zdjęcie profilowe",
+    "hint": "Zobaczą je wszyscy domownicy.",
+    "choose": "Wybierz zdjęcie",
+    "take": "Zrób zdjęcie",
+    "remove": "Usuń zdjęcie",
+    "removed": "Usunięto zdjęcie profilowe",
+    "error": "Nie udało się ustawić tego zdjęcia. Wybierz inne, najlepiej JPG albo PNG."
+  },
   "household": {
     "title": "Gospodarstwo",
     "newInvite": "Nowy kod zaproszenia",
