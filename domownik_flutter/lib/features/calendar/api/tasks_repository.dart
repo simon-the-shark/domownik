@@ -73,11 +73,9 @@ class TasksRepository extends _$TasksRepository {
     (session, transaction, me) => completeTask(session, transaction, task, doneBy: me, now: clock.now().toUtc()),
   );
 
-  Future<void> reopen(Task task) => writeInHousehold(
-    ref,
-    (session, transaction) =>
-        task.copyWith(doneAt: null, doneBy: null).storeChanges(session, since: task, transaction: transaction),
-  );
+  /// Opens a done task again; the next occurrence it left goes away while nobody touched it.
+  Future<void> reopen(Task task) =>
+      writeInHousehold(ref, (session, transaction) => reopenTask(session, transaction, task));
 
   /// Deletes, or asks the owner to. Returns true if it was a request.
   Future<bool> delete(Task task) => _ownOrSuggest(
@@ -96,13 +94,13 @@ class TasksRepository extends _$TasksRepository {
     task,
     TaskSuggestionKind.moveToShared,
     (session, transaction, _) =>
-        task.copyWith(ownerId: null).storeChanges(session, since: task, transaction: transaction),
+        task.changeStored(session, (stored) => stored.copyWith(ownerId: null), transaction: transaction),
   );
 
   /// "Biorę to": a shared task goes to my list.
   Future<void> take(Task task) => writeInHousehold(ref, (session, transaction) async {
     final me = await myMemberId(ref, session, transaction: transaction);
-    await task.copyWith(ownerId: me).storeChanges(session, since: task, transaction: transaction);
+    await task.changeStored(session, (stored) => stored.copyWith(ownerId: me), transaction: transaction);
   });
 
   /// The owner's answer to a suggestion; accepting applies it.

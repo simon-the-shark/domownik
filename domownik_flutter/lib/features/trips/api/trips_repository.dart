@@ -1,6 +1,7 @@
 import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
+import "package:serverpod_database/serverpod_database.dart" show ColumnOrderingOperations;
 
 import "../../../config/trips_config.dart";
 import "../../../core/logger.dart";
@@ -117,7 +118,7 @@ class TripsRepository extends _$TripsRepository {
   Future<void> setReserve(TripList list, double reserve) => writeInHousehold(
     ref,
     (session, transaction) =>
-        list.copyWith(supplyReserve: reserve).storeChanges(session, since: list, transaction: transaction),
+        list.changeStored(session, (stored) => stored.copyWith(supplyReserve: reserve), transaction: transaction),
   );
 
   /// Stores a change of [line] on [memberId]'s list of [trip]: packed, quantity typed by hand or left out.
@@ -130,16 +131,26 @@ class TripsRepository extends _$TripsRepository {
     bool? skipped,
   }) => writeInHousehold(ref, (session, transaction) async {
     final now = clock.now().toUtc();
-    final item = line.item;
+    // The line the person sees may be older than its last change (an undo, two taps in a row).
+    final item =
+        line.item ??
+        await TripItem.db.findFirstRow(
+          session,
+          where: (t) => t.tripId.equals(trip.id) & t.memberId.equals(memberId) & t.lineKey.equals(line.key),
+          orderByList: (t) => [t.updatedAt.desc()],
+          transaction: transaction,
+        );
     if (item != null) {
-      await item
-          .copyWith(
-            packed: packed ?? item.packed,
-            quantity: quantity ?? item.quantity,
-            skipped: skipped ?? item.skipped,
-            updatedAt: now,
-          )
-          .storeChanges(session, since: item, transaction: transaction);
+      await item.changeStored(
+        session,
+        (stored) => stored.copyWith(
+          packed: packed ?? stored.packed,
+          quantity: quantity ?? stored.quantity,
+          skipped: skipped ?? stored.skipped,
+          updatedAt: now,
+        ),
+        transaction: transaction,
+      );
       return;
     }
     await TripItem.db.insertRow(
@@ -160,9 +171,11 @@ class TripsRepository extends _$TripsRepository {
   /// Back to the worked-out quantity of a line changed by hand.
   Future<void> resetQuantity(TripItem item) => writeInHousehold(
     ref,
-    (session, transaction) => (item.copyWith(
-      updatedAt: clock.now().toUtc(),
-    )..quantity = null).storeChanges(session, since: item, transaction: transaction),
+    (session, transaction) => item.changeStored(
+      session,
+      (stored) => stored.copyWith(updatedAt: clock.now().toUtc())..quantity = null,
+      transaction: transaction,
+    ),
   );
 
   /// Adds an item by hand to [memberId]'s list of [trip].

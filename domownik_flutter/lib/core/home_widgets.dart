@@ -31,8 +31,8 @@ abstract class HomeWidgets {
     );
   });
 
-  /// Stores what the widgets show and redraws them.
-  static Future<void> publish(String snapshot) => _guard(() async {
+  /// Stores what the widgets show and redraws them; null empties them.
+  static Future<void> publish(String? snapshot) => _guard(() async {
     await HomeWidget.saveWidgetData<String>(ShortcutsConfig.snapshotKey, snapshot);
     for (final name in ShortcutsConfig.widgetNames) {
       await HomeWidget.updateWidget(name: name, androidName: name, iOSName: name);

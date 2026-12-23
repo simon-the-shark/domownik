@@ -24,9 +24,11 @@ class ShoppingRepository extends _$ShoppingRepository {
     await writeInHousehold(ref, (session, transaction) async {
       final me = await myMemberId(ref, session, transaction: transaction);
       for (final item in items) {
-        await item
-            .copyWith(checkedAt: checked ? now : null, checkedBy: checked ? me : null)
-            .storeChanges(session, since: item, transaction: transaction);
+        await item.changeStored(
+          session,
+          (stored) => stored.copyWith(checkedAt: checked ? now : null, checkedBy: checked ? me : null),
+          transaction: transaction,
+        );
       }
     });
   }

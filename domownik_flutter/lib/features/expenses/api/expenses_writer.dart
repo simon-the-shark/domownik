@@ -130,19 +130,23 @@ class ExpensesWriter extends _$ExpensesWriter {
     (session, transaction) => RecurringCharge.db.insertRow(session, charge, transaction: transaction),
   );
 
-  /// Books this month's [expense] of [charge] and marks the month as done; returns what [undoCharge] needs.
-  Future<BookedCharge> bookCharge(RecurringCharge charge, Expense expense) =>
+  /// Books this month's [expense] of [charge] and marks the month as done; returns what [undoCharge] needs, or null
+  /// when the month is booked already (a double tap, or the other phone was first).
+  Future<BookedCharge?> bookCharge(RecurringCharge charge, Expense expense) =>
       writeInHousehold(ref, (session, transaction) async {
+        final month = monthKey(readDay(expense.spentOn));
+        final stored = await RecurringCharge.db.findById(session, charge.id!, transaction: transaction);
+        if (stored == null || stored.lastCreatedMonth == month) return null;
         final me = await myMemberId(ref, session, transaction: transaction);
         final booked = await Expense.db.insertRow(
           session,
           expense.copyWith(recurringChargeId: charge.id, createdBy: me, createdAt: clock.now().toUtc()),
           transaction: transaction,
         );
-        final after = await charge
-            .copyWith(lastCreatedMonth: monthKey(readDay(expense.spentOn)))
-            .storeChanges(session, since: charge, transaction: transaction);
-        return (expense: booked, before: charge, after: after);
+        final after = await stored
+            .copyWith(lastCreatedMonth: month)
+            .storeChanges(session, since: stored, transaction: transaction);
+        return (expense: booked, before: stored, after: after);
       });
 
   Future<void> undoCharge(BookedCharge booked) => writeInHousehold(ref, (session, transaction) async {

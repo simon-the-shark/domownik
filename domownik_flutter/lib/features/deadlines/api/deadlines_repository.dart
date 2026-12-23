@@ -1,6 +1,7 @@
 import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
+import "package:serverpod_database/serverpod_database.dart";
 
 import "../../../providers/attachments_provider.dart";
 import "../../../providers/google_calendar_provider.dart";
@@ -44,39 +45,74 @@ class DeadlinesRepository extends _$DeadlinesRepository {
     }
     await writeInHousehold(
       ref,
-      (session, transaction) => deadline
-          .copyWith(updatedAt: clock.now().toUtc(), deletedInGoogleAt: null)
-          .storeChanges(session, since: deadline, transaction: transaction),
+      (session, transaction) => deadline.changeStored(
+        session,
+        (stored) => stored.copyWith(updatedAt: clock.now().toUtc(), deletedInGoogleAt: null),
+        transaction: transaction,
+      ),
     );
     _schedule();
   }
 
   void _schedule() => ref.read(googleCalendarProvider.notifier).schedule();
 
-  /// Marks it dealt with; a repeating one gets its next occurrence, which is returned.
-  Future<Deadline?> markDone(Deadline deadline) => writeInHousehold(ref, (session, transaction) async {
-    final now = clock.now().toUtc();
-    await deadline
-        .copyWith(doneAt: now, updatedAt: now)
-        .storeChanges(session, since: deadline, transaction: transaction);
-    final next = nextDeadline(deadline.dueOn, deadline.repeat);
-    if (next == null) return null;
+  /// Marks it dealt with; a repeating one gets its next occurrence, which is returned. Nothing happens when it is done
+  /// already (a double tap, or the other phone was first).
+  Future<Deadline?> markDone(Deadline deadline) async {
+    final next = await writeInHousehold(ref, (session, transaction) async {
+      final now = clock.now().toUtc();
+      final stored = await Deadline.db.findById(session, deadline.id!, transaction: transaction);
+      if (stored == null || stored.doneAt != null) return null;
+      await stored.copyWith(doneAt: now, updatedAt: now).storeChanges(session, since: stored, transaction: transaction);
+      final dueOn = nextDeadline(
+        stored.dueOn,
+        stored.repeat,
+        startedOnLeapDay: await _startedOnLeapDay(session, transaction, stored),
+      );
+      if (dueOn == null) return null;
+      return Deadline.db.insertRow(
+        session,
+        stored.copyWith(
+          id: null,
+          dueOn: dueOn,
+          doneAt: null,
+          createdAt: now,
+          updatedAt: now,
+          googleSyncedAt: null,
+          deletedInGoogleAt: null,
+        )..googleEventId = null,
+        transaction: transaction,
+      );
+    });
     _schedule();
-    return Deadline.db.insertRow(
+    return next;
+  }
+
+  /// Whether [deadline], due on 28 February, came from one due on 29 February. Occurrences aren't linked: it is the
+  /// same deadline by title, done, on the last leap day before.
+  Future<bool> _startedOnLeapDay(DatabaseSession session, Transaction transaction, Deadline deadline) async {
+    final leapDay = leapDayBefore(deadline.dueOn);
+    if (leapDay == null) return false;
+    final row = await Deadline.db.findFirstRow(
       session,
-      deadline.copyWith(id: null, dueOn: next, doneAt: null, createdAt: now, updatedAt: now, googleSyncedAt: null)
-        ..googleEventId = null,
+      where: (t) => t.title.equals(deadline.title) & t.dueOn.equals(leapDay) & t.doneAt.notEquals(null),
       transaction: transaction,
     );
-  });
+    return row != null;
+  }
 
   /// Takes back [markDone]: reopens it and removes the next occurrence it created.
-  Future<void> undoDone(Deadline deadline, Deadline? next) => writeInHousehold(ref, (session, transaction) async {
-    await deadline
-        .copyWith(doneAt: null, updatedAt: clock.now().toUtc())
-        .storeChanges(session, since: deadline, transaction: transaction);
-    if (next != null) await Deadline.db.deleteRow(session, next, transaction: transaction);
-  });
+  Future<void> undoDone(Deadline deadline, Deadline? next) async {
+    await writeInHousehold(ref, (session, transaction) async {
+      await deadline.changeStored(
+        session,
+        (stored) => stored.copyWith(doneAt: null, updatedAt: clock.now().toUtc()),
+        transaction: transaction,
+      );
+      if (next != null) await Deadline.db.deleteRow(session, next, transaction: transaction);
+    });
+    _schedule();
+  }
 
   /// Deletes the deadline and its files; returns the files for [restore].
   Future<List<Attachment>> delete(Deadline deadline) async {

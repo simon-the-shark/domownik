@@ -131,8 +131,10 @@ class SettlementWriter extends _$SettlementWriter {
   /// Marks the transfer as done (or not, with [done] false).
   Future<void> setTransferred(Settlement settlement, {required bool done}) => writeInHousehold(
     ref,
-    (session, transaction) => settlement
-        .copyWith(transferredAt: done ? clock.now().toUtc() : null)
-        .storeChanges(session, since: settlement, transaction: transaction),
+    (session, transaction) => settlement.changeStored(
+      session,
+      (stored) => stored.copyWith(transferredAt: done ? clock.now().toUtc() : null),
+      transaction: transaction,
+    ),
   );
 }

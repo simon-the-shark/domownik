@@ -82,7 +82,7 @@ class InboxActions extends _$InboxActions {
   Future<void> setStatus(InboxDocument document, InboxStatus status) => writeInHousehold(
     ref,
     (session, transaction) =>
-        document.copyWith(status: status).storeChanges(session, since: document, transaction: transaction),
+        document.changeStored(session, (stored) => stored.copyWith(status: status), transaction: transaction),
   );
 
   /// Gives the household its own address (the text after "+"); throws `MailboxAliasException` when it is taken.

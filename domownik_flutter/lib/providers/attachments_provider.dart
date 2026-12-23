@@ -185,8 +185,11 @@ class AttachmentWriter extends _$AttachmentWriter {
       if (!uploaded || !await client.attachment.verifyUpload(space, row.storagePath)) return;
       await writeInHousehold(
         ref,
-        (session, transaction) =>
-            row.copyWith(uploadedAt: clock.now().toUtc()).storeChanges(session, since: row, transaction: transaction),
+        (session, transaction) => row.changeStored(
+          session,
+          (stored) => stored.copyWith(uploadedAt: clock.now().toUtc()),
+          transaction: transaction,
+        ),
       );
     } on Object catch (error, stackTrace) {
       appLogger.warning("Attachment stays on this device until the server is reachable", error, stackTrace);

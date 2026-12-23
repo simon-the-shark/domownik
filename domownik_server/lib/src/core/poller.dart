@@ -41,7 +41,8 @@ Future<void> runLogged(Serverpod pod, String name, Future<void> Function(Session
   try {
     session = await pod.createSession(enableLogging: false);
     await body(session);
-  } on Exception catch (error, stackTrace) {
+  } on Object catch (error, stackTrace) {
+    // Errors, too: nobody waits for this work, so one that got out would end up as the server's unhandled error.
     _log(session, name, error, stackTrace);
   } finally {
     await session?.close();

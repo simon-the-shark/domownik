@@ -358,6 +358,7 @@ class NotesRepository extends _$NotesRepository {
 ```
 
 - **Update rows with `storeChanges`, not `updateRow`** (`utils/store_changes.dart`; the server has its own copy in `lib/src/core/`). Sync merges field by field and a plain `updateRow` stamps every column as new, so it undoes what the other person changed meanwhile. Pass `since:` the row the edit started from, and `together:` for columns that only make sense as a set (an amount and its shares).
+- **Single steps and undo use `changeStored`** (same file): it reads the row as it is now and changes only what the step is about. Never pass a row that may be out of date (from before an undo snackbar, from the list on screen) as `since:`: fields that look the same in both are not written, so the step does nothing.
 - Clear a field of a Serverpod model with `row.copyWith(...)..field = null`. `dart fix` removes a literal `field: null` from `copyWith`, and the old value stays.
 - Write into the household with `writeInHousehold`; its space for server calls comes from `householdSpace(ref)`, the row from `currentHousehold(session)`.
 

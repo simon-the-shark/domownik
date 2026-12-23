@@ -6,6 +6,24 @@ import "package:flutter_test/flutter_test.dart";
 import "../../../testing/fake_household.dart";
 
 void main() {
+  test("reopening a repeating task takes its next occurrence back; a double tap leaves one", () async {
+    final fake = await FakeHousehold.create();
+    final container = fake.container();
+    container.listen(tasksRepositoryProvider, (_, _) {});
+    final repository = container.read(tasksRepositoryProvider.notifier);
+    final task = await Task.db.insertRow(
+      fake.session,
+      Task(title: "Śmieci", dueOn: DateTime.utc(2026, 12, 8), repeat: TaskRepeat.weekly, createdAt: DateTime.utc(2026)),
+    );
+    await repository.complete(task);
+    await repository.complete(task);
+    expect(await Task.db.count(fake.session), 2);
+
+    await repository.reopen(task);
+    final row = (await Task.db.find(fake.session)).single;
+    expect((row.id, row.doneAt), (task.id, null));
+  });
+
   test("changes on the partner's list are requests the owner accepts", () async {
     final fake = await FakeHousehold.create();
     final container = fake.container();

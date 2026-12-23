@@ -7,12 +7,16 @@ class FakeNotifications extends AppNotifications {
   final scheduled = <List<Reminder>>[];
   final shown = <({String title, String body})>[];
   final snoozed = <NotificationAction>[];
+  var cancelled = 0;
 
   @override
   Stream<NotificationAction> get actions => const Stream.empty();
 
   @override
   Future<void> replaceAll(List<Reminder> reminders) async => scheduled.add(reminders);
+
+  @override
+  Future<void> cancelAll() async => cancelled++;
 
   @override
   Future<void> showNow(String title, String body) async => shown.add((title: title, body: body));

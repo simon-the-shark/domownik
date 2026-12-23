@@ -1,32 +1,19 @@
 import "dart:async";
 
-import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
-import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/widgets.dart";
-import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:reactive_forms/reactive_forms.dart";
 
 import "../../../config/spacing_config.dart";
-import "../../../core/photo_taker.dart";
-import "../../../hooks/use_form_group.dart";
-import "../../../hooks/use_photo_reading.dart";
-import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/deadline_category_info.dart";
 import "../../../models/pending_attachment.dart";
-import "../../../providers/attachments_provider.dart";
-import "../../../providers/deadline_categories_provider.dart";
 import "../../../providers/household_provider.dart";
-import "../../../providers/inbox_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
-import "../../../utils/blank_to_null.dart";
-import "../../../utils/dates.dart";
 import "../../../utils/deadline_labels.dart";
-import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_sheet.dart";
@@ -37,9 +24,9 @@ import "../../../widgets/photo_reading_card.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../../../widgets/record_attachments.dart";
 import "../api/deadlines_repository.dart";
-import "../models/deadline_form.dart";
+import "../hooks/use_deadline_form.dart";
+import "../hooks/use_document_photo.dart";
 import "../utils/deadline_repeat_name.dart";
-import "../utils/deadline_rules.dart";
 import "deadline_categories_sheet.dart";
 
 /// Add or edit a deadline. Picking a category fills in the name while it is still empty or the previous category's
@@ -60,162 +47,18 @@ class DeadlineSheet extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.deadlines.sheet;
     final deadline = this.deadline;
-    final household = ref.watch(householdStateProvider).value;
-    final form = DeadlineFormForm(
-      useFormGroup(
-        () => DeadlineFormForm.formElements(
-          DeadlineForm(
-            title:
-                deadline?.title ??
-                inbox?.title ??
-                switch (inbox?.deadlineType) {
-                  final proposed? => deadlineTypeName(proposed),
-                  null => "",
-                },
-            notes: deadline?.notes ?? inbox?.subject ?? "",
-          ),
-        ),
-      ),
-      null,
-      null,
-    );
-    final categories = ref.watch(deadlineCategoriesProvider).value ?? const IListConst<DeadlineCategoryInfo>([]);
-    final visible = categories.where((category) => !category.hidden).toList();
-    final initial = _initialCategory(deadline, inbox?.deadlineType, categories);
-    final picked = useState<DeadlineCategoryInfo?>(null);
-    final category = switch (picked.value) {
-      final chosen? => visible.where((category) => category.isSameAs(chosen)).firstOrNull ?? initial,
-      null => initial,
-    };
-    final due = useState(switch (deadline?.dueOn ?? inbox?.dueOn) {
-      final day? => readDay(day),
-      null => today(),
-    });
-    final whose = useState<UuidValue?>(deadline?.memberId);
-    final pickedRepeat = useState(deadline?.repeat);
-    final repeat = pickedRepeat.value ?? usualRepeat(category?.kind ?? inbox?.deadlineType);
-    final camera = ref.watch(photoTakerProvider);
-    final pending = useState<List<PendingAttachment>>([?photo]);
-    final repository = ref.watch(deadlinesRepositoryProvider.notifier);
-    final reader = usePhotoReading(ref);
-    // The categories and the people on screen now, for the photo's reading that comes later.
-    final shown = useRef(visible)..value = visible;
-    final members = useRef(household?.members)..value = household?.members;
-
-    void pickCategory(DeadlineCategoryInfo value) {
-      final title = form.titleControl.value?.trim() ?? "";
-      final proposed = inbox?.deadlineType;
-      // The name filled in so far: the category's, or the message's type before the categories loaded.
-      final previous = {?category?.name, if (deadline == null && proposed != null) deadlineTypeName(proposed)};
-      if (title.isEmpty || previous.contains(title)) form.titleControl.value = value.name;
-      picked.value = value;
-    }
-
-    final save = useSave(() async {
-      if (!validateForm(form.form)) return;
-      final row =
-          (deadline ??
-                  Deadline(
-                    title: "",
-                    type: category?.type ?? DeadlineType.other,
-                    dueOn: storeDay(due.value),
-                    repeat: repeat,
-                    createdAt: clock.now().toUtc(),
-                  ))
-              .copyWith(
-                title: form.model.title.trim(),
-                type: category?.type ?? deadline?.type ?? DeadlineType.other,
-                dueOn: storeDay(due.value),
-                memberId: whose.value,
-                repeat: repeat,
-                notes: form.model.notes.blankToNull,
-                categoryId: category?.id ?? (category == null ? deadline?.categoryId : null),
-              );
-      final saved = await repository.save(row, before: deadline);
-      final id = saved.id;
-      if (id != null) {
-        await ref
-            .read(attachmentWriterProvider.notifier)
-            .addPending(kind: AttachmentOwner.deadline, ownerId: id, pending: pending.value);
-        if (inbox case final message?) {
-          await ref.read(inboxActionsProvider.notifier).markSaved(message, kind: AttachmentOwner.deadline, savedId: id);
-        }
-      }
+    void close() {
       if (context.mounted) Navigator.of(context).pop();
-    });
-
-    void readDocument(PendingAttachment file) => reader.start<DocumentReading>(
-      read: (assistant) async {
-        final household = await ref.read(householdStateProvider.future);
-        return assistant.document(file, people: [for (final member in household.members) member.name]);
-      },
-      fields: [
-        // Before the category, which names a deadline that has no name yet.
-        (
-          label: t.titleLabel,
-          current: () => form.titleControl.value,
-          fill: (document) {
-            if (document.title case final title?) form.titleControl.value = title;
-            return document.title != null;
-          },
-        ),
-        (
-          label: t.typeLabel,
-          current: () => picked.value,
-          fill: (document) {
-            final kind = switch (document.type) {
-              final type? => canonicalDeadlineKind(type),
-              null => null,
-            };
-            final match = kind == null ? null : shown.value.where((category) => category.kind == kind).firstOrNull;
-            if (match != null) pickCategory(match);
-            return match != null;
-          },
-        ),
-        (
-          label: t.dueLabel,
-          current: () => due.value,
-          fill: (document) {
-            if (document.dueOn case final day?) due.value = readDay(day);
-            return document.dueOn != null;
-          },
-        ),
-        (
-          label: t.whoLabel,
-          current: () => whose.value,
-          fill: (document) {
-            final named = members.value?.where((member) => member.name == document.person).toList() ?? const [];
-            // Two people with the same name: the person picks.
-            if (named.length != 1) return false;
-            whose.value = named.single.id;
-            return true;
-          },
-        ),
-        (
-          label: t.notesLabel,
-          current: () => form.notesControl.value,
-          fill: (document) {
-            if (document.notes case final notes?) form.notesControl.value = notes;
-            return document.notes != null;
-          },
-        ),
-      ],
-    );
-
-    Future<void> scanDocument() async {
-      final file = await camera.take();
-      if (file == null || !context.mounted) return;
-      pending.value = [...pending.value, file];
-      readDocument(file);
     }
 
-    useEffect(() {
-      if (photo case final file?) WidgetsBinding.instance.addPostFrameCallback((_) => readDocument(file));
-      return null;
-    }, const []);
+    final editing = useDeadlineForm(ref, deadline: deadline, inbox: inbox, photo: photo, onSaved: close);
+    final (:reader, :scan) = useDocumentPhoto(ref, editing, photo: photo);
+    final household = ref.watch(householdStateProvider).value;
+    final repository = ref.watch(deadlinesRepositoryProvider.notifier);
+    final DeadlineEditing(:form, :due, :whose, :pending) = editing;
 
     return AppSheetBody(
-      footer: AppButton(label: context.t.common.save, expand: true, onPressed: save),
+      footer: AppButton(label: context.t.common.save, expand: true, onPressed: editing.save),
       child: ReactiveForm(
         formGroup: form.form,
         child: Column(
@@ -223,19 +66,19 @@ class DeadlineSheet extends HookConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             PhotoReadingCard(reading: reader.state, onRetry: reader.retry),
-            if (deadline == null && camera.isSupported) ...[
+            if (deadline == null && scan != null) ...[
               AppButton(
                 label: t.scan,
                 icon: AppIcons.camera,
                 variant: AppButtonVariant.soft,
                 expand: true,
-                onPressed: () => unawaited(scanDocument()),
+                onPressed: scan,
               ),
               const Gap(AppSpacing.md),
             ],
             Text(t.typeLabel, style: context.typo.secondary),
             const Gap(AppSpacing.xs),
-            _CategoryChips(categories: visible, selected: category, onPick: pickCategory),
+            _CategoryChips(categories: editing.categories, selected: editing.category, onPick: editing.pickCategory),
             const Gap(AppSpacing.md),
             ReactiveAppTextField<String>(formControl: form.titleControl, label: t.titleLabel, hint: t.titleHint),
             const Gap(AppSpacing.md),
@@ -247,17 +90,7 @@ class DeadlineSheet extends HookConsumerWidget {
             const Gap(AppSpacing.md),
             Text(t.repeatLabel, style: context.typo.secondary),
             const Gap(AppSpacing.xs),
-            Wrap(
-              spacing: AppSpacing.xs,
-              children: [
-                for (final value in DeadlineRepeat.values)
-                  AppChip(
-                    label: deadlineRepeatName(value),
-                    selected: repeat == value,
-                    onTap: () => pickedRepeat.value = value,
-                  ),
-              ],
-            ),
+            _RepeatChips(selected: editing.repeat, onPick: editing.pickRepeat),
             const Gap(AppSpacing.md),
             ReactiveAppTextField<String>(
               formControl: form.notesControl,
@@ -282,7 +115,7 @@ class DeadlineSheet extends HookConsumerWidget {
                 variant: AppButtonVariant.text,
                 expand: true,
                 onPressed: () {
-                  Navigator.of(context).pop();
+                  close();
                   unawaited(repository.delete(deadline).then((files) => onDeleted(deadline, files)));
                 },
               ),
@@ -294,20 +127,21 @@ class DeadlineSheet extends HookConsumerWidget {
   }
 }
 
-/// The category of the deadline being edited, the one the message's type goes to, or the first one.
-DeadlineCategoryInfo? _initialCategory(
-  Deadline? deadline,
-  DeadlineType? proposed,
-  IList<DeadlineCategoryInfo> categories,
-) {
-  final visible = categories.where((category) => !category.hidden);
-  return switch ((deadline, proposed)) {
-        (final Deadline existing, _) => deadlineCategoryOf(existing, categories),
-        (null, final DeadlineType type) =>
-          visible.where((category) => category.kind == canonicalDeadlineKind(type)).firstOrNull,
-        _ => null,
-      } ??
-      visible.firstOrNull;
+/// How often the deadline comes back.
+class _RepeatChips extends StatelessWidget {
+  const _RepeatChips({required this.selected, required this.onPick});
+
+  final DeadlineRepeat selected;
+  final ValueChanged<DeadlineRepeat> onPick;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: AppSpacing.xs,
+    children: [
+      for (final repeat in DeadlineRepeat.values)
+        AppChip(label: deadlineRepeatName(repeat), selected: selected == repeat, onTap: () => onPick(repeat)),
+    ],
+  );
 }
 
 /// The categories to pick from, and a chip to edit them.

@@ -38,20 +38,21 @@ class EventsRepository extends _$EventsRepository {
     return saved;
   }
 
-  /// Deletes an event; a series takes its changed and cancelled days with it.
-  Future<void> delete(CalendarEvent event) async {
-    await writeInHousehold(ref, (session, transaction) async {
-      if (event.recurrence != null) {
-        final seriesId = event.googleEventId ?? googleIdOf(event.id!);
-        await CalendarEvent.db.deleteWhere(
-          session,
-          where: (t) => t.recurringEventId.equals(seriesId),
-          transaction: transaction,
-        );
-      }
+  /// Deletes an event; a series takes its changed and cancelled days with it. Returns those, for [restore].
+  Future<List<CalendarEvent>> delete(CalendarEvent event) async {
+    final days = await writeInHousehold(ref, (session, transaction) async {
+      final days = event.recurrence == null
+          ? const <CalendarEvent>[]
+          : await CalendarEvent.db.deleteWhere(
+              session,
+              where: (t) => t.recurringEventId.equals(_seriesId(event)),
+              transaction: transaction,
+            );
       await CalendarEvent.db.deleteRow(session, event, transaction: transaction);
+      return days;
     });
     _schedule();
+    return days;
   }
 
   /// Leaves out one day of a series ([occurrence] as unfolded by `expandEvents`); returns the row that says so.
@@ -62,7 +63,7 @@ class EventsRepository extends _$EventsRepository {
       allDay: occurrence.allDay,
       memberId: occurrence.memberId,
       googleCalendarId: occurrence.googleCalendarId,
-      recurringEventId: occurrence.googleEventId ?? googleIdOf(occurrence.id!),
+      recurringEventId: _seriesId(occurrence),
       originalStartsAt: occurrence.originalStartsAt,
       cancelled: true,
       createdAt: clock.now().toUtc(),
@@ -92,15 +93,19 @@ class EventsRepository extends _$EventsRepository {
     _schedule();
   }
 
-  Future<void> restore(CalendarEvent event) async {
-    await writeInHousehold(
-      ref,
-      (session, transaction) => CalendarEvent.db.insertRow(
-        session,
-        event.copyWith(id: null, googleSyncedAt: null, updatedAt: clock.now().toUtc())..googleEventId = null,
-        transaction: transaction,
-      ),
-    );
+  /// Takes back [delete]: the event as a new one (Google may have deleted the old one already) and, for a series, its
+  /// changed and cancelled [days].
+  Future<void> restore(CalendarEvent event, {List<CalendarEvent> days = const []}) async {
+    final now = clock.now().toUtc();
+    CalendarEvent anew(CalendarEvent row) =>
+        row.copyWith(id: null, googleSyncedAt: null, updatedAt: now)..googleEventId = null;
+    await writeInHousehold(ref, (session, transaction) async {
+      final restored = await CalendarEvent.db.insertRow(session, anew(event), transaction: transaction);
+      if (days.isEmpty) return;
+      await CalendarEvent.db.insert(session, [
+        for (final day in days) anew(day).copyWith(recurringEventId: _seriesId(restored)),
+      ], transaction: transaction);
+    });
     _schedule();
   }
 
@@ -108,8 +113,11 @@ class EventsRepository extends _$EventsRepository {
   Future<void> dismissConflict(CalendarEvent event) => writeInHousehold(
     ref,
     (session, transaction) =>
-        (event.copyWith()..conflictNote = null).storeChanges(session, since: event, transaction: transaction),
+        event.changeStored(session, (stored) => stored.copyWith()..conflictNote = null, transaction: transaction),
   );
 
   void _schedule() => ref.read(googleCalendarProvider.notifier).schedule();
 }
+
+/// What the changed days of the series [event] (or of the series it is a day of) point to.
+String _seriesId(CalendarEvent event) => event.googleEventId ?? googleIdOf(event.id!);

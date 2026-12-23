@@ -30,12 +30,16 @@ class _FakeShop extends Diabetyk24Api {
   final Map<String, String> pages;
   final List<String> asked = [];
 
+  /// Runs before each answer: what the person does while the shop is thinking.
+  Future<void> Function()? meanwhile;
+
   @override
   Future<({String html, Diabetyk24Session session})> ordersPage(
     Diabetyk24Session session, {
     String path = Diabetyk24Config.ordersPath,
   }) async {
     asked.add(path);
+    await meanwhile?.call();
     final html = pages[path];
     if (html == null) throw const Diabetyk24Exception(0, "refused");
     return (html: html, session: session);
@@ -52,6 +56,9 @@ class _FakeSessionStore extends Diabetyk24SessionStore {
 
   @override
   Future<void> write(Diabetyk24Session session) async => this.session = session;
+
+  @override
+  Future<void> clear() async => session = null;
 }
 
 Map<String, String> _year() => {
@@ -245,6 +252,36 @@ void main() {
 
     expect(status.problem, Diabetyk24Problem.unreachable);
     expect(status.checkedAt, isNull);
+    expect(await Medicine.db.count(fake.session), 0);
+  });
+
+  shopTest("a line skipped during a check stays skipped", () async {
+    final shop = _FakeShop(_year());
+    final (container, _) = await connected(shop);
+    shop.meanwhile = () => container.read(diabetyk24Provider.notifier).dismiss(["d24:30:sensor"]);
+
+    final status = await check(container);
+
+    expect(status.dismissed, {"d24:30:sensor"});
+    expect(status.orders, isNotEmpty);
+  });
+
+  shopTest("disconnecting during a check forgets the session for good", () async {
+    final shop = _FakeShop(_year());
+    final (container, fake) = await connected(shop);
+    shop.meanwhile = () async {
+      shop.meanwhile = null;
+      // The WebView's cookies, cleared last, exist only on a phone.
+      await expectLater(container.read(diabetyk24Provider.notifier).disconnect(), throwsA(anything));
+    };
+
+    final status = await check(container);
+
+    expect(shop.asked, [_first]);
+    expect(status.connected, isFalse);
+    expect(status.orders, isEmpty);
+    expect(await container.read(diabetyk24SessionStoreProvider).read(), isNull);
+    expect((await SharedPreferences.getInstance()).getString(Diabetyk24Config.ordersKey), isNull);
     expect(await Medicine.db.count(fake.session), 0);
   });
 

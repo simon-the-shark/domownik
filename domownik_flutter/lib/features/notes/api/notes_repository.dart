@@ -66,7 +66,7 @@ class NotesRepository extends _$NotesRepository {
 
   Future<void> setDone(Note note, NoteItem item, {required bool done}) =>
       writeInHousehold(ref, (session, transaction) async {
-        await item.copyWith(done: done).storeChanges(session, since: item, transaction: transaction);
+        await item.changeStored(session, (stored) => stored.copyWith(done: done), transaction: transaction);
         await _touch(session, note, transaction);
       });
 
@@ -91,11 +91,6 @@ class NotesRepository extends _$NotesRepository {
       writeInHousehold(ref, (session, transaction) => NoteItem.db.insert(session, items, transaction: transaction));
 
   /// A change to the checklist counts as a change to the note: it moves up the list.
-  Future<void> _touch(OfflineSyncDatabaseSession session, Note note, Transaction transaction) async {
-    final current = await Note.db.findById(session, note.id!, transaction: transaction);
-    if (current == null) return;
-    await current
-        .copyWith(updatedAt: clock.now().toUtc())
-        .storeChanges(session, since: current, transaction: transaction);
-  }
+  Future<void> _touch(OfflineSyncDatabaseSession session, Note note, Transaction transaction) =>
+      note.changeStored(session, (stored) => stored.copyWith(updatedAt: clock.now().toUtc()), transaction: transaction);
 }

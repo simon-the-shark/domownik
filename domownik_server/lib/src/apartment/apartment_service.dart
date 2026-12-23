@@ -97,7 +97,17 @@ class ApartmentService {
   /// One pass for every connected household: renews tokens about to expire and syncs the ones due.
   Future<void> tick(Session session) async {
     for (final listed in await TomojdomAccount.db.find(session)) {
-      await locked(listed.spaceUuid, () => _pass(session, listed.spaceUuid));
+      try {
+        await locked(listed.spaceUuid, () => _pass(session, listed.spaceUuid));
+      } on Object catch (error, stackTrace) {
+        // The other households' tokens still have to be renewed in time.
+        session.log(
+          "ToMojDom: the pass of one household failed",
+          level: LogLevel.error,
+          exception: error,
+          stackTrace: stackTrace,
+        );
+      }
     }
   }
 

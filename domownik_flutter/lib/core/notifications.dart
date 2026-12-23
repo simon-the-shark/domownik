@@ -30,6 +30,8 @@ class AppNotifications {
   var _launchReplayed = false;
   var _permissionAsked = false;
   var _nextInstantId = _instantBase;
+  Future<void> _replacing = Future.value();
+  var _replacement = 0;
 
   /// Buttons pressed on deadline reminders (also the one that started the app).
   Stream<NotificationAction> get actions {
@@ -44,7 +46,31 @@ class AppNotifications {
   static const actionSnooze = "snooze";
 
   /// Replaces every planned reminder with [reminders]; snoozed ones stay. Asks for permission the first time.
-  Future<void> replaceAll(List<Reminder> reminders) => _guard(() async {
+  ///
+  /// One replacement at a time, and one that a newer call has made out of date is skipped: two at once would leave
+  /// reminders of both.
+  Future<void> replaceAll(List<Reminder> reminders) {
+    final number = ++_replacement;
+    return _inTurn(() async {
+      if (number == _replacement) await _replaceAll(reminders);
+    });
+  }
+
+  /// Takes back everything planned, the snoozed reminders too: nobody is signed in on this phone.
+  Future<void> cancelAll() {
+    _replacement++;
+    return _inTurn(
+      () => _guard(() async {
+        if (await _init()) await _plugin.cancelAll();
+      }),
+    );
+  }
+
+  /// Runs [body] after the calls before it, whether they worked or not.
+  Future<void> _inTurn(Future<void> Function() body) =>
+      _replacing = _replacing.then((_) {}, onError: (_) {}).then((_) => body());
+
+  Future<void> _replaceAll(List<Reminder> reminders) => _guard(() async {
     if (!await _init()) return;
     if (reminders.isNotEmpty) await _askPermission();
     for (final pending in await _plugin.pendingNotificationRequests()) {

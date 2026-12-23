@@ -113,6 +113,19 @@ void main() {
         shareB: 4000,
         createdAt: DateTime.utc(2026, 12, 4),
       ),
+      // Kept in euros: settled apart, so not in the balance in złoty.
+      Expense(
+        title: "Obiad",
+        amount: 5000,
+        currency: "EUR",
+        category: ExpenseCategory.eatingOut,
+        spentOn: DateTime.utc(2026, 12, 4),
+        payerId: state.partner!.id,
+        split: SplitKind.household,
+        shareA: 3000,
+        shareB: 2000,
+        createdAt: DateTime.utc(2026, 12, 4),
+      ),
     ].lock;
     Future<void> pump(HouseholdState household) => pumpApp(
       tester,

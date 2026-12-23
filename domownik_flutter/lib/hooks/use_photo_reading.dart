@@ -48,7 +48,8 @@ PhotoReader usePhotoReading(WidgetRef ref) {
           for (final (index, field) in fields.indexed)
             if (field.current() == before[index] && field.fill(reading)) field.label,
         ]);
-      } on Exception catch (e, stackTrace) {
+      } on Object catch (e, stackTrace) {
+        // Errors, too: the card must not say "reading" forever.
         appLogger.warning("Reading a photo failed", e, stackTrace);
         return PhotoReading.failed(assistantProblemOf(e));
       }
