@@ -154,4 +154,6 @@ GitHubie; znikają po 90 dniach). Repo jest publiczne, więc pobierze je każdy 
 Potrzebny sekret to tylko `APP_ENV`. Na komputerze nie ma aparatu, widżetów ani udostępniania do apki, a na Windows też
 przypomnień.
 
-**Logowanie na Windows jeszcze nie działa:** jedyne logowanie w apce to Google, a `google_sign_in` nie obsługuje Windows.
+**Na komputerze nie da się jeszcze zalogować.** Jedyne logowanie w apce to Google, a `google_sign_in` nie obsługuje
+Windows. Na macOS wymaga identyfikatora klienta w `Info.plist` i uprawnienia do pęku kluczy, którego nie ma w buildzie bez
+podpisu.
