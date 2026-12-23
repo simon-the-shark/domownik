@@ -32,6 +32,14 @@ void main() {
     expect(draft.steps, ["Pokrój.", "Gotuj."]);
   });
 
+  test("a picture address that can't be read leaves the recipe without a picture", () {
+    const html = """
+<script type="application/ld+json">{"@type":"Recipe","name":"Zupa","image":"https://[zepsuty/x.jpg"}</script>""";
+    final draft = parseRecipePage(html, url)!;
+    expect(draft.name, "Zupa");
+    expect(draft.imageUrl, isNull);
+  });
+
   test("falls back to the Open Graph title and picture", () {
     const html = """
 <head><meta property="og:title" content="Sernik babci"><meta property="og:image" content="https://cdn.example.com/s.jpg">

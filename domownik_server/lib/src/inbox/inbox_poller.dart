@@ -21,6 +21,13 @@ class InboxPoller extends Poller {
   /// Largest number of messages handled in one pass; the rest wait for the next one.
   static const batchSize = 25;
 
+  /// Messages whose delivery failed since the server started.
+  final _failed = <int>{};
+
+  /// The messages for one pass: ones that failed before come last, so they can't keep the others waiting.
+  static List<int> nextBatch(List<int> unseen, Set<int> failed) =>
+      [...unseen.where((uid) => !failed.contains(uid)), ...unseen.where(failed.contains)].take(batchSize).toList();
+
   @override
   Future<void> poll(Session session) async {
     final client = ImapClient(defaultResponseTimeout: const Duration(seconds: 30));
@@ -30,14 +37,19 @@ class InboxPoller extends Poller {
       await client.selectInbox();
       final search = await client.uidSearchMessages();
       final uids = search.matchingSequence?.toList() ?? const <int>[];
-      for (final uid in uids.take(batchSize)) {
+      _failed.retainAll(uids);
+      for (final uid in nextBatch(uids, _failed)) {
         final fetched = await client.uidFetchMessage(uid, "BODY.PEEK[]");
         final message = fetched.messages.firstOrNull;
         if (message != null) {
           final result = await _deliver(session, message);
           // A failed delivery stays unseen and is retried on the next pass.
-          if (result == null) continue;
+          if (result == null) {
+            _failed.add(uid);
+            continue;
+          }
         }
+        _failed.remove(uid);
         await client.uidMarkSeen(MessageSequence.fromId(uid, isUid: true));
       }
       await client.logout();

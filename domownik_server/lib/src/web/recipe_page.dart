@@ -130,7 +130,11 @@ String? _title(String html) {
   return title == null ? null : _clean(title);
 }
 
-String? _absolute(Uri page, String? url) => url == null || url.isEmpty ? null : page.resolve(url).toString();
+/// Null also for an address that can't be read: a recipe without its picture is better than none.
+String? _absolute(Uri page, String? url) {
+  final address = url == null || url.isEmpty ? null : Uri.tryParse(url);
+  return address == null ? null : page.resolveUri(address).toString();
+}
 
 /// Strips tags, decodes entities and collapses whitespace.
 String _clean(String text) =>
