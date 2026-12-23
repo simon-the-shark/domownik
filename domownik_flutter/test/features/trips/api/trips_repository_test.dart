@@ -87,6 +87,49 @@ void main() {
     expect((await stored()).weatherSource, TripWeatherSource.forecast);
   });
 
+  test("two taps on a suggested event plan one trip", () async {
+    final fake = await FakeHousehold.create();
+    final repository = fake.container().read(tripsRepositoryProvider.notifier);
+    final event = await CalendarEvent.db.insertRow(
+      fake.session,
+      CalendarEvent(
+        title: "Tatry",
+        startsAt: DateTime.utc(2027, 1, 10),
+        endsAt: DateTime.utc(2027, 1, 12),
+        allDay: true,
+        place: "Zakopane",
+        createdAt: DateTime.utc(2026),
+      ),
+    );
+
+    final trips = await Future.wait([repository.fromEvent(event.id!), repository.fromEvent(event.id!)]);
+    final stored = (await Trip.db.find(fake.session)).single;
+    expect(trips.map((trip) => trip?.id), [stored.id, stored.id]);
+    expect((stored.title, stored.destination, stored.endsOn), ("Tatry", "Zakopane", DateTime.utc(2027, 1, 12)));
+  });
+
+  test("tags tapped quickly one after another are all kept", () async {
+    final fake = await FakeHousehold.create();
+    final repository = fake.container().read(tripsRepositoryProvider.notifier);
+    // Every tap starts from the trip on screen, which has not followed the last one yet.
+    final trip = await repository.save(
+      Trip(
+        title: "Tatry",
+        startsOn: DateTime.utc(2027, 1, 10),
+        endsOn: DateTime.utc(2027, 1, 12),
+        createdAt: DateTime.utc(2026),
+      ),
+    );
+    Future<Trip> stored() async => (await Trip.db.findById(fake.session, trip.id!))!;
+
+    await repository.changeTrip(trip, (stored) => withTagToggled(stored, "góry"));
+    await repository.changeTrip(trip, (stored) => withTagToggled(stored, "praca"));
+    expect(tripTags(await stored()), ["góry", "praca"]);
+    await repository.changeTrip(trip, (stored) => withTagToggled(stored, "Góry"));
+    await repository.changeTrip(trip, (stored) => withTagToggled(stored, "praca"));
+    expect((await stored()).tags, isNull);
+  });
+
   test("each person packs on their own: a list starts on demand and keeps its changes", () async {
     final fake = await FakeHousehold.create();
     final container = fake.container();

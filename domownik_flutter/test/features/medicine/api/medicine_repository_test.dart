@@ -84,6 +84,27 @@ void main() {
     expect(await MedicineUsage.db.count(fake.session), 1);
   });
 
+  test("taking back a purchase keeps a piece opened since", () async {
+    final fake = await FakeHousehold.create();
+    final repository = fake.container().read(medicineRepositoryProvider.notifier);
+    final sensors = await repository.save(
+      Medicine(name: "Sensory", kind: MedicineKind.diabetes, stock: 2, wearDays: 14, createdAt: clock.now().toUtc()),
+    );
+    final bought = await repository.recordPurchase(
+      sensors,
+      purchasedOn: DateTime(2026, 12, 5),
+      coverageDays: 90,
+      units: 6,
+    );
+    await repository.recordUsage(sensors, day: DateTime(2026, 12, 6));
+
+    await repository.undoPurchase(bought);
+    final row = (await Medicine.db.find(fake.session)).single;
+    expect(row.stock, 1);
+    expect(row.nextPurchaseOn, isNull);
+    expect(row.inUseSince, DateTime.utc(2026, 12, 6));
+  });
+
   test("opening a cartridge of a medicine takes one piece out of the box and leaves its contents", () async {
     final fake = await FakeHousehold.create();
     final container = fake.container();

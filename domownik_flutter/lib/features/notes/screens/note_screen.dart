@@ -80,7 +80,7 @@ class NoteScreen extends HookConsumerWidget {
         AppIconButton(
           icon: note.pinned ? AppIcons.pushPinFill : AppIcons.pushPin,
           tooltip: note.pinned ? t.notes.unpin : t.notes.pin,
-          onPressed: () => unawaited(repository.save(note.copyWith(pinned: !note.pinned), before: note)),
+          onPressed: () => unawaited(repository.change(note, (stored) => stored.copyWith(pinned: !note.pinned))),
         ),
         AppIconButton(
           icon: AppIcons.pencilSimple,
@@ -108,13 +108,13 @@ class NoteScreen extends HookConsumerWidget {
                 label: t.notes.onToday,
                 icon: AppIcons.house,
                 selected: note.onToday,
-                onTap: () => unawaited(repository.save(note.copyWith(onToday: !note.onToday), before: note)),
+                onTap: () => unawaited(repository.change(note, (stored) => stored.copyWith(onToday: !note.onToday))),
               ),
               AppChip(
                 label: t.notes.pinned,
                 icon: AppIcons.pushPin,
                 selected: note.pinned,
-                onTap: () => unawaited(repository.save(note.copyWith(pinned: !note.pinned), before: note)),
+                onTap: () => unawaited(repository.change(note, (stored) => stored.copyWith(pinned: !note.pinned))),
               ),
             ],
           ),

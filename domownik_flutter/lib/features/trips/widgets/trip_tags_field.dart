@@ -27,13 +27,6 @@ class TripTagsField extends ConsumerWidget {
     final t = context.t;
     final repository = ref.watch(tripsRepositoryProvider.notifier);
     final tags = tripTags(trip);
-    void toggleTag(String tag) {
-      final next = tags.any((own) => own.toLowerCase() == tag.toLowerCase())
-          ? tags.where((own) => own.toLowerCase() != tag.toLowerCase()).toList()
-          : [...tags, tag];
-      unawaited(repository.save(trip.copyWith(tags: next.isEmpty ? null : next.join("\n")), before: trip));
-    }
-
     final choices = tagChoices(
       ref.watch(packingRulesProvider).value ?? const IListConst<PackingRule>([]),
       memberId,
@@ -48,13 +41,13 @@ class TripTagsField extends ConsumerWidget {
           AppChip(
             label: tag,
             selected: tags.any((own) => own.toLowerCase() == tag.toLowerCase()),
-            onTap: () => toggleTag(tag),
+            onTap: () => unawaited(repository.changeTrip(trip, (stored) => withTagToggled(stored, tag))),
           ),
         AppChip(
           label: t.trips.laundry,
           icon: AppIcons.repeat,
           selected: trip.laundry,
-          onTap: () => unawaited(repository.save(trip.copyWith(laundry: !trip.laundry), before: trip)),
+          onTap: () => unawaited(repository.changeTrip(trip, (stored) => stored.copyWith(laundry: !stored.laundry))),
         ),
       ],
     );

@@ -37,6 +37,26 @@ class DeadlinesRepository extends _$DeadlinesRepository {
     return saved;
   }
 
+  /// Adds a deadline from a template, unless one with its title is open already (a double tap, or the other phone was
+  /// first).
+  Future<void> addTemplate(Deadline deadline) async {
+    final now = clock.now().toUtc();
+    await writeInHousehold(ref, (session, transaction) async {
+      final open = await Deadline.db.findFirstRow(
+        session,
+        where: (t) => t.title.equals(deadline.title) & t.doneAt.equals(null),
+        transaction: transaction,
+      );
+      if (open != null) return;
+      await Deadline.db.insertRow(
+        session,
+        deadline.copyWith(createdAt: now, updatedAt: now),
+        transaction: transaction,
+      );
+    });
+    _schedule();
+  }
+
   /// A deadline deleted in Google is kept until confirmed here: [keep] puts it back into Google.
   Future<void> resolveDeletedInGoogle(Deadline deadline, {required bool keep}) async {
     if (!keep) {

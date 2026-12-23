@@ -13,6 +13,7 @@ import "../../../utils/dates.dart";
 import "../../../utils/store_changes.dart";
 import "../models/imported_supply.dart";
 import "../utils/diabetyk24_history.dart";
+import "../utils/undo_medicine_change.dart";
 
 part "medicine_repository.g.dart";
 
@@ -83,6 +84,18 @@ class MedicineRepository extends _$MedicineRepository {
   /// [medicine] as it is stored now: the screen's copy may be from before the last tap.
   Future<Medicine> _stored(DatabaseSession session, Medicine medicine, Transaction transaction) async =>
       await Medicine.db.findById(session, medicine.id!, transaction: transaction) ?? medicine;
+
+  /// Takes back the change that turned [before] into [after], from the item as it is stored now.
+  Future<void> _undo(
+    DatabaseSession session, {
+    required Medicine before,
+    required Medicine after,
+    required Transaction transaction,
+  }) => after.changeStored(
+    session,
+    (stored) => undoMedicineChange(stored, before: before, after: after),
+    transaction: transaction,
+  );
 
   /// Records a purchase of a diabetes supply; the next purchase falls [coverageDays] after [purchasedOn].
   /// [units] (sensors, pens, boxes) are added to the stock. [externalRef] marks an imported order line, which does not
@@ -168,7 +181,7 @@ class MedicineRepository extends _$MedicineRepository {
   Future<void> undoPurchases(RecordedPurchases recorded) => writeInHousehold(ref, (session, transaction) async {
     await MedicinePurchase.db.delete(session, recorded.purchases, transaction: transaction);
     for (final (:before, :after) in recorded.supplies) {
-      await before.storeChanges(session, since: after, transaction: transaction);
+      await _undo(session, before: before, after: after, transaction: transaction);
     }
   });
 
@@ -247,7 +260,7 @@ class MedicineRepository extends _$MedicineRepository {
 
   Future<void> undoPurchase(RecordedPurchase recorded) => writeInHousehold(ref, (session, transaction) async {
     await MedicinePurchase.db.deleteRow(session, recorded.purchase, transaction: transaction);
-    await recorded.before.storeChanges(session, since: recorded.after, transaction: transaction);
+    await _undo(session, before: recorded.before, after: recorded.after, transaction: transaction);
   });
 
   /// A new unit was opened (a sensor put on, a pen started): one less in stock, and with a wear time set,
@@ -273,6 +286,6 @@ class MedicineRepository extends _$MedicineRepository {
 
   Future<void> undoUsage(RecordedUsage recorded) => writeInHousehold(ref, (session, transaction) async {
     await MedicineUsage.db.deleteRow(session, recorded.usage, transaction: transaction);
-    await recorded.before.storeChanges(session, since: recorded.after, transaction: transaction);
+    await _undo(session, before: recorded.before, after: recorded.after, transaction: transaction);
   });
 }

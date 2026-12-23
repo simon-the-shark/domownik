@@ -158,6 +158,14 @@ List<EffectiveRule> effectiveRules(Iterable<PackingRule> rows, UuidValue memberI
 List<String> tripTags(Trip trip) =>
     (trip.tags ?? "").split("\n").map((tag) => tag.trim()).where((tag) => tag.isNotEmpty).toList();
 
+/// [trip] with [tag] added, or taken off when it is there already (ignoring letter case).
+Trip withTagToggled(Trip trip, String tag) {
+  final tags = tripTags(trip);
+  final others = tags.where((own) => own.toLowerCase() != tag.toLowerCase()).toList();
+  final next = others.length < tags.length ? others : [...tags, tag];
+  return trip.copyWith(tags: next.isEmpty ? null : next.join("\n"));
+}
+
 /// The tags to pick from: the usual ones, those of my and shared rules, then [extra] (e.g. the trip's own); each
 /// once, ignoring letter case.
 List<String> tagChoices(Iterable<PackingRule> rules, UuidValue? memberId, [Iterable<String> extra = const []]) {

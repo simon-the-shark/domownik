@@ -59,4 +59,35 @@ void main() {
       expect(opened, ["0190d3a0-0000-7000-8000-000000000001", "2026-12"]);
     });
   });
+
+  testWidgets("left open over the turn of the month it moves on to the new one", (tester) async {
+    usePhoneSize(tester);
+    var now = DateTime(2026, 12, 31, 23, 59);
+    await withClock(Clock(() => now), () async {
+      await pumpApp(
+        tester,
+        ExpensesScreen(
+          onOpenRatios: () {},
+          onAdd: () {},
+          onOpen: (_) {},
+          onOpenCharges: () {},
+          onOpenSettlement: (_) {},
+          onCamera: () {},
+        ),
+        overrides: [
+          ...widgetTestOverrides(),
+          for (final month in ["2026-12", "2027-01"])
+            monthExpensesProvider(month).overrideWith((ref) => Stream.value(const IListConst<Expense>([]))),
+        ],
+      );
+      await tester.pump();
+      spotText("grudzień 2026").existsAtLeastOnce();
+
+      now = DateTime(2027);
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pump();
+      spotText("styczeń 2027").existsAtLeastOnce();
+      spotText("grudzień 2026").doesNotExist();
+    });
+  });
 }

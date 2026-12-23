@@ -12,6 +12,7 @@ import "../../../widgets/status_badge.dart";
 import "../api/packing_provider.dart";
 import "../models/trip_view.dart";
 import "../utils/packing.dart";
+import "../utils/trip_destination.dart";
 import "../utils/trip_labels.dart";
 
 /// A trip in the list: name, days, place, weather and how far my packing got.
@@ -30,7 +31,7 @@ class TripCard extends ConsumerWidget {
     final memberId = this.memberId;
     final lines = memberId == null ? null : ref.watch(packingListProvider(trip.id.toString(), memberId)).value;
     final progress = lines == null ? null : packingProgress(lines);
-    final details = [?trip.destination, ?weatherLabel(trip)].join(" · ");
+    final details = [?tripDestination(view), ?weatherLabel(trip)].join(" · ");
     return AppCard(
       onTap: onTap,
       semanticLabel: trip.title,
