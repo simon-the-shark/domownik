@@ -1,4 +1,4 @@
-# Wydawanie apki (Android, iOS)
+# Wydawanie apki (Android, iOS, macOS, Windows)
 
 Identyfikator apki na obu platformach: **`dev.kowalinski.domownik`**. Rozszerzenia iOS:
 `dev.kowalinski.domownik.DomownikWidgets` i `dev.kowalinski.domownik.ShareExtension`. App Group:
@@ -8,6 +8,7 @@ CD działa jak w mobile-topwr: push na `main`, który podnosi `version:` w `domo
 apkę i wysyła ją do Google Play (ścieżka testów wewnętrznych) i TestFlight (testerzy wewnętrzni). Każdą platformę
 można też odpalić ręcznie: Actions → „CD - Android” / „CD - iOS” → Run workflow. Pliki:
 `.github/workflows/cd.yaml`, `deploy_android.yaml`, `deploy_ios.yaml`, `domownik_flutter/{android,ios}/fastlane/`.
+Ten sam push buduje też apkę na macOS i Windows jako artefakty (sekcja 7).
 
 Numer builda (`+N` w `version:`) musi rosnąć przy każdym wydaniu: obie sklepowe konsole odrzucają powtórzony.
 
@@ -136,3 +137,21 @@ kolejnym starcie). Działa tylko w buildzie release zainstalowanym z Play (też 
 Testowanie: Play Console → Test and release → Internal app sharing (albo dwa kolejne buildy na ścieżce
 wewnętrznej), zainstaluj starszy, wydaj nowszy, otwórz apkę. Play czasem potrzebuje kilku minut i otwarcia strony
 apki w Sklepie Play, zanim zgłosi aktualizację.
+
+## 7. macOS i Windows (artefakty)
+
+`.github/workflows/deploy_desktop.yaml` buduje obie wersje razem z wydaniem albo ręcznie: Actions → „CD - macOS and
+Windows (artifacts)” → Run workflow. Gotowe pliki: Actions → dany przebieg → **Artifacts** (trzeba być zalogowanym w
+GitHubie; znikają po 90 dniach). Repo jest publiczne, więc pobierze je każdy zalogowany.
+
+- **`domownik-macos-<wersja>`**: zip z obrazem `.dmg`. Przeciągnij Domownika do Aplikacji. Apka nie ma podpisu
+  Developer ID ani notaryzacji, więc przy pierwszym uruchomieniu macOS ją zablokuje: Ustawienia systemowe → Prywatność i
+  ochrona → „Otwórz mimo to”, albo `xattr -dr com.apple.quarantine /Applications/Domownik.app`.
+- **`domownik-windows-<wersja>`**: zip z folderem `Domownik`. Rozpakuj cały folder i uruchom `domownik.exe` (biblioteki
+  Visual C++ są w środku). Przy pierwszym uruchomieniu SmartScreen ostrzeże o nieznanym wydawcy: „Więcej informacji” →
+  „Uruchom mimo to”.
+
+Potrzebny sekret to tylko `APP_ENV`. Na komputerze nie ma aparatu, widżetów ani udostępniania do apki, a na Windows też
+przypomnień.
+
+**Logowanie na Windows jeszcze nie działa:** jedyne logowanie w apce to Google, a `google_sign_in` nie obsługuje Windows.
