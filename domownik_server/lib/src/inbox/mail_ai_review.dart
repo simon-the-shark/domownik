@@ -119,7 +119,7 @@ Future<InboxProposal> refineProposal(
       files: aiFiles(mail.files),
     );
     return answer == null ? proposal : mergeAiAnswer(proposal, answer);
-  } on Exception catch (error, stackTrace) {
+  } on Object catch (error, stackTrace) {
     onError(error, stackTrace);
     return proposal;
   }

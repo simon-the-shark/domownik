@@ -40,7 +40,7 @@ abstract final class WebFetch {
         final response = await request.close().timeout(_timeout);
         if (response.isRedirect) {
           final location = response.headers.value(HttpHeaders.locationHeader);
-          await response.drain<void>();
+          await response.drain<void>().timeout(_timeout);
           if (location == null) throw WebFetchException(reason: WebFetchError.unreachable);
           current = current.resolve(location);
           continue;
