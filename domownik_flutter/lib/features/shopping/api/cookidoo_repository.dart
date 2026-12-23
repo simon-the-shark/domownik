@@ -11,6 +11,7 @@ import "../../../core/logger.dart";
 import "../../../core/serverpod_client.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/sync_session_provider.dart";
+import "../../../utils/store_changes.dart";
 import "../utils/cookidoo_merge.dart";
 
 part "cookidoo_repository.g.dart";
@@ -26,7 +27,7 @@ class Cookidoo extends _$Cookidoo {
   @override
   Future<CookidooStatus?> build() async {
     ref.onDispose(() => _pending?.cancel());
-    final space = await _space();
+    final space = await householdSpace(ref);
     if (space == null) return null;
     try {
       return await ref.read(serverpodClientProvider).cookidoo.status(space);
@@ -38,7 +39,7 @@ class Cookidoo extends _$Cookidoo {
 
   /// Signs the household in. Throws [CookidooException] (wrong password, Cookidoo down) for the form to show.
   Future<void> connect(String email, String password) async {
-    final space = await _requireSpace();
+    final space = await requireHouseholdSpace(ref);
     final status = await ref
         .read(serverpodClientProvider)
         .cookidoo
@@ -48,14 +49,14 @@ class Cookidoo extends _$Cookidoo {
   }
 
   Future<void> disconnect() async {
-    final space = await _requireSpace();
+    final space = await requireHouseholdSpace(ref);
     state = AsyncData(await ref.read(serverpodClientProvider).cookidoo.disconnect(space));
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(CookidooConfig.memoryKey);
   }
 
   Future<void> setPushAdditional({required bool value}) async {
-    final space = await _requireSpace();
+    final space = await requireHouseholdSpace(ref);
     state = AsyncData(await ref.read(serverpodClientProvider).cookidoo.setPushAdditional(space, value));
   }
 
@@ -95,7 +96,7 @@ class Cookidoo extends _$Cookidoo {
   Future<void> _sync() async {
     final status = state.value;
     if (status == null || !status.connected) return;
-    final space = await _space();
+    final space = await householdSpace(ref);
     if (space == null) return;
     final prefs = await SharedPreferences.getInstance();
     final memory = _readMemory(prefs);
@@ -125,7 +126,10 @@ class Cookidoo extends _$Cookidoo {
         me: await myMemberId(ref, session, transaction: transaction),
       );
       if (merge.insert.isNotEmpty) await ShoppingItem.db.insert(session, merge.insert, transaction: transaction);
-      if (merge.update.isNotEmpty) await ShoppingItem.db.update(session, merge.update, transaction: transaction);
+      final before = {for (final item in current) item.id: item};
+      for (final item in merge.update) {
+        await item.storeChanges(session, since: before[item.id], transaction: transaction);
+      }
       if (merge.delete.isNotEmpty) await ShoppingItem.db.delete(session, merge.delete, transaction: transaction);
       await prefs.setString(CookidooConfig.memoryKey, jsonEncode(merge.memory));
     });
@@ -142,12 +146,4 @@ class Cookidoo extends _$Cookidoo {
         if (value is bool) key: value,
     };
   }
-
-  Future<UuidValue?> _space() async {
-    final session = await ref.read(syncSessionProvider.future);
-    return (await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt))?.spaceUuid;
-  }
-
-  Future<UuidValue> _requireSpace() async =>
-      await _space() ?? (throw StateError("The household has no shared space yet"));
 }

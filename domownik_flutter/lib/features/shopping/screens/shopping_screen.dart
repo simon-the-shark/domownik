@@ -22,10 +22,13 @@ import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
+import "../../../widgets/app_shapes.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/app_text_field.dart";
 import "../../../widgets/empty_state.dart";
-import "../../../widgets/error_view.dart";
+import "../../../widgets/pressable.dart";
+import "../../../widgets/section_label.dart";
+import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/status_badge.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/cookidoo_repository.dart";
@@ -154,21 +157,17 @@ class ShoppingScreen extends HookConsumerWidget {
             hint: t.shopping.quickAddHint,
             textInputAction: TextInputAction.done,
             onSubmitted: addQuick,
-            suffix: Semantics(
-              button: true,
-              label: t.shopping.quickAddLabel,
-              child: GestureDetector(
-                onTap: () => addQuick(quickAdd.text),
-                child: Icon(AppIcons.plus, size: AppSizes.icon, color: context.appColors.cobalt),
-              ),
+            suffix: Pressable(
+              onTap: () => addQuick(quickAdd.text),
+              shape: AppShapes.pill,
+              semanticLabel: t.shopping.quickAddLabel,
+              child: Icon(AppIcons.plus, size: AppSizes.icon, color: context.appColors.cobalt),
             ),
           ),
         ),
         const SliverGap(AppSpacing.lg),
         ...switch (list) {
-          AsyncError(:final error, :final stackTrace) => [
-            SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace)),
-          ],
+          AsyncError(:final error, :final stackTrace) => [SliverErrorView(error, stackTrace: stackTrace)],
           AsyncData(:final value) when value.isEmpty => [
             SliverToBoxAdapter(
               child: EmptyState(message: t.shopping.empty, icon: AppIcons.basket),
@@ -334,9 +333,7 @@ class _SectionCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(title.toUpperCase(), style: context.typo.caption.copyWith(color: c.inkMuted)),
-              ),
+              Expanded(child: SectionLabel(title)),
               Text("${groups.length}", style: context.typo.caption.copyWith(color: c.inkMuted)),
             ],
           ),

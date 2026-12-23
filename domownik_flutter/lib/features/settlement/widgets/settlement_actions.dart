@@ -126,10 +126,9 @@ class SettlementActions extends ConsumerWidget {
       ),
     );
 
+    final names = household.settlerNames;
     void requestTransfer() {
-      final a = household?.settlerBySlot(MemberSlot.a)?.name ?? "A";
-      final b = household?.settlerBySlot(MemberSlot.b)?.name ?? "B";
-      final (from, to) = balanceA >= 0 ? (b, a) : (a, b);
+      final (from, to) = balanceA >= 0 ? (names.b, names.a) : (names.a, names.b);
       unawaited(
         AppShare.text(t.request.message(month: monthName, from: from, to: to, amount: formatMoney(balanceA.abs()))),
       );
@@ -143,10 +142,7 @@ class SettlementActions extends ConsumerWidget {
           SizedBox(
             width: double.infinity,
             child: Text(
-              t.approval.onlySettling(
-                a: household?.settlerBySlot(MemberSlot.a)?.name ?? "A",
-                b: household?.settlerBySlot(MemberSlot.b)?.name ?? "B",
-              ),
+              t.approval.onlySettling(a: names.a, b: names.b),
               style: context.typo.secondary,
             ),
           )

@@ -1,6 +1,11 @@
 import "dart:async";
 import "dart:convert";
 import "dart:io";
+import "dart:math";
+import "dart:typed_data";
+
+import "package:enough_mail/codecs.dart";
+import "package:serverpod/serverpod.dart";
 
 import "../generated/protocol.dart";
 
@@ -16,8 +21,9 @@ abstract final class WebFetch {
   static const _maxRedirects = 5;
   static const _userAgent = "Mozilla/5.0 (compatible; DomownikBot/1.0)";
 
-  /// The body of [url] as text.
-  static Future<String> text(Uri url, {String accept = "text/html,application/xhtml+xml"}) async {
+  /// The body of [url] as text, in the charset the server names (UTF-8 without one). What went wrong, which the thrown
+  /// [WebFetchException] doesn't say, goes to the log of [session].
+  static Future<String> text(Session session, Uri url, {String accept = "text/html,application/xhtml+xml"}) async {
     final client = HttpClient()
       ..connectionTimeout = _timeout
       ..userAgent = _userAgent
@@ -46,12 +52,13 @@ abstract final class WebFetch {
           bytes.addAll(chunk);
           if (bytes.length > _maxBytes) throw WebFetchException(reason: WebFetchError.unreachable);
         }
-        return utf8.decode(bytes, allowMalformed: true);
+        return decodeBody(Uint8List.fromList(bytes), response.headers.contentType?.charset);
       }
       throw WebFetchException(reason: WebFetchError.unreachable);
     } on WebFetchException {
       rethrow;
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      session.log("Fetching from ${url.host} failed", level: LogLevel.info, exception: error, stackTrace: stackTrace);
       throw WebFetchException(reason: WebFetchError.unreachable);
     } finally {
       client.close(force: true);
@@ -83,6 +90,19 @@ abstract final class WebFetch {
   }
 }
 
+/// [bytes] of a page as text: [charset] from its `Content-Type`, else the one in its first `<meta>`, else UTF-8. Older
+/// Polish pages come in ISO-8859-2 or windows-1250.
+String decodeBody(Uint8List bytes, String? charset) {
+  final head = latin1.decode(bytes.sublist(0, min(bytes.length, _metaWithin)));
+  final name = charset ?? _metaCharset.firstMatch(head)?.group(1);
+  if (name == null || name.toLowerCase() == "utf-8") return utf8.decode(bytes, allowMalformed: true);
+  return MailCodec.decodeAsText(bytes, null, name);
+}
+
+/// Browsers look for the charset in this many first bytes, too.
+const _metaWithin = 1024;
+final _metaCharset = RegExp(r"""<meta[^>]+charset\s*=\s*["']?([\w-]+)""", caseSensitive: false);
+
 /// False for loopback, private, link-local, carrier-grade NAT, benchmarking, reserved and unique-local addresses.
 bool isPublicAddress(InternetAddress address) {
   if (address.isLoopback || address.isLinkLocal || address.isMulticast) return false;
@@ -100,10 +120,18 @@ bool isPublicAddress(InternetAddress address) {
         (a == 198 && (b == 18 || b == 19)) ||
         (a == 169 && b == 254));
   }
-  if (bytes.every((byte) => byte == 0)) return false;
-  // fc00::/7 unique local; ::ffff:0:0/96 mapped IPv4 is checked as IPv4.
-  if ((bytes[0] & 0xfe) == 0xfc) return false;
-  final mapped = bytes.sublist(0, 10).every((byte) => byte == 0) && bytes[10] == 0xff && bytes[11] == 0xff;
-  if (mapped) return isPublicAddress(InternetAddress.fromRawAddress(bytes.sublist(12)));
-  return true;
+  // fc00::/7 unique local; 64:ff9b:1::/48 translation inside a network.
+  if ((bytes[0] & 0xfe) == 0xfc || _startsWith(bytes, const [0, 0x64, 0xff, 0x9b, 0, 1])) return false;
+  // Addresses that carry an IPv4 one are as public as that one: 2002::/16 (6to4), 64:ff9b::/96 (NAT64),
+  // ::ffff:0:0/96 (mapped) and ::/96 (compatible, also the unspecified address).
+  final ipv4 = switch (bytes) {
+    _ when _startsWith(bytes, const [0x20, 0x02]) => bytes.sublist(2, 6),
+    _ when _startsWith(bytes, const [0, 0x64, 0xff, 0x9b, 0, 0, 0, 0, 0, 0, 0, 0]) => bytes.sublist(12),
+    _ when _startsWith(bytes, const [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff]) => bytes.sublist(12),
+    _ when _startsWith(bytes, const [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) => bytes.sublist(12),
+    _ => null,
+  };
+  return ipv4 == null || isPublicAddress(InternetAddress.fromRawAddress(ipv4));
 }
+
+bool _startsWith(List<int> bytes, List<int> prefix) => prefix.indexed.every((entry) => bytes[entry.$1] == entry.$2);

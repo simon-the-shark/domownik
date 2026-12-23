@@ -20,7 +20,6 @@ import "../../../utils/format_ratio.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_chip.dart";
-import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/undo_snackbar.dart";
@@ -45,8 +44,7 @@ class SplitRulesScreen extends ConsumerWidget {
     final schemes = ref.watch(splitSchemesProvider).value ?? const IListConst<SplitScheme>([]);
     final writer = ref.watch(expensesWriterProvider.notifier);
     final householdRatioA = household?.ratioA ?? HouseholdConfig.defaultRatioA;
-    final nameA = household?.memberBySlot(MemberSlot.a)?.name ?? "A";
-    final nameB = household?.memberBySlot(MemberSlot.b)?.name ?? "B";
+    final (a: nameA, b: nameB) = household.settlerNames;
 
     void setHousehold(int ratioA) => unawaited(ref.read(householdActionsProvider.notifier).updateRatio(ratioA));
 
@@ -107,7 +105,7 @@ class SplitRulesScreen extends ConsumerWidget {
     return AppScreen(
       title: t.title,
       subtitle: t.subtitle,
-      leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: context.t.common.back, onPressed: onBack),
+      onBack: onBack,
       slivers: [
         SliverToBoxAdapter(
           child: AppCard(

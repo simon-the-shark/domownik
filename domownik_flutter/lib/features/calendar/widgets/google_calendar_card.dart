@@ -14,6 +14,7 @@ import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
+import "../../../widgets/card_header.dart";
 
 /// Connects this phone's person to Google Calendar (settings → connections).
 class GoogleCalendarCard extends HookConsumerWidget {
@@ -37,13 +38,7 @@ class GoogleCalendarCard extends HookConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(AppIcons.googleLogo, size: AppSizes.icon, color: context.appColors.inkMuted),
-              const Gap(AppSpacing.md),
-              Expanded(child: Text(t.title, style: context.typo.section)),
-            ],
-          ),
+          CardHeader(icon: AppIcons.googleLogo, title: t.title),
           const Gap(AppSpacing.xs),
           Text(t.hint, style: context.typo.secondary),
           const Gap(AppSpacing.md),

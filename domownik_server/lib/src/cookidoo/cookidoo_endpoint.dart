@@ -1,7 +1,7 @@
 import "package:serverpod/serverpod.dart";
-import "package:serverpod_auth_idp_server/core.dart";
-import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart";
 
+import "../core/household_access.dart";
+import "../core/space_locks.dart";
 import "../generated/protocol.dart";
 import "cookidoo_api.dart";
 
@@ -13,6 +13,10 @@ class CookidooEndpoint extends Endpoint {
 
   /// Tokens are refreshed this long before they expire.
   static const refreshMargin = Duration(minutes: 5);
+
+  /// Both phones sync the same list: without the lock they could renew the token at once, and the one Vorwerk ended
+  /// might be the one stored.
+  static final _locks = SpaceLocks();
 
   Future<CookidooStatus> status(Session session, UuidValue space) async {
     await _checkMember(session, space);
@@ -33,43 +37,53 @@ class CookidooEndpoint extends Endpoint {
       session.log("Cookidoo sign-in failed: $error", level: LogLevel.info);
       throw CookidooException(reason: error.reason);
     }
-    final existing = await _account(session, space);
-    final now = DateTime.now().toUtc();
-    final account = CookidooAccount(
-      id: existing?.id,
-      spaceUuid: space,
-      email: email.trim(),
-      locale: locale,
-      accessToken: tokens.accessToken,
-      refreshToken: tokens.refreshToken,
-      expiresAt: tokens.expiresAt,
-      pushAdditional: existing?.pushAdditional ?? false,
-      updatedAt: now,
-    );
-    final saved = existing == null
-        ? await CookidooAccount.db.insertRow(session, account)
-        : await CookidooAccount.db.updateRow(session, account);
-    return _statusOf(saved);
+    return _locks.run(space, () async {
+      final existing = await _account(session, space);
+      final account = CookidooAccount(
+        id: existing?.id,
+        spaceUuid: space,
+        email: email.trim(),
+        locale: locale,
+        accessToken: tokens.accessToken,
+        refreshToken: tokens.refreshToken,
+        expiresAt: tokens.expiresAt,
+        pushAdditional: existing?.pushAdditional ?? false,
+        updatedAt: DateTime.now().toUtc(),
+      );
+      final saved = existing == null
+          ? await CookidooAccount.db.insertRow(session, account)
+          : await CookidooAccount.db.updateRow(session, account);
+      return _statusOf(saved);
+    });
   }
 
   Future<CookidooStatus> disconnect(Session session, UuidValue space) async {
     await _checkMember(session, space);
-    await CookidooAccount.db.deleteWhere(session, where: (t) => t.spaceUuid.equals(space));
-    return _statusOf(null);
+    return _locks.run(space, () async {
+      await CookidooAccount.db.deleteWhere(session, where: (t) => t.spaceUuid.equals(space));
+      return _statusOf(null);
+    });
   }
 
   /// Whether manual items of the list also go to Cookidoo's additional items.
   Future<CookidooStatus> setPushAdditional(Session session, UuidValue space, bool value) async {
     await _checkMember(session, space);
-    final account = await _account(session, space);
-    if (account == null) throw CookidooException(reason: CookidooError.notConnected);
-    return _statusOf(await CookidooAccount.db.updateRow(session, account.copyWith(pushAdditional: value)));
+    return _locks.run(space, () async {
+      final account = await _account(session, space);
+      if (account == null) throw CookidooException(reason: CookidooError.notConnected);
+      return _statusOf(await CookidooAccount.db.updateRow(session, account.copyWith(pushAdditional: value)));
+    });
   }
 
   /// Applies the app's check-offs ([changes]) and new additional items ([add], only when pushing is on), then
   /// returns Cookidoo's whole list for the app to merge into its own.
   Future<CookidooList> sync(Session session, UuidValue space, List<CookidooChange> changes, List<String> add) async {
     await _checkMember(session, space);
+    return _locks.run(space, () => _sync(session, space, changes, add));
+  }
+
+  /// [sync] inside the lock.
+  Future<CookidooList> _sync(Session session, UuidValue space, List<CookidooChange> changes, List<String> add) async {
     final stored = await _account(session, space);
     if (stored == null) throw CookidooException(reason: CookidooError.notConnected);
     final api = CookidooApi(locale: stored.locale);
@@ -112,9 +126,6 @@ class CookidooEndpoint extends Endpoint {
     error: account?.lastError == null ? null : CookidooError.values.asNameMap()[account!.lastError],
   );
 
-  Future<void> _checkMember(Session session, UuidValue space) async {
-    final user = session.authenticated!.authUserId;
-    final role = await session.offlineSync.spaces.roleOf(user: user, space: space);
-    if (role != OfflineSyncSpaceRole.readWrite) throw CookidooException(reason: CookidooError.notMember);
-  }
+  Future<void> _checkMember(Session session, UuidValue space) =>
+      requireMember(session, space, refuse: () => CookidooException(reason: CookidooError.notMember));
 }

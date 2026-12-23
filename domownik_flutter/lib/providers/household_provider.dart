@@ -10,6 +10,8 @@ import "../config/household_config.dart";
 import "../core/logger.dart";
 import "../core/serverpod_client.dart";
 import "../models/household_state.dart";
+import "../utils/current_household.dart";
+import "../utils/store_changes.dart";
 import "auth_provider.dart";
 import "sync_request_provider.dart";
 import "sync_session_provider.dart";
@@ -42,7 +44,7 @@ Stream<HouseholdState> householdState(Ref ref) async* {
     var household = households.firstOrNull;
     if (household == null && !synced) {
       await _firstSyncRound(ref);
-      household = await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt);
+      household = await currentHousehold(session);
     }
     synced = true;
     final members = await Member.db.find(session, orderBy: (t) => t.joinedAt);
@@ -97,14 +99,23 @@ Future<R> writeInHousehold<R>(
   final userId = ref.read(authProvider)?.authUserId;
   if (userId == null) throw const SignedOutException();
   final session = await ref.read(syncSessionProvider.future);
-  // Read directly: a stream provider without listeners is paused in Riverpod 3.
-  final household = await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt);
+  final household = await currentHousehold(session);
   return session.db.transactionForUser(
     userId,
     (transaction) => action(session, transaction),
     spaceId: household?.spaceUuid,
   );
 }
+
+/// The household's shared space, which server calls take, or null before onboarding.
+Future<UuidValue?> householdSpace(Ref ref) async {
+  final session = await ref.read(syncSessionProvider.future);
+  return (await currentHousehold(session))?.spaceUuid;
+}
+
+/// [householdSpace] where a screen only shows up with a household.
+Future<UuidValue> requireHouseholdSpace(Ref ref) async =>
+    await householdSpace(ref) ?? (throw StateError("The household has no shared space yet"));
 
 /// Household-wide actions for screens and other repositories.
 @Riverpod(keepAlive: true)
@@ -114,26 +125,23 @@ class HouseholdActions extends _$HouseholdActions {
 
   /// Changes the household ratio (person A's share in basis points).
   Future<void> updateRatio(int ratioA) => writeInHousehold(ref, (session, transaction) async {
-    final household = await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt, transaction: transaction);
+    final household = await currentHousehold(session, transaction: transaction);
     if (household == null) return;
-    await Household.db.updateRow(session, household.copyWith(ratioA: ratioA), transaction: transaction);
+    await household.copyWith(ratioA: ratioA).storeChanges(session, since: household, transaction: transaction);
   });
 
   /// Renames the household; everyone gets the new name on sync.
   Future<void> rename(String name) => writeInHousehold(ref, (session, transaction) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return;
-    final household = await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt, transaction: transaction);
+    final household = await currentHousehold(session, transaction: transaction);
     if (household == null || household.name == trimmed) return;
-    await Household.db.updateRow(session, household.copyWith(name: trimmed), transaction: transaction);
+    await household.copyWith(name: trimmed).storeChanges(session, since: household, transaction: transaction);
   });
 
   /// A fresh invitation code for the household's shared space (server call, valid for 7 days).
   Future<String> createInvite() async {
-    final session = await ref.read(syncSessionProvider.future);
-    final household = await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt);
-    final space = household?.spaceUuid;
-    if (space == null) throw StateError("The household has no shared space yet");
+    final space = await requireHouseholdSpace(ref);
     return ref.read(serverpodClientProvider).household.createInvite(space);
   }
 
@@ -144,9 +152,7 @@ class HouseholdActions extends _$HouseholdActions {
   Future<void> leave() async {
     if (ref.read(syncStatusProvider) != SyncStatus.synced) throw const NotSyncedException();
     final session = await ref.read(syncSessionProvider.future);
-    final household = await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt);
-    final space = household?.spaceUuid;
-    if (space == null) throw StateError("The household has no shared space yet");
+    final space = await requireHouseholdSpace(ref);
     await ref.read(serverpodClientProvider).household.leave(space);
     appLogger.info("Leave: the server let the person go");
     // Reconnecting brings the new list of spaces at once.

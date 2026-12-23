@@ -12,10 +12,10 @@ import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
-import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_segmented_control.dart";
 import "../../../widgets/app_sheet.dart";
+import "../../../widgets/card_header.dart";
 import "../widgets/about_card.dart";
 import "../widgets/about_sheet.dart";
 import "../widgets/assistant_card.dart";
@@ -58,7 +58,7 @@ class SettingsScreen extends ConsumerWidget {
     final household = ref.watch(householdStateProvider).value;
     return AppScreen(
       title: t.title,
-      leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: context.t.common.back, onPressed: onBack),
+      onBack: onBack,
       slivers: [
         SliverToBoxAdapter(
           child: AppCard(
@@ -125,13 +125,7 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Icon(AppIcons.deviceTablet, size: AppSizes.icon, color: context.appColors.inkMuted),
-                    const Gap(AppSpacing.md),
-                    Expanded(child: Text(t.board.title, style: context.typo.section)),
-                  ],
-                ),
+                CardHeader(icon: AppIcons.deviceTablet, title: t.board.title),
                 const Gap(AppSpacing.sm),
                 Text(t.board.hint, style: context.typo.secondary),
                 const Gap(AppSpacing.md),

@@ -45,7 +45,7 @@ class LogsScreen extends HookWidget {
     return AppScreen(
       title: t.title,
       subtitle: t.subtitle,
-      leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: context.t.common.back, onPressed: onBack),
+      onBack: onBack,
       trailing: [
         AppIconButton(icon: AppIcons.copy, tooltip: t.copy, onPressed: entries.isEmpty ? null : copy),
         AppIconButton(icon: AppIcons.trash, tooltip: t.clear, onPressed: logs.entries.isEmpty ? null : logs.clear),

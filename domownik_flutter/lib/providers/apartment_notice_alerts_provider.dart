@@ -10,9 +10,6 @@ import "sync_session_provider.dart";
 
 part "apartment_notice_alerts_provider.g.dart";
 
-/// More new notices than this at once come as one summary instead of one notification each.
-const _maxSingleAlerts = 3;
-
 /// Tells this phone about news from the housing community (resolutions, announcements, meetings) that the server
 /// brought from ToMojDom. Like the other notices it works while the app runs (no server push yet); what came while
 /// it was closed is announced on the next start. Old announcements arriving with the first sync are not news.
@@ -25,7 +22,6 @@ Stream<int> apartmentNoticeAlerts(Ref ref) async* {
   final stored = prefs.getInt(ApartmentConfig.noticesSeenKey);
   var seen = stored == null ? clock.now().toUtc() : DateTime.fromMillisecondsSinceEpoch(stored, isUtc: true);
   if (stored == null) await prefs.setInt(ApartmentConfig.noticesSeenKey, seen.millisecondsSinceEpoch);
-  final a = t.apartment;
 
   yield* ApartmentNotice.db.watch(session).asyncMap((notices) async {
     final now = clock.now().toUtc();
@@ -34,7 +30,9 @@ Stream<int> apartmentNoticeAlerts(Ref ref) async* {
     seen = fresh.map((notice) => notice.createdAt).reduce((a, b) => a.isAfter(b) ? a : b);
     await prefs.setInt(ApartmentConfig.noticesSeenKey, seen.millisecondsSinceEpoch);
     final news = fresh.where((notice) => isNews(notice, now)).toList();
-    if (news.length > _maxSingleAlerts) {
+    // Read now, not when the stream starts: the language can change meanwhile.
+    final a = t.apartment;
+    if (news.length > ApartmentConfig.maxSingleAlerts) {
       await notifications.showNow(a.title, a.card.news(n: news.length));
       return news.length;
     }

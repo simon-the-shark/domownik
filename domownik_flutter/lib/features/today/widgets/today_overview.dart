@@ -8,7 +8,6 @@ import "../../../config/report_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
-import "../../../models/person_slot.dart";
 import "../../../providers/active_deadlines_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/medicines_provider.dart";
@@ -16,6 +15,7 @@ import "../../../providers/month_expenses_provider.dart";
 import "../../../providers/shopping_list_keys_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/balance_label.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/deadline_labels.dart";
 import "../../../utils/expense_split.dart";
@@ -183,19 +183,7 @@ class _BalanceHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.today.balance;
     final c = context.appColors;
-    final a = household.memberBySlot(MemberSlot.a)?.name ?? "A";
-    final b = household.memberBySlot(MemberSlot.b)?.name ?? "B";
-    final partner = household.partner?.name ?? "";
-    // Someone outside the settlement sees the balance between A and B.
-    final (mine, label) = switch (household.slotOf(household.me?.id)) {
-      null when balanceA == 0 => (0, t.othersSettled(a: a, b: b)),
-      null => (balanceA, balanceA > 0 ? t.othersOwe(from: b, to: a) : t.othersOwe(from: a, to: b)),
-      final slot => switch (slot == PersonSlot.b ? -balanceA : balanceA) {
-        0 => (0, t.settled),
-        final value when value > 0 => (value, t.owesYou(name: partner)),
-        final value => (value, t.youOwe(name: partner)),
-      },
-    };
+    final (amount: mine, :label) = balanceLabel(balanceA, household);
     return AppCard(
       color: c.cobaltSoft,
       onTap: onOpen,

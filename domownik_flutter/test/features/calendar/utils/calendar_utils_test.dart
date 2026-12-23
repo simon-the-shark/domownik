@@ -86,6 +86,14 @@ void main() {
     expect(nextDue(null, TaskRepeat.weekly), isNull);
   });
 
+  test("a monthly task on the 31st goes back to its day after a short month", () {
+    DateTime? next(DateTime previous, DateTime due) => nextDue(due, TaskRepeat.monthly, previousDue: previous);
+    expect(next(DateTime.utc(2026, 1, 31), DateTime.utc(2026, 2, 28)), DateTime.utc(2026, 3, 31));
+    expect(next(DateTime.utc(2026, 3, 31), DateTime.utc(2026, 4, 30)), DateTime.utc(2026, 5, 31));
+    expect(next(DateTime.utc(2026, 1, 28), DateTime.utc(2026, 2, 28)), DateTime.utc(2026, 3, 28));
+    expect(next(DateTime.utc(2026, 1, 10), DateTime.utc(2026, 2, 5)), DateTime.utc(2026, 3, 5));
+  });
+
   test("lists: open by due date, checked ones go to the done section for a week", () {
     withClock(Clock.fixed(DateTime.utc(2026, 12, 5, 12)), () {
       final tasks = [

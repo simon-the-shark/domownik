@@ -7,7 +7,8 @@ import "package:serverpod_offline_sync_client/serverpod_offline_sync_client.dart
 
 import "../../../providers/household_provider.dart";
 import "../../../providers/sync_session_provider.dart";
-import "../../../utils/next_due.dart";
+import "../../../utils/complete_task.dart";
+import "../../../utils/store_changes.dart";
 import "../models/tasks_data.dart";
 
 part "tasks_repository.g.dart";
@@ -59,21 +60,23 @@ class TasksRepository extends _$TasksRepository {
     );
   });
 
-  /// Edits a task on my list or the shared one.
-  Future<void> save(Task task) =>
-      writeInHousehold(ref, (session, transaction) => Task.db.updateRow(session, task, transaction: transaction));
+  /// Edits a task on my list or the shared one; [before] is the row [task] was made from.
+  Future<void> save(Task task, {required Task before}) => writeInHousehold(
+    ref,
+    (session, transaction) => task.storeChanges(session, since: before, transaction: transaction),
+  );
 
   /// Checks a task off, or asks the owner to when it's on someone else's list. Returns true if it was a request.
   Future<bool> complete(Task task) => _ownOrSuggest(
     task,
     TaskSuggestionKind.complete,
-    (session, transaction, me) => _complete(session, transaction, me, task: task),
+    (session, transaction, me) => completeTask(session, transaction, task, doneBy: me, now: clock.now().toUtc()),
   );
 
   Future<void> reopen(Task task) => writeInHousehold(
     ref,
     (session, transaction) =>
-        Task.db.updateRow(session, task.copyWith(doneAt: null, doneBy: null), transaction: transaction),
+        task.copyWith(doneAt: null, doneBy: null).storeChanges(session, since: task, transaction: transaction),
   );
 
   /// Deletes, or asks the owner to. Returns true if it was a request.
@@ -92,35 +95,34 @@ class TasksRepository extends _$TasksRepository {
   Future<bool> moveToShared(Task task) => _ownOrSuggest(
     task,
     TaskSuggestionKind.moveToShared,
-    (session, transaction, _) => Task.db.updateRow(session, task.copyWith(ownerId: null), transaction: transaction),
+    (session, transaction, _) =>
+        task.copyWith(ownerId: null).storeChanges(session, since: task, transaction: transaction),
   );
 
   /// "Biorę to": a shared task goes to my list.
   Future<void> take(Task task) => writeInHousehold(ref, (session, transaction) async {
     final me = await myMemberId(ref, session, transaction: transaction);
-    await Task.db.updateRow(session, task.copyWith(ownerId: me), transaction: transaction);
+    await task.copyWith(ownerId: me).storeChanges(session, since: task, transaction: transaction);
   });
 
   /// The owner's answer to a suggestion; accepting applies it.
   Future<void> resolve(TaskSuggestion suggestion, {required bool accept}) =>
       writeInHousehold(ref, (session, transaction) async {
-        final me = await myMemberId(ref, session, transaction: transaction);
+        final now = clock.now().toUtc();
         final task = await Task.db.findById(session, suggestion.taskId, transaction: transaction);
         if (accept && task != null) {
           switch (suggestion.kind) {
             case TaskSuggestionKind.complete:
-              await _complete(session, transaction, me, task: task, doneBy: suggestion.requestedBy);
+              await completeTask(session, transaction, task, doneBy: suggestion.requestedBy, now: now);
             case TaskSuggestionKind.delete:
               await Task.db.deleteRow(session, task, transaction: transaction);
             case TaskSuggestionKind.moveToShared:
-              await Task.db.updateRow(session, task.copyWith(ownerId: null), transaction: transaction);
+              await task.copyWith(ownerId: null).storeChanges(session, since: task, transaction: transaction);
           }
         }
-        await TaskSuggestion.db.updateRow(
-          session,
-          suggestion.copyWith(resolvedAt: clock.now().toUtc(), accepted: accept),
-          transaction: transaction,
-        );
+        await suggestion
+            .copyWith(resolvedAt: now, accepted: accept)
+            .storeChanges(session, since: suggestion, transaction: transaction);
       });
 
   Future<bool> _ownOrSuggest(
@@ -165,32 +167,10 @@ class TasksRepository extends _$TasksRepository {
     );
     if (open.isEmpty) return;
     final now = clock.now().toUtc();
-    await TaskSuggestion.db.update(session, [
-      for (final request in open) request.copyWith(resolvedAt: now, accepted: request.kind == done),
-    ], transaction: transaction);
-  }
-
-  /// Marks [task] done; a repeating one also gets its next occurrence.
-  Future<void> _complete(
-    OfflineSyncDatabaseSession session,
-    Transaction transaction,
-    UuidValue? me, {
-    required Task task,
-    UuidValue? doneBy,
-  }) async {
-    final row = task;
-    final now = clock.now().toUtc();
-    await Task.db.updateRow(
-      session,
-      row.copyWith(doneAt: now, doneBy: doneBy ?? me),
-      transaction: transaction,
-    );
-    if (nextDue(row.dueOn, row.repeat) case final next?) {
-      await Task.db.insertRow(
-        session,
-        row.copyWith(id: null, dueOn: next, doneAt: null, doneBy: null, createdAt: now),
-        transaction: transaction,
-      );
+    for (final request in open) {
+      await request
+          .copyWith(resolvedAt: now, accepted: request.kind == done)
+          .storeChanges(session, since: request, transaction: transaction);
     }
   }
 }

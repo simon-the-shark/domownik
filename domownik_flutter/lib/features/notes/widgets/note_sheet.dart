@@ -1,5 +1,3 @@
-import "dart:async";
-
 import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter/services.dart";
@@ -11,9 +9,12 @@ import "package:reactive_forms/reactive_forms.dart";
 
 import "../../../config/spacing_config.dart";
 import "../../../hooks/use_form_group.dart";
+import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/pending_attachment.dart";
 import "../../../providers/attachments_provider.dart";
+import "../../../utils/blank_to_null.dart";
+import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../../../widgets/record_attachments.dart";
@@ -42,19 +43,15 @@ class NoteSheet extends HookConsumerWidget {
     // Files picked for a new note wait here until it is saved and has an id; an existing note's are saved at once.
     final pending = useState<List<PendingAttachment>>([]);
 
-    Future<void> save() async {
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
+    final save = useSave(() async {
+      if (!validateForm(form.form)) return;
       final model = form.model;
-      final body = model.body.trim();
       final now = clock.now().toUtc();
       final row = (note ?? Note(title: "", updatedAt: now, createdAt: now)).copyWith(
         title: model.title.trim(),
-        body: body.isEmpty ? null : body,
+        body: model.body.blankToNull,
       );
-      final saved = await ref.read(notesRepositoryProvider.notifier).save(row);
+      final saved = await ref.read(notesRepositoryProvider.notifier).save(row, before: note);
       if (saved.id case final id? when pending.value.isNotEmpty) {
         await ref
             .read(attachmentWriterProvider.notifier)
@@ -63,7 +60,7 @@ class NoteSheet extends HookConsumerWidget {
       if (!context.mounted) return;
       Navigator.of(context).pop();
       onSaved(saved);
-    }
+    });
 
     return SingleChildScrollView(
       child: ReactiveForm(
@@ -99,7 +96,7 @@ class NoteSheet extends HookConsumerWidget {
               onRemovePending: (file) => pending.value = [...pending.value]..remove(file),
             ),
             const Gap(AppSpacing.lg),
-            AppButton(label: context.t.common.save, onPressed: () => unawaited(save())),
+            AppButton(label: context.t.common.save, onPressed: save),
             if (onDelete != null) ...[
               const Gap(AppSpacing.sm),
               AppButton(

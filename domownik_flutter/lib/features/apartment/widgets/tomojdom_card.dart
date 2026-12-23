@@ -15,9 +15,11 @@ import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_chip.dart";
+import "../../../widgets/card_header.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../api/tomojdom_connection.dart";
 import "../models/tomojdom_sign_in_form.dart";
@@ -39,10 +41,7 @@ class TomojdomCard extends HookConsumerWidget {
     );
 
     Future<void> connect() async {
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
+      if (!validateForm(form.form)) return;
       final model = form.model;
       final number = parseUserNumber(model.userNumber);
       if (number == null) return;
@@ -78,13 +77,7 @@ class TomojdomCard extends HookConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(AppIcons.buildingApartment, size: AppSizes.icon, color: context.appColors.inkMuted),
-              const Gap(AppSpacing.md),
-              Expanded(child: Text(t.title, style: context.typo.section)),
-            ],
-          ),
+          CardHeader(icon: AppIcons.buildingApartment, title: t.title),
           const Gap(AppSpacing.xs),
           Text(t.hint, style: context.typo.secondary),
           const Gap(AppSpacing.md),

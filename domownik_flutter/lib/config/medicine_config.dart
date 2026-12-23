@@ -17,6 +17,9 @@ abstract class MedicineConfig {
   /// A sensor of a model not in [sensorWearDays].
   static const defaultSensorWearDays = 14;
 
+  /// Below this share of the last purchase a supply's bar turns to the warning colour.
+  static const lowSupply = 0.2;
+
   /// Height of the camera view when scanning a medicine box's barcode.
   static const scannerHeight = 280.0;
 }

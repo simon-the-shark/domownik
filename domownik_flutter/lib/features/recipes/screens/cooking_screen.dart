@@ -137,7 +137,6 @@ class _Cooking extends HookConsumerWidget {
     final timer = current.timer;
 
     void go(int index) {
-      countdown.stop();
       final duration = context.reduceMotion ? Duration.zero : MotionConfig.page;
       if (duration == Duration.zero) {
         controller.jumpToPage(index);
@@ -184,23 +183,24 @@ class _Cooking extends HookConsumerWidget {
             child: PageView(
               controller: controller,
               onPageChanged: (index) {
-                countdown.stop();
+                // A running timer goes on while the next steps are read.
+                if (countdown.left == Duration.zero) countdown.stop();
                 page.value = index;
               },
               children: [for (final entry in pages) entry.child],
             ),
           ),
-          if (timer != null) ...[
+          if (left ?? timer case final shown?) ...[
             AppButton(
               label: switch (left) {
-                null => "${t.cooking.startTimer} · ${_clock(timer)}",
+                null => "${t.cooking.startTimer} · ${_clock(shown)}",
                 Duration.zero => t.cooking.timerDone,
                 final left => "${_clock(left)} · ${t.cooking.stopTimer}",
               },
               icon: AppIcons.timer,
               variant: AppButtonVariant.soft,
               expand: true,
-              onPressed: left == null ? () => countdown.start(timer) : countdown.stop,
+              onPressed: left == null ? () => countdown.start(shown) : countdown.stop,
             ),
             const Gap(AppSpacing.sm),
           ],

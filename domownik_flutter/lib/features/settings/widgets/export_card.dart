@@ -13,6 +13,7 @@ import "../../../theme/theme_context.dart";
 import "../../../utils/month_key.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
+import "../../../widgets/card_header.dart";
 import "../api/data_exporter.dart";
 
 /// Exports every record with its photos and PDFs as one zip, handed to the system share sheet.
@@ -41,13 +42,7 @@ class ExportCard extends HookConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(AppIcons.archive, size: AppSizes.icon, color: context.appColors.inkMuted),
-              const Gap(AppSpacing.md),
-              Expanded(child: Text(t.title, style: context.typo.section)),
-            ],
-          ),
+          CardHeader(icon: AppIcons.archive, title: t.title),
           const Gap(AppSpacing.sm),
           Text(t.hint, style: context.typo.secondary),
           const Gap(AppSpacing.md),

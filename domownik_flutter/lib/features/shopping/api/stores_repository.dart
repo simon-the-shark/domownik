@@ -5,6 +5,7 @@ import "package:riverpod_annotation/riverpod_annotation.dart";
 
 import "../../../providers/household_provider.dart";
 import "../../../providers/sync_session_provider.dart";
+import "../../../utils/store_changes.dart";
 import "../utils/section_order.dart";
 
 part "stores_repository.g.dart";
@@ -29,8 +30,9 @@ class StoresRepository extends _$StoresRepository {
 
   Future<void> saveOrder(Store store, List<ShopSection> order) => writeInHousehold(
     ref,
-    (session, transaction) =>
-        Store.db.updateRow(session, store.copyWith(sectionOrder: encodeSectionOrder(order)), transaction: transaction),
+    (session, transaction) => store
+        .copyWith(sectionOrder: encodeSectionOrder(order))
+        .storeChanges(session, since: store, transaction: transaction),
   );
 
   Future<void> delete(Store store) =>

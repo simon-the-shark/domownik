@@ -3,6 +3,9 @@ abstract class TripsConfig {
   /// Calendar events this many days ahead are offered as trips to pack for.
   static const lookAheadDays = 90;
 
+  /// Dziś shows a trip this many days before its first day.
+  static const upcomingDays = 7;
+
   /// Beginnings of words in an event's title that mark a trip even when it lasts one day (matched without Polish
   /// letters, any case).
   static const keywords = ["wyjazd", "urlop", "wakacj", "wycieczk", "ferie", "delegacj", "lot", "trip", "vacation"];

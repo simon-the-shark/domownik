@@ -2,7 +2,10 @@ import "package:flutter/widgets.dart";
 import "package:gap/gap.dart";
 
 import "../config/spacing_config.dart";
+import "../i18n/strings.g.dart";
+import "../theme/app_icons.dart";
 import "../theme/theme_context.dart";
+import "app_icon_button.dart";
 
 /// Screen layout: our own large title (no system app bar), optional subtitle and trailing widgets, then [slivers].
 /// Margins grow on tablets and content is capped at `size-content-max`.
@@ -13,6 +16,7 @@ class AppScreen extends StatelessWidget {
     this.subtitle,
     this.subtitleTrailing,
     this.trailing = const [],
+    this.onBack,
     this.leading,
     this.titleColor,
     this.onRefresh,
@@ -29,7 +33,10 @@ class AppScreen extends StatelessWidget {
   final Widget? subtitleTrailing;
   final List<Widget> trailing;
 
-  /// E.g. a back button for screens pushed above the tabs.
+  /// The back button of a screen opened from another one.
+  final VoidCallback? onBack;
+
+  /// Another button in place of the back one, e.g. "Anuluj" of a form.
   final Widget? leading;
   final Color? titleColor;
   final List<Widget> slivers;
@@ -49,7 +56,12 @@ class AppScreen extends StatelessWidget {
     final horizontal = width > AppSizes.contentMax + margin * 2 ? (width - AppSizes.contentMax) / 2 : margin;
     final subtitle = this.subtitle;
     final subtitleTrailing = this.subtitleTrailing;
-    final leading = this.leading;
+    final onBack = this.onBack;
+    final leading =
+        this.leading ??
+        (onBack == null
+            ? null
+            : AppIconButton(icon: AppIcons.caretLeft, tooltip: context.t.common.back, onPressed: onBack));
     final footer = this.footer;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final content = SafeArea(

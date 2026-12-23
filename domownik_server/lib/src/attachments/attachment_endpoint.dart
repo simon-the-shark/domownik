@@ -1,9 +1,8 @@
 import "dart:typed_data";
 
 import "package:serverpod/serverpod.dart";
-import "package:serverpod_auth_idp_server/core.dart";
-import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart";
 
+import "../core/household_access.dart";
 import "../generated/protocol.dart";
 import "attachment_storage.dart";
 
@@ -53,7 +52,6 @@ class AttachmentEndpoint extends Endpoint {
         segments[1] == space.uuid &&
         RegExp(r"^[A-Za-z0-9-]+\.[a-z0-9]{1,5}$").hasMatch(segments[2]);
     if (!valid) throw AttachmentException(reason: AttachmentError.notFound);
-    final role = await session.offlineSync.spaces.roleOf(user: session.authenticated!.authUserId, space: space);
-    if (role != OfflineSyncSpaceRole.readWrite) throw AttachmentException(reason: AttachmentError.notMember);
+    await requireMember(session, space, refuse: () => AttachmentException(reason: AttachmentError.notMember));
   }
 }

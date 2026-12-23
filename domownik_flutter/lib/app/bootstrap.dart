@@ -6,18 +6,16 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart";
 import "package:talker_riverpod_logger/talker_riverpod_logger.dart";
 
-import "../core/app_update.dart";
 import "../core/logger.dart";
-import "../core/old_ai_model.dart";
 import "../core/sentry.dart";
 import "../core/serverpod_client.dart";
 import "../i18n/strings.g.dart";
 import "../providers/auth_provider.dart";
-import "../providers/google_calendar_provider.dart";
 import "../providers/settings_provider.dart";
 import "../providers/sync_session_provider.dart";
 import "../routes/router.dart";
 import "app.dart";
+import "background_work.dart";
 import "boot_splash.dart";
 import "early_deep_link.dart";
 import "incoming.dart";
@@ -63,8 +61,6 @@ Future<void> bootstrap() async {
     if (appContainer.read(authProvider) != null) {
       try {
         await appContainer.read(syncSessionProvider.future);
-        // Google Calendar syncs in the background when this phone connected it (never blocks the start).
-        unawaited(appContainer.read(googleCalendarProvider.notifier).sync());
       } on Exception catch (error, stackTrace) {
         reportError(error, stackTrace, message: "Could not open the local database");
       }
@@ -74,8 +70,7 @@ Future<void> bootstrap() async {
     if (initialLink != null) appLogger.info("Opened from a link");
     final router = createRouter(appContainer, initialLocation: initialLink);
     unawaited(Incoming(appContainer, router).start());
-    unawaited(AppUpdate.start());
-    unawaited(removeOldAiModel());
+    startBackgroundWork(appContainer);
 
     runApp(
       UncontrolledProviderScope(

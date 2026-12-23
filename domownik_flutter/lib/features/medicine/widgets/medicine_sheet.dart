@@ -1,8 +1,6 @@
 import "dart:async";
 
-import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
-import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
@@ -14,7 +12,7 @@ import "../../../core/barcode_scanner.dart";
 import "../../../core/photo_taker.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../hooks/use_photo_reading.dart";
-import "../../../hooks/use_single_run.dart";
+import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../models/pending_attachment.dart";
@@ -23,20 +21,23 @@ import "../../../providers/attachments_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/validate_form.dart";
+import "../../../utils/whole_number_validator.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_sheet_body.dart";
+import "../../../widgets/date_chip_field.dart";
+import "../../../widgets/member_picker.dart";
 import "../../../widgets/photo_reading_card.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../../../widgets/record_attachments.dart";
 import "../api/medicine_repository.dart";
 import "../hooks/use_pack_fill.dart";
-import "../models/count_validator.dart";
 import "../models/medicine_form.dart";
+import "../utils/medicine_row.dart";
 import "../utils/pack_code.dart";
 import "../utils/pack_pieces.dart";
 import "barcode_sheet.dart";
-import "optional_date_field.dart";
 
 /// Add or edit a medicine or a diabetes supply. Dosage is never asked for nor suggested.
 class MedicineSheet extends HookConsumerWidget {
@@ -61,7 +62,7 @@ class MedicineSheet extends HookConsumerWidget {
 
   /// Section of a new item; an existing one keeps its own.
   final MedicineKind kind;
-  final HouseholdState? household;
+  final HouseholdState household;
   final void Function(Medicine medicine, MedicineHistory history) onDeleted;
 
   @override
@@ -87,7 +88,7 @@ class MedicineSheet extends HookConsumerWidget {
       null,
     );
     final kind = useState(medicine?.kind ?? this.kind);
-    final whose = useState<UuidValue?>(medicine?.memberId ?? (medicine == null ? household?.me?.id : null));
+    final whose = useState<UuidValue?>(medicine?.memberId ?? (medicine == null ? household.me?.id : null));
     DateTime? read(DateTime? stored) => stored == null ? null : readDay(stored);
     final expires = useState(read(medicine?.expiresOn));
     final prescription = useState(read(medicine?.prescriptionExpiresOn));
@@ -97,9 +98,6 @@ class MedicineSheet extends HookConsumerWidget {
     final scanNote = useState<String?>(null);
     final pending = useState<List<PendingAttachment>>([?photo]);
     final diabetes = kind.value == MedicineKind.diabetes;
-
-    String? text(String value) => value.trim().isEmpty ? null : value.trim();
-    DateTime? store(DateTime? day) => day == null ? null : storeDay(day);
 
     final reader = usePhotoReading(ref);
 
@@ -170,29 +168,18 @@ class MedicineSheet extends HookConsumerWidget {
       return null;
     }, const <Object?>[]);
 
-    Future<void> save() async {
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
-      final model = form.model;
-      final row = (medicine ?? Medicine(name: "", kind: kind.value, createdAt: clock.now().toUtc())).copyWith(
-        name: model.name.trim(),
+    final save = useSave(() async {
+      if (!validateForm(form.form)) return;
+      final row = medicineRow(
+        medicine,
+        form: form.model,
         kind: kind.value,
-        substance: text(model.substance),
-        strength: text(model.strength),
-        quantity: text(model.quantity),
-        location: text(model.location),
-        notes: text(model.notes),
         memberId: whose.value,
-        expiresOn: store(expires.value),
-        prescriptionExpiresOn: diabetes ? store(prescription.value) : null,
-        earliestPurchaseOn: diabetes ? store(earliest.value) : null,
-        stock: parseCount(model.stock),
-        wearDays: diabetes ? parseCount(model.wearDays) : null,
-        inUseSince: diabetes ? medicine?.inUseSince : null,
+        expires: expires.value,
+        prescriptionExpires: prescription.value,
+        earliestPurchase: earliest.value,
       );
-      final saved = await repository.save(row);
+      final saved = await repository.save(row, before: medicine);
       final id = saved.id;
       if (id != null) {
         await ref
@@ -200,14 +187,11 @@ class MedicineSheet extends HookConsumerWidget {
             .addPending(kind: AttachmentOwner.medicine, ownerId: id, pending: pending.value);
       }
       if (context.mounted) Navigator.of(context).pop();
-    }
-
-    final saveOnce = useSingleRun(save);
+    });
 
     final presets = context.t.medicine.supplies.presets;
-    final me = household?.me;
     return AppSheetBody(
-      footer: AppButton(label: context.t.common.save, expand: true, onPressed: () => unawaited(saveOnce())),
+      footer: AppButton(label: context.t.common.save, expand: true, onPressed: save),
       child: ReactiveForm(
         formGroup: form.form,
         child: Column(
@@ -310,7 +294,7 @@ class MedicineSheet extends HookConsumerWidget {
                     label: diabetes ? t.stockLabel : t.piecesLabel,
                     hint: t.stockHint,
                     keyboardType: TextInputType.number,
-                    validationMessages: {CountValidator.key: (_) => t.countError},
+                    validationMessages: {WholeNumberValidator.key: (_) => t.countError},
                   ),
                 ),
                 if (diabetes) ...[
@@ -321,7 +305,7 @@ class MedicineSheet extends HookConsumerWidget {
                       label: t.wearDaysLabel,
                       hint: t.wearDaysHint,
                       keyboardType: TextInputType.number,
-                      validationMessages: {CountValidator.key: (_) => t.countError},
+                      validationMessages: {WholeNumberValidator.key: (_) => t.countError},
                     ),
                   ),
                 ],
@@ -338,8 +322,8 @@ class MedicineSheet extends HookConsumerWidget {
                       label: t.addPack(n: pieces),
                       icon: AppIcons.plus,
                       selected: false,
-                      onTap: () =>
-                          form.stockControl.value = "${(parseCount(form.stockControl.value ?? "") ?? 0) + pieces}",
+                      onTap: () => form.stockControl.value =
+                          "${(parseWholeNumber(form.stockControl.value ?? "") ?? 0) + pieces}",
                     ),
                   ),
                 ),
@@ -353,44 +337,32 @@ class MedicineSheet extends HookConsumerWidget {
               hint: t.locationHint,
             ),
             const Gap(AppSpacing.md),
-            OptionalDateField(
+            DateChipField(
               label: diabetes ? t.batchLabel : t.expiresLabel,
-              value: expires.value,
+              day: expires.value,
+              onClear: () => expires.value = null,
               onChanged: (day) => expires.value = day,
             ),
             if (diabetes) ...[
               const Gap(AppSpacing.md),
-              OptionalDateField(
+              DateChipField(
                 label: t.prescriptionLabel,
-                value: prescription.value,
+                day: prescription.value,
+                onClear: () => prescription.value = null,
                 onChanged: (day) => prescription.value = day,
               ),
               const Gap(AppSpacing.md),
-              OptionalDateField(
+              DateChipField(
                 label: t.earliestLabel,
-                value: earliest.value,
+                day: earliest.value,
+                onClear: () => earliest.value = null,
                 onChanged: (day) => earliest.value = day,
               ),
             ],
             const Gap(AppSpacing.md),
             Text(t.whoLabel, style: context.typo.secondary),
             const Gap(AppSpacing.xs),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                AppChip(
-                  label: context.t.common.shared,
-                  icon: AppIcons.users,
-                  selected: whose.value == null,
-                  onTap: () => whose.value = null,
-                ),
-                if (me != null)
-                  AppChip(label: me.name, selected: whose.value == me.id, onTap: () => whose.value = me.id),
-                for (final other in household?.others ?? const IListConst<Member>([]))
-                  AppChip(label: other.name, selected: whose.value == other.id, onTap: () => whose.value = other.id),
-              ],
-            ),
+            MemberPicker(household: household, selected: whose.value, onSelected: (value) => whose.value = value),
             const Gap(AppSpacing.md),
             ReactiveAppTextField<String>(
               formControl: form.notesControl,

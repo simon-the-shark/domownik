@@ -8,6 +8,7 @@
     "tasks": "Tasks",
     "tasksEmpty": "Nothing to do",
     "noDate": "no date",
+    "overdue": "overdue",
     "shopping": "Shopping list",
     "shoppingEmpty": "All bought",
     "more(param=n)": {

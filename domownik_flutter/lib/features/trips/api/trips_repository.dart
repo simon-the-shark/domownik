@@ -8,7 +8,9 @@ import "../../../core/serverpod_client.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/sync_session_provider.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/store_changes.dart";
 import "../../../utils/trip_detection.dart";
+import "../models/rule_change.dart";
 import "../models/trip_view.dart";
 import "../utils/packing.dart";
 import "../utils/trip_destination.dart";
@@ -44,12 +46,12 @@ class TripsRepository extends _$TripsRepository {
     );
   }
 
-  /// Inserts a new trip (no id) or updates an existing one.
-  Future<Trip> save(Trip trip) => writeInHousehold(
+  /// Inserts a new trip (no id) or stores what changed in an existing one since [before], the row it was made from.
+  Future<Trip> save(Trip trip, {Trip? before}) => writeInHousehold(
     ref,
     (session, transaction) => trip.id == null
         ? Trip.db.insertRow(session, trip, transaction: transaction)
-        : Trip.db.updateRow(session, trip, transaction: transaction),
+        : trip.storeChanges(session, since: before, transaction: transaction),
   );
 
   /// Deletes the trip with its lists and their changes; [restore] puts everything back.
@@ -115,7 +117,7 @@ class TripsRepository extends _$TripsRepository {
   Future<void> setReserve(TripList list, double reserve) => writeInHousehold(
     ref,
     (session, transaction) =>
-        TripList.db.updateRow(session, list.copyWith(supplyReserve: reserve), transaction: transaction),
+        list.copyWith(supplyReserve: reserve).storeChanges(session, since: list, transaction: transaction),
   );
 
   /// Stores a change of [line] on [memberId]'s list of [trip]: packed, quantity typed by hand or left out.
@@ -130,16 +132,14 @@ class TripsRepository extends _$TripsRepository {
     final now = clock.now().toUtc();
     final item = line.item;
     if (item != null) {
-      await TripItem.db.updateRow(
-        session,
-        item.copyWith(
-          packed: packed ?? item.packed,
-          quantity: quantity ?? item.quantity,
-          skipped: skipped ?? item.skipped,
-          updatedAt: now,
-        ),
-        transaction: transaction,
-      );
+      await item
+          .copyWith(
+            packed: packed ?? item.packed,
+            quantity: quantity ?? item.quantity,
+            skipped: skipped ?? item.skipped,
+            updatedAt: now,
+          )
+          .storeChanges(session, since: item, transaction: transaction);
       return;
     }
     await TripItem.db.insertRow(
@@ -160,11 +160,9 @@ class TripsRepository extends _$TripsRepository {
   /// Back to the worked-out quantity of a line changed by hand.
   Future<void> resetQuantity(TripItem item) => writeInHousehold(
     ref,
-    (session, transaction) => TripItem.db.updateRow(
-      session,
-      item.copyWith(updatedAt: clock.now().toUtc())..quantity = null,
-      transaction: transaction,
-    ),
+    (session, transaction) => (item.copyWith(
+      updatedAt: clock.now().toUtc(),
+    )..quantity = null).storeChanges(session, since: item, transaction: transaction),
   );
 
   /// Adds an item by hand to [memberId]'s list of [trip].
@@ -191,13 +189,42 @@ class TripsRepository extends _$TripsRepository {
   Future<void> restoreItem(TripItem item) =>
       writeInHousehold(ref, (session, transaction) => TripItem.db.insertRow(session, item, transaction: transaction));
 
-  /// Inserts a new packing rule (no id) or updates an existing one.
-  Future<PackingRule> saveRule(PackingRule rule) => writeInHousehold(ref, (session, transaction) {
-    final row = rule.copyWith(updatedAt: clock.now().toUtc());
-    return rule.id == null
-        ? PackingRule.db.insertRow(session, row, transaction: transaction)
-        : PackingRule.db.updateRow(session, row, transaction: transaction);
-  });
+  /// Inserts a new packing rule (no id) or stores what changed in an existing one since [before], the row it was made
+  /// from.
+  Future<PackingRule> saveRule(PackingRule rule, {PackingRule? before}) =>
+      writeInHousehold(ref, (session, transaction) {
+        final row = rule.copyWith(updatedAt: clock.now().toUtc());
+        return rule.id == null
+            ? PackingRule.db.insertRow(session, row, transaction: transaction)
+            : row.storeChanges(session, since: before, transaction: transaction);
+      });
+
+  /// Stores the [changes] picked from the assistant's proposal, all or none; returns the stored rows in their order.
+  Future<List<PackingRule>> applyRuleChanges(List<RuleChange> changes) =>
+      writeInHousehold(ref, (session, transaction) async {
+        final now = clock.now().toUtc();
+        return [
+          for (final RuleChange(:before, :after) in changes)
+            if (after.id == null)
+              await PackingRule.db.insertRow(session, after.copyWith(updatedAt: now), transaction: transaction)
+            else
+              await after.copyWith(updatedAt: now).storeChanges(session, since: before?.rule, transaction: transaction),
+        ];
+      });
+
+  /// Takes back [applyRuleChanges]: a row it added goes away, a changed one gets its old values back.
+  Future<void> undoRuleChanges(List<RuleChange> changes, List<PackingRule> saved) =>
+      writeInHousehold(ref, (session, transaction) async {
+        final now = clock.now().toUtc();
+        for (final (index, RuleChange(:before, :after)) in changes.indexed) {
+          final row = saved[index];
+          if (after.id == null) {
+            await PackingRule.db.deleteRow(session, row, transaction: transaction);
+          } else if (before != null) {
+            await before.rule.copyWith(updatedAt: now).storeChanges(session, since: row, transaction: transaction);
+          }
+        }
+      });
 
   /// Deletes a rule row: an own rule goes away, a change of a built-in one goes back to the built-in rule.
   Future<void> deleteRule(PackingRule rule) => writeInHousehold(
@@ -232,6 +259,7 @@ class TripsRepository extends _$TripsRepository {
         weatherPlace: weather.place,
         weatherUpdatedAt: clock.now().toUtc(),
       ),
+      before: trip,
     );
   }
 
@@ -254,9 +282,8 @@ class TripsRepository extends _$TripsRepository {
   /// the old weather when offline.
   Future<void> setOutdoorHours(TripView view, ({int from, int to})? hours) async {
     final trip = await save(
-      view.trip.copyWith()
-        ..outdoorFrom = hours?.from
-        ..outdoorTo = hours?.to,
+      view.trip.copyWith(outdoorFrom: hours?.from, outdoorTo: hours?.to),
+      before: view.trip,
     );
     // New hours make the stored weather stale, like a new place.
     await refreshWeatherIfStale((trip: trip, start: view.start, end: view.end, event: view.event), placeChanged: true);
@@ -274,6 +301,7 @@ class TripsRepository extends _$TripsRepository {
         snowDays: snow ? 1 : 0,
         weatherUpdatedAt: clock.now().toUtc(),
       )..weatherDays = null,
+      before: trip,
     );
   }
 }

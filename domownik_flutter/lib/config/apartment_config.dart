@@ -12,4 +12,7 @@ abstract class ApartmentConfig {
 
   /// Notices this many days old still count as news on the Today card.
   static const newsDays = 14;
+
+  /// More new notices than this at once come as one summary instead of one notification each.
+  static const maxSingleAlerts = 3;
 }

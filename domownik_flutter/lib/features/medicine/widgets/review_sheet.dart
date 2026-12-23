@@ -30,7 +30,7 @@ class ReviewSheet extends HookConsumerWidget {
         (ref.watch(medicinesProvider).value ?? const IListConst<Medicine>([]))
             .where((item) => item.kind == MedicineKind.medicine)
             .toList()
-          ..sort((a, b) => (a.expiresOn ?? _never).compareTo(b.expiresOn ?? _never));
+          ..sort(byExpiry);
     void mark(Medicine medicine) => reviewed.value = reviewed.value.add(medicine.id!);
 
     return SingleChildScrollView(
@@ -106,6 +106,3 @@ class ReviewSheet extends HookConsumerWidget {
     );
   }
 }
-
-/// Sorts medicines without an expiry date last.
-final _never = DateTime.utc(9999);

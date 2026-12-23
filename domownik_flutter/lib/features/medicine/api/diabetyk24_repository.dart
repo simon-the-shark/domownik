@@ -12,25 +12,12 @@ import "../../../core/diabetyk24_session_store.dart";
 import "../../../core/diabetyk24_sign_in_view.dart";
 import "../../../core/logger.dart";
 import "../models/diabetyk24_order.dart";
+import "../models/diabetyk24_status.dart";
 import "../utils/diabetyk24_history.dart";
 import "../utils/diabetyk24_orders.dart";
 import "medicine_repository.dart";
 
 part "diabetyk24_repository.g.dart";
-
-/// Why the last check did not bring orders.
-enum Diabetyk24Problem { signedOut, unreachable }
-
-/// The Diabetyk24 connection on this phone: the orders of the last year, the lines the person skipped and the names of
-/// the supplies the last check added to the cabinet.
-typedef Diabetyk24Status = ({
-  bool connected,
-  List<Diabetyk24Order> orders,
-  DateTime? checkedAt,
-  Diabetyk24Problem? problem,
-  ISet<String> dismissed,
-  IList<String> added,
-});
 
 @Riverpod(keepAlive: true)
 Diabetyk24Api diabetyk24Api(Ref ref) => Diabetyk24Api();
@@ -50,13 +37,11 @@ class Diabetyk24 extends _$Diabetyk24 {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(Diabetyk24Config.ordersKey);
     final checkedAt = prefs.getString(Diabetyk24Config.checkedAtKey);
-    return (
+    return Diabetyk24Status(
       connected: session != null,
-      orders: raw == null ? const <Diabetyk24Order>[] : diabetyk24OrdersFromJson(jsonDecode(raw)),
+      orders: raw == null ? const IList.empty() : diabetyk24OrdersFromJson(jsonDecode(raw)).lock,
       checkedAt: checkedAt == null ? null : DateTime.tryParse(checkedAt),
-      problem: null,
       dismissed: (prefs.getStringList(Diabetyk24Config.dismissedKey) ?? const <String>[]).toISet(),
-      added: const IListConst<String>([]),
     );
   }
 
@@ -65,14 +50,7 @@ class Diabetyk24 extends _$Diabetyk24 {
     await ref.read(diabetyk24SessionStoreProvider).write(session);
     final current = await future;
     if (!ref.mounted) return;
-    state = AsyncData((
-      connected: true,
-      orders: current.orders,
-      checkedAt: current.checkedAt,
-      problem: null,
-      dismissed: current.dismissed,
-      added: current.added,
-    ));
+    state = AsyncData(current.copyWith(connected: true, problem: null));
     await refresh(force: true);
   }
 
@@ -86,14 +64,7 @@ class Diabetyk24 extends _$Diabetyk24 {
     await prefs.remove(Diabetyk24Config.historyReadKey);
     final current = await future;
     if (!ref.mounted) return;
-    state = AsyncData((
-      connected: false,
-      orders: const [],
-      checkedAt: null,
-      problem: null,
-      dismissed: current.dismissed,
-      added: const IListConst<String>([]),
-    ));
+    state = AsyncData(Diabetyk24Status(dismissed: current.dismissed));
   }
 
   /// Reads the new orders, at most once per [Diabetyk24Config.refreshInterval] unless [force]d (the shop allowed about
@@ -138,7 +109,7 @@ class Diabetyk24 extends _$Diabetyk24 {
     if (session == null) return;
 
     Diabetyk24Problem? problem;
-    var orders = current.orders;
+    var orders = current.orders.unlock;
     var checked = current.checkedAt;
     var added = const IList<String>.empty();
     try {
@@ -157,14 +128,7 @@ class Diabetyk24 extends _$Diabetyk24 {
       problem = Diabetyk24Problem.unreachable;
     }
     if (!ref.mounted) return;
-    state = AsyncData((
-      connected: true,
-      orders: orders,
-      checkedAt: checked,
-      problem: problem,
-      dismissed: current.dismissed,
-      added: added,
-    ));
+    state = AsyncData(current.copyWith(orders: orders.toIList(), checkedAt: checked, problem: problem, added: added));
   }
 
   /// Reads the order history page by page until an order among [known], one older than a year or the last page.
@@ -230,13 +194,6 @@ class Diabetyk24 extends _$Diabetyk24 {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(Diabetyk24Config.dismissedKey, dismissed.toList());
     if (!ref.mounted) return;
-    state = AsyncData((
-      connected: current.connected,
-      orders: current.orders,
-      checkedAt: current.checkedAt,
-      problem: current.problem,
-      dismissed: dismissed,
-      added: current.added,
-    ));
+    state = AsyncData(current.copyWith(dismissed: dismissed));
   }
 }

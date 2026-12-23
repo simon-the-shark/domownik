@@ -1,7 +1,6 @@
 import "dart:async";
 
 import "package:clock/clock.dart";
-
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/widgets.dart";
@@ -10,6 +9,7 @@ import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:skeletonizer/skeletonizer.dart";
 
+import "../../../config/currency_config.dart";
 import "../../../config/household_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
@@ -33,7 +33,8 @@ import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/empty_state.dart";
-import "../../../widgets/error_view.dart";
+import "../../../widgets/section_label.dart";
+import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/expenses_writer.dart";
 import "../api/recurring_charges_provider.dart";
@@ -99,7 +100,7 @@ class ExpensesScreen extends HookConsumerWidget {
         Expense(
           title: charge.title,
           amount: amount,
-          currency: "PLN",
+          currency: CurrencyConfig.home,
           category: charge.category,
           spentOn: storeDay(chargeDay(charge, monthKey(today()))),
           payerId: charge.payerId,
@@ -180,9 +181,7 @@ class ExpensesScreen extends HookConsumerWidget {
           const SliverGap(AppSpacing.md),
         ],
         ...switch (expenses) {
-          AsyncError(:final error, :final stackTrace) => [
-            SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace)),
-          ],
+          AsyncError(:final error, :final stackTrace) => [SliverErrorView(error, stackTrace: stackTrace)],
           AsyncData(:final value) when value.isEmpty => [
             SliverToBoxAdapter(
               child: EmptyState(
@@ -239,10 +238,7 @@ List<Widget> _days(
       SliverToBoxAdapter(
         child: Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-          child: Text(
-            formatRelativeDay(day).toUpperCase(),
-            style: context.typo.caption.copyWith(color: context.appColors.inkMuted),
-          ),
+          child: SectionLabel(formatRelativeDay(day)),
         ),
       ),
       SliverToBoxAdapter(

@@ -15,9 +15,11 @@ import "../../../i18n/strings.g.dart";
 import "../../../providers/inbox_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
+import "../../../widgets/card_header.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../models/alias_form.dart";
 import "../models/sender_form.dart";
@@ -38,10 +40,7 @@ class MailboxSettingsCard extends HookConsumerWidget {
     Future<void> save(List<String> next) => ref.read(inboxActionsProvider.notifier).setTrustedSenders(next);
 
     Future<void> add() async {
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
+      if (!validateForm(form.form)) return;
       final sender = form.model.sender.trim().toLowerCase();
       if (await action.run(() => save([...senders, sender]))) form.form.reset();
     }
@@ -50,13 +49,7 @@ class MailboxSettingsCard extends HookConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(AppIcons.at, size: AppSizes.icon, color: context.appColors.inkMuted),
-              const Gap(AppSpacing.md),
-              Expanded(child: Text(t.addressTitle, style: context.typo.section)),
-            ],
-          ),
+          CardHeader(icon: AppIcons.at, title: t.addressTitle),
           const Gap(AppSpacing.xs),
           if (mailbox?.address case final address?)
             _Address(address: address)
@@ -138,10 +131,7 @@ class _Address extends HookConsumerWidget {
     );
 
     Future<void> save() async {
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
+      if (!validateForm(form.form)) return;
       final alias = form.model.alias.trim().toLowerCase();
       if (alias == current) {
         editing.value = false;

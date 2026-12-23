@@ -84,6 +84,9 @@ DateTime startOfMonth(DateTime day) => DateTime(day.year, day.month);
 /// [day] moved by [months] months, clamped to the last day of a shorter month (31 January + 1 → 28 February).
 DateTime addMonths(DateTime day, int months) {
   final first = DateTime(day.year, day.month + months);
-  final length = DateTime(first.year, first.month + 1, 0).day;
+  final length = daysInMonth(first);
   return DateTime(first.year, first.month, day.day > length ? length : day.day);
 }
+
+/// How many days [day]'s month has.
+int daysInMonth(DateTime day) => DateTime(day.year, day.month + 1, 0).day;

@@ -2,6 +2,7 @@ import "package:flutter/widgets.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
 
+import "../../../config/recipes_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
@@ -27,7 +28,7 @@ class RatingSheet extends HookWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            for (var star = 1; star <= _maxRating; star++)
+            for (var star = 1; star <= RecipesConfig.maxRating; star++)
               Semantics(
                 selected: rating.value == star,
                 child: Pressable(
@@ -52,5 +53,3 @@ class RatingSheet extends HookWidget {
     );
   }
 }
-
-const _maxRating = 5;

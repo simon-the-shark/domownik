@@ -15,7 +15,7 @@ import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_text_field.dart";
 import "../../../widgets/empty_state.dart";
-import "../../../widgets/error_view.dart";
+import "../../../widgets/sliver_error_view.dart";
 import "../api/ingredient_index_provider.dart";
 import "../api/recipes_repository.dart";
 import "../utils/filter_recipes.dart";
@@ -48,7 +48,7 @@ class RecipesScreen extends HookConsumerWidget {
 
     return AppScreen(
       title: t.recipes.title,
-      leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: t.common.back, onPressed: onBack),
+      onBack: onBack,
       trailing: [AppIconButton(icon: AppIcons.plus, tooltip: t.recipes.add, onPressed: onAdd)],
       slivers: [
         SliverToBoxAdapter(
@@ -82,9 +82,7 @@ class RecipesScreen extends HookConsumerWidget {
         ),
         const SliverGap(AppSpacing.lg),
         ...switch (recipes) {
-          AsyncError(:final error, :final stackTrace) => [
-            SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace)),
-          ],
+          AsyncError(:final error, :final stackTrace) => [SliverErrorView(error, stackTrace: stackTrace)],
           AsyncData(:final value) when value.isEmpty => [
             SliverToBoxAdapter(
               child: EmptyState(

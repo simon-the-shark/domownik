@@ -6,6 +6,7 @@ import "../../../config/search_config.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/sync_session_provider.dart";
 import "../../../utils/expense_currency.dart";
+import "../../../utils/stable_sorted.dart";
 import "../models/search_hit.dart";
 import "../utils/search_text.dart";
 
@@ -117,12 +118,5 @@ _Ranked _hit(
 /// Title matches first, open before done, otherwise the database order; at most [SearchConfig.perKind].
 Iterable<SearchHit> _ranked(List<_Ranked> hits) {
   int rank(_Ranked entry) => (entry.titled ? 0 : 2) + (entry.hit.done ? 1 : 0);
-  final indexed = hits.indexed.toList()
-    ..sort(
-      (x, y) => switch (rank(x.$2).compareTo(rank(y.$2))) {
-        0 => x.$1.compareTo(y.$1),
-        final order => order,
-      },
-    );
-  return indexed.take(SearchConfig.perKind).map((entry) => entry.$2.hit);
+  return hits.stableSortedBy(rank).take(SearchConfig.perKind).map((entry) => entry.hit);
 }

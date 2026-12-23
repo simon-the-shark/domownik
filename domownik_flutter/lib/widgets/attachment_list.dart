@@ -7,6 +7,8 @@ import "../theme/app_icons.dart";
 import "../theme/theme_context.dart";
 import "app_button.dart";
 import "app_icon_button.dart";
+import "app_shapes.dart";
+import "pressable.dart";
 
 /// Names of files kept with a record, plus the actions that add or remove one.
 class AttachmentList extends StatelessWidget {
@@ -41,8 +43,10 @@ class AttachmentList extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: GestureDetector(
+                child: Pressable(
                   onTap: () => onOpen(index),
+                  shape: AppShapes.rounded(AppRadius.xs),
+                  semanticLabel: name,
                   child: Text(name, style: context.typo.body, maxLines: 1, overflow: TextOverflow.ellipsis),
                 ),
               ),

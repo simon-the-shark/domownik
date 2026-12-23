@@ -8,8 +8,6 @@ import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../widgets/app_card.dart";
-import "../../../widgets/app_shapes.dart";
-import "../../../widgets/pressable.dart";
 import "../../../widgets/status_badge.dart";
 import "../api/packing_provider.dart";
 import "../models/trip_view.dart";
@@ -33,37 +31,34 @@ class TripCard extends ConsumerWidget {
     final lines = memberId == null ? null : ref.watch(packingListProvider(trip.id.toString(), memberId)).value;
     final progress = lines == null ? null : packingProgress(lines);
     final details = [?trip.destination, ?weatherLabel(trip)].join(" · ");
-    return Pressable(
+    return AppCard(
       onTap: onTap,
-      shape: AppShapes.rounded(AppRadius.md),
       semanticLabel: trip.title,
-      child: AppCard(
-        child: Row(
-          children: [
-            Icon(AppIcons.suitcaseRolling, size: AppSizes.icon, color: c.cobalt),
-            const Gap(AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(trip.title, style: context.typo.bodyStrong),
-                  Text(tripDatesLabel(view.start, view.end), style: context.typo.secondary),
-                  if (details.isNotEmpty) Text(details, style: context.typo.secondary),
-                  const Gap(AppSpacing.xs),
-                  StatusBadge(
-                    label: progress == null ? t.notStarted : t.progress(packed: progress.packed, total: progress.total),
-                    tone: switch (progress) {
-                      null => StatusTone.neutral,
-                      (:final packed, :final total) when packed == total => StatusTone.success,
-                      _ => StatusTone.cobalt,
-                    },
-                  ),
-                ],
-              ),
+      child: Row(
+        children: [
+          Icon(AppIcons.suitcaseRolling, size: AppSizes.icon, color: c.cobalt),
+          const Gap(AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(trip.title, style: context.typo.bodyStrong),
+                Text(tripDatesLabel(view.start, view.end), style: context.typo.secondary),
+                if (details.isNotEmpty) Text(details, style: context.typo.secondary),
+                const Gap(AppSpacing.xs),
+                StatusBadge(
+                  label: progress == null ? t.notStarted : t.progress(packed: progress.packed, total: progress.total),
+                  tone: switch (progress) {
+                    null => StatusTone.neutral,
+                    (:final packed, :final total) when packed == total => StatusTone.success,
+                    _ => StatusTone.cobalt,
+                  },
+                ),
+              ],
             ),
-            Icon(AppIcons.caretRight, size: AppSizes.iconSmall, color: c.inkMuted),
-          ],
-        ),
+          ),
+          Icon(AppIcons.caretRight, size: AppSizes.iconSmall, color: c.inkMuted),
+        ],
       ),
     );
   }

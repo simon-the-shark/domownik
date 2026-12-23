@@ -1,11 +1,12 @@
 import "package:serverpod/serverpod.dart";
 import "package:serverpod_auth_idp_server/core.dart";
-import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart";
 
+import "../core/household_access.dart";
 import "../generated/protocol.dart";
 import "apartment_service.dart";
-import "apartment_sync.dart";
-import "tomojdom_api.dart";
+import "apartment_writer.dart";
+import "tomojdom_data.dart";
+import "tomojdom_token.dart";
 
 /// The household's ToMojDom connection (residents' portal of the property manager). The server holds the token and
 /// writes the community's data into the household: balance, ledger, rent, dues, meetings and notices.
@@ -136,9 +137,6 @@ class ApartmentEndpoint extends Endpoint {
     );
   }
 
-  Future<void> _checkMember(Session session, UuidValue space) async {
-    final user = session.authenticated!.authUserId;
-    final role = await session.offlineSync.spaces.roleOf(user: user, space: space);
-    if (role != OfflineSyncSpaceRole.readWrite) throw ApartmentException(reason: ApartmentError.notMember);
-  }
+  Future<void> _checkMember(Session session, UuidValue space) =>
+      requireMember(session, space, refuse: () => ApartmentException(reason: ApartmentError.notMember));
 }

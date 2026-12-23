@@ -1,5 +1,6 @@
 import "dart:convert";
 
+import "../core/html_text.dart";
 import "../generated/protocol.dart";
 
 /// Reads a recipe from a web page: the schema.org Recipe in its JSON-LD (what recipe sites publish for search
@@ -131,18 +132,6 @@ String? _title(String html) {
 
 String? _absolute(Uri page, String? url) => url == null || url.isEmpty ? null : page.resolve(url).toString();
 
-/// Strips tags, decodes the common entities and collapses whitespace.
-String _clean(String text) => text
-    .replaceAll(RegExp("<[^>]*>"), " ")
-    .replaceAllMapped(RegExp("&#(x?)([0-9a-fA-F]+);"), (m) {
-      final code = int.tryParse(m.group(2)!, radix: m.group(1)!.isEmpty ? 10 : 16);
-      return code == null ? m.group(0)! : String.fromCharCode(code);
-    })
-    .replaceAll("&nbsp;", " ")
-    .replaceAll("&quot;", '"')
-    .replaceAll("&apos;", "'")
-    .replaceAll("&lt;", "<")
-    .replaceAll("&gt;", ">")
-    .replaceAll("&amp;", "&")
-    .replaceAll(RegExp(r"\s+"), " ")
-    .trim();
+/// Strips tags, decodes entities and collapses whitespace.
+String _clean(String text) =>
+    decodeEntities(text.replaceAll(RegExp("<[^>]*>"), " ")).replaceAll(RegExp(r"\s+"), " ").trim();

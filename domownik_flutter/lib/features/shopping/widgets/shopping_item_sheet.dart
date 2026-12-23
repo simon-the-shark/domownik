@@ -10,10 +10,13 @@ import "package:reactive_forms/reactive_forms.dart";
 
 import "../../../config/spacing_config.dart";
 import "../../../hooks/use_form_group.dart";
+import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/blank_to_null.dart";
 import "../../../utils/format_quantity.dart";
+import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_sheet_body.dart";
 import "../../../widgets/reactive_app_text_field.dart";
@@ -44,25 +47,20 @@ class ShoppingItemSheet extends HookConsumerWidget {
     final section = useState(item.section);
     final repository = ref.watch(shoppingRepositoryProvider.notifier);
 
-    void save() {
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
+    final save = useSave(() async {
+      if (!validateForm(form.form)) return;
       final model = form.model;
-      final unit = model.unit.trim();
-      unawaited(
-        repository.save(
-          item.copyWith(
-            name: model.name.trim(),
-            quantity: parseDecimal(model.quantity),
-            unit: unit.isEmpty ? null : unit,
-            section: section.value,
-          ),
+      await repository.save(
+        item.copyWith(
+          name: model.name.trim(),
+          quantity: parseDecimal(model.quantity),
+          unit: model.unit.blankToNull,
+          section: section.value,
         ),
+        before: item,
       );
-      Navigator.of(context).pop();
-    }
+      if (context.mounted) Navigator.of(context).pop();
+    });
 
     return ReactiveForm(
       formGroup: form.form,

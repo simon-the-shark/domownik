@@ -1,10 +1,13 @@
 import "dart:async";
 
+import "package:clock/clock.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
 
 const _tick = Duration(seconds: 1);
 
 /// A kitchen timer: `start(duration)`, `stop()`, and what's left (null when not running; zero when done).
+///
+/// Counts to a time on the clock: ticks stop while the phone sleeps or the app is in the background.
 ({Duration? left, void Function(Duration) start, void Function() stop}) useCountdown() {
   final left = useState<Duration?>(null);
   final timer = useRef<Timer?>(null);
@@ -23,10 +26,11 @@ const _tick = Duration(seconds: 1);
   void start(Duration duration) {
     stop();
     left.value = duration;
+    final end = clock.now().add(duration);
     timer.value = Timer.periodic(_tick, (tick) {
-      final next = (left.value ?? Duration.zero) - _tick;
-      left.value = next <= Duration.zero ? Duration.zero : next;
-      if (next <= Duration.zero) tick.cancel();
+      final seconds = (end.difference(clock.now()).inMilliseconds / Duration.millisecondsPerSecond).ceil();
+      left.value = seconds <= 0 ? Duration.zero : Duration(seconds: seconds);
+      if (seconds <= 0) tick.cancel();
     });
   }
 

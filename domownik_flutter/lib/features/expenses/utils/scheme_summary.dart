@@ -15,8 +15,7 @@ String schemeSummary({
   required HouseholdState? household,
 }) {
   final labels = t.expenses.row;
-  final a = household?.memberBySlot(MemberSlot.a)?.name ?? "A";
-  final b = household?.memberBySlot(MemberSlot.b)?.name ?? "B";
+  final (:a, :b) = household.settlerNames;
   return [
     ?store,
     switch (split) {

@@ -27,6 +27,7 @@
     "dayOfMonth": "Wpisz dzień od 1 do 31"
   },
   "loadError": "Nie udało się wczytać danych.",
+  "saveError": "Nie udało się zapisać. Spróbuj jeszcze raz.",
   "dates": {
     "months": [
       "styczeń",

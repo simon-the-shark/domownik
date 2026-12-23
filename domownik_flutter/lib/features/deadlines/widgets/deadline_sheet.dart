@@ -13,7 +13,7 @@ import "../../../config/spacing_config.dart";
 import "../../../core/photo_taker.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../hooks/use_photo_reading.dart";
-import "../../../hooks/use_single_run.dart";
+import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/deadline_category_info.dart";
 import "../../../models/pending_attachment.dart";
@@ -23,13 +23,16 @@ import "../../../providers/household_provider.dart";
 import "../../../providers/inbox_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/blank_to_null.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/deadline_labels.dart";
+import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
-import "../../../widgets/app_date_picker.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/app_sheet_body.dart";
+import "../../../widgets/date_chip_field.dart";
+import "../../../widgets/member_picker.dart";
 import "../../../widgets/photo_reading_card.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../../../widgets/record_attachments.dart";
@@ -108,12 +111,8 @@ class DeadlineSheet extends HookConsumerWidget {
       picked.value = value;
     }
 
-    Future<void> save() async {
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
-      final notes = form.model.notes.trim();
+    final save = useSave(() async {
+      if (!validateForm(form.form)) return;
       final row =
           (deadline ??
                   Deadline(
@@ -129,10 +128,10 @@ class DeadlineSheet extends HookConsumerWidget {
                 dueOn: storeDay(due.value),
                 memberId: whose.value,
                 repeat: repeat,
-                notes: notes.isEmpty ? null : notes,
-              )
-            ..categoryId = category?.id ?? (category == null ? deadline?.categoryId : null);
-      final saved = await repository.save(row);
+                notes: form.model.notes.blankToNull,
+                categoryId: category?.id ?? (category == null ? deadline?.categoryId : null),
+              );
+      final saved = await repository.save(row, before: deadline);
       final id = saved.id;
       if (id != null) {
         await ref
@@ -143,9 +142,7 @@ class DeadlineSheet extends HookConsumerWidget {
         }
       }
       if (context.mounted) Navigator.of(context).pop();
-    }
-
-    final saveOnce = useSingleRun(save);
+    });
 
     void readDocument(PendingAttachment file) => reader.start<DocumentReading>(
       read: (assistant) async {
@@ -217,9 +214,8 @@ class DeadlineSheet extends HookConsumerWidget {
       return null;
     }, const []);
 
-    final me = household?.me;
     return AppSheetBody(
-      footer: AppButton(label: context.t.common.save, expand: true, onPressed: () => unawaited(saveOnce())),
+      footer: AppButton(label: context.t.common.save, expand: true, onPressed: save),
       child: ReactiveForm(
         formGroup: form.form,
         child: Column(
@@ -243,41 +239,11 @@ class DeadlineSheet extends HookConsumerWidget {
             const Gap(AppSpacing.md),
             ReactiveAppTextField<String>(formControl: form.titleControl, label: t.titleLabel, hint: t.titleHint),
             const Gap(AppSpacing.md),
-            Text(t.dueLabel, style: context.typo.secondary),
-            const Gap(AppSpacing.xs),
-            Wrap(
-              children: [
-                AppChip(
-                  label: formatDay(due.value),
-                  icon: AppIcons.calendarBlank,
-                  selected: true,
-                  onTap: () => unawaited(
-                    showAppDatePicker(context, initial: due.value).then((day) {
-                      if (day != null) due.value = day;
-                    }),
-                  ),
-                ),
-              ],
-            ),
+            DateChipField(label: t.dueLabel, day: due.value, onChanged: (day) => due.value = day),
             const Gap(AppSpacing.md),
             Text(t.whoLabel, style: context.typo.secondary),
             const Gap(AppSpacing.xs),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                AppChip(
-                  label: context.t.common.shared,
-                  icon: AppIcons.users,
-                  selected: whose.value == null,
-                  onTap: () => whose.value = null,
-                ),
-                if (me != null)
-                  AppChip(label: me.name, selected: whose.value == me.id, onTap: () => whose.value = me.id),
-                for (final other in household?.others ?? const IListConst<Member>([]))
-                  AppChip(label: other.name, selected: whose.value == other.id, onTap: () => whose.value = other.id),
-              ],
-            ),
+            MemberPicker(household: household, selected: whose.value, onSelected: (value) => whose.value = value),
             const Gap(AppSpacing.md),
             Text(t.repeatLabel, style: context.typo.secondary),
             const Gap(AppSpacing.xs),

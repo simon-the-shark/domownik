@@ -1,4 +1,6 @@
+import "dart:convert";
 import "dart:io";
+import "dart:typed_data";
 
 import "package:domownik_server/src/web/exchange_rate_endpoint.dart";
 import "package:domownik_server/src/web/web_fetch.dart";
@@ -20,13 +22,33 @@ void main() {
     ]) {
       test("refuses $address", () => expect(isPublicAddress(InternetAddress(address)), isFalse));
     }
-    for (final address in ["::1", "fd00::1", "::ffff:10.0.0.1", "::"]) {
+    for (final address in [
+      "::1",
+      "fd00::1",
+      "::ffff:10.0.0.1",
+      "::",
+      "2002:0a00:0001::1",
+      "64:ff9b::a9fe:a9fe",
+      "64:ff9b:1::a00:1",
+    ]) {
       test("refuses $address", () => expect(isPublicAddress(InternetAddress(address)), isFalse));
     }
     test("allows public addresses", () {
       expect(isPublicAddress(InternetAddress("193.0.96.129")), isTrue);
       expect(isPublicAddress(InternetAddress("2001:4860:4860::8888")), isTrue);
+      expect(isPublicAddress(InternetAddress("64:ff9b::c100:6081")), isTrue);
     });
+  });
+
+  test("decodeBody reads the charset from the header, then from the page, else UTF-8", () {
+    final latin2 = Uint8List.fromList([0xbf, 0xf3, 0xb3, 0x74, 0x79]);
+    expect(decodeBody(latin2, "ISO-8859-2"), "żółty");
+    final page = [
+      ...ascii.encode('<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-2">'),
+      ...latin2,
+    ];
+    expect(decodeBody(Uint8List.fromList(page), null), endsWith("żółty"));
+    expect(decodeBody(utf8.encode("żółty"), null), "żółty");
   });
 
   test("parseNbpRates takes the last table of the range", () {

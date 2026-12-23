@@ -125,6 +125,8 @@
   },
   "google": {
     "overwritten": "Google overwrote your change: {parts}",
+    "deadlineOverwritten": "Google changed “{title}”",
+    "deadlineBefore": "The app had: {title}, {day}",
     "parts": {
       "title": "title",
       "time": "time",

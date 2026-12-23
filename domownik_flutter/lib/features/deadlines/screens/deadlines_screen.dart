@@ -28,7 +28,7 @@ import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/empty_state.dart";
-import "../../../widgets/error_view.dart";
+import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/deadlines_repository.dart";
 import "../utils/deadline_rules.dart";
@@ -144,7 +144,7 @@ class DeadlinesScreen extends HookConsumerWidget {
     return AppScreen(
       title: t.deadlines.title,
       subtitle: active == null ? null : t.deadlines.subtitle(n: active.length),
-      leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: t.common.back, onPressed: onBack),
+      onBack: onBack,
       trailing: [
         AppIconButton(
           icon: AppIcons.bell,
@@ -171,9 +171,7 @@ class DeadlinesScreen extends HookConsumerWidget {
             const SliverGap(AppSpacing.sm),
           ],
         ...switch (deadlines) {
-          AsyncError(:final error, :final stackTrace) => [
-            SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace)),
-          ],
+          AsyncError(:final error, :final stackTrace) => [SliverErrorView(error, stackTrace: stackTrace)],
           AsyncData(:final value) when value.isEmpty => [
             SliverToBoxAdapter(
               child: EmptyState(

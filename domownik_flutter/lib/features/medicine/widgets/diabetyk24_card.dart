@@ -16,7 +16,9 @@ import "../../../utils/dates.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_checkbox.dart";
+import "../../../widgets/card_header.dart";
 import "../api/diabetyk24_repository.dart";
+import "../models/diabetyk24_status.dart";
 import "../models/imported_supply.dart";
 import "../utils/diabetyk24_proposals.dart";
 import "../utils/diabetyk24_setup.dart";
@@ -64,13 +66,7 @@ class Diabetyk24Card extends HookConsumerWidget {
     }, const []);
     if (status == null) return const SizedBox.shrink();
 
-    final header = Row(
-      children: [
-        Icon(AppIcons.storefront, size: AppSizes.icon, color: context.appColors.inkMuted),
-        const Gap(AppSpacing.md),
-        Expanded(child: Text(t.title, style: context.typo.section)),
-      ],
-    );
+    final header = CardHeader(icon: AppIcons.storefront, title: t.title);
 
     if (!status.connected) {
       return AppCard(
@@ -93,7 +89,7 @@ class Diabetyk24Card extends HookConsumerWidget {
     }
 
     final proposals = diabetyk24Proposals(
-      orders: status.orders,
+      orders: status.orders.unlock,
       purchases: purchases,
       supplies: supplies,
       dismissed: status.dismissed,

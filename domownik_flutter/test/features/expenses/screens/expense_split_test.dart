@@ -28,7 +28,7 @@ class _FakeWriter extends ExpensesWriter {
   final List<_Saved> saved;
 
   @override
-  Future<Expense> save(Expense expense, {required List<ExpenseItem> items}) async {
+  Future<Expense> save(Expense expense, {required List<ExpenseItem> items, Expense? before}) async {
     saved.add((expense: expense, items: items));
     return expense;
   }

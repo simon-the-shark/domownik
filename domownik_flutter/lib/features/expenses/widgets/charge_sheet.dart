@@ -9,25 +9,25 @@ import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:reactive_forms/reactive_forms.dart";
 
-import "../../../config/household_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../hooks/use_form_group.dart";
+import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../providers/category_ratios_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/category_ratio.dart";
-import "../../../utils/expense_labels.dart";
 import "../../../utils/money.dart";
+import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_checkbox.dart";
-import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_sheet_body.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../api/expenses_writer.dart";
 import "../models/charge_form.dart";
 import "../models/expense_form.dart";
+import "category_chips.dart";
 import "payer_split_fields.dart";
 
 /// Add or edit a recurring charge: name, amount (or an approximate one when it varies), day, payer and split.
@@ -35,7 +35,7 @@ class ChargeSheet extends HookConsumerWidget {
   const ChargeSheet({required this.charge, required this.household, required this.onDeleted, super.key});
 
   final RecurringCharge? charge;
-  final HouseholdState? household;
+  final HouseholdState household;
   final ValueChanged<RecurringCharge> onDeleted;
 
   @override
@@ -55,9 +55,9 @@ class ChargeSheet extends HookConsumerWidget {
       null,
       null,
     );
-    final payer = useState<UuidValue?>(charge == null ? household?.defaultPayerId : charge.payerId);
+    final payer = useState<UuidValue?>(charge == null ? household.defaultPayerId : charge.payerId);
     final split = useState(charge?.split ?? SplitKind.household);
-    final customRatioA = useState(charge?.customRatioA ?? household?.ratioA ?? HouseholdConfig.defaultRatioA);
+    final customRatioA = useState(charge?.customRatioA ?? household.ratioA);
     final category = useState(charge?.category ?? ExpenseCategory.bills);
     final variable = useState(charge?.variable ?? false);
     final active = useState(charge?.active ?? true);
@@ -65,11 +65,8 @@ class ChargeSheet extends HookConsumerWidget {
     final writer = ref.watch(expensesWriterProvider.notifier);
     final messages = context.t.common.validation;
 
-    void save() {
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
+    final save = useSave(() async {
+      if (!validateForm(form.form)) return;
       final model = form.model;
       final row =
           (charge ??
@@ -94,9 +91,9 @@ class ChargeSheet extends HookConsumerWidget {
                 variable: variable.value,
                 active: active.value,
               );
-      unawaited(writer.saveCharge(row));
-      Navigator.of(context).pop();
-    }
+      await writer.saveCharge(row, before: charge);
+      if (context.mounted) Navigator.of(context).pop();
+    });
 
     return AppSheetBody(
       footer: AppButton(label: context.t.common.save, expand: true, onPressed: save),
@@ -129,7 +126,7 @@ class ChargeSheet extends HookConsumerWidget {
               payer: payer.value,
               split: split.value,
               customRatioA: customRatioA.value,
-              householdRatioA: ratioFor(category.value, exceptions, household?.ratioA ?? HouseholdConfig.defaultRatioA),
+              householdRatioA: ratioFor(category.value, exceptions, household.ratioA),
               onPayer: (value) => payer.value = value,
               onSplit: (value) => split.value = value,
               onCustomRatioA: (value) => customRatioA.value = value,
@@ -137,19 +134,7 @@ class ChargeSheet extends HookConsumerWidget {
             const Gap(AppSpacing.md),
             Text(context.t.expenses.edit.categoryLabel, style: context.typo.secondary),
             const Gap(AppSpacing.xs),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                for (final value in ExpenseCategory.values)
-                  AppChip(
-                    label: expenseCategoryName(value),
-                    icon: expenseCategoryIcon(value),
-                    selected: category.value == value,
-                    onTap: () => category.value = value,
-                  ),
-              ],
-            ),
+            CategoryChips(selected: category.value, onSelected: (value) => category.value = value),
             if (charge != null) ...[
               const Gap(AppSpacing.md),
               _CheckRow(value: active.value, label: t.active, onChanged: (value) => active.value = value),

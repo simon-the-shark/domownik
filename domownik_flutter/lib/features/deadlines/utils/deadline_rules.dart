@@ -1,5 +1,6 @@
 import "package:domownik_client/domownik_client.dart";
 
+import "../../../config/deadlines_config.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/deadline_labels.dart";
 
@@ -11,10 +12,7 @@ DateTime? nextDeadline(DateTime dueOn, DeadlineRepeat repeat) => switch (repeat)
 };
 
 /// 29 February moves to 28 February in a common year.
-DateTime _addYears(DateTime day, int years) {
-  final lastDay = DateTime.utc(day.year + years, day.month + 1, 0).day;
-  return DateTime.utc(day.year + years, day.month, day.day > lastDay ? lastDay : day.day);
-}
+DateTime _addYears(DateTime day, int years) => storeDay(addMonths(day, years * DateTime.monthsPerYear));
 
 /// How often a deadline of [type] usually comes back, until the person picks it. An ID, a warranty, a lease or a bill
 /// ends once, on its date; a new one gets a date of its own.
@@ -33,8 +31,6 @@ enum DeadlineGroup { week, soon, later }
 /// Overdue and the next 7 days, then the next ~2 months, then the rest.
 DeadlineGroup deadlineGroup(Deadline deadline) => switch (daysFromToday(readDay(deadline.dueOn))) {
   <= deadlineWarningDays => DeadlineGroup.week,
-  <= _soonDays => DeadlineGroup.soon,
+  <= DeadlinesConfig.soonDays => DeadlineGroup.soon,
   _ => DeadlineGroup.later,
 };
-
-const _soonDays = 60;

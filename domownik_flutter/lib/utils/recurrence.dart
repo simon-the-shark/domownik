@@ -75,12 +75,12 @@ Iterable<DateTime> occurrenceStarts(String recurrence, DateTime start, DateTime 
           yield withTime(addDays(start, step * interval * DateTime.daysPerWeek));
         case RepeatFrequency.monthly:
           final month = DateTime(start.year, start.month + step * interval);
-          if (start.day <= _daysIn(month.year, month.month)) {
+          if (start.day <= daysInMonth(month)) {
             yield withTime(DateTime(month.year, month.month, start.day));
           }
         case RepeatFrequency.yearly:
           final year = start.year + step * interval;
-          if (start.month != DateTime.february || start.day <= _daysIn(year, DateTime.february)) {
+          if (start.month != DateTime.february || start.day <= daysInMonth(DateTime(year, DateTime.february))) {
             yield withTime(DateTime(year, start.month, start.day));
           }
       }
@@ -97,8 +97,6 @@ Iterable<DateTime> occurrenceStarts(String recurrence, DateTime start, DateTime 
     yield candidate;
   }
 }
-
-int _daysIn(int year, int month) => DateTime(year, month + 1, 0).day;
 
 /// [events] as they show between [from] and [to]: series unfolded into occurrences (each a copy of the series row
 /// with its own start and `originalStartsAt` set to it), changed occurrences in place of the planned ones, cancelled

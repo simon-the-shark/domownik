@@ -9,6 +9,7 @@ import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_segmented_control.dart";
+import "../../../widgets/card_header.dart";
 
 /// Whether photos may go to the assistant on the server (Gemini), and what that means.
 class AssistantCard extends ConsumerWidget {
@@ -21,13 +22,7 @@ class AssistantCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(AppIcons.sparkle, size: AppSizes.icon, color: context.appColors.inkMuted),
-              const Gap(AppSpacing.md),
-              Expanded(child: Text(t.title, style: context.typo.section)),
-            ],
-          ),
+          CardHeader(icon: AppIcons.sparkle, title: t.title),
           const Gap(AppSpacing.sm),
           Text(t.hint, style: context.typo.secondary),
           const Gap(AppSpacing.md),

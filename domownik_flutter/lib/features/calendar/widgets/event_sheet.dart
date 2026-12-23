@@ -1,8 +1,6 @@
 import "dart:async";
 
-import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
-import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
@@ -11,21 +9,24 @@ import "package:reactive_forms/reactive_forms.dart";
 
 import "../../../config/spacing_config.dart";
 import "../../../hooks/use_form_group.dart";
+import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
-import "../../../utils/google_event_mapping.dart";
 import "../../../utils/recurrence.dart";
 import "../../../utils/trip_detection.dart";
+import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_sheet_body.dart";
+import "../../../widgets/date_chip_field.dart";
+import "../../../widgets/member_picker.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../api/events_repository.dart";
 import "../models/event_form.dart";
-import "date_field.dart";
+import "../utils/event_rows.dart";
 
 /// Add or edit an event. "Whose": mine, another person's or the shared "Dom" calendar. An occurrence of a series (as
 /// unfolded by `expandEvents`) is changed either alone, as an exception of the series, or as the whole series.
@@ -35,6 +36,7 @@ class EventSheet extends HookConsumerWidget {
     required this.day,
     required this.household,
     required this.onDeleted,
+    required this.onSkipped,
     required this.onPlanTrip,
     super.key,
   });
@@ -42,8 +44,11 @@ class EventSheet extends HookConsumerWidget {
   /// Null for a new event on [day].
   final CalendarEvent? event;
   final DateTime day;
-  final HouseholdState? household;
+  final HouseholdState household;
   final ValueChanged<CalendarEvent> onDeleted;
+
+  /// One day of a series was left out: the row that says so and the day as it was.
+  final void Function(CalendarEvent skipped, CalendarEvent occurrence) onSkipped;
 
   /// Plans a trip for the event (by id); offered when the event looks like one.
   final ValueChanged<String> onPlanTrip;
@@ -80,7 +85,7 @@ class EventSheet extends HookConsumerWidget {
       (final event?, final end?) => event.allDay ? readDay(end) : dateOnly(end),
     });
     final allDay = useState(event?.allDay ?? false);
-    final whose = useState<UuidValue?>(event == null ? household?.me?.id : event.memberId);
+    final whose = useState<UuidValue?>(event == null ? household.me?.id : event.memberId);
     final endError = useState<String?>(null);
     final repository = ref.watch(eventsRepositoryProvider.notifier);
     final occurrence = event != null && event.recurrence != null && event.originalStartsAt != null;
@@ -90,92 +95,61 @@ class EventSheet extends HookConsumerWidget {
     final conflict = useState(event?.conflictNote);
     final timeMessages = {TimeValidator.key: (_) => context.t.common.validation.time};
 
-    void save() {
-      final model = form.model;
-      final start = parseTime(model.start);
-      final end = parseTime(model.end);
-      if (!allDay.value && start == null) {
-        form.startControl.setErrors({ValidationMessage.required: true});
-      }
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
-      final day = selectedDay.value;
-      final lastDay = endDay.value;
-      if (lastDay.isBefore(day)) {
-        endError.value = t.endBeforeStart;
-        return;
-      }
-      final multiDay = lastDay.isAfter(day);
-      DateTime at(DateTime on, ({int hour, int minute}) time) =>
-          DateTime(on.year, on.month, on.day, time.hour, time.minute);
-      final startsAt = allDay.value ? storeDay(day) : at(day, start!).toUtc();
-      if (!allDay.value && multiDay && end == null) {
-        form.endControl.setErrors({ValidationMessage.required: true});
-        form.form.markAllAsTouched();
-        return;
-      }
-      final endTime = allDay.value
-          ? (multiDay ? storeDay(lastDay) : null)
-          : (end == null ? null : at(lastDay, end).toUtc());
-      if (!allDay.value && endTime != null && !endTime.isAfter(startsAt)) {
-        endError.value = t.endBeforeStart;
-        return;
-      }
-      endError.value = null;
-      String? optional(String value) => value.trim().isEmpty ? null : value.trim();
-      final recurrence = repeatTouched.value
-          ? (repeat.value == null ? null : recurrenceOf(repeat.value!))
-          : event?.recurrence;
-      if (occurrence && !wholeSeries.value) {
-        // One day of a series: an exception row in the series' calendar.
-        unawaited(
-          repository.save(
-            CalendarEvent(
-              title: model.title.trim(),
-              startsAt: startsAt,
-              endsAt: endTime,
-              allDay: allDay.value,
-              place: optional(model.place),
-              notes: optional(model.notes),
-              memberId: event.memberId,
-              googleCalendarId: event.googleCalendarId,
-              recurringEventId: event.googleEventId ?? googleIdOf(event.id!),
-              originalStartsAt: event.originalStartsAt,
-              createdAt: clock.now().toUtc(),
-            ),
-          ),
-        );
-        Navigator.of(context).pop();
-        return;
-      }
-      var base = event ?? CalendarEvent(title: "", startsAt: startsAt, allDay: false, createdAt: clock.now().toUtc());
-      var rowStart = startsAt;
-      var rowEnd = endTime;
-      if (occurrence) {
-        // The whole series: the same change of day and time, from the series' own first day.
-        final series = ref.read(eventsRepositoryProvider).value?.where((row) => row.id == event.id).firstOrNull;
-        if (series == null) return;
-        base = series;
-        final shift = startsAt.difference(event.startsAt);
-        rowStart = series.startsAt.add(shift);
-        rowEnd = endTime?.add(series.startsAt.difference(event.startsAt));
-      }
-      final row = base.copyWith(
-        title: model.title.trim(),
-        startsAt: rowStart,
-        endsAt: rowEnd,
-        allDay: allDay.value,
-        place: optional(model.place),
-        notes: optional(model.notes),
-        memberId: whose.value,
-      )..recurrence = recurrence;
-      unawaited(repository.save(row..originalStartsAt = null));
-      Navigator.of(context).pop();
-    }
+    CalendarEvent? seriesOf(CalendarEvent occurrence) =>
+        ref.read(eventsRepositoryProvider).value?.where((row) => row.id == occurrence.id).firstOrNull;
 
-    final me = household?.me;
+    // The hours are hidden for whole days: a mistake left in them must not block saving.
+    useEffect(() {
+      for (final control in [form.startControl, form.endControl]) {
+        allDay.value ? control.markAsDisabled() : control.markAsEnabled();
+      }
+      return null;
+    }, [allDay.value]);
+
+    final save = useSave(() async {
+      final model = form.model;
+      final (:times, :error) = eventTimes(
+        day: selectedDay.value,
+        lastDay: endDay.value,
+        allDay: allDay.value,
+        start: parseTime(model.start),
+        end: parseTime(model.end),
+      );
+      final missing = switch (error) {
+        EventTimesError.startMissing => form.startControl,
+        EventTimesError.endMissing => form.endControl,
+        _ => null,
+      };
+      missing?.setErrors({ValidationMessage.required: true});
+      endError.value = error == EventTimesError.endBeforeStart ? t.endBeforeStart : null;
+      if (!validateForm(form.form) || times == null) return;
+
+      if (occurrence && !wholeSeries.value) {
+        await repository.save(occurrenceRow(event, form: model, times: times, allDay: allDay.value));
+      } else {
+        final before = occurrence ? seriesOf(event) : event;
+        // The series is gone: deleted on another device.
+        if (occurrence && before == null) return;
+        await repository.save(
+          eventRow(
+            before,
+            form: model,
+            times: occurrence ? seriesTimes(before!, occurrence: event, times: times) : times,
+            allDay: allDay.value,
+            memberId: whose.value,
+            recurrence: !repeatTouched.value
+                ? event?.recurrence
+                : switch (repeat.value) {
+                    final frequency? => recurrenceOf(frequency),
+                    null => null,
+                  },
+          ),
+          before: before,
+        );
+      }
+      if (context.mounted) Navigator.of(context).pop();
+    });
+
     final eventId = event?.id;
     return AppSheetBody(
       footer: AppButton(label: context.t.common.save, expand: true, onPressed: save),
@@ -226,7 +200,8 @@ class EventSheet extends HookConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: DateField(
+                  child: DateChipField(
+                    relative: true,
                     label: t.dayLabel,
                     day: selectedDay.value,
                     onChanged: (value) {
@@ -241,7 +216,8 @@ class EventSheet extends HookConsumerWidget {
                 ),
                 const Gap(AppSpacing.md),
                 Expanded(
-                  child: DateField(
+                  child: DateChipField(
+                    relative: true,
                     label: t.endDayLabel,
                     day: endDay.value,
                     onChanged: (value) {
@@ -332,21 +308,11 @@ class EventSheet extends HookConsumerWidget {
               const Gap(AppSpacing.md),
               Text(t.whoLabel, style: context.typo.secondary),
               const Gap(AppSpacing.xs),
-              Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
-                children: [
-                  if (me != null)
-                    AppChip(label: me.name, selected: whose.value == me.id, onTap: () => whose.value = me.id),
-                  for (final other in household?.others ?? const IListConst<Member>([]))
-                    AppChip(label: other.name, selected: whose.value == other.id, onTap: () => whose.value = other.id),
-                  AppChip(
-                    label: context.t.calendar.home,
-                    icon: AppIcons.house,
-                    selected: whose.value == null,
-                    onTap: () => whose.value = null,
-                  ),
-                ],
+              MemberPicker(
+                household: household,
+                selected: whose.value,
+                onSelected: (value) => whose.value = value,
+                shared: (label: context.t.calendar.home, icon: AppIcons.house),
               ),
             ],
             const Gap(AppSpacing.md),
@@ -363,12 +329,10 @@ class EventSheet extends HookConsumerWidget {
                 onPressed: () {
                   Navigator.of(context).pop();
                   if (occurrence && !wholeSeries.value) {
-                    unawaited(repository.skipOccurrence(event));
+                    unawaited(repository.skipOccurrence(event).then((skipped) => onSkipped(skipped, event)));
                     return;
                   }
-                  final row = occurrence
-                      ? ref.read(eventsRepositoryProvider).value?.where((row) => row.id == event.id).firstOrNull
-                      : event;
+                  final row = occurrence ? seriesOf(event) : event;
                   if (row != null) unawaited(repository.delete(row).then((_) => onDeleted(row)));
                 },
               ),

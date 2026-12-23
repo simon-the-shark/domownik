@@ -20,8 +20,8 @@ import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/app_text_field.dart";
 import "../../../widgets/empty_state.dart";
-import "../../../widgets/error_view.dart";
 import "../../../widgets/record_attachments.dart";
+import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/notes_provider.dart";
 import "../api/notes_repository.dart";
@@ -45,13 +45,12 @@ class NoteScreen extends HookConsumerWidget {
     final view = viewAsync.value;
     final addItem = useTextEditingController();
     final addFocus = useFocusNode();
-    final back = AppIconButton(icon: AppIcons.caretLeft, tooltip: t.common.back, onPressed: onBack);
 
     if (viewAsync case AsyncError(:final error, :final stackTrace)) {
       return AppScreen(
         title: t.notes.title,
-        leading: back,
-        slivers: [SliverToBoxAdapter(child: ErrorView(error, stackTrace: stackTrace))],
+        onBack: onBack,
+        slivers: [SliverErrorView(error, stackTrace: stackTrace)],
       );
     }
     if (view == null) {
@@ -59,7 +58,7 @@ class NoteScreen extends HookConsumerWidget {
       final fixture = notesScreenFixture.first;
       return AppScreen(
         title: loading ? fixture.note.title : t.notes.title,
-        leading: back,
+        onBack: onBack,
         slivers: [
           SliverToBoxAdapter(
             child: loading
@@ -76,12 +75,12 @@ class NoteScreen extends HookConsumerWidget {
     final repository = ref.watch(notesRepositoryProvider.notifier);
     return AppScreen(
       title: note.title,
-      leading: back,
+      onBack: onBack,
       trailing: [
         AppIconButton(
           icon: note.pinned ? AppIcons.pushPinFill : AppIcons.pushPin,
           tooltip: note.pinned ? t.notes.unpin : t.notes.pin,
-          onPressed: () => unawaited(repository.save(note.copyWith(pinned: !note.pinned))),
+          onPressed: () => unawaited(repository.save(note.copyWith(pinned: !note.pinned), before: note)),
         ),
         AppIconButton(
           icon: AppIcons.pencilSimple,
@@ -109,13 +108,13 @@ class NoteScreen extends HookConsumerWidget {
                 label: t.notes.onToday,
                 icon: AppIcons.house,
                 selected: note.onToday,
-                onTap: () => unawaited(repository.save(note.copyWith(onToday: !note.onToday))),
+                onTap: () => unawaited(repository.save(note.copyWith(onToday: !note.onToday), before: note)),
               ),
               AppChip(
                 label: t.notes.pinned,
                 icon: AppIcons.pushPin,
                 selected: note.pinned,
-                onTap: () => unawaited(repository.save(note.copyWith(pinned: !note.pinned))),
+                onTap: () => unawaited(repository.save(note.copyWith(pinned: !note.pinned), before: note)),
               ),
             ],
           ),

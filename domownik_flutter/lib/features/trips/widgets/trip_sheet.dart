@@ -1,6 +1,3 @@
-import "dart:async";
-
-import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
@@ -10,16 +7,19 @@ import "package:reactive_forms/reactive_forms.dart";
 
 import "../../../config/spacing_config.dart";
 import "../../../hooks/use_form_group.dart";
+import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_sheet_body.dart";
+import "../../../widgets/date_chip_field.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../api/trips_repository.dart";
 import "../models/trip_form.dart";
 import "../models/trip_view.dart";
-import "day_chip_field.dart";
+import "../utils/trip_row.dart";
 
 /// Add a trip by hand or change one: name, destination (for the weather) and days. A trip planned from a calendar
 /// event takes its days from the event.
@@ -49,42 +49,21 @@ class TripSheet extends HookConsumerWidget {
     final endError = useState<String?>(null);
     final onDelete = this.onDelete;
 
-    Future<void> save() async {
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
+    final save = useSave(() async {
+      if (!validateForm(form.form)) return;
       if (end.value.isBefore(start.value)) {
         endError.value = t.endBeforeStart;
         return;
       }
-      final model = form.model;
-      final destination = model.destination.trim();
-      final placeChanged = destination != (trip?.destination ?? "");
-      final row =
-          (trip ??
-                  Trip(
-                    title: "",
-                    startsOn: storeDay(start.value),
-                    endsOn: storeDay(end.value),
-                    createdAt: clock.now().toUtc(),
-                  ))
-              .copyWith(
-                title: model.title.trim(),
-                destination: destination.isEmpty ? null : destination,
-                startsOn: linked ? trip!.startsOn : storeDay(start.value),
-                endsOn: linked ? trip!.endsOn : storeDay(end.value),
-              );
-      // A new place needs new weather (unless it was set by hand).
-      if (placeChanged && row.weatherSource != TripWeatherSource.manual) row.weatherUpdatedAt = null;
-      final saved = await ref.read(tripsRepositoryProvider.notifier).save(row);
+      final row = tripRow(trip, form: form.model, start: start.value, end: end.value, linked: linked);
+      final saved = await ref.read(tripsRepositoryProvider.notifier).save(row, before: trip);
       if (!context.mounted) return;
       Navigator.of(context).pop();
       onSaved(saved);
-    }
+    });
 
     return AppSheetBody(
-      footer: AppButton(expand: true, label: context.t.common.save, onPressed: () => unawaited(save())),
+      footer: AppButton(expand: true, label: context.t.common.save, onPressed: save),
       child: ReactiveForm(
         formGroup: form.form,
         child: Column(
@@ -102,7 +81,7 @@ class TripSheet extends HookConsumerWidget {
             Row(
               children: [
                 Expanded(
-                  child: DayChipField(
+                  child: DateChipField(
                     label: t.start,
                     day: start.value,
                     onChanged: linked
@@ -114,7 +93,7 @@ class TripSheet extends HookConsumerWidget {
                   ),
                 ),
                 Expanded(
-                  child: DayChipField(
+                  child: DateChipField(
                     label: t.end,
                     day: end.value,
                     onChanged: linked

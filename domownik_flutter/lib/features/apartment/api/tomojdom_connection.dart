@@ -3,7 +3,7 @@ import "package:riverpod_annotation/riverpod_annotation.dart";
 
 import "../../../core/logger.dart";
 import "../../../core/serverpod_client.dart";
-import "../../../providers/sync_session_provider.dart";
+import "../../../providers/household_provider.dart";
 
 part "tomojdom_connection.g.dart";
 
@@ -14,7 +14,7 @@ part "tomojdom_connection.g.dart";
 class TomojdomConnection extends _$TomojdomConnection {
   @override
   Future<ApartmentStatus?> build() async {
-    final space = await _space();
+    final space = await householdSpace(ref);
     if (space == null) return null;
     try {
       return await ref.read(serverpodClientProvider).apartment.status(space);
@@ -26,18 +26,18 @@ class TomojdomConnection extends _$TomojdomConnection {
 
   /// Signs the household in. Throws [ApartmentException] (wrong password, ToMojDom down) for the form to show.
   Future<void> connect(int userNumber, String password) async {
-    final space = await _requireSpace();
+    final space = await requireHouseholdSpace(ref);
     state = AsyncData(await ref.read(serverpodClientProvider).apartment.connect(space, userNumber, password));
   }
 
   Future<void> setCommunity(int communityId) async {
-    final space = await _requireSpace();
+    final space = await requireHouseholdSpace(ref);
     state = AsyncData(await ref.read(serverpodClientProvider).apartment.setCommunity(space, communityId));
   }
 
   /// Reads ToMojDom now; the new data comes to the phone with the next sync.
   Future<void> syncNow() async {
-    final space = await _requireSpace();
+    final space = await requireHouseholdSpace(ref);
     try {
       state = AsyncData(await ref.read(serverpodClientProvider).apartment.syncNow(space));
     } on ApartmentException catch (e) {
@@ -48,15 +48,7 @@ class TomojdomConnection extends _$TomojdomConnection {
   }
 
   Future<void> disconnect() async {
-    final space = await _requireSpace();
+    final space = await requireHouseholdSpace(ref);
     state = AsyncData(await ref.read(serverpodClientProvider).apartment.disconnect(space));
   }
-
-  Future<UuidValue?> _space() async {
-    final session = await ref.read(syncSessionProvider.future);
-    return (await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt))?.spaceUuid;
-  }
-
-  Future<UuidValue> _requireSpace() async =>
-      await _space() ?? (throw StateError("The household has no shared space yet"));
 }

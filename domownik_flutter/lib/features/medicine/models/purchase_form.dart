@@ -1,7 +1,7 @@
 import "package:freezed_annotation/freezed_annotation.dart";
 import "package:reactive_forms_annotations/reactive_forms_annotations.dart";
 
-import "count_validator.dart";
+import "../../../utils/whole_number_validator.dart";
 
 part "purchase_form.freezed.dart";
 part "purchase_form.gform.dart";
@@ -12,6 +12,6 @@ part "purchase_form.gform.dart";
 abstract class PurchaseForm with _$PurchaseForm {
   const factory PurchaseForm({
     @RfControl<String>() @Default("") String quantity,
-    @RfControl(validators: [CountValidator()]) @Default("") String units,
+    @RfControl(validators: [WholeNumberValidator()]) @Default("") String units,
   }) = _PurchaseForm;
 }

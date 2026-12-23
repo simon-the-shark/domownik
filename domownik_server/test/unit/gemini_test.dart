@@ -5,6 +5,7 @@ import "dart:typed_data";
 
 import "package:domownik_server/src/ai/ai_model.dart";
 import "package:domownik_server/src/ai/gemini.dart";
+import "package:domownik_server/src/core/http_sender.dart";
 import "package:test/test.dart";
 
 const _schema = {"type": "OBJECT"};
@@ -111,7 +112,7 @@ void main() {
   });
 
   test("a timeout is an AiException", () async {
-    final ai = Gemini(apiKey: "key", transport: (_, _, _, _) => throw TimeoutException("slow"));
+    final ai = Gemini(apiKey: "key", transport: (_, _, _, _) => throw const HttpUnreachable("timeout"));
     await expectLater(ask(ai), throwsA(isA<AiException>()));
   });
 

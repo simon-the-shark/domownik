@@ -1,6 +1,7 @@
 import "package:clock/clock.dart";
 import "package:domownik/features/medicine/api/diabetyk24_repository.dart";
 import "package:domownik/features/medicine/models/diabetyk24_order.dart";
+import "package:domownik/features/medicine/models/diabetyk24_status.dart";
 import "package:domownik/features/medicine/models/imported_supply.dart";
 import "package:domownik/features/medicine/widgets/diabetyk24_card.dart";
 import "package:domownik/i18n/strings.g.dart";
@@ -100,7 +101,7 @@ class _ConnectedDiabetyk24 extends Diabetyk24 {
   final IList<String> added;
 
   @override
-  Future<Diabetyk24Status> build() async => (
+  Future<Diabetyk24Status> build() async => Diabetyk24Status(
     connected: true,
     orders: <Diabetyk24Order>[
       (
@@ -122,10 +123,8 @@ class _ConnectedDiabetyk24 extends Diabetyk24 {
           (name: "Glukoza w tabletkach", slug: "glukoza", units: 1),
         ],
       ),
-    ],
+    ].lock,
     checkedAt: DateTime(2026, 12, 18, 8),
-    problem: null,
-    dismissed: const ISetConst<String>({}),
     added: added,
   );
 

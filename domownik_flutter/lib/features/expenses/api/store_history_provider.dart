@@ -3,12 +3,10 @@ import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 import "package:serverpod_database/serverpod_database.dart" show ColumnOrderingOperations;
 
+import "../../../config/expenses_config.dart";
 import "../../../providers/sync_session_provider.dart";
 
 part "store_history_provider.g.dart";
-
-/// How many recent expenses the hints learn from.
-const _historySize = 300;
 
 /// Recent expenses that name a store, newest first: the editor learns the usual category and split from them.
 @riverpod
@@ -18,7 +16,7 @@ Future<IList<Expense>> storeHistory(Ref ref) async {
     session,
     where: (t) => t.store.notEquals(null),
     orderByList: (t) => [t.spentOn.desc()],
-    limit: _historySize,
+    limit: ExpensesConfig.hintHistory,
   );
   return rows.toIList();
 }

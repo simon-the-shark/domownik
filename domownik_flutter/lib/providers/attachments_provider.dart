@@ -12,6 +12,7 @@ import "../core/logger.dart";
 import "../core/serverpod_client.dart";
 import "../models/pending_attachment.dart";
 import "../utils/attachment_path.dart";
+import "../utils/store_changes.dart";
 import "household_provider.dart";
 import "sync_session_provider.dart";
 
@@ -46,9 +47,7 @@ class AttachmentWriter extends _$AttachmentWriter {
     required Uint8List bytes,
   }) async {
     if (bytes.length > AttachmentConfig.maxBytes) return false;
-    final session = await ref.read(syncSessionProvider.future);
-    final household = await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt);
-    final space = household?.spaceUuid;
+    final space = await householdSpace(ref);
     if (space == null) return false;
     final id = const Uuid().v7obj();
     final path = attachmentStoragePath(
@@ -92,8 +91,7 @@ class AttachmentWriter extends _$AttachmentWriter {
   Future<Uint8List?> load(Attachment row) async {
     final local = await _files.read(row.storagePath);
     if (local != null) return local;
-    final session = await ref.read(syncSessionProvider.future);
-    final space = (await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt))?.spaceUuid;
+    final space = await householdSpace(ref);
     if (space == null) return null;
     try {
       final data = await ref.read(serverpodClientProvider).attachment.download(space, row.storagePath);
@@ -165,7 +163,7 @@ class AttachmentWriter extends _$AttachmentWriter {
     _uploadingPending = true;
     try {
       final session = await ref.read(syncSessionProvider.future);
-      final space = (await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt))?.spaceUuid;
+      final space = await householdSpace(ref);
       if (space == null) return;
       final rows = await Attachment.db.find(session, where: (t) => t.uploadedAt.equals(null));
       for (final row in rows) {
@@ -188,7 +186,7 @@ class AttachmentWriter extends _$AttachmentWriter {
       await writeInHousehold(
         ref,
         (session, transaction) =>
-            Attachment.db.updateRow(session, row.copyWith(uploadedAt: clock.now().toUtc()), transaction: transaction),
+            row.copyWith(uploadedAt: clock.now().toUtc()).storeChanges(session, since: row, transaction: transaction),
       );
     } on Object catch (error, stackTrace) {
       appLogger.warning("Attachment stays on this device until the server is reachable", error, stackTrace);
@@ -197,8 +195,7 @@ class AttachmentWriter extends _$AttachmentWriter {
 
   Future<void> _deleteRemote(Attachment row) async {
     try {
-      final session = await ref.read(syncSessionProvider.future);
-      final space = (await Household.db.findFirstRow(session, orderBy: (t) => t.createdAt))?.spaceUuid;
+      final space = await householdSpace(ref);
       if (space == null) return;
       await ref.read(serverpodClientProvider).attachment.delete(space, row.storagePath);
     } on Object catch (error, stackTrace) {

@@ -4,6 +4,7 @@ import "package:domownik/core/diabetyk24_api.dart";
 import "package:domownik/core/diabetyk24_session_store.dart";
 import "package:domownik/features/medicine/api/diabetyk24_repository.dart";
 import "package:domownik/features/medicine/api/medicine_repository.dart";
+import "package:domownik/features/medicine/models/diabetyk24_status.dart";
 import "package:domownik/features/medicine/utils/diabetyk24_proposals.dart";
 import "package:domownik/features/medicine/utils/diabetyk24_setup.dart";
 import "package:domownik_client/domownik_client.dart";
@@ -138,7 +139,7 @@ void main() {
     final rows = await Medicine.db.find(fake.session);
 
     final proposal = diabetyk24Proposals(
-      orders: status.orders,
+      orders: status.orders.unlock,
       purchases: const IListConst([]),
       supplies: rows,
       dismissed: status.dismissed,

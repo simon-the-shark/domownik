@@ -46,8 +46,7 @@ String _on(String sheet, String cell) => "'${sheet.replaceAll("'", "''")}'!$cell
 
 String _summary(String title, int last, HouseholdState? household) {
   final labels = t.settlement.export;
-  final a = household?.settlerBySlot(MemberSlot.a)?.name ?? "A";
-  final b = household?.settlerBySlot(MemberSlot.b)?.name ?? "B";
+  final (:a, :b) = household.settlerNames;
   final empty = last < 2;
   String sum(String column) => empty ? "0" : "SUM(${_on(labels.sheets.splits, "$column${2}")}:$column$last)";
   final correction = _on(labels.sheets.corrections, "B1");

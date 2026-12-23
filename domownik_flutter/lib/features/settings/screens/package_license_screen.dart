@@ -8,10 +8,9 @@ import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../widgets/app_card.dart";
-import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/empty_state.dart";
-import "../../../widgets/error_view.dart";
+import "../../../widgets/sliver_error_view.dart";
 import "../api/licenses_provider.dart";
 import "../models/package_license.dart";
 import "licenses_fixtures.dart";
@@ -28,12 +27,10 @@ class PackageLicenseScreen extends ConsumerWidget {
     final t = context.t.settings.licenses;
     return AppScreen(
       title: name,
-      leading: AppIconButton(icon: AppIcons.caretLeft, tooltip: context.t.common.back, onPressed: onBack),
+      onBack: onBack,
       slivers: [
         switch (ref.watch(packageLicenseProvider(name))) {
-          AsyncError(:final error, :final stackTrace) => SliverToBoxAdapter(
-            child: ErrorView(error, stackTrace: stackTrace),
-          ),
+          AsyncError(:final error, :final stackTrace) => SliverErrorView(error, stackTrace: stackTrace),
           AsyncData(value: null) => SliverToBoxAdapter(
             child: EmptyState(message: t.notFound, icon: AppIcons.fileText),
           ),

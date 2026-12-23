@@ -9,16 +9,19 @@ import "package:reactive_forms/reactive_forms.dart";
 import "../../../config/medicine_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../hooks/use_form_group.dart";
+import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/blank_to_null.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/validate_form.dart";
+import "../../../utils/whole_number_validator.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_date_picker.dart";
 import "../../../widgets/app_sheet_body.dart";
 import "../../../widgets/reactive_app_text_field.dart";
-import "../models/count_validator.dart";
 import "../models/purchase_form.dart";
 
 /// What the purchase sheet hands back to the screen, which writes it and offers undo.
@@ -42,7 +45,7 @@ class PurchaseSheet extends HookWidget {
   /// Diabetes supplies to choose from (not empty).
   final List<Medicine> supplies;
   final Medicine initial;
-  final ValueChanged<PurchaseInput> onSave;
+  final Future<void> Function(PurchaseInput input) onSave;
   final PurchasePrefill? prefill;
 
   @override
@@ -69,22 +72,18 @@ class PurchaseSheet extends HookWidget {
       form.quantityControl.value = medicine.quantity ?? "";
     }
 
-    void save() {
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
-      final quantity = form.model.quantity.trim();
-      onSave((
+    final save = useSave(() async {
+      if (!validateForm(form.form)) return;
+      await onSave((
         medicine: selected.value,
         purchasedOn: day.value,
         coverageDays: days.value,
-        quantity: quantity.isEmpty ? null : quantity,
-        units: parseCount(form.model.units),
+        quantity: form.model.quantity.blankToNull,
+        units: parseWholeNumber(form.model.units),
         externalRef: prefill?.externalRef,
       ));
-      Navigator.of(context).pop();
-    }
+      if (context.mounted) Navigator.of(context).pop();
+    });
 
     return AppSheetBody(
       footer: AppButton(label: t.title, expand: true, onPressed: save),
@@ -158,7 +157,7 @@ class PurchaseSheet extends HookWidget {
               label: t.unitsLabel,
               hint: t.unitsHint,
               keyboardType: TextInputType.number,
-              validationMessages: {CountValidator.key: (_) => context.t.medicine.sheet.countError},
+              validationMessages: {WholeNumberValidator.key: (_) => context.t.medicine.sheet.countError},
             ),
           ],
         ),

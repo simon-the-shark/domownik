@@ -9,6 +9,7 @@ import "../../../hooks/use_form_group.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
 import "../../../utils/money.dart";
+import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_sheet_body.dart";
 import "../../../widgets/reactive_app_text_field.dart";
@@ -45,10 +46,7 @@ class LineSheet extends HookWidget {
     final messages = {AmountValidator.key: (_) => context.t.common.validation.amount};
 
     void save() {
-      if (!form.form.valid) {
-        form.form.markAllAsTouched();
-        return;
-      }
+      if (!validateForm(form.form)) return;
       final model = form.model;
       final price = parseMoney(model.price) ?? 0;
       final discount = (parseMoney(model.discount) ?? 0).clamp(0, price);

@@ -6,7 +6,7 @@ import "package:domownik_client/domownik_client.dart";
 import "../config/shortcuts_config.dart";
 import "../i18n/strings.g.dart";
 import "../models/household_state.dart";
-import "../models/person_slot.dart";
+import "balance_label.dart";
 import "dates.dart";
 import "expense_currency.dart";
 import "expense_split.dart";
@@ -220,27 +220,13 @@ Map<String, Object?> _countdown(Deadline deadline) {
 }
 
 String _inDays(DateTime day) => switch (daysFromToday(day)) {
-  < 0 => t.deadlines.overdue,
+  < 0 => t.shortcuts.widgets.overdue,
   0 => t.common.dates.today,
   final n => t.common.inDays(n: n),
 };
 
 ({String label, String amount, bool settled}) _balance(List<Expense> expenses, HouseholdState household) {
-  final b = t.today.balance;
   // Only złoty: expenses kept in a foreign currency are settled in it, apart from this balance.
-  final balance = balanceA(zlotyExpenses(expenses), household.slotOf);
-  final nameA = household.memberBySlot(MemberSlot.a)?.name ?? "A";
-  final nameB = household.memberBySlot(MemberSlot.b)?.name ?? "B";
-  final partner = household.partner?.name ?? "";
-  // Someone outside the settlement sees the balance between A and B.
-  final (mine, label) = switch (household.slotOf(household.me?.id)) {
-    null when balance == 0 => (0, b.othersSettled(a: nameA, b: nameB)),
-    null => (balance, balance > 0 ? b.othersOwe(from: nameB, to: nameA) : b.othersOwe(from: nameA, to: nameB)),
-    final slot => switch (slot == PersonSlot.b ? -balance : balance) {
-      0 => (0, b.settled),
-      final value when value > 0 => (value, b.owesYou(name: partner)),
-      final value => (value, b.youOwe(name: partner)),
-    },
-  };
+  final (amount: mine, :label) = balanceLabel(balanceA(zlotyExpenses(expenses), household.slotOf), household);
   return (label: label, amount: formatMoney(mine.abs()), settled: mine == 0);
 }

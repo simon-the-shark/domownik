@@ -2,9 +2,12 @@ import "dart:async";
 import "dart:convert";
 
 import "package:domownik_server/src/apartment/apartment_service.dart";
-import "package:domownik_server/src/apartment/apartment_sync.dart";
+import "package:domownik_server/src/apartment/apartment_snapshot.dart";
 import "package:domownik_server/src/apartment/apartment_texts.dart";
 import "package:domownik_server/src/apartment/tomojdom_api.dart";
+import "package:domownik_server/src/apartment/tomojdom_data.dart";
+import "package:domownik_server/src/apartment/tomojdom_token.dart";
+import "package:domownik_server/src/apartment/tomojdom_tree.dart";
 import "package:domownik_server/src/generated/protocol.dart";
 import "package:serverpod/serverpod.dart";
 import "package:test/test.dart";

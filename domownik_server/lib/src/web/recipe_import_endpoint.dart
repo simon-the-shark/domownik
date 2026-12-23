@@ -13,7 +13,7 @@ class RecipeImportEndpoint extends Endpoint {
   Future<WebRecipe> fromUrl(Session session, String url) async {
     final uri = Uri.tryParse(url.trim());
     if (uri == null) throw WebFetchException(reason: WebFetchError.invalidUrl);
-    final html = await WebFetch.text(uri);
+    final html = await WebFetch.text(session, uri);
     final draft = parseRecipePage(html, uri);
     if (draft == null) throw WebFetchException(reason: WebFetchError.notFound);
     return draft;

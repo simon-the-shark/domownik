@@ -5,6 +5,7 @@ import "package:fast_immutable_collections/fast_immutable_collections.dart";
 
 import "../../../config/trips_config.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/stable_sorted.dart";
 import "built_in_rules.dart";
 
 /// Why a line has its quantity, shown under it so every number can be checked.
@@ -329,8 +330,7 @@ List<PackingLine> workOutPackingList(PackingInput input, String Function(String 
       ),
     );
   }
-  lines.sort((a, b) => a.category.index.compareTo(b.category.index));
-  return lines;
+  return lines.stableSortedBy((line) => line.category.index);
 }
 
 /// The lines still to pack: neither packed nor left out.
