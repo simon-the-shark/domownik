@@ -17,9 +17,9 @@ import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
-import "../../../widgets/app_card.dart";
 import "../../../widgets/app_chip.dart";
-import "../../../widgets/card_header.dart";
+import "../../../widgets/connection_actions.dart";
+import "../../../widgets/connection_card.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../api/tomojdom_connection.dart";
 import "../models/tomojdom_sign_in_form.dart";
@@ -73,111 +73,91 @@ class TomojdomCard extends HookConsumerWidget {
       return null;
     }, [expired, userNumber]);
     final lastSynced = current?.lastSyncedAt?.toLocal();
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CardHeader(icon: AppIcons.buildingApartment, title: t.title),
-          const Gap(AppSpacing.xs),
-          Text(t.hint, style: context.typo.secondary),
-          const Gap(AppSpacing.md),
-          if (current == null && !status.isLoading)
-            Text(t.needsInternet, style: context.typo.secondary)
-          else if ((current?.connected ?? false) && !expired) ...[
-            Text(t.connected(number: "${current!.userNumber ?? ""}"), style: context.typo.bodyStrong),
-            if (current.community case final community?) Text(community.name, style: context.typo.body),
-            Text(
-              lastSynced == null
-                  ? t.never
-                  : t.lastSynced(when: "${formatRelativeDay(lastSynced)} ${formatTime(lastSynced)}"),
-              style: context.typo.secondary,
-            ),
-            if (current.communities.length > 1) ...[
-              const Gap(AppSpacing.sm),
-              Text(t.community, style: context.typo.caption),
-              const Gap(AppSpacing.xs),
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                children: [
-                  for (final community in current.communities)
-                    AppChip(
-                      label: community.name,
-                      selected: community.id == current.community?.id,
-                      onTap: () {
-                        if (action.busy || community.id == current.community?.id) return;
-                        unawaited(action.run(() => notifier.setCommunity(community.id)));
-                      },
-                    ),
-                ],
-              ),
-            ],
+    return ConnectionCard(
+      icon: AppIcons.buildingApartment,
+      title: t.title,
+      hint: t.hint,
+      error: error == null ? null : errorText(error),
+      children: [
+        if (current == null && !status.isLoading)
+          Text(t.needsInternet, style: context.typo.secondary)
+        else if ((current?.connected ?? false) && !expired) ...[
+          Text(t.connected(number: "${current!.userNumber ?? ""}"), style: context.typo.bodyStrong),
+          if (current.community case final community?) Text(community.name, style: context.typo.body),
+          Text(
+            lastSynced == null
+                ? t.never
+                : t.lastSynced(when: "${formatRelativeDay(lastSynced)} ${formatTime(lastSynced)}"),
+            style: context.typo.secondary,
+          ),
+          if (current.communities.length > 1) ...[
             const Gap(AppSpacing.sm),
+            Text(t.community, style: context.typo.caption),
+            const Gap(AppSpacing.xs),
             Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
               children: [
-                AppButton(
-                  label: t.syncNow,
-                  icon: AppIcons.arrowsClockwise,
-                  size: AppButtonSize.small,
-                  variant: AppButtonVariant.soft,
-                  onPressed: action.busy ? null : () => unawaited(action.run(notifier.syncNow)),
-                ),
-                AppButton(
-                  label: t.disconnect,
-                  size: AppButtonSize.small,
-                  variant: AppButtonVariant.text,
-                  onPressed: action.busy ? null : () => unawaited(action.run(notifier.disconnect)),
-                ),
+                for (final community in current.communities)
+                  AppChip(
+                    label: community.name,
+                    selected: community.id == current.community?.id,
+                    onTap: () {
+                      if (action.busy || community.id == current.community?.id) return;
+                      unawaited(action.run(() => notifier.setCommunity(community.id)));
+                    },
+                  ),
               ],
             ),
-          ] else if (current != null)
-            ReactiveForm(
-              formGroup: form.form,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ReactiveAppTextField<String>(
-                    formControl: form.userNumberControl,
-                    label: t.userNumber,
-                    keyboardType: TextInputType.number,
-                    textCapitalization: TextCapitalization.none,
-                    autofillHints: const [AutofillHints.username],
-                  ),
-                  const Gap(AppSpacing.sm),
-                  ReactiveAppTextField<String>(
-                    formControl: form.passwordControl,
-                    label: t.password,
-                    obscureText: true,
-                    textCapitalization: TextCapitalization.none,
-                    autofillHints: const [AutofillHints.password],
-                    onSubmitted: (_) => unawaited(connect()),
-                  ),
-                  const Gap(AppSpacing.md),
-                  AppButton(
-                    label: expired ? t.reconnect : t.connect,
-                    icon: AppIcons.plugsConnected,
-                    onPressed: action.busy ? null : () => unawaited(connect()),
-                  ),
-                  if (expired) ...[
-                    const Gap(AppSpacing.xs),
-                    AppButton(
-                      label: t.disconnect,
-                      size: AppButtonSize.small,
-                      variant: AppButtonVariant.text,
-                      onPressed: action.busy ? null : () => unawaited(action.run(notifier.disconnect)),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          if (error != null) ...[
-            const Gap(AppSpacing.sm),
-            Text(errorText(error), style: context.typo.caption.copyWith(color: context.appColors.danger)),
           ],
-        ],
-      ),
+          const Gap(AppSpacing.sm),
+          ConnectionActions(
+            syncLabel: t.syncNow,
+            onSync: action.busy ? null : () => unawaited(action.run(notifier.syncNow)),
+            disconnectLabel: t.disconnect,
+            onDisconnect: action.busy ? null : () => unawaited(action.run(notifier.disconnect)),
+          ),
+        ] else if (current != null)
+          ReactiveForm(
+            formGroup: form.form,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ReactiveAppTextField<String>(
+                  formControl: form.userNumberControl,
+                  label: t.userNumber,
+                  keyboardType: TextInputType.number,
+                  textCapitalization: TextCapitalization.none,
+                  autofillHints: const [AutofillHints.username],
+                ),
+                const Gap(AppSpacing.sm),
+                ReactiveAppTextField<String>(
+                  formControl: form.passwordControl,
+                  label: t.password,
+                  obscureText: true,
+                  textCapitalization: TextCapitalization.none,
+                  autofillHints: const [AutofillHints.password],
+                  onSubmitted: (_) => unawaited(connect()),
+                ),
+                const Gap(AppSpacing.md),
+                AppButton(
+                  label: expired ? t.reconnect : t.connect,
+                  icon: AppIcons.plugsConnected,
+                  onPressed: action.busy ? null : () => unawaited(connect()),
+                ),
+                if (expired) ...[
+                  const Gap(AppSpacing.xs),
+                  AppButton(
+                    label: t.disconnect,
+                    size: AppButtonSize.small,
+                    variant: AppButtonVariant.text,
+                    onPressed: action.busy ? null : () => unawaited(action.run(notifier.disconnect)),
+                  ),
+                ],
+              ],
+            ),
+          ),
+      ],
     );
   }
 }
