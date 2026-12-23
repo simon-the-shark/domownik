@@ -53,6 +53,12 @@
     "skipOccurrence": "Usuń tylko ten dzień",
     "planTrip": "Spakuj się na ten wyjazd"
   },
+  "meeting": {
+    "title": "Zebranie wspólnoty",
+    "when": "{day}, {start}",
+    "whenUntil": "{day}, {start}–{end}",
+    "hint": "Zebranie jest z ToMojDom. Gdy wspólnota coś zmieni, zmieni się też tutaj."
+  },
   "tasks": {
     "title": "Zadania",
     "mine": "Moje",

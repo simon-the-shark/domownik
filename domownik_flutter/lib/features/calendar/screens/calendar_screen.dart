@@ -18,8 +18,10 @@ import "../../../widgets/app_sheet.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/events_repository.dart";
 import "../api/tasks_repository.dart";
+import "../utils/tomojdom_meeting.dart";
 import "../widgets/agenda_section.dart";
 import "../widgets/event_sheet.dart";
+import "../widgets/meeting_sheet.dart";
 import "../widgets/task_sheet.dart";
 import "../widgets/tasks_section.dart";
 
@@ -64,7 +66,23 @@ class CalendarScreen extends HookConsumerWidget {
       showUndoSnackbar(context, message: t.tasks.requestSent(name: owner.name));
     }
 
+    void eventDeleted(CalendarEvent deleted, List<CalendarEvent> days) {
+      if (!context.mounted) return;
+      showUndoSnackbar(
+        context,
+        message: context.t.common.deleted(name: deleted.title),
+        onUndo: () => unawaited(eventsRepository.restore(deleted, days: days)),
+      );
+    }
+
     Future<void> openEvent(CalendarEvent? event) async {
+      if (event != null && isTomojdomMeeting(event)) {
+        return showAppSheet<void>(
+          context,
+          title: t.meeting.title,
+          builder: (_) => MeetingSheet(event: event, onDeleted: (deleted) => eventDeleted(deleted, const [])),
+        );
+      }
       final household = await ref.read(householdStateProvider.future);
       if (!context.mounted) return;
       await showAppSheet<void>(
@@ -75,14 +93,7 @@ class CalendarScreen extends HookConsumerWidget {
           onPlanTrip: onPlanTrip,
           day: day.value,
           household: household,
-          onDeleted: (deleted, days) {
-            if (!context.mounted) return;
-            showUndoSnackbar(
-              context,
-              message: context.t.common.deleted(name: deleted.title),
-              onUndo: () => unawaited(eventsRepository.restore(deleted, days: days)),
-            );
-          },
+          onDeleted: eventDeleted,
           onSkipped: (skipped, occurrence) {
             if (!context.mounted) return;
             showUndoSnackbar(

@@ -3,9 +3,11 @@ import "package:domownik/features/calendar/api/events_repository.dart";
 import "package:domownik/features/calendar/api/tasks_repository.dart";
 import "package:domownik/features/calendar/calendar.dart";
 import "package:domownik/features/calendar/models/tasks_data.dart";
+import "package:domownik/features/calendar/widgets/meeting_sheet.dart";
 import "package:domownik/i18n/strings.g.dart";
 import "package:domownik/providers/active_deadlines_provider.dart";
 import "package:domownik/theme/app_icons.dart";
+import "package:domownik/widgets/undo_snackbar.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/widgets.dart";
@@ -20,6 +22,14 @@ final _created = DateTime.utc(2026, 12);
 final _taskId = UuidValue.fromString("01900000-0000-7000-8000-000000000401");
 
 class _FakeEvents extends EventsRepository {
+  final deleted = <CalendarEvent>[];
+
+  @override
+  Future<List<CalendarEvent>> delete(CalendarEvent event) async {
+    deleted.add(event);
+    return const [];
+  }
+
   @override
   Stream<IList<CalendarEvent>> build() => Stream.value(
     [
@@ -29,6 +39,15 @@ class _FakeEvents extends EventsRepository {
         endsAt: DateTime(2026, 12, 5, 21).toUtc(),
         allDay: false,
         memberId: _household.partner!.id,
+        createdAt: _created,
+      ),
+      CalendarEvent(
+        title: "Zebranie roczne",
+        startsAt: DateTime(2026, 12, 8, 18).toUtc(),
+        endsAt: DateTime(2026, 12, 8, 20).toUtc(),
+        allDay: false,
+        place: "Świetlica",
+        notes: "https://example.com/z\nZ ToMojDom",
         createdAt: _created,
       ),
     ].toIList(),
@@ -67,6 +86,38 @@ class _FakeTasks extends TasksRepository {
 }
 
 void main() {
+  testWidgets("a meeting from ToMojDom can be read and deleted, not edited", (tester) async {
+    final events = _FakeEvents();
+    await withClock(Clock.fixed(DateTime(2026, 12, 8, 9)), () async {
+      await pumpApp(
+        tester,
+        CalendarScreen(onOpenDeadlines: () {}, onOpenMedicine: () {}, onCamera: () {}, onPlanTrip: (_) {}),
+        overrides: [
+          ...widgetTestOverrides(),
+          eventsRepositoryProvider.overrideWith(() => events),
+          tasksRepositoryProvider.overrideWith(_FakeTasks.new),
+          activeDeadlinesProvider.overrideWith((ref) => Stream.value(const IListConst([]))),
+        ],
+      );
+      await tester.pump();
+      await act.tap(spotText("Zebranie roczne"));
+      await tester.pumpAndSettle();
+      final sheet = spot<MeetingSheet>()..existsOnce();
+      sheet.spotText(t.calendar.meeting.whenUntil(day: "8 grudnia", start: "18:00", end: "20:00")).existsOnce();
+      sheet.spotText("Świetlica").existsOnce();
+      sheet.spotText("https://example.com/z").existsOnce();
+      sheet.spot<EditableText>().doesNotExist();
+      spotText(t.common.save).doesNotExist();
+
+      await act.tap(sheet.spotText(t.common.delete));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(events.deleted.single.title, "Zebranie roczne");
+      spotText(t.common.undo).existsOnce();
+      hideUndoSnackbar();
+      await tester.pumpAndSettle();
+    });
+  });
+
   testWidgets("shows the day, the lists and the partner's request", (tester) async {
     usePhoneSize(tester);
     final tasks = _FakeTasks();
