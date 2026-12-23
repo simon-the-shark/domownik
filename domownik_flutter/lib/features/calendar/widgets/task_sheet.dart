@@ -49,8 +49,9 @@ class TaskSheet extends HookConsumerWidget {
     final me = household?.me?.id;
     final editable = task.ownerId == null || task.ownerId == me;
 
-    final save = useSave(() async {
-      if (!validateForm(form.form)) return;
+    /// Stores what was changed in the form; false when something in it is wrong.
+    Future<bool> store() async {
+      if (!validateForm(form.form)) return false;
       final day = due.value;
       await repository.save(
         task.copyWith(
@@ -61,12 +62,24 @@ class TaskSheet extends HookConsumerWidget {
         ),
         before: task,
       );
-      if (context.mounted) Navigator.of(context).pop();
+      return true;
+    }
+
+    final save = useSave(() async {
+      if (await store() && context.mounted) Navigator.of(context).pop();
     });
 
-    void act(Future<bool> Function(Task task) action, {required bool deleted}) {
+    // A day picked just before moving goes with the task, without "Zapisz" first.
+    final moveToShared = useSave(() async {
+      if (editable && !await store()) return;
+      final requested = await repository.moveToShared(task);
+      if (context.mounted) Navigator.of(context).pop();
+      onResult(task, deleted: false, requested: requested);
+    });
+
+    void delete() {
       Navigator.of(context).pop();
-      unawaited(action(task).then((requested) => onResult(task, deleted: deleted, requested: requested)));
+      unawaited(repository.delete(task).then((requested) => onResult(task, deleted: true, requested: requested)));
     }
 
     return SingleChildScrollView(
@@ -137,7 +150,7 @@ class TaskSheet extends HookConsumerWidget {
                 icon: AppIcons.users,
                 variant: AppButtonVariant.outlined,
                 expand: true,
-                onPressed: () => act(repository.moveToShared, deleted: false),
+                onPressed: moveToShared,
               ),
             ],
             const Gap(AppSpacing.sm),
@@ -146,7 +159,7 @@ class TaskSheet extends HookConsumerWidget {
               icon: AppIcons.trash,
               variant: AppButtonVariant.text,
               expand: true,
-              onPressed: () => act(repository.delete, deleted: true),
+              onPressed: delete,
             ),
           ],
         ),

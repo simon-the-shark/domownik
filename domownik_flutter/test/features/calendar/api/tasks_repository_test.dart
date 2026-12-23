@@ -94,6 +94,81 @@ void main() {
     expect(await TaskSuggestion.db.count(fake.session), 0);
   });
 
+  test("a task keeps its day, repeat and note on every list it moves to", () async {
+    final fake = await FakeHousehold.create();
+    final container = fake.container();
+    container.listen(tasksRepositoryProvider, (_, _) {});
+    final repository = container.read(tasksRepositoryProvider.notifier);
+    final due = DateTime.utc(2026, 12, 8);
+    await repository.add(
+      title: "Filtr",
+      ownerId: fake.partner.id,
+      dueOn: due,
+      repeat: TaskRepeat.weekly,
+      notes: "w kuchni",
+    );
+    final id = (await Task.db.find(fake.session)).single.id!;
+    Future<Task> stored() async => (await Task.db.findById(fake.session, id))!;
+    Future<void> isOn(UuidValue? owner) async {
+      final task = await stored();
+      expect(
+        (task.ownerId, task.dueOn, task.repeat, task.notes, task.createdBy),
+        (owner, due, TaskRepeat.weekly, "w kuchni", fake.me.id),
+      );
+    }
+
+    expect(await repository.moveToShared(await stored()), isTrue);
+    await repository.resolve((await TaskSuggestion.db.find(fake.session)).single, accept: true);
+    await isOn(null);
+    await repository.take(await stored());
+    await isOn(fake.me.id);
+    expect(await repository.moveToShared(await stored()), isFalse);
+    await isOn(null);
+  });
+
+  test("a monthly task goes back to the 31st also after it moved to another list", () async {
+    final fake = await FakeHousehold.create();
+    final container = fake.container();
+    container.listen(tasksRepositoryProvider, (_, _) {});
+    final repository = container.read(tasksRepositoryProvider.notifier);
+    await repository.add(title: "Czynsz", ownerId: null, dueOn: DateTime.utc(2027, 1, 31), repeat: TaskRepeat.monthly);
+    Future<Task> open() async => (await Task.db.find(fake.session)).singleWhere((task) => task.doneAt == null);
+
+    await repository.complete(await open());
+    expect((await open()).dueOn, DateTime.utc(2027, 2, 28));
+    await repository.take(await open());
+    await repository.complete(await open());
+    expect((await open()).dueOn, DateTime.utc(2027, 3, 31));
+  });
+
+  test("reopening leaves the next occurrence that got another day or list", () async {
+    final fake = await FakeHousehold.create();
+    final container = fake.container();
+    container.listen(tasksRepositoryProvider, (_, _) {});
+    final repository = container.read(tasksRepositoryProvider.notifier);
+    final changes = <Future<void> Function(Task next)>[
+      repository.take,
+      (next) => repository.save(next.copyWith(dueOn: DateTime.utc(2026, 12, 17)), before: next),
+    ];
+    for (final change in changes) {
+      final task = await Task.db.insertRow(
+        fake.session,
+        Task(
+          title: "Śmieci",
+          dueOn: DateTime.utc(2026, 12, 8),
+          repeat: TaskRepeat.weekly,
+          createdAt: DateTime.utc(2026),
+        ),
+      );
+      await repository.complete(task);
+      final next = (await Task.db.find(fake.session)).singleWhere((row) => row.id != task.id);
+      await change(next);
+      await repository.reopen(task);
+      expect((await Task.db.find(fake.session)).map((row) => row.id), unorderedEquals([task.id, next.id]));
+      await Task.db.deleteWhere(fake.session, where: (t) => t.title.equals("Śmieci"));
+    }
+  });
+
   test("acting on my own task answers the other person's open requests about it", () async {
     final fake = await FakeHousehold.create();
     final container = fake.container();
