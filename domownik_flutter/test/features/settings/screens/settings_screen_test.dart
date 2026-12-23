@@ -130,13 +130,7 @@ void main() {
   testWidgets("only my own row offers a profile photo; a file that is no photo says so", (tester) async {
     await pumpApp(
       tester,
-      SettingsScreen(
-        onBack: () {},
-        onOpenRatios: () {},
-        onOpenBoard: () {},
-        onOpenLicenses: () {},
-        onOpenLogs: () {},
-      ),
+      SettingsScreen(onBack: () {}, onOpenRatios: () {}, onOpenBoard: () {}, onOpenLicenses: () {}, onOpenLogs: () {}),
       overrides: [...widgetTestOverrides(), _version, photoTakerProvider.overrideWithValue(FakePhotoTaker())],
     );
     final photo = t.settings.profilePhoto;
