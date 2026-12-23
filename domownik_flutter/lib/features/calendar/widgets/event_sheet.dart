@@ -8,25 +8,19 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:reactive_forms/reactive_forms.dart";
 
 import "../../../config/spacing_config.dart";
-import "../../../hooks/use_form_group.dart";
-import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
-import "../../../utils/dates.dart";
-import "../../../utils/recurrence.dart";
 import "../../../utils/trip_detection.dart";
-import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_sheet_body.dart";
-import "../../../widgets/date_chip_field.dart";
 import "../../../widgets/member_picker.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../api/events_repository.dart";
-import "../models/event_form.dart";
-import "../utils/event_rows.dart";
+import "../hooks/use_event_form.dart";
+import "event_time_fields.dart";
 
 /// Add or edit an event. "Whose": mine, another person's or the shared "Dom" calendar. An occurrence of a series (as
 /// unfolded by `expandEvents`) is changed either alone, as an exception of the series, or as the whole series.
@@ -45,7 +39,9 @@ class EventSheet extends HookConsumerWidget {
   final CalendarEvent? event;
   final DateTime day;
   final HouseholdState household;
-  final ValueChanged<CalendarEvent> onDeleted;
+
+  /// The event was deleted, a series together with its changed days.
+  final void Function(CalendarEvent deleted, List<CalendarEvent> days) onDeleted;
 
   /// One day of a series was left out: the row that says so and the day as it was.
   final void Function(CalendarEvent skipped, CalendarEvent occurrence) onSkipped;
@@ -57,261 +53,53 @@ class EventSheet extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.calendar.event;
     final event = this.event;
-    final endsAt = event?.endsAt;
-    final form = EventFormForm(
-      useFormGroup(
-        () => EventFormForm.formElements(
-          event == null
-              ? const EventForm()
-              : EventForm(
-                  title: event.title,
-                  start: event.allDay ? "" : formatTime(event.startsAt),
-                  end: event.allDay || endsAt == null ? "" : formatTime(endsAt),
-                  place: event.place ?? "",
-                  notes: event.notes ?? "",
-                ),
-        ),
-      ),
-      null,
-      null,
-    );
-    final selectedDay = useState(
-      event == null ? day : (event.allDay ? readDay(event.startsAt) : dateOnly(event.startsAt)),
-    );
-    // Inclusive: the day a multi-day event ends on (the start day for a one-day event).
-    final endDay = useState(switch ((event, endsAt)) {
-      (null, _) => day,
-      (final event?, null) => event.allDay ? readDay(event.startsAt) : dateOnly(event.startsAt),
-      (final event?, final end?) => event.allDay ? readDay(end) : dateOnly(end),
-    });
-    final allDay = useState(event?.allDay ?? false);
-    final whose = useState<UuidValue?>(event == null ? household.me?.id : event.memberId);
-    final endError = useState<String?>(null);
-    final repository = ref.watch(eventsRepositoryProvider.notifier);
-    final occurrence = event != null && event.recurrence != null && event.originalStartsAt != null;
-    final wholeSeries = useState(false);
-    final repeat = useState(frequencyOf(event?.recurrence));
-    final repeatTouched = useState(false);
-    final conflict = useState(event?.conflictNote);
-    final timeMessages = {TimeValidator.key: (_) => context.t.common.validation.time};
-
-    CalendarEvent? seriesOf(CalendarEvent occurrence) =>
-        ref.read(eventsRepositoryProvider).value?.where((row) => row.id == occurrence.id).firstOrNull;
-
-    // The hours are hidden for whole days: a mistake left in them must not block saving.
-    useEffect(() {
-      for (final control in [form.startControl, form.endControl]) {
-        allDay.value ? control.markAsDisabled() : control.markAsEnabled();
-      }
-      return null;
-    }, [allDay.value]);
-
-    final save = useSave(() async {
-      final model = form.model;
-      final (:times, :error) = eventTimes(
-        day: selectedDay.value,
-        lastDay: endDay.value,
-        allDay: allDay.value,
-        start: parseTime(model.start),
-        end: parseTime(model.end),
-      );
-      final missing = switch (error) {
-        EventTimesError.startMissing => form.startControl,
-        EventTimesError.endMissing => form.endControl,
-        _ => null,
-      };
-      missing?.setErrors({ValidationMessage.required: true});
-      endError.value = error == EventTimesError.endBeforeStart ? t.endBeforeStart : null;
-      if (!validateForm(form.form) || times == null) return;
-
-      if (occurrence && !wholeSeries.value) {
-        await repository.save(occurrenceRow(event, form: model, times: times, allDay: allDay.value));
-      } else {
-        final before = occurrence ? seriesOf(event) : event;
-        // The series is gone: deleted on another device.
-        if (occurrence && before == null) return;
-        await repository.save(
-          eventRow(
-            before,
-            form: model,
-            times: occurrence ? seriesTimes(before!, occurrence: event, times: times) : times,
-            allDay: allDay.value,
-            memberId: whose.value,
-            recurrence: !repeatTouched.value
-                ? event?.recurrence
-                : switch (repeat.value) {
-                    final frequency? => recurrenceOf(frequency),
-                    null => null,
-                  },
-          ),
-          before: before,
-        );
-      }
+    void close() {
       if (context.mounted) Navigator.of(context).pop();
-    });
+    }
 
-    final eventId = event?.id;
+    final editing = useEventForm(ref, event: event, day: day, household: household, onSaved: close);
+    final repository = ref.watch(eventsRepositoryProvider.notifier);
+    final EventEditing(:form, :draft, :onlyOneDay) = editing;
+
+    void remove(CalendarEvent event) {
+      close();
+      if (onlyOneDay) {
+        unawaited(repository.skipOccurrence(event).then((skipped) => onSkipped(skipped, event)));
+      } else if (seriesOf(ref, event) case final row?) {
+        unawaited(repository.delete(row).then((days) => onDeleted(row, days)));
+      }
+    }
+
     return AppSheetBody(
-      footer: AppButton(label: context.t.common.save, expand: true, onPressed: save),
+      footer: AppButton(label: context.t.common.save, expand: true, onPressed: editing.save),
       child: ReactiveForm(
         formGroup: form.form,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (conflict.value case final note?) ...[
-              Text(note, style: context.typo.secondary.copyWith(color: context.appColors.danger)),
-              AppButton(
-                label: t.conflictOk,
-                size: AppButtonSize.small,
-                variant: AppButtonVariant.text,
-                onPressed: () {
-                  conflict.value = null;
-                  if (event != null) unawaited(repository.dismissConflict(event));
+            if (event != null) ...[
+              _ConflictNote(event: event),
+              _PlanTrip(
+                event: event,
+                onPlan: (id) {
+                  close();
+                  onPlanTrip(id);
                 },
               ),
-              const Gap(AppSpacing.sm),
-            ],
-            if (eventId != null && looksLikeTrip(event!)) ...[
-              AppButton(
-                label: t.planTrip,
-                icon: AppIcons.suitcaseRolling,
-                variant: AppButtonVariant.soft,
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  onPlanTrip(eventId.toString());
-                },
-              ),
-              const Gap(AppSpacing.md),
-            ],
-            if (occurrence) ...[
-              Wrap(
-                spacing: AppSpacing.xs,
-                children: [
-                  AppChip(label: t.scopeOne, selected: !wholeSeries.value, onTap: () => wholeSeries.value = false),
-                  AppChip(label: t.scopeSeries, selected: wholeSeries.value, onTap: () => wholeSeries.value = true),
-                ],
-              ),
-              const Gap(AppSpacing.md),
+              if (isOccurrence(event)) _SeriesScope(editing: editing),
             ],
             ReactiveAppTextField<String>(formControl: form.titleControl, label: t.titleLabel, hint: t.titleHint),
             const Gap(AppSpacing.md),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: DateChipField(
-                    relative: true,
-                    label: t.dayLabel,
-                    day: selectedDay.value,
-                    onChanged: (value) {
-                      // The end moves along, so the event keeps its length.
-                      endDay.value = addDays(
-                        endDay.value,
-                        storeDay(value).difference(storeDay(selectedDay.value)).inDays,
-                      );
-                      selectedDay.value = value;
-                    },
-                  ),
-                ),
-                const Gap(AppSpacing.md),
-                Expanded(
-                  child: DateChipField(
-                    relative: true,
-                    label: t.endDayLabel,
-                    day: endDay.value,
-                    onChanged: (value) {
-                      endDay.value = value;
-                      endError.value = null;
-                    },
-                  ),
-                ),
-              ],
-            ),
-            if (allDay.value && endError.value != null)
-              Text(endError.value!, style: context.typo.caption.copyWith(color: context.appColors.danger)),
-            const Gap(AppSpacing.md),
-            Wrap(
-              spacing: AppSpacing.xs,
-              children: [
-                AppChip(
-                  label: t.allDayLabel,
-                  icon: AppIcons.sun,
-                  selected: allDay.value,
-                  onTap: () => allDay.value = !allDay.value,
-                ),
-              ],
-            ),
-            if (!occurrence || wholeSeries.value) ...[
-              const Gap(AppSpacing.md),
-              Text(t.repeatLabel, style: context.typo.secondary),
-              const Gap(AppSpacing.xs),
-              Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
-                children: [
-                  for (final (value, label) in [
-                    (null, t.repeat.none),
-                    (RepeatFrequency.daily, t.repeat.daily),
-                    (RepeatFrequency.weekly, t.repeat.weekly),
-                    (RepeatFrequency.monthly, t.repeat.monthly),
-                    (RepeatFrequency.yearly, t.repeat.yearly),
-                  ])
-                    AppChip(
-                      label: label,
-                      selected:
-                          repeat.value == value && (repeatTouched.value || frequencyOf(event?.recurrence) == value),
-                      onTap: () {
-                        repeat.value = value;
-                        repeatTouched.value = true;
-                      },
-                    ),
-                ],
-              ),
-            ],
-            if (!allDay.value) ...[
-              const Gap(AppSpacing.md),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: ReactiveAppTextField<String>(
-                      formControl: form.startControl,
-                      label: t.startLabel,
-                      hint: "18:00",
-                      keyboardType: TextInputType.datetime,
-                      validationMessages: {
-                        ...timeMessages,
-                        ValidationMessage.required: (_) => context.t.common.validation.time,
-                      },
-                    ),
-                  ),
-                  const Gap(AppSpacing.md),
-                  Expanded(
-                    child: ReactiveAppTextField<String>(
-                      formControl: form.endControl,
-                      label: t.endLabel,
-                      hint: "19:30",
-                      keyboardType: TextInputType.datetime,
-                      validationMessages: {
-                        ...timeMessages,
-                        ValidationMessage.required: (_) => context.t.common.validation.time,
-                      },
-                    ),
-                  ),
-                ],
-              ),
-              if (endError.value case final error?)
-                Text(error, style: context.typo.caption.copyWith(color: context.appColors.danger)),
-            ],
-            if (!occurrence || wholeSeries.value) ...[
+            EventTimeFields(editing: editing),
+            if (!onlyOneDay) ...[
               const Gap(AppSpacing.md),
               Text(t.whoLabel, style: context.typo.secondary),
               const Gap(AppSpacing.xs),
               MemberPicker(
                 household: household,
-                selected: whose.value,
-                onSelected: (value) => whose.value = value,
+                selected: draft.memberId,
+                onSelected: (member) => editing.edit((draft) => draft.copyWith(memberId: member)),
                 shared: (label: context.t.calendar.home, icon: AppIcons.house),
               ),
             ],
@@ -322,23 +110,92 @@ class EventSheet extends HookConsumerWidget {
             if (event != null) ...[
               const Gap(AppSpacing.sm),
               AppButton(
-                label: occurrence && !wholeSeries.value ? t.skipOccurrence : context.t.common.delete,
+                label: onlyOneDay ? t.skipOccurrence : context.t.common.delete,
                 icon: AppIcons.trash,
                 variant: AppButtonVariant.text,
                 expand: true,
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  if (occurrence && !wholeSeries.value) {
-                    unawaited(repository.skipOccurrence(event).then((skipped) => onSkipped(skipped, event)));
-                    return;
-                  }
-                  final row = occurrence ? seriesOf(event) : event;
-                  if (row != null) unawaited(repository.delete(row).then((_) => onDeleted(row)));
-                },
+                onPressed: () => remove(event),
               ),
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// What Google's change of the event overwrote, until the person has seen it.
+class _ConflictNote extends HookConsumerWidget {
+  const _ConflictNote({required this.event});
+
+  final CalendarEvent event;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final seen = useState(false);
+    final note = event.conflictNote;
+    if (note == null || seen.value) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(note, style: context.typo.secondary.copyWith(color: context.appColors.danger)),
+        AppButton(
+          label: context.t.calendar.event.conflictOk,
+          size: AppButtonSize.small,
+          variant: AppButtonVariant.text,
+          onPressed: () {
+            seen.value = true;
+            unawaited(ref.read(eventsRepositoryProvider.notifier).dismissConflict(event));
+          },
+        ),
+        const Gap(AppSpacing.sm),
+      ],
+    );
+  }
+}
+
+/// Offers the packing list, for a saved event that looks like a trip.
+class _PlanTrip extends StatelessWidget {
+  const _PlanTrip({required this.event, required this.onPlan});
+
+  final CalendarEvent event;
+  final ValueChanged<String> onPlan;
+
+  @override
+  Widget build(BuildContext context) {
+    final id = event.id;
+    if (id == null || !looksLikeTrip(event)) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: AppButton(
+        label: context.t.calendar.event.planTrip,
+        icon: AppIcons.suitcaseRolling,
+        variant: AppButtonVariant.soft,
+        onPressed: () => onPlan(id.toString()),
+      ),
+    );
+  }
+}
+
+/// Whether the change is for this day only or for the whole series.
+class _SeriesScope extends StatelessWidget {
+  const _SeriesScope({required this.editing});
+
+  final EventEditing editing;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.calendar.event;
+    final wholeSeries = editing.draft.wholeSeries;
+    void pick({required bool wholeSeries}) => editing.edit((draft) => draft.copyWith(wholeSeries: wholeSeries));
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Wrap(
+        spacing: AppSpacing.xs,
+        children: [
+          AppChip(label: t.scopeOne, selected: !wholeSeries, onTap: () => pick(wholeSeries: false)),
+          AppChip(label: t.scopeSeries, selected: wholeSeries, onTap: () => pick(wholeSeries: true)),
+        ],
       ),
     );
   }

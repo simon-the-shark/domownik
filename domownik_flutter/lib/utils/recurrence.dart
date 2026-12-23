@@ -1,3 +1,5 @@
+import "dart:math" as math;
+
 import "package:domownik_client/domownik_client.dart";
 
 import "dates.dart";
@@ -49,7 +51,8 @@ Iterable<DateTime> occurrenceStarts(String recurrence, DateTime start, DateTime 
     if (!start.isBefore(from) && start.isBefore(to)) yield start;
     return;
   }
-  final interval = int.tryParse(rule["INTERVAL"] ?? "") ?? 1;
+  // At least 1: with a 0 the days below would never end.
+  final interval = math.max(1, int.tryParse(rule["INTERVAL"] ?? "") ?? 1);
   final count = int.tryParse(rule["COUNT"] ?? "");
   final until = rule["UNTIL"] == null ? null : _ruleDate(rule["UNTIL"]!);
   final excluded = {

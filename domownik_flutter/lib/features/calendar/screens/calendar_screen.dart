@@ -67,12 +67,12 @@ class CalendarScreen extends HookConsumerWidget {
           onPlanTrip: onPlanTrip,
           day: day.value,
           household: household,
-          onDeleted: (deleted) {
+          onDeleted: (deleted, days) {
             if (!context.mounted) return;
             showUndoSnackbar(
               context,
               message: context.t.common.deleted(name: deleted.title),
-              onUndo: () => unawaited(eventsRepository.restore(deleted)),
+              onUndo: () => unawaited(eventsRepository.restore(deleted, days: days)),
             );
           },
           onSkipped: (skipped, occurrence) {
