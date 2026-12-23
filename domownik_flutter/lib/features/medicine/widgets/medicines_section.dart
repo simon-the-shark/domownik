@@ -11,6 +11,7 @@ import "../../../theme/theme_context.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/empty_state.dart";
 import "../../../widgets/section_label.dart";
+import "../../../widgets/sliver_cards.dart";
 import "../utils/medicine_rules.dart";
 import "medicine_row.dart";
 
@@ -77,18 +78,16 @@ class MedicinesSection extends StatelessWidget {
           ),
         ),
       ),
-      SliverList.list(
+      SliverCards(
         children: [
           for (final medicine in rows)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: MedicineRow(
-                medicine: medicine,
-                household: household,
-                onTap: () => onOpen(medicine),
-                onUse: () => onUse(medicine),
-                onRunningOut: () => onRunningOut(medicine),
-              ),
+            MedicineRow(
+              key: ValueKey(medicine.id),
+              medicine: medicine,
+              household: household,
+              onTap: () => onOpen(medicine),
+              onUse: () => onUse(medicine),
+              onRunningOut: () => onRunningOut(medicine),
             ),
         ],
       ),

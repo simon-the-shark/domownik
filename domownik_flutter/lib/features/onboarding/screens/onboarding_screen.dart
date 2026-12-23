@@ -67,68 +67,73 @@ class OnboardingScreen extends HookWidget {
         if (!didPop) back?.call();
       },
       child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Column(
-            children: [
-              _TopBar(position: step.value.position, onBack: back),
-              Expanded(
-                child: KeyedSubtree(
-                  key: ValueKey(step.value),
-                  child: switch (step.value) {
-                    OnboardingStep.household => HouseholdStep(
-                      form: HouseholdFormForm(householdForm, null, null),
-                      onHaveCode: goTo(OnboardingStep.join),
-                      onCreated: goTo(OnboardingStep.invite),
-                      onJoined: onDone,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: AppSizes.contentMax),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: Column(
+                children: [
+                  _TopBar(position: step.value.position, onBack: back),
+                  Expanded(
+                    child: KeyedSubtree(
+                      key: ValueKey(step.value),
+                      child: switch (step.value) {
+                        OnboardingStep.household => HouseholdStep(
+                          form: HouseholdFormForm(householdForm, null, null),
+                          onHaveCode: goTo(OnboardingStep.join),
+                          onCreated: goTo(OnboardingStep.invite),
+                          onJoined: onDone,
+                        ),
+                        OnboardingStep.join => JoinStep(
+                          form: JoinFormForm(joinForm, null, null),
+                          onFound: goTo(OnboardingStep.household),
+                          onJoined: onDone,
+                        ),
+                        OnboardingStep.invite => InviteStep(
+                          code: inviteCode.value,
+                          onCode: (code) => inviteCode.value = code,
+                          onNext: goTo(OnboardingStep.calendars),
+                        ),
+                        OnboardingStep.calendars => ConnectionStep(
+                          title: t.calendars.title,
+                          subtitle: t.calendars.subtitle,
+                          later: t.calendars.later,
+                          card: calendarSlot,
+                          onNext: goTo(OnboardingStep.cookidoo),
+                        ),
+                        OnboardingStep.cookidoo => ConnectionStep(
+                          title: t.cookidoo.title,
+                          subtitle: t.cookidoo.subtitle,
+                          later: t.cookidoo.later,
+                          card: cookidooSlot,
+                          onNext: goTo(OnboardingStep.apartment),
+                        ),
+                        OnboardingStep.apartment => ConnectionStep(
+                          title: t.apartment.title,
+                          subtitle: t.apartment.subtitle,
+                          later: t.apartment.later,
+                          card: apartmentSlot,
+                          onNext: goTo(OnboardingStep.mailbox),
+                        ),
+                        OnboardingStep.mailbox => ConnectionStep(
+                          title: t.mailbox.title,
+                          subtitle: t.mailbox.subtitle,
+                          later: t.mailbox.later,
+                          card: mailboxSlot,
+                          onNext: goTo(OnboardingStep.ratio),
+                        ),
+                        OnboardingStep.ratio => RatioStep(
+                          ratioA: ratioA.value,
+                          onChanged: (value) => ratioA.value = value,
+                          onDone: onDone,
+                        ),
+                      },
                     ),
-                    OnboardingStep.join => JoinStep(
-                      form: JoinFormForm(joinForm, null, null),
-                      onFound: goTo(OnboardingStep.household),
-                      onJoined: onDone,
-                    ),
-                    OnboardingStep.invite => InviteStep(
-                      code: inviteCode.value,
-                      onCode: (code) => inviteCode.value = code,
-                      onNext: goTo(OnboardingStep.calendars),
-                    ),
-                    OnboardingStep.calendars => ConnectionStep(
-                      title: t.calendars.title,
-                      subtitle: t.calendars.subtitle,
-                      later: t.calendars.later,
-                      card: calendarSlot,
-                      onNext: goTo(OnboardingStep.cookidoo),
-                    ),
-                    OnboardingStep.cookidoo => ConnectionStep(
-                      title: t.cookidoo.title,
-                      subtitle: t.cookidoo.subtitle,
-                      later: t.cookidoo.later,
-                      card: cookidooSlot,
-                      onNext: goTo(OnboardingStep.apartment),
-                    ),
-                    OnboardingStep.apartment => ConnectionStep(
-                      title: t.apartment.title,
-                      subtitle: t.apartment.subtitle,
-                      later: t.apartment.later,
-                      card: apartmentSlot,
-                      onNext: goTo(OnboardingStep.mailbox),
-                    ),
-                    OnboardingStep.mailbox => ConnectionStep(
-                      title: t.mailbox.title,
-                      subtitle: t.mailbox.subtitle,
-                      later: t.mailbox.later,
-                      card: mailboxSlot,
-                      onNext: goTo(OnboardingStep.ratio),
-                    ),
-                    OnboardingStep.ratio => RatioStep(
-                      ratioA: ratioA.value,
-                      onChanged: (value) => ratioA.value = value,
-                      onDone: onDone,
-                    ),
-                  },
-                ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

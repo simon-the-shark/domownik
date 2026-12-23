@@ -141,7 +141,8 @@ class ExpensesScreen extends HookConsumerWidget {
         AppIconButton(icon: AppIcons.plus, tooltip: t.expenses.add, onPressed: onAdd),
         AppIconButton(icon: AppIcons.camera, tooltip: t.common.camera, onPressed: onCamera, filled: true),
       ],
-      slivers: [
+      sideFirst: true,
+      side: [
         SliverToBoxAdapter(
           child: Row(
             children: [
@@ -183,6 +184,20 @@ class ExpensesScreen extends HookConsumerWidget {
           ),
           const SliverGap(AppSpacing.md),
         ],
+        if (personal.sum > 0)
+          SliverToBoxAdapter(
+            child: AppCard(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+              child: MoneyRow(
+                icon: AppIcons.user,
+                title: t.expenses.personal.title(name: personal.name ?? ""),
+                detail: t.expenses.personal.detail,
+                amount: formatMoney(personal.sum),
+              ),
+            ),
+          ),
+      ],
+      slivers: [
         ...switch (expenses) {
           AsyncError(:final error, :final stackTrace) => [SliverErrorView(error, stackTrace: stackTrace)],
           AsyncData(:final value) when value.isEmpty => [
@@ -196,18 +211,6 @@ class ExpensesScreen extends HookConsumerWidget {
             ),
           ],
           AsyncData(:final value) => [
-            if (personal.sum > 0)
-              SliverToBoxAdapter(
-                child: AppCard(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
-                  child: MoneyRow(
-                    icon: AppIcons.user,
-                    title: t.expenses.personal.title(name: personal.name ?? ""),
-                    detail: t.expenses.personal.detail,
-                    amount: formatMoney(personal.sum),
-                  ),
-                ),
-              ),
             ..._days(
               context,
               value.where((expense) => !isPartnerPersonal(expense, household)).toIList(),

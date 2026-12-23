@@ -28,6 +28,7 @@ import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/empty_state.dart";
+import "../../../widgets/sliver_cards.dart";
 import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/deadlines_repository.dart";
@@ -121,18 +122,16 @@ class DeadlinesScreen extends HookConsumerWidget {
               ),
             ),
           ),
-          SliverList.list(
+          SliverCards(
             children: [
               for (final deadline in inGroup)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  child: DeadlineRow(
-                    deadline: deadline,
-                    category: deadlineCategoryOf(deadline, categories),
-                    household: household,
-                    onTap: interactive ? () => open(deadline) : () {},
-                    onDone: interactive ? () => unawaited(done(deadline)) : () {},
-                  ),
+                DeadlineRow(
+                  key: ValueKey(deadline.id),
+                  deadline: deadline,
+                  category: deadlineCategoryOf(deadline, categories),
+                  household: household,
+                  onTap: interactive ? () => open(deadline) : () {},
+                  onDone: interactive ? () => unawaited(done(deadline)) : () {},
                 ),
             ],
           ),
@@ -145,6 +144,7 @@ class DeadlinesScreen extends HookConsumerWidget {
       title: t.deadlines.title,
       subtitle: active == null ? null : t.deadlines.subtitle(n: active.length),
       onBack: onBack,
+      wide: true,
       trailing: [
         AppIconButton(
           icon: AppIcons.bell,

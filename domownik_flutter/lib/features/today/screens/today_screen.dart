@@ -93,8 +93,8 @@ class TodayScreen extends ConsumerWidget {
         SliverToBoxAdapter(child: tripSlot),
         SliverToBoxAdapter(child: apartmentSlot),
         SliverToBoxAdapter(child: notesSlot),
-        SliverToBoxAdapter(child: calendarSlot),
       ],
+      side: [SliverToBoxAdapter(child: calendarSlot)],
     );
   }
 }

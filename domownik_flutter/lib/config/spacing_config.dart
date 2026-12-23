@@ -32,10 +32,30 @@ abstract class AppSizes {
   static const double iconSmall = 18;
   static const double iconBadge = 14;
   static const double tabBar = 64;
+
+  /// Widest single column of content: forms, texts, one-column lists.
   static const double contentMax = 600;
 
-  /// Width above which the screen margin grows to [AppSpacing.xxl].
-  static const double tabletBreakpoint = 600;
+  /// Widest content in two columns or a grid of cards.
+  static const double contentWide = 1120;
+
+  /// Room for content from which a screen splits into two columns.
+  static const double twoColumnsMin = 840;
+
+  /// Narrowest card in a grid; decides the number of columns.
+  static const double cardMin = 320;
+
+  /// The side rail (medium windows) and the side bar (wide ones), see `WindowSize`.
+  static const double rail = 88;
+  static const double sideBar = 240;
+  static const double sideBarRow = 44;
+
+  /// Widest sheet shown as a window in the middle.
+  static const double dialog = 560;
+
+  /// Window widths from which `WindowSize` is medium and wide.
+  static const double windowMedium = 600;
+  static const double windowWide = 1200;
 
   /// Sheet drag handle.
   static const double sheetHandleWidth = 36;
@@ -54,6 +74,7 @@ abstract class AppSizes {
 /// Opacities (docs/design/tokens.json → opacity).
 abstract class AppOpacity {
   static const pressedOverlay = 0.08;
+  static const hoverOverlay = 0.04;
   static const checkedItem = 0.55;
   static const disabled = 0.4;
   static const scrim = 0.4;

@@ -16,6 +16,8 @@ import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_segmented_control.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/card_header.dart";
+import "../../../widgets/masonry_columns.dart";
+import "../../../widgets/reading_width.dart";
 import "../widgets/about_card.dart";
 import "../widgets/about_sheet.dart";
 import "../widgets/assistant_card.dart";
@@ -59,113 +61,119 @@ class SettingsScreen extends ConsumerWidget {
     return AppScreen(
       title: t.title,
       onBack: onBack,
+      wide: true,
       slivers: [
         SliverToBoxAdapter(
-          child: AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(t.appearance.title, style: context.typo.section),
-                const Gap(AppSpacing.md),
-                AppSegmentedControl(
-                  segments: [
-                    (ThemeMode.system, t.appearance.themeSystem),
-                    (ThemeMode.light, t.appearance.themeLight),
-                    (ThemeMode.dark, t.appearance.themeDark),
+          child: MasonryColumns(
+            children: [
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(t.appearance.title, style: context.typo.section),
+                    const Gap(AppSpacing.md),
+                    AppSegmentedControl(
+                      segments: [
+                        (ThemeMode.system, t.appearance.themeSystem),
+                        (ThemeMode.light, t.appearance.themeLight),
+                        (ThemeMode.dark, t.appearance.themeDark),
+                      ],
+                      selected: settings.themeMode,
+                      onChanged: notifier.setThemeMode,
+                    ),
+                    const Gap(AppSpacing.lg),
+                    Text(t.language.title, style: context.typo.section),
+                    const Gap(AppSpacing.md),
+                    AppSegmentedControl<AppLocale?>(
+                      segments: [
+                        (null, t.language.device),
+                        (AppLocale.pl, t.language.pl),
+                        (AppLocale.en, t.language.en),
+                      ],
+                      selected: settings.followDevice ? null : settings.locale,
+                      onChanged: notifier.setLocale,
+                    ),
+                    const Gap(AppSpacing.lg),
+                    Text(t.haptics.title, style: context.typo.section),
+                    const Gap(AppSpacing.xs),
+                    Text(t.haptics.hint, style: context.typo.secondary),
+                    const Gap(AppSpacing.md),
+                    AppSegmentedControl<bool>(
+                      segments: [(true, t.haptics.on), (false, t.haptics.off)],
+                      selected: settings.haptics,
+                      onChanged: (enabled) => notifier.setHaptics(enabled: enabled),
+                    ),
+                    const Gap(AppSpacing.lg),
+                    Text(t.tasksWidget.title, style: context.typo.section),
+                    const Gap(AppSpacing.xs),
+                    Text(t.tasksWidget.hint, style: context.typo.secondary),
+                    const Gap(AppSpacing.md),
+                    AppSegmentedControl<bool>(
+                      segments: [(true, t.tasksWidget.always), (false, t.tasksWidget.datedOnly)],
+                      selected: settings.widgetUndatedTasks,
+                      onChanged: (enabled) => notifier.setWidgetUndatedTasks(enabled: enabled),
+                    ),
                   ],
-                  selected: settings.themeMode,
-                  onChanged: notifier.setThemeMode,
                 ),
-                const Gap(AppSpacing.lg),
-                Text(t.language.title, style: context.typo.section),
-                const Gap(AppSpacing.md),
-                AppSegmentedControl<AppLocale?>(
-                  segments: [(null, t.language.device), (AppLocale.pl, t.language.pl), (AppLocale.en, t.language.en)],
-                  selected: settings.followDevice ? null : settings.locale,
-                  onChanged: notifier.setLocale,
-                ),
-                const Gap(AppSpacing.lg),
-                Text(t.haptics.title, style: context.typo.section),
-                const Gap(AppSpacing.xs),
-                Text(t.haptics.hint, style: context.typo.secondary),
-                const Gap(AppSpacing.md),
-                AppSegmentedControl<bool>(
-                  segments: [(true, t.haptics.on), (false, t.haptics.off)],
-                  selected: settings.haptics,
-                  onChanged: (enabled) => notifier.setHaptics(enabled: enabled),
-                ),
-                const Gap(AppSpacing.lg),
-                Text(t.tasksWidget.title, style: context.typo.section),
-                const Gap(AppSpacing.xs),
-                Text(t.tasksWidget.hint, style: context.typo.secondary),
-                const Gap(AppSpacing.md),
-                AppSegmentedControl<bool>(
-                  segments: [(true, t.tasksWidget.always), (false, t.tasksWidget.datedOnly)],
-                  selected: settings.widgetUndatedTasks,
-                  onChanged: (enabled) => notifier.setWidgetUndatedTasks(enabled: enabled),
-                ),
-              ],
-            ),
+              ),
+              if (household != null) HouseholdCard(state: household, onOpenRatios: onOpenRatios),
+            ],
           ),
         ),
         const SliverGap(AppSpacing.md),
-        if (household != null) ...[
-          SliverToBoxAdapter(
-            child: HouseholdCard(state: household, onOpenRatios: onOpenRatios),
-          ),
-          const SliverGap(AppSpacing.md),
-        ],
         if (connections.isNotEmpty) ...[
           SliverToBoxAdapter(child: Text(t.connections, style: context.typo.section)),
           const SliverGap(AppSpacing.sm),
-          for (final card in connections) ...[SliverToBoxAdapter(child: card), const SliverGap(AppSpacing.md)],
+          SliverToBoxAdapter(child: MasonryColumns(children: connections)),
+          const SliverGap(AppSpacing.md),
         ],
         SliverToBoxAdapter(
-          child: AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CardHeader(icon: AppIcons.deviceTablet, title: t.board.title),
-                const Gap(AppSpacing.sm),
-                Text(t.board.hint, style: context.typo.secondary),
-                const Gap(AppSpacing.md),
-                AppButton(
-                  label: t.board.open,
-                  icon: AppIcons.arrowsOut,
-                  size: AppButtonSize.small,
-                  variant: AppButtonVariant.soft,
-                  onPressed: onOpenBoard,
+          child: MasonryColumns(
+            children: [
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CardHeader(icon: AppIcons.deviceTablet, title: t.board.title),
+                    const Gap(AppSpacing.sm),
+                    Text(t.board.hint, style: context.typo.secondary),
+                    const Gap(AppSpacing.md),
+                    AppButton(
+                      label: t.board.open,
+                      icon: AppIcons.arrowsOut,
+                      size: AppButtonSize.small,
+                      variant: AppButtonVariant.soft,
+                      onPressed: onOpenBoard,
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-        ),
-        const SliverGap(AppSpacing.md),
-        const SliverToBoxAdapter(child: AssistantCard()),
-        const SliverGap(AppSpacing.md),
-        const SliverToBoxAdapter(child: ExportCard()),
-        const SliverGap(AppSpacing.md),
-        SliverToBoxAdapter(
-          child: AboutCard(
-            onOpenLogs: onOpenLogs,
-            onOpenAbout: () => showAppSheet<void>(
-              context,
-              title: t.about.title,
-              builder: (sheetContext) => AboutSheet(
-                onOpenLicenses: () {
-                  Navigator.of(sheetContext).pop();
-                  onOpenLicenses();
-                },
               ),
-            ),
+              const AssistantCard(),
+              const ExportCard(),
+              AboutCard(
+                onOpenLogs: onOpenLogs,
+                onOpenAbout: () => showAppSheet<void>(
+                  context,
+                  title: t.about.title,
+                  builder: (sheetContext) => AboutSheet(
+                    onOpenLicenses: () {
+                      Navigator.of(sheetContext).pop();
+                      onOpenLicenses();
+                    },
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
         const SliverGap(AppSpacing.md),
         SliverToBoxAdapter(
-          child: AppButton(
-            label: t.signOut,
-            variant: AppButtonVariant.outlined,
-            onPressed: () => ref.read(authProvider.notifier).signOut(),
+          child: ReadingWidth(
+            child: AppButton(
+              label: t.signOut,
+              variant: AppButtonVariant.outlined,
+              onPressed: () => ref.read(authProvider.notifier).signOut(),
+            ),
           ),
         ),
       ],

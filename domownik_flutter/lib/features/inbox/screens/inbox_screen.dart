@@ -16,6 +16,8 @@ import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/empty_state.dart";
+import "../../../widgets/reading_width.dart";
+import "../../../widgets/sliver_cards.dart";
 import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../widgets/inbox_card.dart";
@@ -50,17 +52,16 @@ class InboxScreen extends ConsumerWidget {
     }
 
     List<Widget> cards(List<InboxDocument> documents, {required bool interactive}) => [
-      SliverList.list(
+      SliverCards(
+        spacing: AppSpacing.md,
         children: [
           for (final document in documents)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.md),
-              child: InboxCard(
-                document: document,
-                onExpense: interactive ? () => onExpense(document.id!.uuid) : () {},
-                onDeadline: interactive ? () => onDeadline(document.id!.uuid) : () {},
-                onDismiss: interactive ? () => dismiss(document) : () {},
-              ),
+            InboxCard(
+              key: ValueKey(document.id),
+              document: document,
+              onExpense: interactive ? () => onExpense(document.id!.uuid) : () {},
+              onDeadline: interactive ? () => onDeadline(document.id!.uuid) : () {},
+              onDismiss: interactive ? () => dismiss(document) : () {},
             ),
         ],
       ),
@@ -70,8 +71,9 @@ class InboxScreen extends ConsumerWidget {
       title: t.title,
       subtitle: inbox.value == null ? null : t.subtitle(n: inbox.value!.length),
       onBack: onBack,
+      wide: true,
       slivers: [
-        const SliverToBoxAdapter(child: _AddressCard()),
+        const SliverToBoxAdapter(child: ReadingWidth(child: _AddressCard())),
         const SliverGap(AppSpacing.md),
         ...switch (inbox) {
           AsyncError(:final error, :final stackTrace) => [SliverErrorView(error, stackTrace: stackTrace)],

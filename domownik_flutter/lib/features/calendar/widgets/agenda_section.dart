@@ -15,6 +15,7 @@ import "../../../providers/medicines_provider.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/recurrence.dart";
+import "../../../utils/window_size.dart";
 import "../../../widgets/app_choice_picker.dart";
 import "../../../widgets/sliver_error_view.dart";
 import "../api/events_repository.dart";
@@ -51,7 +52,8 @@ class AgendaSection extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.calendar;
-    final view = useState(_View.week);
+    // A big window has room for the whole month from the start.
+    final view = useState(context.windowSize == WindowSize.wide ? _View.month : _View.week);
     final household = ref.watch(householdStateProvider).value;
     final events = ref.watch(eventsRepositoryProvider);
     final tasks = ref.watch(tasksRepositoryProvider).value?.tasks ?? const IListConst<Task>([]);

@@ -78,7 +78,7 @@ class SettlementScreen extends ConsumerWidget {
       );
     }
 
-    List<Widget> content(List<Expense> all, {required bool interactive}) {
+    ({List<Widget> main, List<Widget> side}) content(List<Expense> all, {required bool interactive}) {
       // The settlement is in złoty; expenses kept in a foreign currency are settled apart, in that currency.
       final zloty = zlotyExpenses(all).toList();
       final breakdown = MonthBreakdown.of(zloty, (id) => household?.slotOf(id));
@@ -87,7 +87,7 @@ class SettlementScreen extends ConsumerWidget {
       final balance = settlement?.balanceA ?? breakdown.balanceA + carried;
       final late = settlement == null ? 0 : lateChange(settlement, zloty, (id) => household?.slotOf(id));
       final reviews = duplicateCount(all);
-      return [
+      final main = [
         SliverToBoxAdapter(
           child: SettlementHero(balanceA: balance, household: household, settlement: settlement),
         ),
@@ -143,6 +143,8 @@ class SettlementScreen extends ConsumerWidget {
           ),
         ),
         const SliverGap(AppSpacing.md),
+      ];
+      final side = [
         if (breakdown.categories.isNotEmpty || breakdown.joint.amount > 0) ...[
           SliverToBoxAdapter(
             child: SettlementCategories(breakdown: breakdown, onShow: interactive ? showExpenses : (_, _) {}),
@@ -165,7 +167,22 @@ class SettlementScreen extends ConsumerWidget {
           ),
         ),
       ];
+      return (main: main, side: side);
     }
+
+    final (:main, :side) = switch (expenses) {
+      AsyncError(:final error, :final stackTrace) => (
+        main: <Widget>[SliverErrorView(error, stackTrace: stackTrace)],
+        side: const <Widget>[],
+      ),
+      AsyncData(:final value) => content(value.reversed.toList(), interactive: true),
+      _ => switch (content(const [], interactive: false)) {
+        (:final main, :final side) => (
+          main: <Widget>[Skeletonizer.sliver(child: SliverMainAxisGroup(slivers: main))],
+          side: <Widget>[Skeletonizer.sliver(child: SliverMainAxisGroup(slivers: side))],
+        ),
+      },
+    };
 
     return AppScreen(
       title: t.settlement.title,
@@ -183,11 +200,8 @@ class SettlementScreen extends ConsumerWidget {
           onPressed: () => onMonth(shiftMonth(month, 1)),
         ),
       ],
-      slivers: switch (expenses) {
-        AsyncError(:final error, :final stackTrace) => [SliverErrorView(error, stackTrace: stackTrace)],
-        AsyncData(:final value) => content(value.reversed.toList(), interactive: true),
-        _ => [Skeletonizer.sliver(child: SliverMainAxisGroup(slivers: content(const [], interactive: false)))],
-      },
+      slivers: main,
+      side: side,
     );
   }
 }

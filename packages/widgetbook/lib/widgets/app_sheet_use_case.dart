@@ -10,6 +10,7 @@ Widget buildAppSheetUseCase(BuildContext context) => Align(
   alignment: Alignment.bottomCenter,
   child: AppSheet(
     title: context.knobs.string(label: "title", initialValue: "Nowa pozycja"),
+    onClose: context.knobs.boolean(label: "onClose") ? () {} : null,
     child: Text(context.knobs.string(label: "body", initialValue: "Treść arkusza")),
   ),
 );

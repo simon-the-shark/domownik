@@ -157,7 +157,8 @@ class _RecipeView extends HookConsumerWidget {
         ),
         AppIconButton(icon: AppIcons.pencilSimple, tooltip: t.common.edit, onPressed: onEdit),
       ],
-      slivers: [
+      sideFirst: true,
+      side: [
         if (tags.isNotEmpty || minutes != null) ...[
           SliverToBoxAdapter(
             child: Wrap(
@@ -217,6 +218,8 @@ class _RecipeView extends HookConsumerWidget {
           ),
         ),
         const SliverGap(AppSpacing.md),
+      ],
+      slivers: [
         if (detail.steps.isNotEmpty) ...[
           SliverToBoxAdapter(
             child: AppCard(

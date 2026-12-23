@@ -1,12 +1,14 @@
 import "dart:async";
 
 import "package:domownik_client/domownik_client.dart";
+import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 
 import "../../../config/motion_config.dart";
+import "../../../config/recipes_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../hooks/use_keep_screen_on.dart";
 import "../../../i18n/strings.g.dart";
@@ -42,22 +44,27 @@ class CookingScreen extends ConsumerWidget {
     return ColoredBox(
       color: c.bg,
       child: SafeArea(
-        child: switch (ref.watch(recipeDetailProvider(id))) {
-          AsyncData(value: final detail?) => _Cooking(
-            detail: detail,
-            servings: servings,
-            close: close,
-            onDone: onClose,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: RecipesConfig.cookingMaxWidth),
+            child: switch (ref.watch(recipeDetailProvider(id))) {
+              AsyncData(value: final detail?) => _Cooking(
+                detail: detail,
+                servings: servings,
+                close: close,
+                onDone: onClose,
+              ),
+              AsyncData() || AsyncError() => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: close),
+                  EmptyState(message: context.t.recipes.notFound, icon: AppIcons.cookingPot),
+                ],
+              ),
+              _ => const SizedBox.shrink(),
+            },
           ),
-          AsyncData() || AsyncError() => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: close),
-              EmptyState(message: context.t.recipes.notFound, icon: AppIcons.cookingPot),
-            ],
-          ),
-          _ => const SizedBox.shrink(),
-        },
+        ),
       ),
     );
   }
@@ -157,75 +164,85 @@ class _Cooking extends HookConsumerWidget {
     }
 
     final left = countdown.left;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Gap(AppSpacing.md),
-          Row(
+    return CallbackShortcuts(
+      bindings: {
+        if (page.value > 0) const SingleActivator(LogicalKeyboardKey.arrowLeft): () => go(page.value - 1),
+        if (page.value < pages.length - 1)
+          const SingleActivator(LogicalKeyboardKey.arrowRight): () => go(page.value + 1),
+      },
+      child: Focus(
+        autofocus: true,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              close,
               const Gap(AppSpacing.md),
+              Row(
+                children: [
+                  close,
+                  const Gap(AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(recipe.title, style: context.typo.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        Text(current.label, style: context.typo.secondary),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const Gap(AppSpacing.lg),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(recipe.title, style: context.typo.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    Text(current.label, style: context.typo.secondary),
-                  ],
+                child: PageView(
+                  controller: controller,
+                  onPageChanged: (index) {
+                    // A running timer goes on while the next steps are read.
+                    if (countdown.left == Duration.zero) countdown.stop();
+                    page.value = index;
+                  },
+                  children: [for (final entry in pages) entry.child],
                 ),
               ),
-            ],
-          ),
-          const Gap(AppSpacing.lg),
-          Expanded(
-            child: PageView(
-              controller: controller,
-              onPageChanged: (index) {
-                // A running timer goes on while the next steps are read.
-                if (countdown.left == Duration.zero) countdown.stop();
-                page.value = index;
-              },
-              children: [for (final entry in pages) entry.child],
-            ),
-          ),
-          if (left ?? timer case final shown?) ...[
-            AppButton(
-              label: switch (left) {
-                null => "${t.cooking.startTimer} · ${_clock(shown)}",
-                Duration.zero => t.cooking.timerDone,
-                final left => "${_clock(left)} · ${t.cooking.stopTimer}",
-              },
-              icon: AppIcons.timer,
-              variant: AppButtonVariant.soft,
-              expand: true,
-              onPressed: left == null ? () => countdown.start(shown) : countdown.stop,
-            ),
-            const Gap(AppSpacing.sm),
-          ],
-          Row(
-            children: [
-              if (page.value > 0) ...[
-                Expanded(
-                  child: AppButton(
-                    label: t.cooking.previous,
-                    variant: AppButtonVariant.outlined,
-                    onPressed: () => go(page.value - 1),
-                  ),
+              if (left ?? timer case final shown?) ...[
+                AppButton(
+                  label: switch (left) {
+                    null => "${t.cooking.startTimer} · ${_clock(shown)}",
+                    Duration.zero => t.cooking.timerDone,
+                    final left => "${_clock(left)} · ${t.cooking.stopTimer}",
+                  },
+                  icon: AppIcons.timer,
+                  variant: AppButtonVariant.soft,
+                  expand: true,
+                  onPressed: left == null ? () => countdown.start(shown) : countdown.stop,
                 ),
                 const Gap(AppSpacing.sm),
               ],
-              Expanded(
-                flex: 2,
-                child: page.value < pages.length - 1
-                    ? AppButton(label: t.cooking.next, onPressed: () => go(page.value + 1))
-                    : AppButton(label: t.cooking.finish, onPressed: () => unawaited(finish())),
+              Row(
+                children: [
+                  if (page.value > 0) ...[
+                    Expanded(
+                      child: AppButton(
+                        label: t.cooking.previous,
+                        variant: AppButtonVariant.outlined,
+                        onPressed: () => go(page.value - 1),
+                      ),
+                    ),
+                    const Gap(AppSpacing.sm),
+                  ],
+                  Expanded(
+                    flex: 2,
+                    child: page.value < pages.length - 1
+                        ? AppButton(label: t.cooking.next, onPressed: () => go(page.value + 1))
+                        : AppButton(label: t.cooking.finish, onPressed: () => unawaited(finish())),
+                  ),
+                ],
               ),
+              const Gap(AppSpacing.lg),
             ],
           ),
-          const Gap(AppSpacing.lg),
-        ],
+        ),
       ),
     );
   }

@@ -15,6 +15,7 @@ import "../../../providers/household_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/window_size.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/person_avatar.dart";
 import "../widgets/sync_pill.dart";
@@ -67,11 +68,12 @@ class BoardScreen extends HookConsumerWidget {
       onOpenReport: onOpenReport,
     );
     final day = dateOnly(now);
+    final compact = context.windowSize == WindowSize.compact;
     return ColoredBox(
       color: context.appColors.bg,
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xxl),
+          padding: EdgeInsets.all(compact ? AppSpacing.lg : AppSpacing.xxl),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -92,10 +94,11 @@ class BoardScreen extends HookConsumerWidget {
                           t.today.date(weekday: t.common.dates.weekdaysLong[day.weekday - 1], day: formatDay(day)),
                           style: context.typo.title,
                         ),
+                        if (compact) ...[const Gap(AppSpacing.xs), const SyncPill()],
                       ],
                     ),
                   ),
-                  const SyncPill(),
+                  if (!compact) const SyncPill(),
                   if (a != null && b != null) ...[
                     const Gap(AppSpacing.sm),
                     PersonAvatarPair(initialA: a.initial, initialB: b.initial, ringColor: context.appColors.bg),

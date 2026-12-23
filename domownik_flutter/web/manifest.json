@@ -6,7 +6,7 @@
     "background_color": "#F7F1E6",
     "theme_color": "#2B4A9E",
     "description": "Domownik, a shared household app for two.",
-    "orientation": "portrait-primary",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

@@ -15,6 +15,10 @@ Widget buildAppScreenUseCase(BuildContext context) => AppScreen(
   subtitle: context.knobs.stringOrNull(label: "subtitle", initialValue: "czwartek, 3 grudnia"),
   subtitleTrailing: context.knobs.boolean(label: "subtitleTrailing") ? const Text("zsynchronizowano") : null,
   slivers: const [SliverToBoxAdapter(child: Text("Treść"))],
+  side: context.knobs.boolean(label: "side") ? const [SliverToBoxAdapter(child: Text("Kolumna boczna"))] : const [],
+  sideFirst: context.knobs.boolean(label: "sideFirst"),
+  wide: context.knobs.boolean(label: "wide"),
+  onBack: context.knobs.boolean(label: "onBack") ? () {} : null,
   footer: context.knobs.boolean(label: "footer") ? AppButton(label: "Zapisz", expand: true, onPressed: () {}) : null,
 );
 
@@ -48,6 +52,7 @@ Widget buildTabShellUseCase(BuildContext context) => TabShell(
   currentIndex: context.knobs.int.slider(label: "currentIndex", max: 4),
   onSelect: (_) {},
   onBackToFirst: () {},
+  modules: [(icon: AppIcons.cookingPot, label: "Przepisy", active: false, onTap: () {}, badge: null)],
   child: const Center(child: Text("Treść zakładki")),
 );
 

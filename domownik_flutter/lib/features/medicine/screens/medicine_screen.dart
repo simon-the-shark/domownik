@@ -21,6 +21,7 @@ import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_segmented_control.dart";
 import "../../../widgets/app_text_field.dart";
+import "../../../widgets/reading_width.dart";
 import "../../../widgets/sliver_error_view.dart";
 import "../api/medicine_purchases_provider.dart";
 import "../utils/medicine_actions.dart";
@@ -111,6 +112,7 @@ class MedicineScreen extends HookConsumerWidget {
       title: t.medicine.title,
       subtitle: owner == null ? t.medicine.subtitleShared : t.medicine.subtitleDiabetes(name: owner),
       onBack: onBack,
+      wide: true,
       trailing: [
         if (barcodeScannerSupported)
           AppIconButton(
@@ -122,23 +124,27 @@ class MedicineScreen extends HookConsumerWidget {
       ],
       slivers: [
         SliverToBoxAdapter(
-          child: AppSegmentedControl(
-            segments: [
-              (MedicineKind.diabetes, t.medicine.tabs.diabetes),
-              (MedicineKind.medicine, t.medicine.tabs.medicines(n: otherCount)),
-            ],
-            selected: section.value,
-            onChanged: (value) => section.value = value,
+          child: ReadingWidth(
+            child: AppSegmentedControl(
+              segments: [
+                (MedicineKind.diabetes, t.medicine.tabs.diabetes),
+                (MedicineKind.medicine, t.medicine.tabs.medicines(n: otherCount)),
+              ],
+              selected: section.value,
+              onChanged: (value) => section.value = value,
+            ),
           ),
         ),
         const SliverGap(AppSpacing.md),
         if (section.value == MedicineKind.medicine) ...[
           SliverToBoxAdapter(
-            child: AppTextField(
-              controller: search,
-              hint: t.medicine.medicines.searchHint,
-              textInputAction: TextInputAction.search,
-              textCapitalization: TextCapitalization.none,
+            child: ReadingWidth(
+              child: AppTextField(
+                controller: search,
+                hint: t.medicine.medicines.searchHint,
+                textInputAction: TextInputAction.search,
+                textCapitalization: TextCapitalization.none,
+              ),
             ),
           ),
           const SliverGap(AppSpacing.md),

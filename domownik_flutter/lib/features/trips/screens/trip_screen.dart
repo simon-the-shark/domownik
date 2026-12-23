@@ -118,7 +118,8 @@ class TripScreen extends HookConsumerWidget {
       subtitle: [tripDatesLabel(view.start, view.end), ?destination].join(" · "),
       onBack: onBack,
       trailing: [AppIconButton(icon: AppIcons.pencilSimple, tooltip: t.trips.sheet.editTitle, onPressed: edit)],
-      slivers: [
+      sideFirst: true,
+      side: [
         SliverToBoxAdapter(
           child: TripWeatherSection(view: view, destination: destination),
         ),
@@ -129,6 +130,8 @@ class TripScreen extends HookConsumerWidget {
           child: TripTagsField(trip: trip, memberId: me?.id),
         ),
         const SliverGap(AppSpacing.lg),
+      ],
+      slivers: [
         if (household?.others case final others? when others.isNotEmpty) ...[
           SliverToBoxAdapter(
             child: AppChoicePicker<UuidValue?>(

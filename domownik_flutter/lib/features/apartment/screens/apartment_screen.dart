@@ -38,45 +38,57 @@ class ApartmentScreen extends ConsumerWidget {
     final notices = ref.watch(apartmentNoticesProvider);
     final community = balances.value?.firstOrNull?.community;
 
+    final (main, side) = switch ((balances, entries, notices)) {
+      (AsyncError(:final error, :final stackTrace), _, _) ||
+      (_, AsyncError(:final error, :final stackTrace), _) ||
+      (_, _, AsyncError(:final error, :final stackTrace)) => (SliverErrorView(error, stackTrace: stackTrace), null),
+      (AsyncData(value: final b), AsyncData(value: final e), AsyncData()) when b.isEmpty && e.isEmpty => (
+        SliverToBoxAdapter(
+          child: EmptyState(
+            message: t.notConnected,
+            icon: AppIcons.buildingApartment,
+            actionLabel: t.openSettings,
+            onAction: onOpenSettings,
+          ),
+        ),
+        null,
+      ),
+      (AsyncData(value: final b), AsyncData(value: final e), AsyncData(value: final n)) => (
+        SliverToBoxAdapter(child: _Ledger(entries: e.toList())),
+        SliverToBoxAdapter(
+          child: _Now(balances: b.toList(), entries: e.toList(), notices: n.toList(), interactive: true),
+        ),
+      ),
+      _ => (
+        SliverToBoxAdapter(
+          child: Skeletonizer(child: _Ledger(entries: apartmentEntriesFixture)),
+        ),
+        SliverToBoxAdapter(
+          child: Skeletonizer(
+            child: _Now(
+              balances: apartmentBalancesFixture,
+              entries: apartmentEntriesFixture,
+              notices: apartmentNoticesFixture,
+              interactive: false,
+            ),
+          ),
+        ),
+      ),
+    };
     return AppScreen(
       title: t.title,
       subtitle: community ?? t.subtitle,
       onBack: onBack,
-      slivers: [
-        switch ((balances, entries, notices)) {
-          (AsyncError(:final error, :final stackTrace), _, _) ||
-          (_, AsyncError(:final error, :final stackTrace), _) ||
-          (_, _, AsyncError(:final error, :final stackTrace)) => SliverErrorView(error, stackTrace: stackTrace),
-          (AsyncData(value: final b), AsyncData(value: final e), AsyncData()) when b.isEmpty && e.isEmpty =>
-            SliverToBoxAdapter(
-              child: EmptyState(
-                message: t.notConnected,
-                icon: AppIcons.buildingApartment,
-                actionLabel: t.openSettings,
-                onAction: onOpenSettings,
-              ),
-            ),
-          (AsyncData(value: final b), AsyncData(value: final e), AsyncData(value: final n)) => SliverToBoxAdapter(
-            child: _Content(balances: b.toList(), entries: e.toList(), notices: n.toList(), interactive: true),
-          ),
-          _ => SliverToBoxAdapter(
-            child: Skeletonizer(
-              child: _Content(
-                balances: apartmentBalancesFixture,
-                entries: apartmentEntriesFixture,
-                notices: apartmentNoticesFixture,
-                interactive: false,
-              ),
-            ),
-          ),
-        },
-      ],
+      sideFirst: true,
+      side: [?side],
+      slivers: [main],
     );
   }
 }
 
-class _Content extends HookWidget {
-  const _Content({required this.balances, required this.entries, required this.notices, required this.interactive});
+/// What is due now and what the housing community wrote.
+class _Now extends StatelessWidget {
+  const _Now({required this.balances, required this.entries, required this.notices, required this.interactive});
 
   final List<ApartmentBalance> balances;
   final List<ApartmentEntry> entries;
@@ -85,9 +97,6 @@ class _Content extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final years = ledgerYears(entries);
-    final selected = useState<int?>(null);
-    final year = years.contains(selected.value) ? selected.value! : years.firstOrNull;
     final charge = currentCharge(entries);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -99,24 +108,42 @@ class _Content extends HookWidget {
         if (charge.parts.isNotEmpty) ...[CurrentChargeCard(charge: charge), const Gap(AppSpacing.md)],
         ApartmentNoticesCard(notices: notices, interactive: interactive),
         const Gap(AppSpacing.lg),
-        if (year != null) ...[
-          Text(context.t.apartment.ledger.title, style: context.typo.section),
-          const Gap(AppSpacing.sm),
-          if (years.length > 1) ...[
-            AppSegmentedControl<int>(
-              segments: [for (final y in years) (y, "$y")],
-              selected: year,
-              onChanged: (value) => selected.value = value,
-            ),
-            const Gap(AppSpacing.md),
-          ],
-          ..._ledger(context, ledgerMonths(entries, year)),
+      ],
+    );
+  }
+}
+
+/// The settlements with the community month by month, a year at a time.
+class _Ledger extends HookWidget {
+  const _Ledger({required this.entries});
+
+  final List<ApartmentEntry> entries;
+
+  @override
+  Widget build(BuildContext context) {
+    final years = ledgerYears(entries);
+    final selected = useState<int?>(null);
+    final year = years.contains(selected.value) ? selected.value! : years.firstOrNull;
+    if (year == null) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(context.t.apartment.ledger.title, style: context.typo.section),
+        const Gap(AppSpacing.sm),
+        if (years.length > 1) ...[
+          AppSegmentedControl<int>(
+            segments: [for (final y in years) (y, "$y")],
+            selected: year,
+            onChanged: (value) => selected.value = value,
+          ),
+          const Gap(AppSpacing.md),
         ],
+        ..._months(context, ledgerMonths(entries, year)),
       ],
     );
   }
 
-  List<Widget> _ledger(BuildContext context, List<LedgerMonth> months) {
+  List<Widget> _months(BuildContext context, List<LedgerMonth> months) {
     if (months.isEmpty) return [Text(context.t.apartment.ledger.empty, style: context.typo.secondary)];
     return [
       for (final month in months) ...[LedgerMonthCard(month: month), const Gap(AppSpacing.sm)],

@@ -24,6 +24,9 @@ abstract class MotionConfig {
   /// How long the "Cofnij" snackbar stays.
   static const undoVisible = Duration(seconds: 5);
 
+  /// How long the mouse rests on an icon button before its name shows.
+  static const tooltipDelay = Duration(milliseconds: 500);
+
   /// Vertical offset of an item added by the other person, as a fraction of its height.
   static const enterSlide = -0.1;
 
