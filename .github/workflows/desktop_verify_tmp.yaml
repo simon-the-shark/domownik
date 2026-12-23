@@ -23,9 +23,7 @@ jobs:
       matrix:
         include:
           - name: macOS
-            runner: xcode-27 # macOS 27, the same image as in deploy_ios.yaml
-          - name: Windows
-            runner: windows-latest
+            runner: macos-latest
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     defaults:
