@@ -6,6 +6,7 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 
 import "../../../config/report_config.dart";
 import "../../../config/spacing_config.dart";
+import "../../../hooks/use_today.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../providers/active_deadlines_provider.dart";
@@ -31,7 +32,7 @@ import "../../../widgets/status_badge.dart";
 
 /// The month's balance, last month's report in its first days and the most urgent thing of each module. Shared by
 /// the Today tab and board mode.
-class TodayOverview extends ConsumerWidget {
+class TodayOverview extends HookConsumerWidget {
   const TodayOverview({
     required this.onOpenRecipes,
     required this.onOpenDeadlines,
@@ -58,7 +59,7 @@ class TodayOverview extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
-    final day = today();
+    final day = useToday();
     final household = ref.watch(householdStateProvider).value;
     final next = ref.watch(activeDeadlinesProvider).value?.firstOrNull;
     final nextDays = next == null ? null : daysFromToday(readDay(next.dueOn));

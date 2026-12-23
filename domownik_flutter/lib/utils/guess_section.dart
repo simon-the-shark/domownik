@@ -1,6 +1,7 @@
 import "package:domownik_client/domownik_client.dart";
 
-/// Word stems → store section, checked in order. A guess only: the section can be changed on the item.
+/// Word stems → store section, for equally good matches in this order. A guess only: the section can be changed on the
+/// item.
 const _stems = <ShopSection, List<String>>{
   ShopSection.pharmacy: [
     "tablet",
@@ -40,6 +41,8 @@ const _stems = <ShopSection, List<String>>{
     "folia",
     "baterie",
     "żarów",
+    "serwet",
+    "tabletki do zmyw",
   ],
   ShopSection.dairy: [
     "mlek",
@@ -76,7 +79,7 @@ const _stems = <ShopSection, List<String>>{
   ShopSection.bakery: ["chleb", "bułk", "bagiet", "rogal", "pieczyw", "drożdżówk", "chałk", "tortill"],
   ShopSection.frozen: ["mrożon", "lody", "pierogi mroż", "frytki"],
   ShopSection.drinks: ["woda", "sok", "piwo", "wino", "napój", "cola", "herbat", "kaw"],
-  ShopSection.sweets: ["czekolad", "ciastk", "batonik", "cukierk", "chips", "żelk", "wafel"],
+  ShopSection.sweets: ["czekolad", "ciastk", "batonik", "cukierk", "chips", "żelk", "wafel", "herbatnik"],
   ShopSection.vegetables: [
     "cebul",
     "czosn",
@@ -135,11 +138,19 @@ const _stems = <ShopSection, List<String>>{
   ],
 };
 
-/// Matches stems at the start of a word, so "mleka" isn't taken for "lek".
+/// The section of what [name] starts with: the earliest stem decides ("kawa mielona" is coffee, not minced meat), of
+/// those in one place the longest ("winogrona" are not wine). Frozen things go to the freezers whatever they are. Stems
+/// match at the start of a word, so "mleka" isn't taken for "lek".
 ShopSection guessSection(String name) {
   final words = " ${name.toLowerCase()}";
+  if (words.contains(" mrożon")) return ShopSection.frozen;
+  var best = (section: ShopSection.other, at: words.length, length: 0);
   for (final MapEntry(key: section, value: stems) in _stems.entries) {
-    if (stems.any((stem) => words.contains(" $stem"))) return section;
+    for (final stem in stems) {
+      final at = words.indexOf(" $stem");
+      if (at < 0 || at > best.at || (at == best.at && stem.length <= best.length)) continue;
+      best = (section: section, at: at, length: stem.length);
+    }
   }
-  return ShopSection.other;
+  return best.section;
 }

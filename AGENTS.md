@@ -397,6 +397,7 @@ Verify the exact local-DB query/watch API against current Serverpod docs. The cl
 - Mouse and keyboard come with `Pressable`; don't add tap targets without it.
 - Reuse `widgets/` before writing new ones: `DateChipField`, `MemberPicker`, `SectionLabel`, `CardHeader`, `SliverErrorView`, `AppCard(onTap:)` for a tappable card, `Pressable` instead of a bare `GestureDetector`.
 - Keep `build` short: a big screen is composed of section widgets with their own providers and hooks, and what a sheet saves is worked out by a pure, tested function in the feature's `utils/`. New shared widgets get a Widgetbook story.
+- A screen that shows something relative to today watches the day with `useToday()` (`hooks/use_today.dart`): the app stays in memory overnight, and the hallway board never leaves the screen.
 - Offline is a normal state, not an error: show local data with a subtle offline/syncing indicator.
 
 ## Design

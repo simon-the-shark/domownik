@@ -62,13 +62,13 @@ class ReceiptLinesEditor extends StatelessWidget {
         discount: result.discount,
         split: current?.split ?? ruleSplit(result.name, rules) ?? SplitKind.household,
       );
-      onChanged(
-        (lines) => switch (index) {
-          null => lines.add(line),
-          final index when result.removed => lines.removeAt(index),
-          final index => lines.replace(index, line),
-        },
-      );
+      onChanged((lines) {
+        if (index == null || current == null) return lines.add(line);
+        // A photo read meanwhile may have moved the line or replaced them all.
+        final at = lines.elementAtOrNull(index) == current ? index : lines.indexOf(current);
+        if (at < 0) return lines;
+        return result.removed ? lines.removeAt(at) : lines.replace(at, line);
+      });
     }
 
     return ReceiptLines(

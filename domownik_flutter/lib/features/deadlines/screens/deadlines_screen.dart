@@ -10,6 +10,7 @@ import "package:skeletonizer/skeletonizer.dart";
 
 import "../../../config/spacing_config.dart";
 import "../../../hooks/use_photo_on_open.dart";
+import "../../../hooks/use_today.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/deadline_category_info.dart";
 import "../../../models/pending_attachment.dart";
@@ -54,6 +55,8 @@ class DeadlinesScreen extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
+    // The rows below count the days from today.
+    useToday();
     final household = ref.watch(householdStateProvider).value;
     final repository = ref.watch(deadlinesRepositoryProvider.notifier);
     final deadlines = ref.watch(activeDeadlinesProvider);

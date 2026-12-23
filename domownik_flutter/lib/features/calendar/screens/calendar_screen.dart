@@ -7,6 +7,7 @@ import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 
 import "../../../config/spacing_config.dart";
+import "../../../hooks/use_today.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../providers/household_provider.dart";
 import "../../../theme/app_icons.dart";
@@ -44,7 +45,14 @@ class CalendarScreen extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.calendar;
-    final day = useState(today());
+    final now = useToday();
+    final day = useState(now);
+    final previous = usePrevious(now);
+    useEffect(() {
+      // Midnight: the picked day moves along when it was today.
+      if (previous != null && isSameDay(day.value, previous)) day.value = now;
+      return null;
+    }, [now]);
     final household = ref.watch(householdStateProvider).value;
     final tasksRepository = ref.watch(tasksRepositoryProvider.notifier);
     final eventsRepository = ref.watch(eventsRepositoryProvider.notifier);

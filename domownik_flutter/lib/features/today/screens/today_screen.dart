@@ -4,6 +4,7 @@ import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 
 import "../../../config/spacing_config.dart";
+import "../../../hooks/use_today.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../providers/household_provider.dart";
 import "../../../theme/app_icons.dart";
@@ -17,7 +18,7 @@ import "../widgets/today_overview.dart";
 
 /// The day at a glance: the month's balance, the most urgent thing of each module, today's calendar and tasks. Board mode
 /// shows the same full screen on a tablet.
-class TodayScreen extends ConsumerWidget {
+class TodayScreen extends HookConsumerWidget {
   const TodayScreen({
     required this.onOpenRecipes,
     required this.onOpenDeadlines,
@@ -63,7 +64,7 @@ class TodayScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
-    final day = today();
+    final day = useToday();
     final household = ref.watch(householdStateProvider).value;
     final a = household?.memberBySlot(MemberSlot.a);
     final b = household?.memberBySlot(MemberSlot.b);

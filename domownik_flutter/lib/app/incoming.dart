@@ -53,6 +53,8 @@ class Incoming {
     AppLifecycleListener(
       onResume: () {
         unawaited(_drain());
+        // Read again: a new month may have started in the background.
+        _container.invalidate(homeWidgetInputsProvider);
         _schedulePublish();
       },
     );

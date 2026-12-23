@@ -300,8 +300,15 @@ class TripsRepository extends _$TripsRepository {
         .read(serverpodClientProvider)
         .weather
         .forTrip(destination, storeDay(view.start), storeDay(view.end), trip.outdoorFrom, trip.outdoorTo);
+    final session = await ref.read(syncSessionProvider.future);
+    // The call can take a while: weather set by hand meanwhile stays, and an answer for another place or other hours
+    // is out of date.
+    final stored = await Trip.db.findById(session, trip.id!);
+    if (stored == null || (!force && stored.weatherSource == TripWeatherSource.manual)) return;
+    final sameHours = stored.outdoorFrom == trip.outdoorFrom && stored.outdoorTo == trip.outdoorTo;
+    if (stored.destination != trip.destination || !sameHours) return;
     await save(
-      trip.copyWith(
+      stored.copyWith(
         weatherSource: weather.source,
         minTemp: weather.minTemp,
         maxTemp: weather.maxTemp,
@@ -311,7 +318,7 @@ class TripsRepository extends _$TripsRepository {
         weatherPlace: weather.place,
         weatherUpdatedAt: clock.now().toUtc(),
       ),
-      before: trip,
+      before: stored,
     );
   }
 

@@ -26,7 +26,11 @@ final class CompleteTask extends QuickCommand {
   final String id;
 }
 
-final _separators = RegExp(r"\s*(?:[,;\n]|\s(?:i|oraz|and)\s)\s*", caseSensitive: false, unicode: true);
+final _separators = RegExp(
+  r"\s*(?:[,;\n](?:\s*(?:i|oraz|and)\s)?|\s(?:i|oraz|and)\s)\s*",
+  caseSensitive: false,
+  unicode: true,
+);
 
 /// "mleko, chleb i 2 l soku" → ["mleko", "chleb", "2 l soku"].
 List<String> splitSpokenList(String text) => [
