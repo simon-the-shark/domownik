@@ -11,6 +11,7 @@ import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 
+import "../testing/create_container.dart";
 import "../testing/fake_household.dart";
 import "../testing/fake_notifications.dart";
 
@@ -50,5 +51,15 @@ void main() {
     await pumpEventQueue();
     expect(notifications.scheduled, hasLength(2));
     expect(notifications.scheduled.last.length, before + 3);
+  });
+
+  test("signed out, nothing stays planned", () async {
+    final notifications = FakeNotifications();
+    final container = createContainer(overrides: widgetTestOverrides(signedIn: false, notifications: notifications))
+      ..listen(remindersProvider, (_, _) {});
+
+    expect(await container.read(remindersProvider.future), 0);
+    expect(notifications.cancelled, 1);
+    expect(notifications.scheduled, isEmpty);
   });
 }

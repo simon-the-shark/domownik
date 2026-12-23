@@ -11,6 +11,7 @@ import "../config/shortcuts_config.dart";
 import "../core/home_widgets.dart";
 import "../core/logger.dart";
 import "../i18n/strings.g.dart";
+import "../providers/auth_provider.dart";
 import "../providers/home_widget_provider.dart";
 import "../providers/quick_commands_provider.dart";
 import "../providers/shared_inbox_provider.dart";
@@ -137,15 +138,21 @@ class Incoming {
     if (context != null && context.mounted) showUndoSnackbar(context, message: message);
   }
 
-  // Home-screen widgets: redrawn a moment after the data they show changes.
+  // Home-screen widgets: redrawn a moment after the data they show changes, emptied when the person signs out.
   void _widgets() {
-    _container.listen(homeWidgetInputsProvider, (_, _) => _schedulePublish());
+    _container
+      ..listen(homeWidgetInputsProvider, (_, _) => _schedulePublish())
+      ..listen(authProvider.select((auth) => auth == null), (_, _) => _schedulePublish());
     _schedulePublish();
   }
 
   void _schedulePublish() {
     _publish?.cancel();
     _publish = Timer(ShortcutsConfig.publishDelay, () {
+      if (_container.read(authProvider) == null) {
+        unawaited(HomeWidgets.publish(null));
+        return;
+      }
       final inputs = _container.read(homeWidgetInputsProvider);
       if (inputs != null) unawaited(HomeWidgets.publish(homeWidgetSnapshot(inputs, _links)));
     });
