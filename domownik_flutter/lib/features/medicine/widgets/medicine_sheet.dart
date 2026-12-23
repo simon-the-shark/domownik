@@ -2,27 +2,16 @@ import "dart:async";
 
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter/widgets.dart";
-import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:reactive_forms/reactive_forms.dart";
 
 import "../../../config/spacing_config.dart";
-import "../../../core/barcode_scanner.dart";
-import "../../../core/photo_taker.dart";
-import "../../../hooks/use_form_group.dart";
-import "../../../hooks/use_photo_reading.dart";
-import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../models/pending_attachment.dart";
-import "../../../models/photo_field.dart";
-import "../../../providers/attachments_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
-import "../../../utils/dates.dart";
-import "../../../utils/validate_form.dart";
-import "../../../utils/whole_number_validator.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_sheet_body.dart";
@@ -32,12 +21,11 @@ import "../../../widgets/photo_reading_card.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../../../widgets/record_attachments.dart";
 import "../api/medicine_repository.dart";
-import "../hooks/use_pack_fill.dart";
+import "../hooks/use_box_scan.dart";
+import "../hooks/use_medicine_form.dart";
 import "../models/medicine_form.dart";
-import "../utils/medicine_row.dart";
 import "../utils/pack_code.dart";
-import "../utils/pack_pieces.dart";
-import "barcode_sheet.dart";
+import "medicine_stock_fields.dart";
 
 /// Add or edit a medicine or a diabetes supply. Dosage is never asked for nor suggested.
 class MedicineSheet extends HookConsumerWidget {
@@ -69,267 +57,43 @@ class MedicineSheet extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.medicine.sheet;
     final medicine = this.medicine;
-    final form = MedicineFormForm(
-      useFormGroup(
-        () => MedicineFormForm.formElements(
-          MedicineForm(
-            name: medicine?.name ?? "",
-            substance: medicine?.substance ?? "",
-            strength: medicine?.strength ?? "",
-            quantity: medicine?.quantity ?? "",
-            location: medicine?.location ?? "",
-            notes: medicine?.notes ?? "",
-            stock: medicine?.stock?.toString() ?? "",
-            wearDays: medicine?.wearDays?.toString() ?? "",
-          ),
-        ),
-      ),
-      null,
-      null,
-    );
-    final kind = useState(medicine?.kind ?? this.kind);
-    final whose = useState<UuidValue?>(medicine?.memberId ?? (medicine == null ? household.me?.id : null));
-    DateTime? read(DateTime? stored) => stored == null ? null : readDay(stored);
-    final expires = useState(read(medicine?.expiresOn));
-    final prescription = useState(read(medicine?.prescriptionExpiresOn));
-    final earliest = useState(read(medicine?.earliestPurchaseOn));
-    final repository = ref.watch(medicineRepositoryProvider.notifier);
-    final camera = ref.watch(photoTakerProvider);
-    final scanNote = useState<String?>(null);
-    final pending = useState<List<PendingAttachment>>([?photo]);
-    final diabetes = kind.value == MedicineKind.diabetes;
-
-    final reader = usePhotoReading(ref);
-
-    // What the last photo put in each field: a better photo may correct it, but not what the person typed or the
-    // register of medicinal products gave.
-    final fromPhoto = useRef(<FormControl<String>, String>{});
-    PhotoField<MedicineBoxReading> boxText(
-      String label,
-      FormControl<String> control,
-      String? Function(MedicineBoxReading box) read,
-    ) => (
-      label: label,
-      current: () => control.value,
-      fill: (box) {
-        final value = read(box);
-        final now = control.value ?? "";
-        if (value == null || (now.trim().isNotEmpty && now != fromPhoto.value[control])) return false;
-        control.value = value;
-        fromPhoto.value[control] = value;
-        return true;
-      },
-    );
-    // Supplies have no such fields; the kind may change while the photo is read.
-    String? ofMedicine(String? value) => kind.value == MedicineKind.medicine ? value : null;
-
-    void readBox(PendingAttachment file) => reader.start<MedicineBoxReading>(
-      read: (assistant) => assistant.medicineBox(file),
-      fields: [
-        boxText(t.nameLabel, form.nameControl, (box) => box.name),
-        boxText(t.substanceLabel, form.substanceControl, (box) => ofMedicine(box.substance)),
-        boxText(t.strengthLabel, form.strengthControl, (box) => ofMedicine(box.strength)),
-        boxText(t.quantityLabel, form.quantityControl, (box) => box.contents),
-        boxText(t.stockLabel, form.stockControl, (box) => packPieces(box.contents)?.toString()),
-        (
-          label: t.expiresLabel,
-          current: () => expires.value,
-          fill: (box) {
-            if (box.expiresOn case final day?) expires.value = readDay(day);
-            return box.expiresOn != null;
-          },
-        ),
-      ],
-    );
-
-    Future<void> scanBox() async {
-      final file = await camera.take();
-      if (file == null || !context.mounted) return;
-      pending.value = [...pending.value, file];
-      readBox(file);
-    }
-
-    final applyCode = usePackFill(
-      form: form,
-      expires: expires,
-      note: scanNote,
-      findPack: repository.findPack,
-      mounted: () => context.mounted,
-    );
-
-    Future<void> scanCode() async {
-      final code = await BarcodeSheet.show(context);
-      if (code != null && context.mounted) await applyCode(code);
-    }
-
-    useEffect(() {
-      if (photo case final file?) WidgetsBinding.instance.addPostFrameCallback((_) => readBox(file));
-      if (code case final code?) WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(applyCode(code)));
-      return null;
-    }, const <Object?>[]);
-
-    final save = useSave(() async {
-      if (!validateForm(form.form)) return;
-      final row = medicineRow(
-        medicine,
-        form: form.model,
-        kind: kind.value,
-        memberId: whose.value,
-        expires: expires.value,
-        prescriptionExpires: prescription.value,
-        earliestPurchase: earliest.value,
-      );
-      final saved = await repository.save(row, before: medicine);
-      final id = saved.id;
-      if (id != null) {
-        await ref
-            .read(attachmentWriterProvider.notifier)
-            .addPending(kind: AttachmentOwner.medicine, ownerId: id, pending: pending.value);
-      }
+    void close() {
       if (context.mounted) Navigator.of(context).pop();
-    });
+    }
 
-    final presets = context.t.medicine.supplies.presets;
+    final editing = useMedicineForm(
+      ref,
+      medicine: medicine,
+      kind: kind,
+      me: household.me?.id,
+      photo: photo,
+      onSaved: close,
+    );
+    final scan = useBoxScan(ref, editing, photo: photo, code: code);
+    final repository = ref.watch(medicineRepositoryProvider.notifier);
+    final MedicineEditing(:form, :whose, :pending, :diabetes) = editing;
+
     return AppSheetBody(
-      footer: AppButton(label: context.t.common.save, expand: true, onPressed: save),
+      footer: AppButton(label: context.t.common.save, expand: true, onPressed: editing.save),
       child: ReactiveForm(
         formGroup: form.form,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            PhotoReadingCard(reading: reader.state, onRetry: reader.retry),
-            if (medicine == null && (camera.isSupported || barcodeScannerSupported)) ...[
-              if (barcodeScannerSupported) ...[
-                AppButton(
-                  label: context.t.medicine.barcode.scan,
-                  icon: AppIcons.barcode,
-                  variant: AppButtonVariant.soft,
-                  expand: true,
-                  onPressed: () => unawaited(scanCode()),
-                ),
-                if (camera.isSupported) const Gap(AppSpacing.xs),
-              ],
-              if (camera.isSupported)
-                AppButton(
-                  label: t.scan,
-                  icon: AppIcons.camera,
-                  variant: AppButtonVariant.soft,
-                  expand: true,
-                  onPressed: () => unawaited(scanBox()),
-                ),
-              if (scanNote.value case final note?) ...[
-                const Gap(AppSpacing.xs),
-                Text(note, style: context.typo.secondary),
-              ],
-              const Gap(AppSpacing.md),
-            ],
+            PhotoReadingCard(reading: scan.reader.state, onRetry: scan.reader.retry),
+            if (medicine == null) _ScanButtons(scan: scan),
             Text(t.kindLabel, style: context.typo.secondary),
             const Gap(AppSpacing.xs),
-            Wrap(
-              spacing: AppSpacing.xs,
-              children: [
-                AppChip(
-                  label: context.t.medicine.tabs.diabetes,
-                  icon: AppIcons.drop,
-                  selected: diabetes,
-                  onTap: () => kind.value = MedicineKind.diabetes,
-                ),
-                AppChip(
-                  label: context.t.medicine.medicines.validTitle,
-                  icon: AppIcons.pill,
-                  selected: !diabetes,
-                  onTap: () => kind.value = MedicineKind.medicine,
-                ),
-              ],
-            ),
+            _KindChips(selected: editing.kind.value, onPick: (kind) => editing.kind.value = kind),
             const Gap(AppSpacing.md),
             ReactiveAppTextField<String>(formControl: form.nameControl, label: t.nameLabel, hint: t.nameHint),
-            if (diabetes && medicine == null) ...[
-              const Gap(AppSpacing.xs),
-              Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
-                children: [
-                  for (final name in [
-                    presets.insulin,
-                    presets.sensors,
-                    presets.strips,
-                    presets.lancets,
-                    presets.needles,
-                    presets.infusionSets,
-                    presets.patches,
-                  ])
-                    AppChip(label: name, selected: false, onTap: () => form.nameControl.value = name),
-                ],
-              ),
-            ],
-            if (!diabetes) ...[
-              const Gap(AppSpacing.md),
-              ReactiveAppTextField<String>(
-                formControl: form.substanceControl,
-                label: t.substanceLabel,
-                hint: t.substanceHint,
-              ),
-              const Gap(AppSpacing.md),
-              ReactiveAppTextField<String>(
-                formControl: form.strengthControl,
-                label: t.strengthLabel,
-                hint: t.strengthHint,
-              ),
-            ],
+            if (!diabetes)
+              _SubstanceFields(form: form)
+            else if (medicine == null)
+              _SupplyPresets(onPick: (name) => form.nameControl.value = name),
             const Gap(AppSpacing.md),
-            ReactiveAppTextField<String>(
-              formControl: form.quantityControl,
-              label: t.quantityLabel,
-              hint: t.quantityHint,
-            ),
-            const Gap(AppSpacing.md),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: ReactiveAppTextField<String>(
-                    formControl: form.stockControl,
-                    label: diabetes ? t.stockLabel : t.piecesLabel,
-                    hint: t.stockHint,
-                    keyboardType: TextInputType.number,
-                    validationMessages: {WholeNumberValidator.key: (_) => t.countError},
-                  ),
-                ),
-                if (diabetes) ...[
-                  const Gap(AppSpacing.sm),
-                  Expanded(
-                    child: ReactiveAppTextField<String>(
-                      formControl: form.wearDaysControl,
-                      label: t.wearDaysLabel,
-                      hint: t.wearDaysHint,
-                      keyboardType: TextInputType.number,
-                      validationMessages: {WholeNumberValidator.key: (_) => t.countError},
-                    ),
-                  ),
-                ],
-              ],
-            ),
-            ReactiveValueListenableBuilder<String>(
-              formControl: form.quantityControl,
-              builder: (_, quantity, _) => switch (packPieces(quantity.value)) {
-                final pieces? => Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.xs),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: AppChip(
-                      label: t.addPack(n: pieces),
-                      icon: AppIcons.plus,
-                      selected: false,
-                      onTap: () => form.stockControl.value =
-                          "${(parseWholeNumber(form.stockControl.value ?? "") ?? 0) + pieces}",
-                    ),
-                  ),
-                ),
-                null => const SizedBox.shrink(),
-              },
-            ),
+            MedicineStockFields(form: form, diabetes: diabetes),
             const Gap(AppSpacing.md),
             ReactiveAppTextField<String>(
               formControl: form.locationControl,
@@ -337,27 +101,12 @@ class MedicineSheet extends HookConsumerWidget {
               hint: t.locationHint,
             ),
             const Gap(AppSpacing.md),
-            DateChipField(
-              label: diabetes ? t.batchLabel : t.expiresLabel,
-              day: expires.value,
-              onClear: () => expires.value = null,
-              onChanged: (day) => expires.value = day,
-            ),
+            _OptionalDay(label: diabetes ? t.batchLabel : t.expiresLabel, day: editing.expires),
             if (diabetes) ...[
               const Gap(AppSpacing.md),
-              DateChipField(
-                label: t.prescriptionLabel,
-                day: prescription.value,
-                onClear: () => prescription.value = null,
-                onChanged: (day) => prescription.value = day,
-              ),
+              _OptionalDay(label: t.prescriptionLabel, day: editing.prescription),
               const Gap(AppSpacing.md),
-              DateChipField(
-                label: t.earliestLabel,
-                day: earliest.value,
-                onClear: () => earliest.value = null,
-                onChanged: (day) => earliest.value = day,
-              ),
+              _OptionalDay(label: t.earliestLabel, day: editing.earliest),
             ],
             const Gap(AppSpacing.md),
             Text(t.whoLabel, style: context.typo.secondary),
@@ -389,7 +138,7 @@ class MedicineSheet extends HookConsumerWidget {
                 variant: AppButtonVariant.text,
                 expand: true,
                 onPressed: () {
-                  Navigator.of(context).pop();
+                  close();
                   unawaited(repository.delete(medicine).then((history) => onDeleted(medicine, history)));
                 },
               ),
@@ -399,4 +148,117 @@ class MedicineSheet extends HookConsumerWidget {
       ),
     );
   }
+}
+
+/// The barcode and the photo of the box, where the phone has a camera, and how looking up the code went.
+class _ScanButtons extends StatelessWidget {
+  const _ScanButtons({required this.scan});
+
+  final BoxScan scan;
+
+  @override
+  Widget build(BuildContext context) {
+    final (reader: _, :note, :photo, :code) = scan;
+    if (photo == null && code == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.xs,
+        children: [
+          for (final (icon, label, onPressed) in [
+            (AppIcons.barcode, context.t.medicine.barcode.scan, code),
+            (AppIcons.camera, context.t.medicine.sheet.scan, photo),
+          ])
+            if (onPressed != null)
+              AppButton(label: label, icon: icon, variant: AppButtonVariant.soft, expand: true, onPressed: onPressed),
+          if (note != null) Text(note, style: context.typo.secondary),
+        ],
+      ),
+    );
+  }
+}
+
+class _KindChips extends StatelessWidget {
+  const _KindChips({required this.selected, required this.onPick});
+
+  final MedicineKind selected;
+  final ValueChanged<MedicineKind> onPick;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: AppSpacing.xs,
+    children: [
+      for (final (kind, icon, label) in [
+        (MedicineKind.diabetes, AppIcons.drop, context.t.medicine.tabs.diabetes),
+        (MedicineKind.medicine, AppIcons.pill, context.t.medicine.medicines.validTitle),
+      ])
+        AppChip(label: label, icon: icon, selected: kind == selected, onTap: () => onPick(kind)),
+    ],
+  );
+}
+
+/// Names of the usual diabetes supplies, for a new one.
+class _SupplyPresets extends StatelessWidget {
+  const _SupplyPresets({required this.onPick});
+
+  final ValueChanged<String> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.medicine.supplies.presets;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xs),
+      child: Wrap(
+        spacing: AppSpacing.xs,
+        runSpacing: AppSpacing.xs,
+        children: [
+          for (final name in [t.insulin, t.sensors, t.strips, t.lancets, t.needles, t.infusionSets, t.patches])
+            AppChip(label: name, selected: false, onTap: () => onPick(name)),
+        ],
+      ),
+    );
+  }
+}
+
+/// What only a medicine has.
+class _SubstanceFields extends StatelessWidget {
+  const _SubstanceFields({required this.form});
+
+  final MedicineFormForm form;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.medicine.sheet;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: Column(
+        spacing: AppSpacing.md,
+        children: [
+          ReactiveAppTextField<String>(
+            formControl: form.substanceControl,
+            label: t.substanceLabel,
+            hint: t.substanceHint,
+          ),
+          ReactiveAppTextField<String>(formControl: form.strengthControl, label: t.strengthLabel, hint: t.strengthHint),
+        ],
+      ),
+    );
+  }
+}
+
+/// A day that can be left out.
+class _OptionalDay extends StatelessWidget {
+  const _OptionalDay({required this.label, required this.day});
+
+  final String label;
+  final ValueNotifier<DateTime?> day;
+
+  @override
+  Widget build(BuildContext context) => DateChipField(
+    label: label,
+    day: day.value,
+    onClear: () => day.value = null,
+    onChanged: (value) => day.value = value,
+  );
 }
