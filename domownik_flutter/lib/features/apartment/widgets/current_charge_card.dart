@@ -24,7 +24,7 @@ class CurrentChargeCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(t.title, style: context.typo.section),
-          if (since != null) Text(t.since(month: formatMonthYear(readDay(since))), style: context.typo.secondary),
+          if (since != null) Text(t.since(month: formatMonthYearOf(readDay(since))), style: context.typo.secondary),
           const Gap(AppSpacing.sm),
           for (final part in charge.parts) AmountRow(label: part.title, amount: formatMoney(-part.amount)),
           const Gap(AppSpacing.xs),

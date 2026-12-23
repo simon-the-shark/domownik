@@ -19,6 +19,7 @@ import "../../../widgets/app_button.dart";
 import "../../../widgets/app_sheet_body.dart";
 import "../../../widgets/pressable.dart";
 import "../../../widgets/reactive_app_text_field.dart";
+import "../../../widgets/undo_snackbar.dart";
 import "../api/deadline_categories_repository.dart";
 import "../models/deadline_category_form.dart";
 
@@ -50,6 +51,18 @@ class DeadlineCategorySheet extends HookConsumerWidget {
         await repository.edit(category, name: name, icon: icon.value);
       }
       if (context.mounted) Navigator.of(context).pop();
+    });
+
+    final remove = useSave(() async {
+      if (category == null) return;
+      await repository.remove(category);
+      if (!context.mounted) return;
+      showUndoSnackbar(
+        context,
+        message: context.t.common.deleted(name: category.name),
+        onUndo: () => unawaited(repository.restore(category)),
+      );
+      Navigator.of(context).pop();
     });
 
     return AppSheetBody(
@@ -84,10 +97,7 @@ class DeadlineCategorySheet extends HookConsumerWidget {
                 icon: AppIcons.trash,
                 variant: AppButtonVariant.text,
                 expand: true,
-                onPressed: () {
-                  unawaited(repository.remove(category));
-                  Navigator.of(context).pop();
-                },
+                onPressed: remove,
               ),
               Text(t.deleteHint, style: context.typo.caption.copyWith(color: context.appColors.inkMuted)),
             ],

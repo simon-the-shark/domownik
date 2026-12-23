@@ -7,6 +7,9 @@ abstract class ApartmentTexts {
   static const interest = "Odsetki";
   static const payment = "Wpłata";
   static const other = "Inne";
+
+  /// The last line of the notes. In a meeting it also tells the app that the event is only to read
+  /// (`isTomojdomMeeting` in the calendar feature), so the two must stay the same.
   static const fromTomojdom = "Z ToMojDom";
 
   /// "Do zapłaty: 412,50 zł".

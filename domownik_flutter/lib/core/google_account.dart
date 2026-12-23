@@ -3,11 +3,13 @@ import "package:google_sign_in/google_sign_in.dart";
 
 import "../config/env.dart";
 import "../config/google_calendar_config.dart";
+import "browser_sign_in.dart";
 import "google_calendar_api.dart";
 import "logger.dart";
 
 /// The Google account whose calendar this phone syncs. `GoogleSignIn` itself is initialized once by Serverpod's
-/// Google sign-in in `app/bootstrap.dart`; without client ids in `.env` the calendar sync is unavailable.
+/// Google sign-in in `app/bootstrap.dart`; without client ids in `.env` the calendar sync is unavailable. So it is on
+/// computers, which sign in through the browser and get no access to the calendar: a phone syncs it for them.
 abstract class GoogleAccount {
   static GoogleSignInAccount? _account;
 
@@ -16,7 +18,7 @@ abstract class GoogleAccount {
   /// granted a moment ago.
   static ({String token, DateTime expiresAt})? _cached;
 
-  static bool get available => Env.googleClientId.isNotEmpty;
+  static bool get available => Env.googleClientId.isNotEmpty && !signsInWithBrowser;
 
   static GoogleSignInAuthorizationClient get _client =>
       _account?.authorizationClient ?? GoogleSignIn.instance.authorizationClient;
@@ -69,6 +71,6 @@ abstract class GoogleAccount {
   static Future<void> disconnect() async {
     _account = null;
     _cached = null;
-    await GoogleSignIn.instance.signOut();
+    if (available) await GoogleSignIn.instance.signOut();
   }
 }

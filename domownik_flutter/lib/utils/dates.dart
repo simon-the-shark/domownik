@@ -59,6 +59,10 @@ String formatRelativeDay(DateTime day) => switch (daysFromToday(day)) {
 String formatMonthYear(DateTime day) =>
     t.common.dates.monthYear(month: t.common.dates.months[day.month - 1], year: day.year);
 
+/// "grudnia 2026", after a preposition ("Od grudnia 2026").
+String formatMonthYearOf(DateTime day) =>
+    t.common.dates.monthYear(month: t.common.dates.monthsOf[day.month - 1], year: day.year);
+
 /// "18:30" in local time.
 String formatTime(DateTime time) {
   final local = time.toLocal();

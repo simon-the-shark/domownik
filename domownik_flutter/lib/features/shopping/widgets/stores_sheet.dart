@@ -17,6 +17,7 @@ import "../../../widgets/app_button.dart";
 import "../../../widgets/app_shapes.dart";
 import "../../../widgets/app_text_field.dart";
 import "../../../widgets/pressable.dart";
+import "../../../widgets/undo_snackbar.dart";
 import "../api/stores_repository.dart";
 import "../providers/selected_store_provider.dart";
 import "../utils/section_name.dart";
@@ -46,6 +47,17 @@ class StoresSheet extends HookConsumerWidget {
       if (!context.mounted) return;
       name.clear();
       ref.read(selectedStoreProvider.notifier).select(store);
+    });
+
+    final deleteStore = useSave(() async {
+      if (selected == null) return;
+      final deleted = await repository.delete(selected);
+      if (!context.mounted) return;
+      showUndoSnackbar(
+        context,
+        message: context.t.common.deleted(name: deleted.name),
+        onUndo: () => unawaited(repository.restore(deleted)),
+      );
     });
 
     return SingleChildScrollView(
@@ -126,7 +138,7 @@ class StoresSheet extends HookConsumerWidget {
               label: t.deleteStore,
               icon: AppIcons.trash,
               variant: AppButtonVariant.text,
-              onPressed: () => unawaited(repository.delete(selected)),
+              onPressed: deleteStore,
             ),
           ],
         ],

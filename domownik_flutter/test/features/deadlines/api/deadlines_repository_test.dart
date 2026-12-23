@@ -48,6 +48,24 @@ void main() {
     expect((row.id, row.doneAt), (deadline.id, null));
   });
 
+  test("a double tap on a template adds one deadline; one dealt with can be added again", () async {
+    final fake = await FakeHousehold.create();
+    final repository = fake.container().read(deadlinesRepositoryProvider.notifier);
+    final template = Deadline(
+      title: "Zmiana opon",
+      type: DeadlineType.other,
+      dueOn: DateTime.utc(2027, 4),
+      repeat: DeadlineRepeat.once,
+      createdAt: DateTime.utc(2026),
+    );
+    await Future.wait([repository.addTemplate(template), repository.addTemplate(template)]);
+    final added = (await Deadline.db.find(fake.session)).single;
+
+    await repository.markDone(added);
+    await repository.addTemplate(template);
+    expect(await Deadline.db.count(fake.session), 2);
+  });
+
   test("a yearly deadline of 29 February comes back to that day in the next leap year", () async {
     final fake = await FakeHousehold.create();
     final repository = fake.container().read(deadlinesRepositoryProvider.notifier);

@@ -10,22 +10,20 @@ import "package:skeletonizer/skeletonizer.dart";
 
 import "../../../config/spacing_config.dart";
 import "../../../hooks/use_save.dart";
+import "../../../hooks/use_today.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../providers/household_provider.dart";
-import "../../../providers/shopping_list_keys_provider.dart";
 import "../../../providers/shopping_list_writer.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/guess_section.dart";
-import "../../../utils/product_key.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/empty_state.dart";
 import "../../../widgets/member_avatar.dart";
-import "../../../widgets/section_label.dart";
 import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/status_badge.dart";
 import "../../../widgets/undo_snackbar.dart";
@@ -33,8 +31,7 @@ import "../api/recipe_detail_provider.dart";
 import "../api/recipes_repository.dart";
 import "../models/recipe_detail.dart";
 import "../utils/split_tags.dart";
-import "../widgets/ingredient_row.dart";
-import "../widgets/servings_stepper.dart";
+import "../widgets/ingredients_card.dart";
 import "recipe_screen_fixtures.dart";
 
 /// The recipe card: servings that rescale the ingredients, "missing" ingredients sent to the shopping list in one
@@ -100,11 +97,12 @@ class _RecipeView extends HookConsumerWidget {
     final recipe = detail.recipe;
     final servings = useState(recipe.servings);
     final missing = useState<ISet<UuidValue>>(const ISetConst({}));
-    final onList = ref.watch(shoppingListKeysProvider).value ?? const ISetConst<String>({});
     final household = ref.watch(householdStateProvider).value;
     final scale = servings.value / recipe.servings;
     final tags = splitTags(recipe.tags);
     final minutes = recipe.totalMinutes;
+    // "Ostatnio 3 dni temu" is counted from today.
+    useToday();
     final days = detail.daysSinceCooked;
     final subtitle = [
       ?recipe.source,
@@ -113,13 +111,11 @@ class _RecipeView extends HookConsumerWidget {
       else
         "${t.recipes.cooked(n: detail.timesCooked)}, ${t.recipes.lastCooked(n: days)}",
     ].join(" · ");
-    final toAdd = detail.ingredients.where((item) => missing.value.contains(item.id)).toList();
-
     final addMissing = useSave(() async {
       final writer = ref.read(shoppingListWriterProvider.notifier);
       final added = await writer.add(
         [
-          for (final item in toAdd)
+          for (final item in detail.ingredients.where((item) => missing.value.contains(item.id)))
             (
               name: item.name,
               quantity: item.quantity == null ? null : item.quantity! * scale,
@@ -139,11 +135,6 @@ class _RecipeView extends HookConsumerWidget {
       );
     });
 
-    final sections = <String?, List<Ingredient>>{};
-    for (final item in detail.ingredients) {
-      (sections[item.section] ??= []).add(item);
-    }
-
     return AppScreen(
       title: recipe.title,
       subtitle: subtitle,
@@ -162,129 +153,33 @@ class _RecipeView extends HookConsumerWidget {
       side: [
         if (tags.isNotEmpty || minutes != null) ...[
           SliverToBoxAdapter(
-            child: Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                if (minutes != null)
-                  StatusBadge(
-                    label: t.recipes.minutes(n: minutes),
-                    tone: StatusTone.neutral,
-                    icon: AppIcons.timer,
-                  ),
-                for (final tag in tags) StatusBadge(label: tag, tone: StatusTone.kitchen),
-              ],
-            ),
+            child: _Badges(minutes: minutes, tags: tags),
           ),
           const SliverGap(AppSpacing.md),
         ],
         SliverToBoxAdapter(
-          child: AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(child: Text(t.recipes.ingredients, style: context.typo.section)),
-                    ServingsStepper(servings: servings.value, onChanged: (value) => servings.value = value),
-                  ],
-                ),
-                const Gap(AppSpacing.xs),
-                Text(t.recipes.markMissingHint, style: context.typo.secondary),
-                for (final MapEntry(key: section, value: items) in sections.entries) ...[
-                  if (section != null) ...[const Gap(AppSpacing.sm), SectionLabel(section)],
-                  for (final item in items)
-                    IngredientRow(
-                      ingredient: item,
-                      scale: scale,
-                      onList: onList.contains(productKey(item.name)),
-                      missing: missing.value.contains(item.id),
-                      onToggleMissing: () {
-                        final id = item.id!;
-                        missing.value = missing.value.contains(id) ? missing.value.remove(id) : missing.value.add(id);
-                      },
-                    ),
-                ],
-                if (toAdd.isNotEmpty) ...[
-                  const Gap(AppSpacing.md),
-                  AppButton(
-                    label: t.recipes.addMissing(n: toAdd.length),
-                    icon: AppIcons.basket,
-                    variant: AppButtonVariant.soft,
-                    onPressed: addMissing,
-                  ),
-                ],
-              ],
-            ),
+          child: IngredientsCard(
+            detail: detail,
+            servings: servings.value,
+            onServings: (value) => servings.value = value,
+            missing: missing.value,
+            onMissing: (value) => missing.value = value,
+            onAddMissing: addMissing,
           ),
         ),
         const SliverGap(AppSpacing.md),
       ],
       slivers: [
         if (detail.steps.isNotEmpty) ...[
-          SliverToBoxAdapter(
-            child: AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(t.recipes.steps, style: context.typo.section),
-                  for (final (index, step) in detail.steps.indexed)
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.md),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            width: AppSizes.avatarSmall,
-                            child: Text("${index + 1}", style: context.typo.bodyStrong.copyWith(color: c.clay)),
-                          ),
-                          Expanded(child: Text(step.text, style: context.typo.body)),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
+          SliverToBoxAdapter(child: _Steps(steps: detail.steps)),
           const SliverGap(AppSpacing.md),
         ],
         if (recipe.notes case final notes? when notes.isNotEmpty) ...[
-          SliverToBoxAdapter(
-            child: AppCard(
-              color: c.mustardSoft,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(t.recipes.notes, style: context.typo.section.copyWith(color: c.onMustardSoft)),
-                  const Gap(AppSpacing.xs),
-                  Text(notes, style: context.typo.body.copyWith(color: c.onMustardSoft)),
-                ],
-              ),
-            ),
-          ),
+          SliverToBoxAdapter(child: _Notes(notes: notes)),
           const SliverGap(AppSpacing.md),
         ],
         if (_ratings(detail, household) case final ratings when ratings.isNotEmpty) ...[
-          SliverToBoxAdapter(
-            child: Wrap(
-              spacing: AppSpacing.lg,
-              runSpacing: AppSpacing.sm,
-              children: [
-                for (final (member, rating) in ratings)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      MemberAvatar(member: member, size: AppSizes.avatarSmall),
-                      const Gap(AppSpacing.xs),
-                      Text(
-                        t.recipes.rating(name: member.name, rating: rating),
-                        style: context.typo.secondary,
-                      ),
-                    ],
-                  ),
-              ],
-            ),
-          ),
+          SliverToBoxAdapter(child: _Ratings(ratings: ratings)),
           const SliverGap(AppSpacing.lg),
         ],
         SliverToBoxAdapter(
@@ -303,4 +198,106 @@ class _RecipeView extends HookConsumerWidget {
     for (final MapEntry(:key, :value) in detail.ratings.entries)
       if (household?.memberById(key) case final member?) (member, value),
   ];
+}
+
+/// How long it takes and the recipe's tags.
+class _Badges extends StatelessWidget {
+  const _Badges({required this.minutes, required this.tags});
+
+  final int? minutes;
+  final IList<String> tags;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: AppSpacing.xs,
+    runSpacing: AppSpacing.xs,
+    children: [
+      if (minutes case final minutes?)
+        StatusBadge(
+          label: context.t.recipes.minutes(n: minutes),
+          tone: StatusTone.neutral,
+          icon: AppIcons.timer,
+        ),
+      for (final tag in tags) StatusBadge(label: tag, tone: StatusTone.kitchen),
+    ],
+  );
+}
+
+class _Steps extends StatelessWidget {
+  const _Steps({required this.steps});
+
+  final IList<RecipeStep> steps;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(context.t.recipes.steps, style: context.typo.section),
+        for (final (index, step) in steps.indexed)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: AppSizes.avatarSmall,
+                  child: Text("${index + 1}", style: context.typo.bodyStrong.copyWith(color: context.appColors.clay)),
+                ),
+                Expanded(child: Text(step.text, style: context.typo.body)),
+              ],
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+class _Notes extends StatelessWidget {
+  const _Notes({required this.notes});
+
+  final String notes;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return AppCard(
+      color: c.mustardSoft,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(context.t.recipes.notes, style: context.typo.section.copyWith(color: c.onMustardSoft)),
+          const Gap(AppSpacing.xs),
+          Text(notes, style: context.typo.body.copyWith(color: c.onMustardSoft)),
+        ],
+      ),
+    );
+  }
+}
+
+/// What each person thought of it.
+class _Ratings extends StatelessWidget {
+  const _Ratings({required this.ratings});
+
+  final List<(Member, int)> ratings;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: AppSpacing.lg,
+    runSpacing: AppSpacing.sm,
+    children: [
+      for (final (member, rating) in ratings)
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            MemberAvatar(member: member, size: AppSizes.avatarSmall),
+            const Gap(AppSpacing.xs),
+            Text(
+              context.t.recipes.rating(name: member.name, rating: rating),
+              style: context.typo.secondary,
+            ),
+          ],
+        ),
+    ],
+  );
 }

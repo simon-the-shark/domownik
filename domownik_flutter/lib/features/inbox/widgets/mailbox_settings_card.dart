@@ -20,6 +20,7 @@ import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/card_header.dart";
+import "../../../widgets/copy_text.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../models/alias_form.dart";
 import "../models/sender_form.dart";
@@ -148,7 +149,7 @@ class _Address extends HookConsumerWidget {
           AppIconButton(
             icon: AppIcons.copy,
             tooltip: context.t.common.copy,
-            onPressed: () => Clipboard.setData(ClipboardData(text: address)),
+            onPressed: () => copyText(context, address, message: context.t.inbox.copied),
           ),
           AppIconButton(icon: AppIcons.pencilSimple, tooltip: t.change, onPressed: () => editing.value = true),
         ],

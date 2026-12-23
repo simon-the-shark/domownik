@@ -1,7 +1,10 @@
 import "package:domownik/core/photo_taker.dart";
 import "package:domownik/features/recipes/api/recipe_importer.dart";
+import "package:domownik/features/recipes/api/recipes_repository.dart";
+import "package:domownik/features/recipes/models/recipe_draft.dart";
 import "package:domownik/features/recipes/recipes.dart";
 import "package:domownik/i18n/strings.g.dart";
+import "package:domownik/widgets/undo_snackbar.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -25,7 +28,31 @@ class _FakeImporter extends RecipeImporter {
   };
 }
 
+class _BrokenRepository extends RecipesRepository {
+  @override
+  Future<UuidValue> save(RecipeDraft draft, {Recipe? existing}) async => throw Exception("no database");
+}
+
 void main() {
+  testWidgets("a recipe that could not be saved says so and stays open", (tester) async {
+    usePhoneSize(tester);
+    var saved = false;
+    await pumpApp(
+      tester,
+      RecipeEditScreen(id: null, onSaved: (_) => saved = true, onCancel: () {}, onDeleted: () {}),
+      overrides: [...widgetTestOverrides(), recipesRepositoryProvider.overrideWith(_BrokenRepository.new)],
+    );
+    await tester.pump();
+    await tester.enterText(find.byType(EditableText).at(1), "Szarlotka");
+    await act.tap(spotText(t.common.save));
+    await tester.pump();
+    await tester.pump();
+    spotText(t.common.saveError).existsOnce();
+    expect(saved, isFalse);
+    hideUndoSnackbar();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets("a shared link fills the new recipe; a page without one says so", (tester) async {
     usePhoneSize(tester);
     await pumpApp(

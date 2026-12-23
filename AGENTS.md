@@ -132,7 +132,7 @@ Use these; ask before adding anything else.
 | In-app updates (Android) | `in_app_update` | approved 2026-12-11; Google Play flexible updates, only through `core/app_update.dart` (started in `app/bootstrap.dart`). iOS testers get updates from TestFlight |
 | Medicine barcodes | `mobile_scanner` (app), `xml` (server) | approved 2026-12-11; the camera only through `core/barcode_scanner.dart` (`BarcodeCamera`). The server keeps the register of medicinal products (RPL, `medicine/medicine_registry.dart`) in memory and answers `medicineRegistry.lookup(gtin)` |
 | Diabetyk24 order import | `flutter_inappwebview`, `flutter_secure_storage`, `html` | approved 2026-12-16; personal use, allowed by the shop. Sign-in in a WebView (`core/diabetyk24_sign_in_view.dart`, the shop's reCAPTCHA needs a real browser), session cookies only in secure storage (`core/diabetyk24_session_store.dart`), account pages over `dio` (`core/diabetyk24_api.dart`) parsed in `features/medicine/utils/diabetyk24_orders.dart`. Phones only: the shop refuses cloud servers, and on web CORS blocks it. At most one automatic check a day. The first check reads a year of orders page by page, later ones only the new ones; every check adds the diabetes supplies the cabinet lacks with stock 0 (`features/medicine/utils/diabetyk24_history.dart`), one the person removed does not come back |
-| Server mail (IMAP), hashing | `enough_mail`, `crypto` (server) | household e-mail poller in `domownik_server/lib/src/inbox/` |
+| Server mail (IMAP), hashing | `enough_mail`, `crypto` (server; `crypto` also in the app, for the sign-in in the browser) | household e-mail poller in `domownik_server/lib/src/inbox/` |
 | AI (server) | none: Gemini REST over `dart:io` | approved 2026-12-21, replaces the on-device model and OCR; everything in `domownik_server/lib/src/ai/` (`AiModel`, `Gemini`), on only with `geminiApiKey`, the cheapest Flash-Lite model the key can reach. Reads photos and answers the packing assistant (`AssistantEndpoint`) and checks household e-mails: there the rules propose first, the answer is validated field by field (`inbox/mail_ai_review.dart`) and a failure keeps the rules' proposal. See AI assistant |
 | Tests | `flutter_test`, `spot`, `mocktail`, `patrol` (E2E, none yet) | |
 | Scaffolding (dev tool) | `mason` | bricks in `bricks/`, e.g. `mason make feature` |
@@ -385,6 +385,7 @@ Verify the exact local-DB query/watch API against current Serverpod docs. The cl
 - Providers: Email, Google, Apple; Anonymous where sync should work before sign-up. The spec signs in with Google. Each provider is disabled by default: enable it in `server.dart` and add its endpoint class (`class GoogleIdpEndpoint extends GoogleIdpBaseEndpoint {}`).
 - Secrets: `config/passwords.yaml` (server; create locally with `scripts/generate_passwords.sh`), envied (app, public client IDs only). Never commit or log them.
 - After adding a provider: generate + create & apply migration (`M` in `serverpod start`).
+- Computers (macOS, Windows, Linux) sign in through the person's browser: `core/browser_sign_in.dart` listens on `BrowserSignInConfig.redirectUri` and the server exchanges the code (`googleIdp.loginWithCode`). That address is registered on the web client in Google Cloud, so changing it there comes first. Google Calendar syncs from phones only (`GoogleAccount.available`).
 
 ## UI
 

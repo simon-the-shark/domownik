@@ -114,8 +114,10 @@ abstract class ExpenseDraft with _$ExpenseDraft {
         suggested: true,
       );
     }
+    // The scheme of the store typed before says nothing about this one.
+    final plain = copyWith(scheme: null, lineRules: null);
     final hint = storeHint(store, history);
-    if (hint == null) return copyWith(scheme: null);
-    return copyWith(scheme: null, category: hint.category, split: splitTouched ? split : hint.split, suggested: true);
+    if (hint == null) return plain.copyWith(suggested: false);
+    return plain.copyWith(category: hint.category, split: splitTouched ? split : hint.split, suggested: true);
   }
 }

@@ -196,7 +196,7 @@ class DeadlinesScreen extends HookConsumerWidget {
           child: _Templates(
             existing: {for (final deadline in active ?? const <Deadline>[]) deadline.title},
             onAdd: (template) => unawaited(
-              repository.save(
+              repository.addTemplate(
                 Deadline(
                   title: template.title,
                   type: template.type,

@@ -17,6 +17,7 @@ void main() {
       expect(formatDay(DateTime(2026, 12, 24)), "24 grudnia");
       expect(formatDay(DateTime(2027, 1, 2)), "2 stycznia 2027");
       expect(formatMonthYear(DateTime(2026, 12)), "grudzień 2026");
+      expect(formatMonthYearOf(DateTime(2026, 12)), "grudnia 2026");
       expect(daysFromToday(DateTime(2026, 12)), -4);
     });
     expect(formatTime(DateTime(2026, 12, 5, 8, 5)), "8:05");

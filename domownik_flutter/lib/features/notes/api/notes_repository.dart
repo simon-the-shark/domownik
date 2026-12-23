@@ -31,6 +31,16 @@ class NotesRepository extends _$NotesRepository {
     );
   });
 
+  /// Changes one thing about the note as it is stored now (pinned, shown on Dziś).
+  Future<void> change(Note note, Note Function(Note stored) change) => writeInHousehold(
+    ref,
+    (session, transaction) => note.changeStored(
+      session,
+      (stored) => change(stored).copyWith(updatedAt: clock.now().toUtc()),
+      transaction: transaction,
+    ),
+  );
+
   /// Deletes the note with its checklist and files; returns them for [restore].
   Future<({List<NoteItem> items, List<Attachment> files})> delete(Note note) async {
     final id = note.id;

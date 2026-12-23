@@ -1,7 +1,6 @@
 import "dart:async";
 
 import "package:domownik_client/domownik_client.dart";
-import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
@@ -15,6 +14,7 @@ import "../../../theme/theme_context.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_screen.dart";
+import "../../../widgets/copy_text.dart";
 import "../../../widgets/empty_state.dart";
 import "../../../widgets/reading_width.dart";
 import "../../../widgets/sliver_cards.dart";
@@ -120,8 +120,7 @@ class _AddressCard extends ConsumerWidget {
                   size: AppButtonSize.small,
                   variant: AppButtonVariant.soft,
                   onPressed: () {
-                    unawaited(Clipboard.setData(ClipboardData(text: address)));
-                    showUndoSnackbar(context, message: t.copied);
+                    copyText(context, address, message: t.copied);
                   },
                 ),
               ],

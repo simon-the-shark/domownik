@@ -28,14 +28,19 @@ class TripsRepository extends _$TripsRepository {
   void build() {}
 
   /// Plans a trip for a calendar event, or returns the one already planned for it. Null when the event is gone.
-  Future<Trip?> fromEvent(UuidValue eventId) async {
-    final session = await ref.read(syncSessionProvider.future);
-    final existing = await Trip.db.findFirstRow(session, where: (t) => t.eventId.equals(eventId));
+  Future<Trip?> fromEvent(UuidValue eventId) => writeInHousehold(ref, (session, transaction) async {
+    // Looked up in the same transaction, so a double tap plans one trip.
+    final existing = await Trip.db.findFirstRow(
+      session,
+      where: (t) => t.eventId.equals(eventId),
+      transaction: transaction,
+    );
     if (existing != null) return existing;
-    final event = await CalendarEvent.db.findById(session, eventId);
+    final event = await CalendarEvent.db.findById(session, eventId, transaction: transaction);
     if (event == null) return null;
     final days = eventDays(event);
-    return save(
+    return Trip.db.insertRow(
+      session,
       Trip(
         title: event.title,
         startsOn: storeDay(days.start),
@@ -44,8 +49,9 @@ class TripsRepository extends _$TripsRepository {
         eventId: eventId,
         createdAt: clock.now().toUtc(),
       ),
+      transaction: transaction,
     );
-  }
+  });
 
   /// Inserts a new trip (no id) or stores what changed in an existing one since [before], the row it was made from.
   Future<Trip> save(Trip trip, {Trip? before}) => writeInHousehold(
@@ -54,6 +60,11 @@ class TripsRepository extends _$TripsRepository {
         ? Trip.db.insertRow(session, trip, transaction: transaction)
         : trip.storeChanges(session, since: before, transaction: transaction),
   );
+
+  /// Changes what the trip is about. [change] gets the trip as it is stored now: the one on screen may be from before
+  /// the last tap.
+  Future<void> changeTrip(Trip trip, Trip Function(Trip stored) change) =>
+      writeInHousehold(ref, (session, transaction) => trip.changeStored(session, change, transaction: transaction));
 
   /// Deletes the trip with its lists and their changes; [restore] puts everything back.
   Future<TripHistory> delete(Trip trip) => writeInHousehold(ref, (session, transaction) async {

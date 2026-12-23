@@ -147,6 +147,7 @@
     "other": "Other"
   },
   "copy": "Copy",
+  "copied": "Copied",
   "photo": {
     "reading": "Reading the photo… You can already fill in the form.",
     "filled": "Filled in from the photo: {fields}. Check before saving.",

@@ -14,9 +14,7 @@ import "../../../utils/dates.dart";
 import "../../../utils/medicine_dates.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/undo_snackbar.dart";
-import "../api/medicine_purchases_provider.dart";
 import "../api/medicine_repository.dart";
-import "../api/medicine_usages_provider.dart";
 import "../models/imported_supply.dart";
 import "../widgets/medicine_sheet.dart";
 import "../widgets/purchase_history.dart";
@@ -159,16 +157,7 @@ class MedicineActions {
 
   /// Purchases and uses so far.
   void openHistory() => unawaited(
-    showAppSheet<void>(
-      _context,
-      title: _t.medicine.history.title,
-      builder: (_) => PurchaseHistory(
-        purchases: _ref.read(medicinePurchasesProvider).value ?? const IListConst<MedicinePurchase>([]),
-        usages: _ref.read(medicineUsagesProvider).value ?? const IListConst<MedicineUsage>([]),
-        medicines: _medicines,
-        household: _ref.read(householdStateProvider).value,
-      ),
-    ),
+    showAppSheet<void>(_context, title: _t.medicine.history.title, builder: (_) => const PurchaseHistory()),
   );
 
   /// Puts the medicine on the shopping list.

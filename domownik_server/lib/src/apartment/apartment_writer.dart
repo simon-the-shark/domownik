@@ -8,10 +8,8 @@ import "../generated/protocol.dart";
 import "apartment_snapshot.dart";
 import "apartment_texts.dart";
 import "tomojdom_data.dart";
+import "tomojdom_meeting.dart";
 import "tomojdom_token.dart";
-
-/// How long a meeting is planned in the calendar (ToMojDom gives only the start).
-const meetingLength = Duration(hours: 2);
 
 /// Writes [snapshot] into the household space of [account], as its owner (or another member who can write).
 Future<void> writeApartment(Session session, TomojdomAccount account, ApartmentSnapshot snapshot) async {
@@ -36,7 +34,7 @@ Future<void> writeApartment(Session session, TomojdomAccount account, ApartmentS
 }
 
 /// Removes what ToMojDom wrote only for the apartment screen (balances, ledger, notices) and the links. Rent,
-/// deadlines and meetings stay: they are the household's own rows now.
+/// deadlines and meetings stay: they are the household's own rows now, and the meetings can be edited.
 Future<void> clearApartment(Session session, TomojdomAccount account) async {
   final space = account.spaceUuid;
   final writer = await householdWriter(session, space);
@@ -45,6 +43,7 @@ Future<void> clearApartment(Session session, TomojdomAccount account) async {
     return;
   }
   await session.db.transactionForUser(writer, (transaction) async {
+    await _releaseMeetings(session, space, transaction);
     await TomojdomLink.db.deleteWhere(session, where: (t) => t.spaceUuid.equals(space), transaction: transaction);
     // The writer may be in other households, too; without the space the rows of all of them would go.
     await ApartmentBalance.db.deleteWhere(session, where: (t) => t.spaceEquals(space), transaction: transaction);
@@ -53,10 +52,33 @@ Future<void> clearApartment(Session session, TomojdomAccount account) async {
   }, spaceId: space);
 }
 
+/// Makes the meetings ordinary events: nobody updates them any more, so people may.
+Future<void> _releaseMeetings(Session session, UuidValue space, Transaction transaction) async {
+  final links = await TomojdomLink.db.find(
+    session,
+    where: (t) => t.spaceUuid.equals(space) & t.key.like("$meetingKeyPrefix%"),
+    transaction: transaction,
+  );
+  if (links.isEmpty) return;
+  final events = await CalendarEvent.db.find(
+    session,
+    where: (t) => t.id.inSet({for (final link in links) link.rowId}) & t.spaceEquals(space),
+    transaction: transaction,
+  );
+  for (final event in events) {
+    final released = releasedMeeting(event);
+    if (released.changedColumns(event).isEmpty) continue;
+    await released
+        .copyWith(updatedAt: DateTime.now().toUtc())
+        .storeChanges(session, since: event, transaction: transaction);
+  }
+}
+
 /// One [writeApartment], inside its transaction.
 ///
-/// Two kinds of rows: the apartment screen's own (balances, ledger, notices) are kept the same as the portal, and the
-/// household's (the rent, deadlines, meetings) are created once and then only followed, as people edit them.
+/// Three kinds of rows: the apartment screen's own (balances, ledger, notices) are kept the same as the portal, the
+/// household's (the rent, deadlines) are created once and then only followed, as people edit them, and meetings, which
+/// people only read or delete, keep the portal's title, time and place.
 /// [links] (key → row id) tell which of the latter were already created.
 class _ApartmentWriter {
   _ApartmentWriter(
@@ -213,32 +235,56 @@ class _ApartmentWriter {
     for (final meeting in snapshot.meetings ?? const <TomojdomMeeting>[]) {
       final startsAt = meeting.startsAt;
       if (startsAt == null || startsAt.isBefore(now)) continue;
-      final endsAt = startsAt.add(meetingLength);
-      final key = "meeting:${meeting.key}";
+      final key = "$meetingKeyPrefix${meeting.key}";
       if (links[key] case final id?) {
-        final event = await CalendarEvent.db.findById(session, id, transaction: transaction);
-        if (event == null || event.deletedAt != null || event.startsAt == startsAt) continue;
-        await event
-            .copyWith(startsAt: startsAt, endsAt: endsAt, updatedAt: now)
-            .storeChanges(session, since: event, transaction: transaction);
+        final event =
+            await CalendarEvent.db.findById(session, id, transaction: transaction) ??
+            await _restoredMeeting(key, startsAt);
+        if (event == null || event.deletedAt != null) continue;
+        final updated = meetingEvent(meeting, startsAt: startsAt, onto: event);
+        if (updated.changedColumns(event).isEmpty) continue;
+        await updated.copyWith(updatedAt: now).storeChanges(session, since: event, transaction: transaction);
         continue;
       }
       final event = await CalendarEvent.db.insertRow(
         session,
-        CalendarEvent(
-          title: meeting.title.isEmpty ? ApartmentTexts.meeting : meeting.title,
+        meetingEvent(
+          meeting,
           startsAt: startsAt,
-          endsAt: endsAt,
-          allDay: false,
-          place: meeting.place,
-          notes: [?meeting.link, ApartmentTexts.fromTomojdom].join("\n"),
-          updatedAt: now,
-          createdAt: now,
+          onto: CalendarEvent(
+            title: ApartmentTexts.meeting,
+            startsAt: startsAt,
+            allDay: false,
+            updatedAt: now,
+            createdAt: now,
+          ),
         ),
         transaction: transaction,
       );
       await _link(key, event.id!);
     }
+  }
+
+  /// The meeting deleted in the app and brought back with "Cofnij": that makes a new row, which the link of [key] then
+  /// follows. Null when it stays deleted.
+  Future<CalendarEvent?> _restoredMeeting(String key, DateTime startsAt) async {
+    final sameTime = await CalendarEvent.db.find(
+      session,
+      where: (t) => t.spaceEquals(space) & t.startsAt.equals(startsAt),
+      transaction: transaction,
+    );
+    final event = sameTime
+        .where((event) => isMarkedMeeting(event) && !links.containsValue(event.id) && event.deletedAt == null)
+        .firstOrNull;
+    if (event == null) return null;
+    links[key] = event.id!;
+    await TomojdomLink.db.updateWhere(
+      session,
+      where: (t) => t.spaceUuid.equals(space) & t.key.equals(key),
+      columnValues: (t) => [t.rowId(event.id!)],
+      transaction: transaction,
+    );
+    return event;
   }
 
   /// Remembers the row made for [key]. In the same transaction as the row: one without the other would make a second

@@ -50,8 +50,20 @@ class DeadlineCategoriesRepository extends _$DeadlineCategoriesRepository {
     await _change(category, (row) => row.copyWith(hiddenAt: clock.now().toUtc()));
   }
 
-  /// Brings back a hidden built-in category.
-  Future<void> restore(DeadlineCategoryInfo category) => _change(category, (row) => row.copyWith(hiddenAt: null));
+  /// Takes back [remove]: shows a hidden built-in category, stores one of the household's own again. That one keeps its
+  /// id, so its deadlines find it.
+  Future<void> restore(DeadlineCategoryInfo category) async {
+    final row = category.row;
+    if (category.kind == null) {
+      if (row == null) return;
+      await writeInHousehold(
+        ref,
+        (session, transaction) => DeadlineCategory.db.insertRow(session, row, transaction: transaction),
+      );
+      return;
+    }
+    await _change(category, (row) => row.copyWith()..hiddenAt = null);
+  }
 
   /// Stores the order of [ordered] (the visible categories).
   Future<void> reorder(List<DeadlineCategoryInfo> ordered) async {

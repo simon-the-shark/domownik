@@ -7,11 +7,13 @@ import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/dates.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/status_badge.dart";
 import "../api/packing_provider.dart";
 import "../models/trip_view.dart";
 import "../utils/packing.dart";
+import "../utils/trip_destination.dart";
 import "../utils/trip_labels.dart";
 
 /// A trip in the list: name, days, place, weather and how far my packing got.
@@ -30,7 +32,7 @@ class TripCard extends ConsumerWidget {
     final memberId = this.memberId;
     final lines = memberId == null ? null : ref.watch(packingListProvider(trip.id.toString(), memberId)).value;
     final progress = lines == null ? null : packingProgress(lines);
-    final details = [?trip.destination, ?weatherLabel(trip)].join(" · ");
+    final details = [?tripDestination(view), ?weatherLabel(trip)].join(" · ");
     return AppCard(
       onTap: onTap,
       semanticLabel: trip.title,
@@ -45,15 +47,18 @@ class TripCard extends ConsumerWidget {
                 Text(trip.title, style: context.typo.bodyStrong),
                 Text(tripDatesLabel(view.start, view.end), style: context.typo.secondary),
                 if (details.isNotEmpty) Text(details, style: context.typo.secondary),
-                const Gap(AppSpacing.xs),
-                StatusBadge(
-                  label: progress == null ? t.notStarted : t.progress(packed: progress.packed, total: progress.total),
-                  tone: switch (progress) {
-                    null => StatusTone.neutral,
-                    (:final packed, :final total) when packed == total => StatusTone.success,
-                    _ => StatusTone.cobalt,
-                  },
-                ),
+                // After the trip a list that was never started is no longer something to do.
+                if (progress != null || !view.end.isBefore(today())) ...[
+                  const Gap(AppSpacing.xs),
+                  StatusBadge(
+                    label: progress == null ? t.notStarted : t.progress(packed: progress.packed, total: progress.total),
+                    tone: switch (progress) {
+                      null => StatusTone.neutral,
+                      (:final packed, :final total) when packed == total => StatusTone.success,
+                      _ => StatusTone.cobalt,
+                    },
+                  ),
+                ],
               ],
             ),
           ),

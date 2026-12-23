@@ -1,7 +1,4 @@
-import "dart:async";
-
 import "package:domownik_client/domownik_client.dart";
-import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:gap/gap.dart";
 
@@ -13,8 +10,8 @@ import "../../../utils/dates.dart";
 import "../../../utils/money.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
+import "../../../widgets/copy_text.dart";
 import "../../../widgets/status_badge.dart";
-import "../../../widgets/undo_snackbar.dart";
 import "../utils/apartment_format.dart";
 
 class ApartmentBalanceCard extends StatelessWidget {
@@ -63,8 +60,7 @@ class ApartmentBalanceCard extends StatelessWidget {
                   tooltip: t.copy,
                   onPressed: () {
                     if (!interactive) return;
-                    unawaited(Clipboard.setData(ClipboardData(text: account)));
-                    showUndoSnackbar(context, message: t.copied);
+                    copyText(context, account, message: t.copied);
                   },
                 ),
               ],

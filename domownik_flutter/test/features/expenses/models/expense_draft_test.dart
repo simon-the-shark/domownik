@@ -47,6 +47,18 @@ void main() {
     expect(scheme.withStoreHint("Lidl", schemes: schemes, history: history).scheme, isNull);
   });
 
+  test("the receipt rules of a store's scheme don't follow to another store", () {
+    final rules = [schemes.single.copyWith(itemRules: "szampon\tonlyB")].lock;
+    final scheme = ExpenseDraft.fresh(household: household)
+        .withStoreHint("Rossmann", schemes: rules, history: const IListConst([]));
+    expect((scheme.lineRules, scheme.suggested), ("szampon\tonlyB", true));
+
+    final other = scheme.withStoreHint("Lidl", schemes: rules, history: history);
+    expect((other.lineRules, other.suggested), (null, false));
+    final usual = scheme.withStoreHint("Rossmann", schemes: const IListConst([]), history: history);
+    expect((usual.lineRules, usual.suggested), (null, true));
+  });
+
   test("what was picked by hand stays", () {
     final draft = ExpenseDraft.fresh(household: household);
     final split = draft.copyWith(splitTouched: true).withStoreHint("Rossmann", schemes: schemes, history: history);

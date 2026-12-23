@@ -2,22 +2,41 @@ import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/widgets.dart";
 import "package:gap/gap.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
 
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
+import "../../../providers/household_provider.dart";
+import "../../../providers/medicines_provider.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
+import "../../../widgets/error_view.dart";
+import "../api/medicine_purchases_provider.dart";
+import "../api/medicine_usages_provider.dart";
 
 /// Purchases and opened pieces of diabetes supplies, newest first, to show at the doctor's.
-class PurchaseHistory extends StatelessWidget {
-  const PurchaseHistory({
-    required this.purchases,
-    required this.usages,
-    required this.medicines,
-    required this.household,
-    super.key,
-  });
+class PurchaseHistory extends ConsumerWidget {
+  const PurchaseHistory({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      switch ((ref.watch(medicinePurchasesProvider), ref.watch(medicineUsagesProvider))) {
+        (AsyncError(:final error, :final stackTrace), _) ||
+        (_, AsyncError(:final error, :final stackTrace)) => ErrorView(error, stackTrace: stackTrace),
+        (AsyncData(value: final purchases), AsyncData(value: final usages)) => _Entries(
+          purchases: purchases,
+          usages: usages,
+          medicines: ref.watch(medicinesProvider).value ?? const IListConst<Medicine>([]),
+          household: ref.watch(householdStateProvider).value,
+        ),
+        // Both come from this phone's database within a moment.
+        _ => const SizedBox.shrink(),
+      };
+}
+
+class _Entries extends StatelessWidget {
+  const _Entries({required this.purchases, required this.usages, required this.medicines, required this.household});
 
   final IList<MedicinePurchase> purchases;
   final IList<MedicineUsage> usages;

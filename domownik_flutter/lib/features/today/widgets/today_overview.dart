@@ -40,7 +40,6 @@ class TodayOverview extends HookConsumerWidget {
     required this.onOpenShopping,
     required this.onOpenSettlement,
     required this.onOpenReport,
-    this.columns = 2,
     super.key,
   });
 
@@ -52,9 +51,6 @@ class TodayOverview extends HookConsumerWidget {
 
   /// Last month's report; its card shows during the first days of a month.
   final VoidCallback onOpenReport;
-
-  /// Module tiles per row.
-  final int columns;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -156,15 +152,14 @@ class TodayOverview extends HookConsumerWidget {
           ),
           const Gap(AppSpacing.sm),
         ],
-        for (var index = 0; index < tiles.length; index += columns) ...[
+        for (var index = 0; index < tiles.length; index += 2) ...[
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (var column = 0; column < columns; column++) ...[
-                  if (column > 0) const Gap(AppSpacing.sm),
-                  Expanded(child: index + column < tiles.length ? tiles[index + column] : const SizedBox.shrink()),
-                ],
+                Expanded(child: tiles[index]),
+                const Gap(AppSpacing.sm),
+                Expanded(child: tiles.elementAtOrNull(index + 1) ?? const SizedBox.shrink()),
               ],
             ),
           ),

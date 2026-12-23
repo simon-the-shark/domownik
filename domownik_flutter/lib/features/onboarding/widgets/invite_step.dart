@@ -1,6 +1,5 @@
 import "dart:async";
 
-import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
@@ -14,6 +13,7 @@ import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
+import "../../../widgets/copy_text.dart";
 import "step_layout.dart";
 
 /// The code for the other person. Asks the server for one when it opens without a [code].
@@ -80,7 +80,7 @@ class _InviteCode extends StatelessWidget {
               icon: AppIcons.copy,
               variant: AppButtonVariant.soft,
               size: AppButtonSize.small,
-              onPressed: () => Clipboard.setData(ClipboardData(text: code)),
+              onPressed: () => copyText(context, code),
             )
           else
             AppButton(label: t.retry, variant: AppButtonVariant.soft, size: AppButtonSize.small, onPressed: onRetry),

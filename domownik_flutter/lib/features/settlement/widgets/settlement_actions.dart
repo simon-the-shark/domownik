@@ -7,6 +7,7 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 
 import "../../../config/spacing_config.dart";
 import "../../../core/share.dart";
+import "../../../hooks/use_today.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../theme/app_icons.dart";
@@ -25,7 +26,7 @@ import "month_range_sheet.dart";
 import "transfer_sheet.dart";
 
 /// What can be done with the month: approve and close it (both persons), mark the transfer, reopen, export.
-class SettlementActions extends ConsumerWidget {
+class SettlementActions extends HookConsumerWidget {
   const SettlementActions({
     required this.month,
     required this.settlement,
@@ -61,7 +62,7 @@ class SettlementActions extends ConsumerWidget {
     final writer = ref.watch(settlementWriterProvider.notifier);
     final monthName = formatMonthYear(monthStart(month));
     final settlement = this.settlement;
-    final isFuture = month.compareTo(monthKey(today())) >= 0;
+    final isFuture = month.compareTo(monthKey(useToday())) >= 0;
     // Members outside the settlement see it, but only A and B approve, close and transfer.
     final settles = household?.iSettle ?? true;
 

@@ -12,6 +12,7 @@ import "package:skeletonizer/skeletonizer.dart";
 import "../../../config/currency_config.dart";
 import "../../../config/household_config.dart";
 import "../../../config/spacing_config.dart";
+import "../../../hooks/use_today.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../providers/category_ratios_provider.dart";
@@ -70,14 +71,21 @@ class ExpensesScreen extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
-    final month = useState(monthKey(today()));
+    final now = useToday();
+    final month = useState(monthKey(now));
+    final previous = usePrevious(now);
+    useEffect(() {
+      // The first of the month: the shown month moves along when it was the current one.
+      if (previous != null && month.value == monthKey(previous)) month.value = monthKey(now);
+      return null;
+    }, [now]);
     final household = ref.watch(householdStateProvider).value;
     final expenses = ref.watch(monthExpensesProvider(month.value));
     final charges = ref.watch(recurringChargesProvider).value ?? const IListConst<RecurringCharge>([]);
     final exceptions = ref.watch(categoryRatiosProvider).value ?? const IMapConst<ExpenseCategory, int>({});
     final writer = ref.watch(expensesWriterProvider.notifier);
-    final isCurrent = month.value == monthKey(today());
-    final due = isCurrent ? dueCharges(charges, today()) : const <RecurringCharge>[];
+    final isCurrent = month.value == monthKey(now);
+    final due = isCurrent ? dueCharges(charges, now) : const <RecurringCharge>[];
 
     Future<void> book(RecurringCharge charge) async {
       // Not the one watched above: before it loads, everything would be split as if nobody had paid.
@@ -105,7 +113,7 @@ class ExpensesScreen extends HookConsumerWidget {
           amount: amount,
           currency: CurrencyConfig.home,
           category: charge.category,
-          spentOn: storeDay(chargeDay(charge, monthKey(today()))),
+          spentOn: storeDay(chargeDay(charge, monthKey(now))),
           payerId: charge.payerId,
           split: charge.split,
           shareA: shares.a,

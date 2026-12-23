@@ -9,6 +9,21 @@ import "../../../testing/eventually.dart";
 import "../../../testing/fake_household.dart";
 
 void main() {
+  test("pinning from a screen that shows an older note keeps what changed since", () async {
+    final fake = await FakeHousehold.create();
+    final repository = fake.container().read(notesRepositoryProvider.notifier);
+    final now = DateTime.utc(2026, 12, 21);
+    final seen = await repository.save(Note(title: "Kody", updatedAt: now, createdAt: now));
+    await repository.save(seen.copyWith(body: "Brama 1234"), before: seen);
+    await repository.change(seen, (stored) => stored.copyWith(pinned: true));
+    // A second tap before the screen caught up: the same row, the other way round.
+    await repository.change(seen, (stored) => stored.copyWith(pinned: false));
+
+    final stored = (await Note.db.find(fake.session)).single;
+    expect(stored.body, "Brama 1234");
+    expect(stored.pinned, isFalse);
+  });
+
   test(
     "notes keep a checklist, pinned ones come first and a deleted one comes back with its points and files",
     () async {

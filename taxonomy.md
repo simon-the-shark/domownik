@@ -46,7 +46,7 @@ One name per domain entity across models, providers, folders, routes and commit 
 | `Trip`, `TripList`, `TripItem` | Wyjazd, lista pakowania, zmiana na liście | Trip is shared (days follow its calendar event, weather from Open-Meteo); each person packs from their own `TripList`. Lines are worked out in the app; `TripItem` stores packed / quantity / left out per line (`lineKey`), a medicine picked for it or an item added by hand. |
 | `Note`, `NoteItem` | Notatka, punkt notatki | Shared by the household. `pinned` keeps it at the top of the list, `onToday` shows it on Dziś; `NoteItem` is one point of its checklist. |
 | `PackingRule` | Reguła pakowania | Built-in rules live in the app (`builtInKey`); a row changes or switches one off, per person (`memberId`), or is an own rule. Diabetes supplies come from `Medicine`. |
-| `ApartmentBalance`, `ApartmentEntry`, `ApartmentNotice` | Saldo mieszkania, pozycja kartoteki, komunikat wspólnoty | Read-only copies from ToMojDom, written by the server. Rent becomes a `RecurringCharge`, payment dates `Deadline`s, meetings `CalendarEvent`s in "Dom". |
+| `ApartmentBalance`, `ApartmentEntry`, `ApartmentNotice` | Saldo mieszkania, pozycja kartoteki, komunikat wspólnoty | Read-only copies from ToMojDom, written by the server. Rent becomes a `RecurringCharge`, payment dates `Deadline`s, meetings `CalendarEvent`s in "Dom", which the app only shows (the server keeps them as the portal has them). |
 | `TomojdomAccount`, `TomojdomLink` | Połączenie z ToMojDom | Server only: one per household (user number + token, never the password); links map ToMojDom keys to the rows they created. |
 | `Settlement`, `SettlementAdjustment` | Rozliczenie, korekta | One per month; ratio + category exceptions. |
 

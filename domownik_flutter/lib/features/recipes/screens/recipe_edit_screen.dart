@@ -14,6 +14,7 @@ import "../../../hooks/use_async_action.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../hooks/use_photo_on_open.dart";
 import "../../../hooks/use_photo_reading.dart";
+import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/pending_attachment.dart";
 import "../../../models/photo_field.dart";
@@ -134,7 +135,6 @@ class _RecipeEditForm extends HookConsumerWidget {
     final detail = this.detail;
     final form = RecipeFormForm(useFormGroup(() => RecipeFormForm.formElements(_initial(detail))), null, null);
     final pending = useState<List<PendingAttachment>>([]);
-    final action = useAsyncAction();
     final repository = ref.watch(recipesRepositoryProvider.notifier);
     final link = useTextEditingController(text: importUrl);
     final importing = useAsyncAction();
@@ -187,44 +187,34 @@ class _RecipeEditForm extends HookConsumerWidget {
       return null;
     }, const <Object?>[]);
 
-    Future<void> save() async {
+    final save = useSave(() async {
       if (!validateForm(form.form)) return;
       final model = form.model;
-      UuidValue? id;
-      final ok = await action.run(() async {
-        id = await repository.save((
-          title: model.title,
-          servings: int.parse(model.servings.trim()),
-          totalMinutes: int.tryParse(model.minutes.trim()),
-          source: model.source.blankToNull,
-          sourceUrl: model.sourceUrl.blankToNull,
-          tags: joinTags(model.tags.split(",")),
-          notes: model.notes.blankToNull,
-          ingredients: parseIngredients(model.ingredients),
-          steps: parseSteps(model.steps),
-        ), existing: detail?.recipe);
-        final savedId = id;
-        if (savedId != null) {
-          await ref
-              .read(attachmentWriterProvider.notifier)
-              .addPending(kind: AttachmentOwner.recipe, ownerId: savedId, pending: pending.value);
-        }
-      });
-      if (ok && id != null) onSaved(id!);
-    }
+      final id = await repository.save((
+        title: model.title,
+        servings: int.parse(model.servings.trim()),
+        totalMinutes: int.tryParse(model.minutes.trim()),
+        source: model.source.blankToNull,
+        sourceUrl: model.sourceUrl.blankToNull,
+        tags: joinTags(model.tags.split(",")),
+        notes: model.notes.blankToNull,
+        ingredients: parseIngredients(model.ingredients),
+        steps: parseSteps(model.steps),
+      ), existing: detail?.recipe);
+      await ref
+          .read(attachmentWriterProvider.notifier)
+          .addPending(kind: AttachmentOwner.recipe, ownerId: id, pending: pending.value);
+      onSaved(id);
+    });
 
-    Future<void> delete(RecipeDetail detail) async {
-      final messages = context.t;
-      var files = const <Attachment>[];
-      if (!await action.run(() async => files = await repository.delete(detail))) return;
+    final delete = useSave(() async {
+      if (detail == null) return;
+      final message = context.t.common.deleted(name: detail.recipe.title);
+      final files = await repository.delete(detail);
       onDeleted();
       if (!context.mounted) return;
-      showUndoSnackbar(
-        context,
-        message: messages.common.deleted(name: detail.recipe.title),
-        onUndo: () => unawaited(repository.restore(detail, files)),
-      );
-    }
+      showUndoSnackbar(context, message: message, onUndo: () => unawaited(repository.restore(detail, files)));
+    });
 
     Widget field(FormControl<String> control, String label, {String? hint, int? lines, TextInputType? keyboard}) =>
         Padding(
@@ -246,11 +236,7 @@ class _RecipeEditForm extends HookConsumerWidget {
         if (detail == null && camera.isSupported)
           AppIconButton(icon: AppIcons.camera, tooltip: t.photo, onPressed: () => unawaited(scanPhoto())),
       ],
-      footer: AppButton(
-        label: context.t.common.save,
-        expand: true,
-        onPressed: action.busy ? null : () => unawaited(save()),
-      ),
+      footer: AppButton(label: context.t.common.save, expand: true, onPressed: save),
       slivers: [
         SliverToBoxAdapter(
           child: ReactiveForm(
@@ -295,7 +281,7 @@ class _RecipeEditForm extends HookConsumerWidget {
                     icon: AppIcons.trash,
                     variant: AppButtonVariant.text,
                     expand: true,
-                    onPressed: action.busy ? null : () => unawaited(delete(detail)),
+                    onPressed: delete,
                   ),
                 ],
               ],
