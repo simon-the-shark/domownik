@@ -82,6 +82,35 @@ void main() {
     expect(await TripList.db.count(fake.session), 1);
     expect(await TripItem.db.count(fake.session), 1);
   });
+
+  test("a list starts with the medicines picked for it, once", () async {
+    final fake = await FakeHousehold.create();
+    final container = fake.container();
+    final repository = container.read(tripsRepositoryProvider.notifier);
+    final now = clock.now().toUtc();
+    final trip = await repository.save(
+      Trip(title: "Mazury", startsOn: DateTime.utc(2027), endsOn: DateTime.utc(2027, 1, 3), createdAt: now),
+    );
+    final medicine = await Medicine.db.insertRow(
+      fake.session,
+      Medicine(name: "Apap", strength: "500 mg", kind: MedicineKind.medicine, createdAt: now),
+    );
+    final mine = packingListProvider(trip.id!.toString(), fake.me.id!);
+
+    await repository.startList(trip, fake.me.id!, medicines: [medicine]);
+    await repository.startList(trip, fake.me.id!, medicines: [medicine]);
+    expect(await TripItem.db.count(fake.session), 1);
+
+    PackingLine? picked(List<PackingLine>? lines) =>
+        lines?.where((line) => line.key == medicineLineKey(medicine.id!)).firstOrNull;
+    final line = picked(await _until(container, mine, (lines) => picked(lines) != null))!;
+    expect(line.name, "Apap 500 mg");
+
+    // Ticking it changes the stored pick instead of adding another row.
+    await repository.changeLine(trip, fake.me.id!, line, packed: true);
+    await _until(container, mine, (lines) => picked(lines)?.packed ?? false);
+    expect(await TripItem.db.count(fake.session), 1);
+  });
 }
 
 /// The first value of [provider] that passes [test]: the local database tells watchers about a write a moment later.

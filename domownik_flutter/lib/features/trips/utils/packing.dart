@@ -50,6 +50,14 @@ class SupplyReason extends PackingReason {
   final double reserve;
 }
 
+/// Picked from the medicine cabinet when the list was started.
+class MedicineReason extends PackingReason {
+  const MedicineReason({required this.expiresOn});
+
+  /// The medicine's expiry date, when it passes before the trip is over.
+  final DateTime? expiresOn;
+}
+
 /// Added by hand to this list.
 class ManualReason extends PackingReason {
   const ManualReason();
@@ -71,7 +79,8 @@ class PackingLine {
     this.check,
   });
 
-  /// `rule:<key>`, `supply:<medicine id>` or `item:<id>` for an item added by hand.
+  /// `rule:<key>`, `supply:<medicine id>`, `medicine:<medicine id>` for a picked medicine, or `item:<id>` for an item
+  /// added by hand.
   final String key;
   final String name;
   final PackingCategory category;
@@ -275,7 +284,31 @@ List<Medicine> supplyOf(Iterable<Medicine> medicines, UuidValue memberId) => [
       medicine,
 ];
 
-/// One person's packing list: the rules that apply, their diabetes supplies, then what they added by hand, with their
+/// The medicines [memberId] can pick for a trip: theirs and the shared ones. Diabetes supplies are not among them, they
+/// get on the list by themselves ([supplyOf]).
+({List<Medicine> own, List<Medicine> shared}) pickableMedicines(Iterable<Medicine> medicines, UuidValue memberId) {
+  final kind = medicines.where((medicine) => medicine.kind == MedicineKind.medicine);
+  return (
+    own: kind.where((medicine) => medicine.memberId == memberId).toList(),
+    shared: kind.where((medicine) => medicine.memberId == null).toList(),
+  );
+}
+
+/// "Apap 500 mg".
+String medicineTitle(Medicine medicine) => [medicine.name, ?medicine.strength].join(" ");
+
+/// The expiry date of [medicine] when it passes before [end], the last day of the trip; else null.
+DateTime? expiryBefore(Medicine medicine, DateTime end) => switch (medicine.expiresOn) {
+  final expires? when readDay(expires).isBefore(end) => readDay(expires),
+  _ => null,
+};
+
+const _medicineKeyPrefix = "medicine:";
+
+/// The key of the line for the picked medicine with [id].
+String medicineLineKey(UuidValue id) => "$_medicineKeyPrefix$id";
+
+/// One person's packing list: the rules that apply, their diabetes supplies, the medicines they picked, then what they added by hand, with their
 /// own changes (packed, quantity, left out) on top. [name] gives a built-in rule's name.
 List<PackingLine> workOutPackingList(PackingInput input, String Function(String key) name) {
   final days = tripDayCount(input.start, input.end);
@@ -314,6 +347,25 @@ List<PackingLine> workOutPackingList(PackingInput input, String Function(String 
         reason: reason,
         item: itemFor(key),
         check: supplyCheck(medicine, quantity, input.end),
+      ),
+    );
+  }
+  final picked = {
+    for (final item in mine)
+      if (item.lineKey case final key? when key.startsWith(_medicineKeyPrefix)) key,
+  };
+  for (final key in picked) {
+    final item = itemFor(key);
+    // Null once it is gone from the cabinet: it was picked, so it stays on the list under its stored name.
+    final medicine = input.medicines.where((medicine) => medicineLineKey(medicine.id!) == key).firstOrNull;
+    lines.add(
+      PackingLine(
+        key: key,
+        name: medicine == null ? item?.name ?? "" : medicineTitle(medicine),
+        category: PackingCategory.health,
+        computed: 1,
+        reason: MedicineReason(expiresOn: medicine == null ? null : expiryBefore(medicine, input.end)),
+        item: item,
       ),
     );
   }

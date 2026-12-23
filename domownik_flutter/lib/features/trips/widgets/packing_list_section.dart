@@ -28,12 +28,14 @@ import "../utils/packing.dart";
 import "../utils/packing_actions.dart";
 import "../utils/trip_labels.dart";
 import "packing_line_row.dart";
+import "start_list_card.dart";
 
 /// The packing list of [owner]: the start card while there is none, else progress, reserve and the lines by section.
 /// Mine can be ticked off and changed.
 class PackingListSection extends HookConsumerWidget {
   const PackingListSection({
     required this.trip,
+    required this.tripEnd,
     required this.tripId,
     required this.owner,
     required this.ownerId,
@@ -43,6 +45,9 @@ class PackingListSection extends HookConsumerWidget {
   });
 
   final Trip trip;
+
+  /// The last day, following the calendar event.
+  final DateTime tripEnd;
   final String tripId;
   final Member owner;
   final UuidValue ownerId;
@@ -87,22 +92,7 @@ class PackingListSection extends HookConsumerWidget {
           ],
           AsyncValue(hasValue: true, value: null) => [
             SliverToBoxAdapter(
-              child: AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(t.start.title, style: context.typo.section),
-                    const Gap(AppSpacing.xs),
-                    Text(t.start.hint, style: context.typo.secondary),
-                    const Gap(AppSpacing.md),
-                    AppButton(
-                      label: t.start.button,
-                      icon: AppIcons.suitcaseRolling,
-                      onPressed: () => unawaited(repository.startList(trip, ownerId)),
-                    ),
-                  ],
-                ),
-              ),
+              child: StartListCard(trip: trip, tripEnd: tripEnd, memberId: ownerId),
             ),
           ],
           AsyncValue(value: final all?) => [

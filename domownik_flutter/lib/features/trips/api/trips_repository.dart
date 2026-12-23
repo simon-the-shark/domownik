@@ -71,25 +71,37 @@ class TripsRepository extends _$TripsRepository {
     await TripItem.db.insert(session, history.items, transaction: transaction);
   });
 
-  /// Starts [memberId]'s packing list for [trip] ("Spakuj mnie").
-  Future<void> startList(Trip trip, UuidValue memberId) => writeInHousehold(ref, (session, transaction) async {
-    final existing = await TripList.db.findFirstRow(
-      session,
-      where: (t) => t.tripId.equals(trip.id) & t.memberId.equals(memberId),
-      transaction: transaction,
-    );
-    if (existing != null) return;
-    await TripList.db.insertRow(
-      session,
-      TripList(
-        tripId: trip.id!,
-        memberId: memberId,
-        supplyReserve: TripsConfig.defaultSupplyReserve,
-        createdAt: clock.now().toUtc(),
-      ),
-      transaction: transaction,
-    );
-  });
+  /// Starts [memberId]'s packing list for [trip] ("Spakuj mnie") with the [medicines] they picked. Does nothing when
+  /// they already have one.
+  Future<void> startList(Trip trip, UuidValue memberId, {List<Medicine> medicines = const []}) => writeInHousehold(
+    ref,
+    (session, transaction) async {
+      final existing = await TripList.db.findFirstRow(
+        session,
+        where: (t) => t.tripId.equals(trip.id) & t.memberId.equals(memberId),
+        transaction: transaction,
+      );
+      if (existing != null) return;
+      final now = clock.now().toUtc();
+      await TripList.db.insertRow(
+        session,
+        TripList(tripId: trip.id!, memberId: memberId, supplyReserve: TripsConfig.defaultSupplyReserve, createdAt: now),
+        transaction: transaction,
+      );
+      if (medicines.isEmpty) return;
+      await TripItem.db.insert(session, [
+        for (final medicine in medicines)
+          TripItem(
+            tripId: trip.id!,
+            memberId: memberId,
+            lineKey: medicineLineKey(medicine.id!),
+            name: medicineTitle(medicine),
+            category: PackingCategory.health,
+            updatedAt: now,
+          ),
+      ], transaction: transaction);
+    },
+  );
 
   /// Drops [memberId]'s packing list for [trip] with everything ticked or changed on it ("Nie pakuję się");
   /// [restore] puts it back.

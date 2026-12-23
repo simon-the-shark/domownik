@@ -145,6 +145,7 @@ class TripScreen extends HookConsumerWidget {
         if ((owner, owner?.id) case (final owner?, final ownerId?))
           PackingListSection(
             trip: trip,
+            tripEnd: view.end,
             tripId: id,
             owner: owner,
             ownerId: ownerId,
