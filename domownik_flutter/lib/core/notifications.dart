@@ -144,8 +144,10 @@ class AppNotifications {
   /// Initialises the plugin (without asking for permission) and replays the action that opened the app. Done once, and
   /// again after a failure or a change of language: iOS keeps the buttons' labels from here.
   Future<bool> _init() async {
-    // Windows lets only an installed (MSIX) app take a planned reminder back, so there they would pile up.
-    if (kIsWeb || defaultTargetPlatform == TargetPlatform.windows) return false;
+    // Windows lets only an installed (MSIX) app take a planned reminder back, so there they would pile up. Linux can't
+    // plan any.
+    const without = {TargetPlatform.windows, TargetPlatform.linux};
+    if (kIsWeb || without.contains(defaultTargetPlatform)) return false;
     final locale = LocaleSettings.currentLocale;
     if (_labelled != locale) _initialized = null;
     _labelled = locale;

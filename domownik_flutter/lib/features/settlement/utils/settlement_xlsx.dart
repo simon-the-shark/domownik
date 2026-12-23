@@ -179,7 +179,12 @@ String _number(String ref, num value) => '<c r="$ref"><v>$value</v></c>';
 
 String _formula(String ref, String formula) => '<c r="$ref"><f>${_xml(formula)}</f></c>';
 
-String _xml(String value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+/// Control characters (they come with text pasted or read from a photo) are not allowed in XML at all: a spreadsheet
+/// with one does not open.
+final _control = RegExp(r"[\x00-\x08\x0B\x0C\x0E-\x1F]");
+
+String _xml(String value) =>
+    value.replaceAll(_control, "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
 Uint8List _workbook(Map<String, String> sheets) {
   final names = sheets.keys.toList();

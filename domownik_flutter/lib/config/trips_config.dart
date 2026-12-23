@@ -10,6 +10,9 @@ abstract class TripsConfig {
   /// letters, any case).
   static const keywords = ["wyjazd", "urlop", "wakacj", "wycieczk", "ferie", "delegacj", "lot", "trip", "vacation"];
 
+  /// An event with hours that ends the next day counts as a trip from this length on.
+  static const shortestNightAway = Duration(hours: 12);
+
   /// With laundry on the spot, clothes are counted for at most this many days.
   static const laundryDays = 7;
 

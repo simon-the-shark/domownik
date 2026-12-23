@@ -3,6 +3,7 @@ import "dart:math" as math;
 import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
+import "package:serverpod_database/serverpod_database.dart" show DatabaseSession, Transaction;
 
 import "../../../core/serverpod_client.dart";
 import "../../../providers/attachments_provider.dart";
@@ -79,8 +80,13 @@ class MedicineRepository extends _$MedicineRepository {
     await ref.read(attachmentWriterProvider.notifier).restoreOwned(history.files);
   }
 
+  /// [medicine] as it is stored now: the screen's copy may be from before the last tap.
+  Future<Medicine> _stored(DatabaseSession session, Medicine medicine, Transaction transaction) async =>
+      await Medicine.db.findById(session, medicine.id!, transaction: transaction) ?? medicine;
+
   /// Records a purchase of a diabetes supply; the next purchase falls [coverageDays] after [purchasedOn].
-  /// [units] (sensors, pens, boxes) are added to the stock. [externalRef] marks an imported order line.
+  /// [units] (sensors, pens, boxes) are added to the stock. [externalRef] marks an imported order line, which does not
+  /// bring forward a next purchase that a newer one already moved further.
   Future<RecordedPurchase> recordPurchase(
     Medicine medicine, {
     required DateTime purchasedOn,
@@ -90,6 +96,7 @@ class MedicineRepository extends _$MedicineRepository {
     String? externalRef,
   }) => writeInHousehold(ref, (session, transaction) async {
     final me = await myMemberId(ref, session, transaction: transaction);
+    final before = await _stored(session, medicine, transaction);
     final purchase = await MedicinePurchase.db.insertRow(
       session,
       MedicinePurchase(
@@ -103,14 +110,16 @@ class MedicineRepository extends _$MedicineRepository {
       ),
       transaction: transaction,
     );
-    final after = await medicine
+    final next = storeDay(addDays(purchasedOn, coverageDays));
+    final previous = before.nextPurchaseOn;
+    final after = await before
         .copyWith(
-          nextPurchaseOn: storeDay(addDays(purchasedOn, coverageDays)),
-          quantity: quantity ?? medicine.quantity,
-          stock: units == null ? medicine.stock : (medicine.stock ?? 0) + units,
+          nextPurchaseOn: externalRef != null && previous != null && previous.isAfter(next) ? previous : next,
+          quantity: quantity ?? before.quantity,
+          stock: units == null ? before.stock : (before.stock ?? 0) + units,
         )
-        .storeChanges(session, since: medicine, transaction: transaction);
-    return (purchase: purchase, before: medicine, after: after);
+        .storeChanges(session, since: before, transaction: transaction);
+    return (purchase: purchase, before: before, after: after);
   });
 
   /// Records imported order lines of existing supplies in one go, oldest first: each adds its pieces to the stock
@@ -251,14 +260,15 @@ class MedicineRepository extends _$MedicineRepository {
           MedicineUsage(medicineId: medicine.id!, usedOn: storeDay(day), usedBy: me),
           transaction: transaction,
         );
-        final stock = medicine.stock;
-        final after = await medicine
+        final before = await _stored(session, medicine, transaction);
+        final stock = before.stock;
+        final after = await before
             .copyWith(
               stock: stock == null ? null : math.max(0, stock - 1),
-              inUseSince: medicine.wearDays == null ? medicine.inUseSince : storeDay(day),
+              inUseSince: before.wearDays == null ? before.inUseSince : storeDay(day),
             )
-            .storeChanges(session, since: medicine, transaction: transaction);
-        return (usage: usage, before: medicine, after: after);
+            .storeChanges(session, since: before, transaction: transaction);
+        return (usage: usage, before: before, after: after);
       });
 
   Future<void> undoUsage(RecordedUsage recorded) => writeInHousehold(ref, (session, transaction) async {

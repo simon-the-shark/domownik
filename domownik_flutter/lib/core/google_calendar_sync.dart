@@ -12,6 +12,7 @@ import "../utils/google_event_mapping.dart";
 import "../utils/store_changes.dart";
 import "google_calendar_api.dart";
 import "google_event_writer.dart";
+import "logger.dart";
 
 /// Where a synced row lives in Google.
 typedef _Place = ({String calendarId, String eventId});
@@ -215,22 +216,26 @@ class GoogleCalendarSync {
       final calendarId = series?.googleCalendarId ?? _calendarOf(event.memberId);
       if (calendarId == null) continue;
       final previous = event.googleCalendarId;
-      if (previous != null && previous != calendarId && event.googleEventId != null) {
-        await _api.delete(_apiId(previous), event.googleEventId!);
-      }
       final body = eventToGoogle(event.copyWith(googleEventId: previous == calendarId ? event.googleEventId : null));
       final eventId = body["id"]! as String;
-      if (event.recurringEventId != null) {
-        try {
-          await _api.update(_apiId(calendarId), eventId, {"status": "confirmed", ...body});
-        } on GoogleCalendarException catch (e) {
-          if (e.notFound) continue; // its series is not in Google yet; next sync
-          rethrow;
+      final sent = await _unlessRefused(() async {
+        if (previous != null && previous != calendarId && event.googleEventId != null) {
+          await _api.delete(_apiId(previous), event.googleEventId!);
         }
-      } else {
-        await _api.insert(_apiId(calendarId), {...body, "status": "confirmed"});
-      }
-      sentEvents.add((event, (calendarId: calendarId, eventId: eventId)));
+        if (event.recurringEventId != null) {
+          try {
+            await _api.update(_apiId(calendarId), eventId, {"status": "confirmed", ...body});
+          } on GoogleCalendarException catch (e) {
+            if (e.notFound) return false; // its series is not in Google yet; next sync
+            rethrow;
+          }
+        } else {
+          final known = previous == calendarId && event.googleEventId != null && event.googleSyncedAt != null;
+          await _put(_apiId(calendarId), body, known: known);
+        }
+        return true;
+      });
+      if (sent) sentEvents.add((event, (calendarId: calendarId, eventId: eventId)));
     }
 
     final home = _home;
@@ -240,8 +245,12 @@ class GoogleCalendarSync {
         if (deadline.deletedInGoogleAt != null) continue;
         if (!pendingForGoogle(updatedAt: deadline.updatedAt, syncedAt: deadline.googleSyncedAt)) continue;
         final body = deadlineToGoogle(deadline);
-        await _api.insert(home, {...body, "status": "confirmed"});
-        sentDeadlines.add((deadline, (calendarId: home, eventId: body["id"]! as String)));
+        final sent = await _unlessRefused(() async {
+          final known = deadline.googleEventId != null && deadline.googleSyncedAt != null;
+          await _put(home, body, known: known);
+          return true;
+        });
+        if (sent) sentDeadlines.add((deadline, (calendarId: home, eventId: body["id"]! as String)));
       }
     }
 
@@ -302,6 +311,33 @@ class GoogleCalendarSync {
         for (final MapEntry(:key, :value) in known.entries) key: [value.calendarId, value.eventId],
       }),
     );
+  }
+
+  /// Writes an event to Google. One [known] to be there is updated: Google's own ids ("abc_R20261208") are refused when
+  /// inserted. One that is gone is added again.
+  Future<void> _put(String apiId, Map<String, Object?> body, {required bool known}) async {
+    final event = {...body, "status": "confirmed"};
+    if (known) {
+      try {
+        await _api.update(apiId, body["id"]! as String, event);
+        return;
+      } on GoogleCalendarException catch (e) {
+        if (!e.notFound) rethrow;
+      }
+    }
+    await _api.insert(apiId, event);
+  }
+
+  /// Runs [send] for one row. False when Google refuses this very row (an event of someone else's, data it won't take):
+  /// it stays pending, and the rows after it still go. Other failures end the run.
+  Future<bool> _unlessRefused(Future<bool> Function() send) async {
+    try {
+      return await send();
+    } on GoogleCalendarException catch (e, stackTrace) {
+      if (!e.refusesEvent) rethrow;
+      appLogger.warning("Google refused an event (${e.status}, ${e.reason})", null, stackTrace);
+      return false;
+    }
   }
 
   String _apiId(String calendarId) => calendarId == _mine ? "primary" : calendarId;

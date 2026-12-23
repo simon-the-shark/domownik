@@ -210,8 +210,10 @@ List<ApartmentDue> duesOf(ApartmentSnapshot snapshot, DateTime now) {
   return (amount: amount, day: dues.firstOrNull?.dueOn.day ?? defaultRentDay);
 }
 
-/// Whether the household owes nothing today (the dues that came have been paid).
-bool isPaidUp(ApartmentSnapshot snapshot) => snapshot.balances.every((account) => account.balance >= 0);
+/// Whether the household owes nothing today (the dues that came have been paid). An answer without any account says
+/// nothing about that.
+bool isPaidUp(ApartmentSnapshot snapshot) =>
+    snapshot.balances.isNotEmpty && snapshot.balances.every((account) => account.balance >= 0);
 
 /// The notes of the deadline made from [due].
 String dueNotes(ApartmentDue due) => [

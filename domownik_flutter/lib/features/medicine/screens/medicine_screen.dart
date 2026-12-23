@@ -13,6 +13,7 @@ import "package:skeletonizer/skeletonizer.dart";
 import "../../../config/spacing_config.dart";
 import "../../../core/barcode_scanner.dart";
 import "../../../hooks/use_photo_on_open.dart";
+import "../../../hooks/use_today.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/medicines_provider.dart";
@@ -46,6 +47,8 @@ class MedicineScreen extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
+    // The rows below count the days from today.
+    useToday();
     final section = useState(MedicineKind.diabetes);
     final search = useTextEditingController();
     final query = useValueListenable(search).text;

@@ -43,6 +43,9 @@ class _FakeRecipes extends RecipesRepository {
 class _FakeWriter extends ShoppingListWriter {
   final added = <String>[];
 
+  /// How long the database takes.
+  static const time = Duration(milliseconds: 50);
+
   @override
   Future<List<ShoppingItem>> add(
     List<({String name, double? quantity, String? unit, ShopSection section})> items, {
@@ -50,6 +53,7 @@ class _FakeWriter extends ShoppingListWriter {
     String? sourceLabel,
   }) async {
     added.addAll(items.map((item) => "${item.quantity} ${item.unit} ${item.name} ($sourceLabel)"));
+    await Future<void>.delayed(time);
     return const [];
   }
 }
@@ -123,7 +127,11 @@ void main() {
 
     await act.tap(spotText("Cebula"));
     await tester.pumpAndSettle();
-    await act.tap(spotText(t.recipes.addMissing(n: 1)));
+    // A double tap adds once.
+    await tester.tap(find.text(t.recipes.addMissing(n: 1)));
+    await tester.pump();
+    await tester.tap(find.text(t.recipes.addMissing(n: 1)));
+    await tester.pump(_FakeWriter.time);
     await tester.pumpAndSettle();
     expect(writer.added, ["2.5 szt. Cebula (Żurek z jajkiem)"]);
     spotText(t.recipes.addedToList(n: 0)).existsOnce();

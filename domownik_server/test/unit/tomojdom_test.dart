@@ -298,6 +298,20 @@ void main() {
     test("paid up when no account owes anything", () {
       expect(isPaidUp(snapshot()), isFalse);
       expect(isPaidUp(snapshot(balance: 0)), isTrue);
+      final full = snapshot(balance: 0);
+      expect(
+        isPaidUp((
+          community: full.community,
+          balances: const [],
+          currentCharges: full.currentCharges,
+          ledger: full.ledger,
+          meetings: full.meetings,
+          resolutions: full.resolutions,
+          announcements: full.announcements,
+        )),
+        isFalse,
+        reason: "no account came at all",
+      );
     });
 
     test("money and accounts the way people read them", () {

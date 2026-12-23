@@ -24,6 +24,9 @@ void main() {
 
   test("file names and types", () {
     expect(sharedFileName("/data/user/0/cache/Faktura%20123.pdf"), "Faktura 123.pdf");
+    expect(sharedFileName("/data/user/0/cache/50% rabatu #2.pdf"), "50% rabatu #2.pdf");
+    expect(sharedFileName("/data/user/0/cache/100%ff.pdf"), "100%ff.pdf");
+    expect(sharedFileName("file:///private/var/Paragon%20z%20Lidla.jpg"), "Paragon z Lidla.jpg");
     expect(sharedMimeType((path: "/x/Faktura.PDF", mimeType: null)), "application/pdf");
     expect(sharedMimeType((path: "/x/a.jpg", mimeType: "image/*")), "image/jpeg");
     expect(sharedMimeType((path: "/x/a", mimeType: "image/png")), "image/png");

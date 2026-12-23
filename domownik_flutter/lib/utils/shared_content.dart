@@ -42,10 +42,19 @@ SharedContent? classifyShared({required List<SharedFile> files, required String 
 /// A page title shared together with a link ("Szarlotka babci – Kwestia Smaku https://…").
 const _titleLength = 160;
 
+/// A percent sign that starts no code: the name is plain ("50% rabatu.pdf"), not an encoded address.
+final _strayPercent = RegExp("%(?![0-9A-Fa-f]{2})");
+
 /// The file name at the end of [path].
 String sharedFileName(String path) {
-  final clean = Uri.tryParse(path)?.pathSegments.lastOrNull ?? path.split("/").last;
-  return Uri.decodeComponent(clean.isEmpty ? path : clean);
+  final name = path.split("/").lastWhere((part) => part.isNotEmpty, orElse: () => path);
+  if (name.contains(_strayPercent)) return name;
+  try {
+    return Uri.decodeComponent(name);
+  } on FormatException {
+    // Codes that are not text: also a plain name.
+    return name;
+  }
 }
 
 /// The MIME type a share did not state, from the file name.

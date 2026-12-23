@@ -4,6 +4,7 @@ import "dart:math";
 import "package:domownik_server/src/generated/protocol.dart";
 import "package:domownik_server/src/inbox/inbox_delivery.dart";
 import "package:domownik_server/src/inbox/inbox_endpoint.dart";
+import "package:domownik_server/src/inbox/inbox_poller.dart";
 import "package:domownik_server/src/inbox/mail_classifier.dart";
 import "package:domownik_server/src/inbox/mail_config.dart";
 import "package:domownik_server/src/inbox/mail_reader.dart";
@@ -13,6 +14,15 @@ import "package:enough_mail/enough_mail.dart";
 import "package:test/test.dart";
 
 void main() {
+  test("messages that keep failing do not hold back the new ones", () {
+    final unseen = [for (var uid = 1; uid <= 40; uid++) uid];
+    expect(InboxPoller.nextBatch(unseen, const {}), unseen.take(InboxPoller.batchSize));
+    final failed = {for (var uid = 1; uid <= 30; uid++) uid};
+    final batch = InboxPoller.nextBatch(unseen, failed);
+    expect(batch, hasLength(InboxPoller.batchSize));
+    expect(batch.take(11), [31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 1]);
+  });
+
   group("classifyMail", () {
     test("reads an electricity invoice: supplier, amount, due date", () {
       final proposal = classifyMail(

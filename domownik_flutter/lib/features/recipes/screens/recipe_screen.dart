@@ -9,6 +9,7 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:skeletonizer/skeletonizer.dart";
 
 import "../../../config/spacing_config.dart";
+import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../providers/household_provider.dart";
@@ -114,7 +115,7 @@ class _RecipeView extends HookConsumerWidget {
     ].join(" · ");
     final toAdd = detail.ingredients.where((item) => missing.value.contains(item.id)).toList();
 
-    Future<void> addMissing() async {
+    final addMissing = useSave(() async {
       final writer = ref.read(shoppingListWriterProvider.notifier);
       final added = await writer.add(
         [
@@ -129,14 +130,14 @@ class _RecipeView extends HookConsumerWidget {
         source: recipe.source?.toLowerCase() == "cookidoo" ? ShoppingSource.cookidoo : ShoppingSource.recipe,
         sourceLabel: recipe.title,
       );
-      missing.value = const ISetConst({});
       if (!context.mounted) return;
+      missing.value = const ISetConst({});
       showUndoSnackbar(
         context,
         message: t.recipes.addedToList(n: added.length),
         onUndo: () => unawaited(writer.remove(added)),
       );
-    }
+    });
 
     final sections = <String?, List<Ingredient>>{};
     for (final item in detail.ingredients) {
@@ -210,7 +211,7 @@ class _RecipeView extends HookConsumerWidget {
                     label: t.recipes.addMissing(n: toAdd.length),
                     icon: AppIcons.basket,
                     variant: AppButtonVariant.soft,
-                    onPressed: () => unawaited(addMissing()),
+                    onPressed: addMissing,
                   ),
                 ],
               ],

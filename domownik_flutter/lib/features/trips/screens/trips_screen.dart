@@ -9,6 +9,7 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:skeletonizer/skeletonizer.dart";
 
 import "../../../config/spacing_config.dart";
+import "../../../hooks/use_today.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../providers/household_provider.dart";
 import "../../../theme/app_icons.dart";
@@ -46,6 +47,8 @@ class TripsScreen extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.trips;
+    // The rows below count the days from today.
+    useToday();
     final me = ref.watch(householdStateProvider).value?.me?.id;
     final trips = ref.watch(tripsProvider);
     final suggestions = ref.watch(tripSuggestionsProvider).value ?? const IListConst<CalendarEvent>([]);

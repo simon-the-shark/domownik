@@ -4,6 +4,7 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 
 import "../../../config/spacing_config.dart";
 import "../../../config/trips_config.dart";
+import "../../../hooks/use_today.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../providers/household_provider.dart";
 import "../../../theme/app_icons.dart";
@@ -15,7 +16,7 @@ import "../api/trips_provider.dart";
 import "../utils/packing.dart";
 
 /// On Dziś in the days before a trip: where and when, and how far my packing got. Nothing otherwise.
-class UpcomingTripCard extends ConsumerWidget {
+class UpcomingTripCard extends HookConsumerWidget {
   const UpcomingTripCard({required this.onOpenTrip, super.key});
 
   final ValueChanged<String> onOpenTrip;
@@ -23,7 +24,7 @@ class UpcomingTripCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.trips.today;
-    final now = today();
+    final now = useToday();
     final view = ref
         .watch(tripsProvider)
         .value

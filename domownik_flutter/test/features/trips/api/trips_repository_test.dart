@@ -1,6 +1,8 @@
 import "dart:async";
 
 import "package:clock/clock.dart";
+import "package:domownik/config/trips_config.dart";
+import "package:domownik/core/serverpod_client.dart";
 import "package:domownik/features/trips/api/packing_provider.dart";
 import "package:domownik/features/trips/api/trips_repository.dart";
 import "package:domownik/features/trips/utils/packing.dart";
@@ -9,9 +11,82 @@ import "package:flutter_test/flutter_test.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:hooks_riverpod/misc.dart" show ProviderListenable;
 
+import "../../../testing/create_container.dart";
 import "../../../testing/fake_household.dart";
 
+/// Answers with the forecast after [meanwhile], what happens on the phone during the call.
+class _Weather extends EndpointWeather {
+  _Weather(super.caller);
+
+  Future<void> Function() meanwhile = () async {};
+
+  @override
+  Future<TripWeather> forTrip(
+    String destination,
+    DateTime startsOn,
+    DateTime endsOn, [
+    int? outdoorFrom,
+    int? outdoorTo,
+  ]) async {
+    await meanwhile();
+    return TripWeather(
+      source: TripWeatherSource.forecast,
+      place: destination,
+      minTemp: 1,
+      maxTemp: 5,
+      rainDays: 2,
+      snowDays: 0,
+      days: 3,
+    );
+  }
+}
+
+class _Client extends Client {
+  _Client() : super("http://localhost:0/") {
+    _weather = _Weather(this);
+  }
+
+  late final _Weather _weather;
+
+  @override
+  _Weather get weather => _weather;
+}
+
 void main() {
+  test("a forecast does not replace weather set by hand while it was being fetched", () async {
+    final fake = await FakeHousehold.create();
+    final client = _Client();
+    addTearDown(client.close);
+    final container = createContainer(
+      overrides: [...fake.overrides, serverpodClientProvider.overrideWithValue(client)],
+    );
+    final repository = container.read(tripsRepositoryProvider.notifier);
+    final trip = await repository.save(
+      Trip(
+        title: "Tatry",
+        destination: "Zakopane",
+        startsOn: DateTime.utc(2027, 1, 10),
+        endsOn: DateTime.utc(2027, 1, 12),
+        createdAt: clock.now().toUtc(),
+      ),
+    );
+    final view = (trip: trip, start: DateTime(2027, 1, 10), end: DateTime(2027, 1, 12), event: null);
+    Future<Trip> stored() async => (await Trip.db.findById(fake.session, trip.id!))!;
+
+    await repository.refreshWeather(view);
+    expect((await stored()).weatherSource, TripWeatherSource.forecast);
+
+    client.weather.meanwhile = () =>
+        repository.setManualWeather(trip, TripsConfig.manualWeather.keys.first, rain: false, snow: true);
+    await repository.refreshWeather(view);
+    expect((await stored()).weatherSource, TripWeatherSource.manual);
+    expect((await stored()).snowDays, 1);
+
+    // Asked for on purpose, the forecast wins.
+    await repository.refreshWeather(view, force: true);
+    expect((await stored()).weatherSource, TripWeatherSource.forecast);
+  });
+
   test("each person packs on their own: a list starts on demand and keeps its changes", () async {
     final fake = await FakeHousehold.create();
     final container = fake.container();

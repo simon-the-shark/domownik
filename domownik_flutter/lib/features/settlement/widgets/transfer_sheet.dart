@@ -12,9 +12,11 @@ import "../../../config/spacing_config.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../providers/payout_details_provider.dart";
+import "../../../theme/app_colors.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/transfer_qr.dart";
 import "../../../widgets/app_button.dart";
+import "../../../widgets/error_view.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../models/payout_form.dart";
@@ -33,7 +35,7 @@ class TransferSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return switch (ref.watch(payoutDetailsProvider)) {
       AsyncData(:final value) => _Form(initial: value, grosze: grosze, title: title),
-      AsyncError(:final error, :final stackTrace) => Text("$error\n$stackTrace"),
+      AsyncError(:final error, :final stackTrace) => ErrorView(error, stackTrace: stackTrace),
       _ => const SizedBox(height: AppSpacing.xxxl),
     };
   }
@@ -73,14 +75,15 @@ class _Form extends HookConsumerWidget {
         children: [
           if (payload != null) ...[
             Center(
+              // Dark on light in the dark theme too: many bank apps can't read a code in inverted colours.
               child: QrImageView(
                 data: payload,
                 size: 220,
-                backgroundColor: context.appColors.surface,
-                eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: context.appColors.ink),
+                backgroundColor: AppColors.light.surface,
+                eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: AppColors.light.ink),
                 dataModuleStyle: QrDataModuleStyle(
                   dataModuleShape: QrDataModuleShape.square,
-                  color: context.appColors.ink,
+                  color: AppColors.light.ink,
                 ),
               ),
             ),

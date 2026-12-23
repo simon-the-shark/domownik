@@ -9,6 +9,7 @@ import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 
 import "../../../config/spacing_config.dart";
+import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
@@ -39,12 +40,13 @@ class StoresSheet extends HookConsumerWidget {
       return null;
     }, [selected?.id, selected?.sectionOrder]);
 
-    Future<void> addStore() async {
+    final addStore = useSave(() async {
       if (name.text.trim().isEmpty) return;
       final store = await repository.create(name.text);
+      if (!context.mounted) return;
       name.clear();
       ref.read(selectedStoreProvider.notifier).select(store);
-    }
+    });
 
     return SingleChildScrollView(
       child: Column(
@@ -74,9 +76,9 @@ class StoresSheet extends HookConsumerWidget {
             label: t.newStore,
             hint: t.nameHint,
             textInputAction: TextInputAction.done,
-            onSubmitted: (_) => unawaited(addStore()),
+            onSubmitted: (_) => addStore(),
             suffix: Pressable(
-              onTap: () => unawaited(addStore()),
+              onTap: addStore,
               shape: AppShapes.pill,
               semanticLabel: context.t.common.add,
               child: Icon(AppIcons.plus, size: AppSizes.icon, color: c.cobalt),

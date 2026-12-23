@@ -172,4 +172,42 @@ void main() {
     expect(row.nextPurchaseOn, isNull);
     expect(await MedicinePurchase.db.count(fake.session), 0);
   });
+
+  test("a change is counted from the stored row, not from the screen's older copy", () async {
+    final fake = await FakeHousehold.create();
+    final container = fake.container();
+    final repository = container.read(medicineRepositoryProvider.notifier);
+    container.listen(medicineRepositoryProvider, (_, _) {});
+
+    final shown = await repository.save(
+      Medicine(name: "Sensory", kind: MedicineKind.diabetes, stock: 5, createdAt: clock.now().toUtc()),
+    );
+    // Two quick taps on "used", both with the row as it was drawn.
+    await repository.recordUsage(shown, day: DateTime(2026, 12, 6));
+    await repository.recordUsage(shown, day: DateTime(2026, 12, 6));
+    expect((await Medicine.db.find(fake.session)).single.stock, 3);
+    await repository.recordPurchase(shown, purchasedOn: DateTime(2026, 12, 6), coverageDays: 30, units: 6);
+    expect((await Medicine.db.find(fake.session)).single.stock, 9);
+  });
+
+  test("an older order line does not bring the next purchase forward, one typed by hand does", () async {
+    final fake = await FakeHousehold.create();
+    final container = fake.container();
+    final repository = container.read(medicineRepositoryProvider.notifier);
+    container.listen(medicineRepositoryProvider, (_, _) {});
+
+    final sensors = await repository.save(
+      Medicine(name: "Sensory", kind: MedicineKind.diabetes, createdAt: clock.now().toUtc()),
+    );
+    await repository.recordPurchase(sensors, purchasedOn: DateTime(2026, 12, 10), coverageDays: 35);
+    final old = await repository.recordPurchase(
+      sensors,
+      purchasedOn: DateTime(2026, 11, 12),
+      coverageDays: 35,
+      externalRef: "diabetyk24:1:s",
+    );
+    expect(old.after.nextPurchaseOn, DateTime.utc(2027, 1, 14));
+    final corrected = await repository.recordPurchase(sensors, purchasedOn: DateTime(2026, 12, 10), coverageDays: 30);
+    expect(corrected.after.nextPurchaseOn, DateTime.utc(2027, 1, 9));
+  });
 }

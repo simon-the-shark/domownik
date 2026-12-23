@@ -86,7 +86,7 @@ class MedicineActions {
     if (!_context.mounted) return;
     showUndoSnackbar(
       _context,
-      message: _t.medicine.purchase.saved(day: formatDay(addDays(input.purchasedOn, input.coverageDays))),
+      message: _t.medicine.purchase.saved(day: formatDay(readDay(recorded.after.nextPurchaseOn!))),
       onUndo: () => unawaited(_repository.undoPurchase(recorded)),
     );
   }

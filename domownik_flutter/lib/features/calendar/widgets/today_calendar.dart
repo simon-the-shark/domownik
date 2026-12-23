@@ -8,6 +8,7 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 
 import "../../../config/calendar_config.dart";
 import "../../../config/spacing_config.dart";
+import "../../../hooks/use_today.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../providers/active_deadlines_provider.dart";
@@ -29,7 +30,7 @@ import "task_row.dart";
 
 /// For Dziś: today's events and deadlines, the tasks due today (or late, or done today), and what comes in the next
 /// [CalendarConfig.upcomingDays] days.
-class TodayCalendar extends ConsumerWidget {
+class TodayCalendar extends HookConsumerWidget {
   const TodayCalendar({required this.onOpenCalendar, super.key});
 
   final VoidCallback onOpenCalendar;
@@ -43,7 +44,7 @@ class TodayCalendar extends ConsumerWidget {
     final deadlines = ref.watch(activeDeadlinesProvider).value ?? const IListConst<Deadline>([]);
     final medicines = ref.watch(medicinesProvider).value ?? const IListConst<Medicine>([]);
     final repository = ref.watch(tasksRepositoryProvider.notifier);
-    final day = today();
+    final day = useToday();
     final expanded = expandEvents(
       events,
       addDays(day, -CalendarConfig.expandBefore),

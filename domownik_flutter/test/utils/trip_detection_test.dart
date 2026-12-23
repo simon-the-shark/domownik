@@ -25,6 +25,18 @@ void main() {
     expect(looksLikeTrip(_event("Szlotowanie")), isFalse);
   });
 
+  test("an evening past midnight is not a trip, a night away is", () {
+    CalendarEvent evening(Duration length) => CalendarEvent(
+      title: "Mama i tata",
+      startsAt: DateTime(2026, 12, 31, 20).toUtc(),
+      endsAt: DateTime(2026, 12, 31, 20).add(length).toUtc(),
+      allDay: false,
+      createdAt: DateTime.utc(2026, 12),
+    );
+    expect(looksLikeTrip(evening(const Duration(hours: 6))), isFalse);
+    expect(looksLikeTrip(evening(const Duration(hours: 18))), isTrue);
+  });
+
   test("the partner's private events are left out", () {
     expect(looksLikeTrip(_event("Zajęty", endsAt: DateTime.utc(2026, 12, 22), busyOnly: true)), isFalse);
   });

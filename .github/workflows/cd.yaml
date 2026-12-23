@@ -60,9 +60,13 @@ jobs:
 
   # No free macOS runner is the usual reason for a failed deploy; cd_retry.yaml decides whether to try again.
   # Re-running failed jobs also re-runs this one, so every attempt gets checked.
+  # A platform whose runner never came must not be asked for by name: its result here is neither "failure" nor
+  # "cancelled", though its job shows as cancelled. So: anything that should have shipped and did not succeed.
   retry:
-    needs: [android, ios, desktop]
-    if: always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
+    needs: [check-version, android, ios, desktop]
+    if: >-
+      always() && needs.check-version.outputs.bumped == 'true' &&
+      !(needs.android.result == 'success' && needs.ios.result == 'success' && needs.desktop.result == 'success')
     runs-on: ubuntu-latest
     permissions:
       actions: write
