@@ -11,6 +11,7 @@ import "package:skeletonizer/skeletonizer.dart";
 import "../../../config/spacing_config.dart";
 import "../../../config/trips_config.dart";
 import "../../../i18n/strings.g.dart";
+import "../../../providers/settings_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/format_quantity.dart";
@@ -60,8 +61,8 @@ class PackingListSection extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.trips;
-    // Only the lines still to pack: packed and left-out ones are hidden.
-    final onlyLeft = useState(false);
+    // Only the lines still to pack: packed and left-out ones are hidden. Remembered on this phone.
+    final onlyLeft = ref.watch(settingsProvider.select((settings) => settings.packingOnlyLeft));
     final addItem = useTextEditingController();
     final repository = ref.watch(tripsRepositoryProvider.notifier);
     final lines = ref.watch(packingListProvider(tripId, ownerId));
@@ -109,21 +110,21 @@ class PackingListSection extends HookConsumerWidget {
                   AppChip(
                     label: t.onlyLeft,
                     icon: AppIcons.listChecks,
-                    selected: onlyLeft.value,
-                    onTap: () => onlyLeft.value = !onlyLeft.value,
+                    selected: onlyLeft,
+                    onTap: () => unawaited(ref.read(settingsProvider.notifier).setPackingOnlyLeft(enabled: !onlyLeft)),
                   ),
                 ],
               ),
             ),
             if (mine) SliverToBoxAdapter(child: Text(t.listHint, style: context.typo.secondary)),
             const SliverGap(AppSpacing.sm),
-            if (onlyLeft.value && leftToPack(all).isEmpty) ...[
+            if (onlyLeft && leftToPack(all).isEmpty) ...[
               SliverToBoxAdapter(
                 child: EmptyState(message: t.allPacked, icon: AppIcons.checkCircle),
               ),
               const SliverGap(AppSpacing.md),
             ],
-            for (final lines in [if (onlyLeft.value) leftToPack(all) else all])
+            for (final lines in [if (onlyLeft) leftToPack(all) else all])
               for (final category in PackingCategory.values)
                 if (lines.where((line) => line.category == category).toList() case final inCategory
                     when inCategory.isNotEmpty) ...[

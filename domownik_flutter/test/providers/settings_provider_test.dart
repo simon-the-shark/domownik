@@ -26,6 +26,16 @@ void main() {
     expect((await loadStoredSettings()).themeMode, ThemeMode.dark);
   });
 
+  test("the packing list filter is off by default and stored once turned on", () async {
+    final container = createContainer();
+    expect((await loadStoredSettings()).packingOnlyLeft, isFalse);
+
+    await container.read(settingsProvider.notifier).setPackingOnlyLeft(enabled: true);
+
+    expect(container.read(settingsProvider).packingOnlyLeft, isTrue);
+    expect((await loadStoredSettings()).packingOnlyLeft, isTrue);
+  });
+
   test("a language picked by hand is stored; null goes back to the phone", () async {
     final container = createContainer();
     final notifier = container.read(settingsProvider.notifier);

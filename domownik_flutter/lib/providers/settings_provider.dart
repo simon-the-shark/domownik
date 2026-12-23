@@ -26,6 +26,9 @@ abstract class Settings with _$Settings {
 
     /// The "Zadania" home-screen widget lists tasks without a due date too.
     @Default(true) bool widgetUndatedTasks,
+
+    /// Packing lists show only the lines still to pack.
+    @Default(false) bool packingOnlyLeft,
   }) = _Settings;
 }
 
@@ -35,6 +38,7 @@ const _hapticsKey = "settings.haptics";
 // The name from when the assistant ran on the phone: whoever turned it off keeps it off.
 const _assistantKey = "settings.aiReview";
 const _widgetUndatedTasksKey = "settings.widgetUndatedTasks";
+const _packingOnlyLeftKey = "settings.packingOnlyLeft";
 
 /// What was stored on this phone, read once in `app/bootstrap.dart` before the first frame (applies the language
 /// too). Without a stored language the phone's language stays.
@@ -52,6 +56,7 @@ Future<Settings> loadStoredSettings() async {
     haptics: haptics,
     assistant: prefs.getBool(_assistantKey) ?? true,
     widgetUndatedTasks: prefs.getBool(_widgetUndatedTasksKey) ?? true,
+    packingOnlyLeft: prefs.getBool(_packingOnlyLeftKey) ?? false,
   );
 }
 
@@ -85,6 +90,11 @@ class SettingsNotifier extends _$SettingsNotifier {
   Future<void> setWidgetUndatedTasks({required bool enabled}) async {
     state = state.copyWith(widgetUndatedTasks: enabled);
     await _storeFlag(_widgetUndatedTasksKey, enabled);
+  }
+
+  Future<void> setPackingOnlyLeft({required bool enabled}) async {
+    state = state.copyWith(packingOnlyLeft: enabled);
+    await _storeFlag(_packingOnlyLeftKey, enabled);
   }
 
   Future<void> _storeFlag(String key, bool value) async {
