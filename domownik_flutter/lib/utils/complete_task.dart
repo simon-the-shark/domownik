@@ -26,19 +26,24 @@ Future<void> completeTask(
   }
 }
 
-/// Takes back [completeTask]: [task] is open again and its next occurrence goes away, unless it was changed or done
-/// meanwhile. The two aren't linked: the next one was created at the moment this one was done.
+/// Takes back [completeTask]: [task] is open again and its next occurrence goes away, unless it was changed (another
+/// day, list or note) or done meanwhile. The two aren't linked: the next one was created at the moment this one was done.
 Future<void> reopenTask(DatabaseSession session, Transaction transaction, Task task) async {
   final stored = await Task.db.findById(session, task.id!, transaction: transaction);
   final doneAt = stored?.doneAt;
   if (stored == null || doneAt == null) return;
   if (stored.repeat != TaskRepeat.none) {
+    final previous = await _previousDue(session, transaction, stored);
+    final next = nextDue(stored.dueOn, stored.repeat, previousDue: previous);
     await Task.db.deleteWhere(
       session,
       where: (t) =>
           t.createdAt.equals(doneAt) &
           t.title.equals(stored.title) &
           t.repeat.equals(stored.repeat) &
+          t.ownerId.equals(stored.ownerId) &
+          t.dueOn.equals(next) &
+          t.notes.equals(stored.notes) &
           t.doneAt.equals(null),
       transaction: transaction,
     );
@@ -47,7 +52,8 @@ Future<void> reopenTask(DatabaseSession session, Transaction transaction, Task t
 }
 
 /// The due day of the occurrence of a monthly [task] before this one. Occurrences aren't linked: it is the same task by
-/// title and list, due in the month before.
+/// title, due in the month before, on the same list or done at the moment this one was created (it may have moved to
+/// another list since).
 Future<DateTime?> _previousDue(DatabaseSession session, Transaction transaction, Task task) async {
   final due = task.dueOn;
   if (due == null || task.repeat != TaskRepeat.monthly) return null;
@@ -57,7 +63,7 @@ Future<DateTime?> _previousDue(DatabaseSession session, Transaction transaction,
     session,
     where: (t) =>
         t.title.equals(task.title) &
-        t.ownerId.equals(task.ownerId) &
+        (t.ownerId.equals(task.ownerId) | t.doneAt.equals(task.createdAt)) &
         t.repeat.equals(task.repeat) &
         t.doneAt.notEquals(null) &
         (t.dueOn >= before) &
