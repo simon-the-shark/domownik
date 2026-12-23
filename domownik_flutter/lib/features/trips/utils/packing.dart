@@ -294,6 +294,15 @@ List<Medicine> supplyOf(Iterable<Medicine> medicines, UuidValue memberId) => [
   );
 }
 
+/// The [medicines] not on the list yet, or left out of it.
+List<Medicine> medicinesToAdd(Iterable<Medicine> medicines, Iterable<PackingLine> lines) {
+  final taken = {
+    for (final line in lines)
+      if (!line.skipped) line.key,
+  };
+  return medicines.where((medicine) => !taken.contains(medicineLineKey(medicine.id!))).toList();
+}
+
 /// "Apap 500 mg".
 String medicineTitle(Medicine medicine) => [medicine.name, ?medicine.strength].join(" ");
 

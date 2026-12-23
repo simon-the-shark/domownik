@@ -15,16 +15,23 @@ import "../../../widgets/pressable.dart";
 import "../../../widgets/section_label.dart";
 import "../utils/packing.dart";
 
-/// Which medicines to take on the trip: mine and the shared ones, none ticked at first. Closes with the ticked ones
+/// Which medicines to take on the trip: mine and the shared ones, none ticked at first. [confirmLabel] closes it with the ticked ones
 /// (maybe none), or with null when dismissed.
 class PickMedicinesSheet extends HookWidget {
-  const PickMedicinesSheet({required this.own, required this.shared, required this.tripEnd, super.key});
+  const PickMedicinesSheet({
+    required this.own,
+    required this.shared,
+    required this.tripEnd,
+    required this.confirmLabel,
+    super.key,
+  });
 
   final List<Medicine> own;
   final List<Medicine> shared;
 
   /// The last day of the trip: a medicine that expires earlier says so.
   final DateTime tripEnd;
+  final String confirmLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +43,7 @@ class PickMedicinesSheet extends HookWidget {
 
     return AppSheetBody(
       footer: AppButton(
-        label: t.create,
+        label: confirmLabel,
         expand: true,
         onPressed: () => Navigator.of(context).pop([
           for (final medicine in [...own, ...shared])

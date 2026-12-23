@@ -85,7 +85,9 @@
     "hint": "Tick what needs packing. Diabetes supplies get on the list by themselves.",
     "own": "Yours",
     "shared": "Shared",
-    "create": "Create the list"
+    "create": "Create the list",
+    "open": "Add medicines",
+    "add": "Add to the list"
   },
   "partnerEmpty": "{name}: no list yet",
   "categories": {

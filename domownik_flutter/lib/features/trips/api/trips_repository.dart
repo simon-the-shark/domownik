@@ -90,17 +90,44 @@ class TripsRepository extends _$TripsRepository {
       );
       if (medicines.isEmpty) return;
       await TripItem.db.insert(session, [
-        for (final medicine in medicines)
-          TripItem(
-            tripId: trip.id!,
-            memberId: memberId,
-            lineKey: medicineLineKey(medicine.id!),
-            name: medicineTitle(medicine),
-            category: PackingCategory.health,
-            updatedAt: now,
-          ),
+        for (final medicine in medicines) _pickedItem(trip, memberId, medicine, now),
       ], transaction: transaction);
     },
+  );
+
+  /// Adds the picked [medicines] to [memberId]'s list of [trip]; one that was left out before is taken after all.
+  Future<void> addMedicines(Trip trip, UuidValue memberId, List<Medicine> medicines) => writeInHousehold(ref, (
+    session,
+    transaction,
+  ) async {
+    final now = clock.now().toUtc();
+    for (final medicine in medicines) {
+      final item = await TripItem.db.findFirstRow(
+        session,
+        where: (t) =>
+            t.tripId.equals(trip.id) & t.memberId.equals(memberId) & t.lineKey.equals(medicineLineKey(medicine.id!)),
+        orderByList: (t) => [t.updatedAt.desc()],
+        transaction: transaction,
+      );
+      if (item == null) {
+        await TripItem.db.insertRow(session, _pickedItem(trip, memberId, medicine, now), transaction: transaction);
+      } else {
+        await item.changeStored(
+          session,
+          (stored) => stored.copyWith(skipped: false, packed: false, updatedAt: now),
+          transaction: transaction,
+        );
+      }
+    }
+  });
+
+  TripItem _pickedItem(Trip trip, UuidValue memberId, Medicine medicine, DateTime now) => TripItem(
+    tripId: trip.id!,
+    memberId: memberId,
+    lineKey: medicineLineKey(medicine.id!),
+    name: medicineTitle(medicine),
+    category: PackingCategory.health,
+    updatedAt: now,
   );
 
   /// Drops [memberId]'s packing list for [trip] with everything ticked or changed on it ("Nie pakuję się");

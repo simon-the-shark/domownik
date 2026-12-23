@@ -27,6 +27,7 @@ import "../api/trips_repository.dart";
 import "../utils/packing.dart";
 import "../utils/packing_actions.dart";
 import "../utils/trip_labels.dart";
+import "add_medicines_button.dart";
 import "packing_line_row.dart";
 import "start_list_card.dart";
 
@@ -200,6 +201,9 @@ class PackingListSection extends HookConsumerWidget {
             ),
           ),
           const SliverGap(AppSpacing.md),
+          SliverToBoxAdapter(
+            child: AddMedicinesButton(trip: trip, tripEnd: tripEnd, tripId: tripId, memberId: ownerId),
+          ),
           SliverToBoxAdapter(
             child: AppButton(
               label: t.customize,

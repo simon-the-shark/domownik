@@ -93,7 +93,9 @@
     "hint": "Zaznacz, co trzeba spakować. Sprzęt cukrzycowy trafi na listę sam.",
     "own": "Twoje",
     "shared": "Wspólne",
-    "create": "Utwórz listę"
+    "create": "Utwórz listę",
+    "open": "Dodaj leki",
+    "add": "Dodaj do listy"
   },
   "partnerEmpty": "{name}: lista jeszcze nie powstała",
   "categories": {

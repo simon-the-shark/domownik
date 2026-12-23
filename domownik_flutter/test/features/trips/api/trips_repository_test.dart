@@ -110,6 +110,19 @@ void main() {
     await repository.changeLine(trip, fake.me.id!, line, packed: true);
     await _until(container, mine, (lines) => picked(lines)?.packed ?? false);
     expect(await TripItem.db.count(fake.session), 1);
+
+    // Left out, then added again together with one that was not on the list yet.
+    await repository.changeLine(trip, fake.me.id!, line, skipped: true);
+    final other = await Medicine.db.insertRow(
+      fake.session,
+      Medicine(name: "Smecta", kind: MedicineKind.medicine, createdAt: now),
+    );
+    await repository.addMedicines(trip, fake.me.id!, [medicine, other]);
+    final items = await TripItem.db.find(fake.session);
+    expect(items.map((item) => (item.name, item.skipped, item.packed)), {
+      ("Apap 500 mg", false, false),
+      ("Smecta", false, false),
+    });
   });
 }
 

@@ -40,7 +40,8 @@ class StartListCard extends HookConsumerWidget {
           : await showAppSheet<List<Medicine>>(
               context,
               title: t.pickMedicines.title,
-              builder: (_) => PickMedicinesSheet(own: own, shared: shared, tripEnd: tripEnd),
+              builder: (_) =>
+                  PickMedicinesSheet(own: own, shared: shared, tripEnd: tripEnd, confirmLabel: t.pickMedicines.create),
             );
       if (picked == null) return;
       await repository.startList(trip, memberId, medicines: picked);
