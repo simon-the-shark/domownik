@@ -31,6 +31,9 @@ Diabetyk24SessionStore diabetyk24SessionStore(Ref ref) => const Diabetyk24Sessio
 class Diabetyk24 extends _$Diabetyk24 {
   Future<void>? _running;
 
+  /// Changes when the phone is disconnected, so a check still running then stops and stores nothing.
+  var _connection = 0;
+
   @override
   Future<Diabetyk24Status> build() async {
     final session = await ref.read(diabetyk24SessionStoreProvider).read();
@@ -56,15 +59,15 @@ class Diabetyk24 extends _$Diabetyk24 {
 
   /// Forgets the session, the WebView's cookies and the cached orders. Recorded purchases stay.
   Future<void> disconnect() async {
+    _connection++;
     await ref.read(diabetyk24SessionStoreProvider).clear();
-    await clearDiabetyk24WebCookies();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(Diabetyk24Config.ordersKey);
     await prefs.remove(Diabetyk24Config.checkedAtKey);
     await prefs.remove(Diabetyk24Config.historyReadKey);
     final current = await future;
-    if (!ref.mounted) return;
-    state = AsyncData(Diabetyk24Status(dismissed: current.dismissed));
+    if (ref.mounted) state = AsyncData(Diabetyk24Status(dismissed: current.dismissed));
+    await clearDiabetyk24WebCookies();
   }
 
   /// Reads the new orders, at most once per [Diabetyk24Config.refreshInterval] unless [force]d (the shop allowed about
@@ -108,12 +111,14 @@ class Diabetyk24 extends _$Diabetyk24 {
     final session = await ref.read(diabetyk24SessionStoreProvider).read();
     if (session == null) return;
 
+    final connection = _connection;
     Diabetyk24Problem? problem;
     var orders = current.orders.unlock;
     var checked = current.checkedAt;
     var added = const IList<String>.empty();
     try {
       final read = await _readOrders(session, known: historyRead ?? false ? orders : const []);
+      if (connection != _connection) return;
       orders = mergeOrders(orders, read.orders);
       checked = clock.now();
       await prefs.setString(Diabetyk24Config.ordersKey, jsonEncode(diabetyk24OrdersToJson(orders)));
@@ -127,8 +132,10 @@ class Diabetyk24 extends _$Diabetyk24 {
       appLogger.info("Diabetyk24 check failed", e, stackTrace);
       problem = Diabetyk24Problem.unreachable;
     }
-    if (!ref.mounted) return;
-    state = AsyncData(current.copyWith(orders: orders.toIList(), checkedAt: checked, problem: problem, added: added));
+    if (!ref.mounted || connection != _connection) return;
+    // Order lines may have been skipped while the shop was answering.
+    final latest = state.value ?? current;
+    state = AsyncData(latest.copyWith(orders: orders.toIList(), checkedAt: checked, problem: problem, added: added));
   }
 
   /// Reads the order history page by page until an order among [known], one older than a year or the last page.
@@ -137,6 +144,7 @@ class Diabetyk24 extends _$Diabetyk24 {
     Diabetyk24Session session, {
     required List<Diabetyk24Order> known,
   }) async {
+    final connection = _connection;
     final store = ref.read(diabetyk24SessionStoreProvider);
     final api = ref.read(diabetyk24ApiProvider);
     final numbers = {for (final order in known) order.number};
@@ -153,6 +161,8 @@ class Diabetyk24 extends _$Diabetyk24 {
         appLogger.info("Diabetyk24: page $number of the orders failed", e, stackTrace);
         return (orders: read.values.toList(), complete: false);
       }
+      // Disconnected meanwhile: the session was just forgotten.
+      if (connection != _connection) break;
       current = page.session;
       await store.write(current);
       final orders = parseDiabetyk24Orders(page.html);
