@@ -18,6 +18,7 @@ import "../../../theme/theme_context.dart";
 import "../../../utils/balance_label.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/deadline_labels.dart";
+import "../../../utils/expense_currency.dart";
 import "../../../utils/expense_split.dart";
 import "../../../utils/medicine_dates.dart";
 import "../../../utils/money.dart";
@@ -67,6 +68,8 @@ class TodayOverview extends ConsumerWidget {
     final expired = expiredMedicineCount(medicines);
     final shopping = ref.watch(shoppingListKeysProvider).value?.length;
     final expenses = ref.watch(monthExpensesProvider(monthKey(day))).value;
+    // Expenses kept in a foreign currency are settled in it, apart from this balance.
+    final zloty = expenses == null ? null : zlotyExpenses(expenses).toList();
     final tiles = [
       ModuleTile(
         tone: ModuleTone.deadlines,
@@ -117,10 +120,10 @@ class TodayOverview extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // No balance to show while A or B is missing (nobody joined yet, or they left).
-        if (expenses != null && household != null && household.hasSettlingPair) ...[
+        if (zloty != null && household != null && household.hasSettlingPair) ...[
           _BalanceHero(
-            balanceA: balanceA(expenses, household.slotOf),
-            count: expenses.length,
+            balanceA: balanceA(zloty, household.slotOf),
+            count: zloty.length,
             household: household,
             onOpen: onOpenSettlement,
           ),

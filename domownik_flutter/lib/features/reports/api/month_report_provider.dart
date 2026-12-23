@@ -59,7 +59,10 @@ Future<MonthReport> _report(
   required IList<Expense> previous,
   required IList<Medicine> medicines,
 }) async {
-  final done = await Deadline.db.count(session, where: (t) => (t.doneAt >= start) & (t.doneAt < end));
+  // A moment, not a day: the month begins at midnight here, not in UTC.
+  final from = monthStart(month).toUtc();
+  final until = monthStart(shiftMonth(month, 1)).toUtc();
+  final done = await Deadline.db.count(session, where: (t) => (t.doneAt >= from) & (t.doneAt < until));
   final cooked = await CookLog.db.find(session, where: (t) => (t.cookedOn >= start) & (t.cookedOn < end));
   final counts = <UuidValue, int>{};
   for (final log in cooked) {
