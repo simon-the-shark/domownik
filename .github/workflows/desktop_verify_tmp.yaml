@@ -1,0 +1,137 @@
+name: Desktop verify (temporary)
+
+# Builds the desktop apps and keeps them as artifacts of the run (Actions → the run → Artifacts). They are not signed
+# with a developer certificate, see docs/release.md.
+
+on:
+  push:
+    branches: [claude/laughing-fermi-9rr8w5]
+
+permissions:
+  contents: read
+
+env:
+  SERVERPOD_VERSION: "4.2.0"
+  ARTIFACT_DAYS: 1
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      # One platform failing must not cancel the other.
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS
+            runner: xcode-27 # macOS 27, the same image as in deploy_ios.yaml
+          - name: Windows
+            runner: windows-latest
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: domownik_flutter/pubspec.yaml
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Install Melos and the Serverpod CLI
+        env:
+          # One place on every system; without it `dart install` picks a different folder on each.
+          DART_DATA_HOME: ${{ runner.temp }}/dart_data
+        run: |
+          dart pub global activate melos "$(awk '/^  melos:/{f=1} f && /version:/{gsub(/"/,"",$2); print $2; exit}' pubspec.lock | tr -d '\r')"
+          dart install serverpod_cli@$SERVERPOD_VERSION
+          echo "$DART_DATA_HOME/install/bin" >> "$GITHUB_PATH"
+
+      - name: App .env
+        run: cp domownik_flutter/example.env domownik_flutter/.env
+
+      - name: Code generation
+        run: |
+          (cd domownik_server && serverpod generate)
+          (cd domownik_flutter && dart run slang)
+          dart run melos run build_runner --no-select
+
+      - name: App version
+        id: version
+        run: echo "version=$(grep '^version:' domownik_flutter/pubspec.yaml | sed 's/version:[[:space:]]*//' | tr -d '\r\n ')" >> "$GITHUB_OUTPUT"
+
+      - name: Build for macOS
+        if: runner.os == 'macOS'
+        working-directory: domownik_flutter
+        env:
+          DMG: domownik-macos-${{ steps.version.outputs.version }}.dmg
+        # Swift package resolution sometimes crashes in Xcode (see deploy_ios.yaml), so try again before failing.
+        run: |
+          for attempt in 1 2 3; do
+            if flutter build macos --release; then built=1; break; fi
+            echo "::warning::Attempt $attempt of 3 failed"
+          done
+          [ -n "${built:-}" ]
+          mkdir -p build/desktop/dmg
+          ditto build/macos/Build/Products/Release/domownik.app build/desktop/dmg/Domownik.app
+          ln -s /Applications build/desktop/dmg/Applications
+          hdiutil create -volname Domownik -srcfolder build/desktop/dmg -format UDZO "build/desktop/$DMG"
+
+      - name: Build for Windows
+        if: runner.os == 'Windows'
+        working-directory: domownik_flutter
+        # The Visual C++ runtime goes next to the app: a fresh Windows does not have it.
+        run: |
+          flutter build windows --release
+          mkdir -p build/desktop
+          cp -r build/windows/x64/runner/Release build/desktop/Domownik
+          for dll in msvcp140.dll vcruntime140.dll vcruntime140_1.dll; do
+            cp "/c/Windows/System32/$dll" build/desktop/Domownik/
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'macOS'
+        with:
+          name: domownik-macos-${{ steps.version.outputs.version }}
+          path: domownik_flutter/build/desktop/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: ${{ env.ARTIFACT_DAYS }}
+
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: domownik-windows-${{ steps.version.outputs.version }}
+          # The parent folder, so the zip unpacks into one "Domownik" folder.
+          path: domownik_flutter/build/desktop
+          if-no-files-found: error
+          retention-days: ${{ env.ARTIFACT_DAYS }}
+
+      - name: Smoke macOS
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p shots; hdiutil attach domownik_flutter/build/desktop/*.dmg; codesign -dv --entitlements - /Volumes/Domownik/Domownik.app 2>&1 | head -40
+          cp -R /Volumes/Domownik/Domownik.app /tmp/; (/tmp/Domownik.app/Contents/MacOS/domownik > shots/mac.log 2>&1 &) ; sleep 25
+          screencapture -x shots/mac.png || true; pgrep -l domownik || echo "NOT RUNNING"; cat shots/mac.log; ls ~/Library/Logs/DiagnosticReports | head
+      - name: Smoke Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          mkdir shots | Out-Null
+          $p = Start-Process domownik_flutter/build/desktop/Domownik/domownik.exe -PassThru -RedirectStandardError shots/win.err -RedirectStandardOutput shots/win.out
+          Start-Sleep 25; if ($p.HasExited) { "EXITED $($p.ExitCode)" } else { "RUNNING" }
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object System.Drawing.Bitmap $b.Width,$b.Height
+          [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size); $i.Save("$pwd/shots/win.png")
+          Get-Content shots/win.err,shots/win.out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ matrix.name }}
+          path: shots
+          retention-days: 1

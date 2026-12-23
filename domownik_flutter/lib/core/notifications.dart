@@ -144,7 +144,8 @@ class AppNotifications {
   /// Initialises the plugin (without asking for permission) and replays the action that opened the app. Done once, and
   /// again after a failure or a change of language: iOS keeps the buttons' labels from here.
   Future<bool> _init() async {
-    if (kIsWeb) return false;
+    // Windows lets only an installed (MSIX) app take a planned reminder back, so there they would pile up.
+    if (kIsWeb || defaultTargetPlatform == TargetPlatform.windows) return false;
     final locale = LocaleSettings.currentLocale;
     if (_labelled != locale) _initialized = null;
     _labelled = locale;
@@ -206,6 +207,10 @@ class AppNotifications {
     await _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()?.requestPermissions(
       alert: true,
       badge: true,
+      sound: true,
+    );
+    await _plugin.resolvePlatformSpecificImplementation<MacOSFlutterLocalNotificationsPlugin>()?.requestPermissions(
+      alert: true,
       sound: true,
     );
   }
