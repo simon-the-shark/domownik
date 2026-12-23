@@ -136,6 +136,7 @@
     "title": "Google Calendar",
     "hint": "Your events and the shared \"Dom\" calendar in both directions. \"Dom\" is created on the account of the person who set up the household and shared with everyone else once they connect theirs. Deadlines from the safe go to \"Dom\" as all-day events. Each of you connects your own account on your own phone.",
     "unavailable": "Google sign-in isn't configured in this build of the app.",
+    "onPhoneOnly": "Connect Google Calendar in the app on your phone. What the phone syncs shows up here too.",
     "connect": "Connect Google",
     "connected": "Connected: {email}",
     "connectedNoEmail": "Connected to Google",

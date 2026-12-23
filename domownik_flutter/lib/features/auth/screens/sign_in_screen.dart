@@ -87,6 +87,17 @@ class SignInScreen extends HookConsumerWidget {
                   expand: true,
                   onPressed: !configured || google.busy ? null : () => unawaited(signIn()),
                 ),
+                if (google.cancel case final cancel?) ...[
+                  const Gap(AppSpacing.sm),
+                  Text(t.browser.waiting, style: context.typo.secondary),
+                  const Gap(AppSpacing.sm),
+                  AppButton(
+                    label: context.t.common.cancel,
+                    variant: AppButtonVariant.text,
+                    expand: true,
+                    onPressed: cancel,
+                  ),
+                ],
                 if (!configured) ...[const Gap(AppSpacing.sm), Text(t.googleMissing, style: context.typo.secondary)],
               ],
             ),

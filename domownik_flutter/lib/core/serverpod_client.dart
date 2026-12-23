@@ -6,6 +6,7 @@ import "package:serverpod_flutter/serverpod_flutter.dart";
 import "package:shared_preferences/shared_preferences.dart";
 
 import "../config/env.dart";
+import "browser_sign_in.dart";
 
 part "serverpod_client.g.dart";
 
@@ -41,18 +42,27 @@ class ServerUrl extends _$ServerUrl {
 Client serverpodClient(Ref ref) {
   final client = Client(ref.watch(serverUrlProvider))
     ..connectivityMonitor = FlutterConnectivityMonitor()
-    ..authSessionManager = FlutterAuthSessionManager();
+    ..authSessionManager = FlutterAuthSessionManager(storage: _sessionStorage());
   ref.onDispose(client.close);
   return client;
+}
+
+/// Where the session is kept: the keychain or its equivalent. The macOS build has no developer certificate, and without
+/// one the system refuses the newer keychain Serverpod uses by default, so there it goes to the login keychain.
+ClientAuthSuccessStorage? _sessionStorage() {
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.macOS) return null;
+  return SecureClientAuthSuccessStorage(
+    secureStorage: const FlutterSecureStorage(mOptions: MacOsOptions(usesDataProtectionKeychain: false)),
+  );
 }
 
 /// Whether this build has Google client ids in `.env`. Google is the only way to sign in.
 bool get googleSignInConfigured => Env.googleClientId.isNotEmpty && (!kIsWeb || Env.googleRedirectUri.isNotEmpty);
 
 /// Sets up Google sign-in for [client]; safe to call again for the same or a new client. Throws when the ids
-/// in `.env` are rejected.
+/// in `.env` are rejected. Computers have nothing to set up, see [signsInWithBrowser].
 Future<void> initializeGoogleSignIn(Client client) async {
-  if (!googleSignInConfigured) return;
+  if (!googleSignInConfigured || signsInWithBrowser) return;
   if (kIsWeb) {
     await client.auth.initializeGoogleSignIn(clientId: Env.googleClientId, redirectUri: Env.googleRedirectUri);
     return;

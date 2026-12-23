@@ -17,7 +17,8 @@ Numer builda (`+N` w `version:`) musi rosnąć przy każdym wydaniu: obie sklepo
 Google Cloud Console → projekt Domownika → Google Auth Platform → **Clients**. Stare klienty dla
 `space.serverpod.domownik` usuń.
 
-1. **Web application** (sprawdza tokeny na serwerze). Redirect URI puste. Pobierz JSON:
+1. **Web application** (sprawdza tokeny na serwerze). W **Authorized redirect URIs**
+   dodaj `http://127.0.0.1:47836/googlesignin`: tędy przeglądarka wraca do apki na komputerze (sekcja 7). Pobierz JSON:
    `jq -c . client_secret_*.json` → zmienna `SERVERPOD_PASSWORD_googleClientSecret` w Coolify (Is Literal).
    Jego Client ID → `GOOGLE_CLIENT_ID` i `GOOGLE_SERVER_CLIENT_ID` w `.env` apki.
 2. **iOS**: bundle ID `dev.kowalinski.domownik`, Team ID `KWQW4NSRZ4`.
@@ -154,6 +155,10 @@ GitHubie; znikają po 90 dniach). Repo jest publiczne, więc pobierze je każdy 
 Potrzebny sekret to tylko `APP_ENV`. Na komputerze nie ma aparatu, widżetów ani udostępniania do apki, a na Windows też
 przypomnień.
 
-**Na komputerze nie da się jeszcze zalogować.** Jedyne logowanie w apce to Google, a `google_sign_in` nie obsługuje
-Windows. Na macOS wymaga identyfikatora klienta w `Info.plist` i uprawnienia do pęku kluczy, którego nie ma w buildzie bez
-podpisu.
+**Logowanie** otwiera Google w zwykłej przeglądarce, a ta wraca do apki przez adres `http://127.0.0.1:47836/googlesignin`
+(`core/browser_sign_in.dart`). Ten adres musi być dopisany do klienta **Web application** (sekcja 1), inaczej Google pokaże
+`redirect_uri_mismatch`; zmiana w konsoli działa czasem dopiero po kilku minutach. Kod z Google wymienia na sesję serwer,
+więc w apce nie ma sekretu. Sesja leży w systemowym magazynie haseł. Na macOS po aktualizacji apki system może zapytać o
+hasło do pęku kluczy (bez podpisu każda wersja jest dla niego nową apką): „Zawsze pozwalaj”.
+
+Kalendarz Google łączy się tylko z telefonu; na komputerze widać to, co telefon zsynchronizował.

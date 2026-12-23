@@ -9,5 +9,10 @@
   "googleCanceled": "Google sign-in was interrupted.",
   "errorDetails": "Details: {details}",
   "google": "Continue with Google",
-  "googleMissing": "This build of the app has no Google sign-in configured."
+  "googleMissing": "This build of the app has no Google sign-in configured.",
+  "browser": {
+    "waiting": "Finish signing in in your browser. Domownik is waiting for Google's answer.",
+    "doneTitle": "You can go back to Domownik",
+    "doneMessage": "Google has answered. You can close this tab."
+  }
 }

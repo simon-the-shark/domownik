@@ -86,6 +86,8 @@ dependencies:
   # This phone's account number and BLIK phone, for the transfer QR.
   shared_preferences: ^2.5.4
   google_sign_in: ^7.2.0
+  # SHA-256 for the sign-in in the browser on computers (utils/browser_sign_in_request.dart).
+  crypto: ^3.0.6
   dio: ^5.11.1
   quick_actions: ^1.1.1
   home_widget: ^0.10.0

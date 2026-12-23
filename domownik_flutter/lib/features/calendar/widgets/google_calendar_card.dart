@@ -5,6 +5,7 @@ import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 
 import "../../../config/spacing_config.dart";
+import "../../../core/browser_sign_in.dart";
 import "../../../hooks/use_async_action.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/google_calendar_status.dart";
@@ -43,7 +44,7 @@ class GoogleCalendarCard extends HookConsumerWidget {
           Text(t.hint, style: context.typo.secondary),
           const Gap(AppSpacing.md),
           if (!status.available)
-            Text(t.unavailable, style: context.typo.secondary)
+            Text(signsInWithBrowser ? t.onPhoneOnly : t.unavailable, style: context.typo.secondary)
           else if (status.enabled) ...[
             Text(
               status.email == null ? t.connectedNoEmail : t.connected(email: status.email!),

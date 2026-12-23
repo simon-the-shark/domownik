@@ -9,5 +9,10 @@
   "googleCanceled": "Logowanie przez Google zostało przerwane.",
   "errorDetails": "Szczegóły: {details}",
   "google": "Kontynuuj z Google",
-  "googleMissing": "Ta wersja aplikacji nie ma skonfigurowanego logowania Google."
+  "googleMissing": "Ta wersja aplikacji nie ma skonfigurowanego logowania Google.",
+  "browser": {
+    "waiting": "Dokończ logowanie w przeglądarce. Domownik czeka na odpowiedź Google.",
+    "doneTitle": "Możesz wrócić do Domownika",
+    "doneMessage": "Google już odpowiedziało. Tę kartę możesz zamknąć."
+  }
 }
