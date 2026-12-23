@@ -108,7 +108,7 @@ class EventsRepository extends _$EventsRepository {
   Future<void> dismissConflict(CalendarEvent event) => writeInHousehold(
     ref,
     (session, transaction) =>
-        (event.copyWith()..conflictNote = null).storeChanges(session, since: event, transaction: transaction),
+        event.changeStored(session, (stored) => stored.copyWith()..conflictNote = null, transaction: transaction),
   );
 
   void _schedule() => ref.read(googleCalendarProvider.notifier).schedule();

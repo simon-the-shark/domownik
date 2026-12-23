@@ -24,4 +24,54 @@ void main() {
     final open = await Deadline.db.find(fake.session, where: (t) => t.doneAt.equals(null));
     expect(open.single.dueOn, DateTime.utc(2028, 1, 10));
   });
+
+  test("undo reopens the deadline and removes the next one; a double tap leaves one next deadline", () async {
+    final fake = await FakeHousehold.create();
+    final repository = fake.container().read(deadlinesRepositoryProvider.notifier);
+    final deadline = await Deadline.db.insertRow(
+      fake.session,
+      Deadline(
+        title: "OC",
+        type: DeadlineType.carInsurance,
+        dueOn: DateTime.utc(2027, 1, 10),
+        repeat: DeadlineRepeat.yearly,
+        createdAt: DateTime.utc(2026),
+      ),
+    );
+
+    final next = await repository.markDone(deadline);
+    expect(await repository.markDone(deadline), isNull);
+    expect(await Deadline.db.count(fake.session), 2);
+
+    await repository.undoDone(deadline, next);
+    final row = (await Deadline.db.find(fake.session)).single;
+    expect((row.id, row.doneAt), (deadline.id, null));
+  });
+
+  test("a yearly deadline of 29 February comes back to that day in the next leap year", () async {
+    final fake = await FakeHousehold.create();
+    final repository = fake.container().read(deadlinesRepositoryProvider.notifier);
+    var deadline = await Deadline.db.insertRow(
+      fake.session,
+      Deadline(
+        title: "Przegląd",
+        type: DeadlineType.other,
+        dueOn: DateTime.utc(2028, 2, 29),
+        repeat: DeadlineRepeat.yearly,
+        createdAt: DateTime.utc(2026),
+      ),
+    );
+    final days = <DateTime>[];
+    for (var year = 0; year < 5; year++) {
+      deadline = (await repository.markDone(deadline))!;
+      days.add(deadline.dueOn);
+    }
+    expect(days, [
+      DateTime.utc(2029, 2, 28),
+      DateTime.utc(2030, 2, 28),
+      DateTime.utc(2031, 2, 28),
+      DateTime.utc(2032, 2, 29),
+      DateTime.utc(2033, 2, 28),
+    ]);
+  });
 }

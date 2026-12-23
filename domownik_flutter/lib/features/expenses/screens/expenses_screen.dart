@@ -80,6 +80,9 @@ class ExpensesScreen extends HookConsumerWidget {
     final due = isCurrent ? dueCharges(charges, today()) : const <RecurringCharge>[];
 
     Future<void> book(RecurringCharge charge) async {
+      // Not the one watched above: before it loads, everything would be split as if nobody had paid.
+      final household = await ref.read(householdStateProvider.future);
+      if (!context.mounted) return;
       var amount = charge.amount;
       if (charge.variable) {
         final real = await showAppSheet<int>(
@@ -90,10 +93,10 @@ class ExpensesScreen extends HookConsumerWidget {
         if (real == null) return;
         amount = real;
       }
-      final payer = household?.slotOf(charge.payerId);
+      final payer = household.slotOf(charge.payerId);
       final ratio = charge.split == SplitKind.custom
           ? charge.customRatioA ?? HouseholdConfig.defaultRatioA
-          : ratioFor(charge.category, exceptions, household?.ratioA ?? HouseholdConfig.defaultRatioA);
+          : ratioFor(charge.category, exceptions, household.ratioA);
       final shares = splitAmount(amount: amount, split: charge.split, ratioA: ratio, payer: payer);
       final booked = await writer.bookCharge(
         charge,
@@ -110,7 +113,7 @@ class ExpensesScreen extends HookConsumerWidget {
           createdAt: clock.now().toUtc(),
         ),
       );
-      if (!context.mounted) return;
+      if (booked == null || !context.mounted) return;
       showUndoSnackbar(
         context,
         message: t.expenses.due.booked(title: charge.title),

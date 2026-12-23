@@ -38,6 +38,18 @@ extension StoreChangesX<T extends TableRow<UuidValue?>> on T {
       transaction: transaction,
     );
   }
+
+  /// Applies [change] to this row as it is stored now, not as the screen last saw it: for a tick, an undo or another
+  /// single step, where this copy may be older than the last tap. Null when the row is gone; [change] returning the row
+  /// it got stores nothing.
+  Future<T?> changeStored(
+    DatabaseSession session,
+    T Function(T stored) change, {
+    required Transaction transaction,
+  }) async {
+    final stored = await session.db.findById<T>(id!, transaction: transaction);
+    return stored == null ? null : change(stored).storeChanges(session, since: stored, transaction: transaction);
+  }
 }
 
 /// The row's columns that have a value, encoded so they can be compared.

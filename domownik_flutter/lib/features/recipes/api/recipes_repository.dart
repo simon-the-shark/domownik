@@ -75,7 +75,7 @@ class RecipesRepository extends _$RecipesRepository {
   Future<void> setFavorite(Recipe recipe, {required bool favorite}) => writeInHousehold(
     ref,
     (session, transaction) =>
-        recipe.copyWith(favorite: favorite).storeChanges(session, since: recipe, transaction: transaction),
+        recipe.changeStored(session, (stored) => stored.copyWith(favorite: favorite), transaction: transaction),
   );
 
   /// Deletes the recipe with its ingredients, steps and history; [restore] puts it back (under a new id).

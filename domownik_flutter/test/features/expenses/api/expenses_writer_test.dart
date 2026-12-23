@@ -38,7 +38,8 @@ void main() {
       ),
     );
     expect((await RecurringCharge.db.find(fake.session)).single.lastCreatedMonth, "2026-12");
-    expect(booked.expense.recurringChargeId, charge.id);
+    expect(booked!.expense.recurringChargeId, charge.id);
+    expect(await writer.bookCharge(charge, booked.expense.copyWith(id: null)), isNull, reason: "a double tap");
     expect(await Expense.db.count(fake.session), 1);
 
     await writer.undoCharge(booked);

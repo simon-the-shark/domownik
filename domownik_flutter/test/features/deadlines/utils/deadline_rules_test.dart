@@ -20,6 +20,16 @@ void main() {
     expect(nextDeadline(DateTime.utc(2026, 12, 10), DeadlineRepeat.everyTwoYears), DateTime.utc(2028, 12, 10));
   });
 
+  test("leap days", () {
+    expect(leapDayBefore(DateTime.utc(2031, 2, 28)), DateTime.utc(2028, 2, 29));
+    expect(leapDayBefore(DateTime.utc(2032, 2, 28)), isNull);
+    expect(leapDayBefore(DateTime.utc(2031, 3, 28)), isNull);
+    DateTime? next(DateTime day, DeadlineRepeat repeat) => nextDeadline(day, repeat, startedOnLeapDay: true);
+    expect(next(DateTime.utc(2031, 2, 28), DeadlineRepeat.yearly), DateTime.utc(2032, 2, 29));
+    expect(next(DateTime.utc(2030, 2, 28), DeadlineRepeat.yearly), DateTime.utc(2031, 2, 28));
+    expect(next(DateTime.utc(2030, 2, 28), DeadlineRepeat.everyTwoYears), DateTime.utc(2032, 2, 29));
+  });
+
   test("groups by how soon", () {
     withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () {
       expect(deadlineGroup(_due(DateTime.utc(2026, 12))), DeadlineGroup.week);

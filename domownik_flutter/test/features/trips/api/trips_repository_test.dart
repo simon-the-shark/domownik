@@ -57,6 +57,16 @@ void main() {
     final afterReset = await _until(container, mine, (lines) => !(lines?.any((line) => line.changed) ?? true));
     expect(afterReset!.firstWhere((line) => line.key == "rule:underwear").quantity, 6);
 
+    // Swiped away and undone, with the line as the screen had it before either.
+    final socks = afterReset.firstWhere((line) => line.key == "rule:socks");
+    for (final line in [socks, afterReset.firstWhere((line) => line.key == "rule:underwear")]) {
+      await repository.changeLine(trip, fake.me.id!, line, skipped: true);
+      await repository.changeLine(trip, fake.me.id!, line, skipped: false);
+    }
+    final items = await TripItem.db.find(fake.session);
+    expect(items.map((item) => (item.lineKey, item.skipped)), {("rule:underwear", false), ("rule:socks", false)});
+    await TripItem.db.deleteWhere(fake.session, where: (t) => t.lineKey.equals("rule:socks"));
+
     final history = await repository.delete(trip);
     expect(history.lists, hasLength(1));
     expect(await TripItem.db.count(fake.session), 0);
