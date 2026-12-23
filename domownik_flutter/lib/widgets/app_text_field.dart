@@ -54,6 +54,8 @@ class AppTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.appColors;
     final label = this.label;
+    // Material's own field styles, merged under ours, space the letters wider than the rest of the app.
+    TextStyle evenly(TextStyle style) => style.copyWith(letterSpacing: style.letterSpacing ?? 0);
     final border = OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.sm), borderSide: BorderSide.none);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,14 +82,14 @@ class AppTextField extends StatelessWidget {
             scrollPadding: const EdgeInsets.all(AppSpacing.xxxl),
             textCapitalization: textCapitalization,
             autofillHints: autofillHints,
-            style: style ?? context.typo.body,
+            style: evenly(style ?? context.typo.body),
             cursorColor: c.cobalt,
             decoration: InputDecoration(
               isDense: true,
               hintText: hint,
-              hintStyle: context.typo.body.copyWith(color: c.inkMuted),
+              hintStyle: evenly(context.typo.body.copyWith(color: c.inkMuted)),
               errorText: errorText,
-              errorStyle: context.typo.caption.copyWith(color: c.danger),
+              errorStyle: evenly(context.typo.caption.copyWith(color: c.danger)),
               filled: true,
               fillColor: c.surfaceSunk,
               contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),

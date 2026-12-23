@@ -35,6 +35,14 @@ class StoresRepository extends _$StoresRepository {
         .storeChanges(session, since: store, transaction: transaction),
   );
 
-  Future<void> delete(Store store) =>
-      writeInHousehold(ref, (session, transaction) => Store.db.deleteRow(session, store, transaction: transaction));
+  /// Deletes the store; returns it as it was stored, for [restore].
+  Future<Store> delete(Store store) => writeInHousehold(ref, (session, transaction) async {
+    final stored = await Store.db.findById(session, store.id!, transaction: transaction) ?? store;
+    await Store.db.deleteRow(session, stored, transaction: transaction);
+    return stored;
+  });
+
+  /// Takes back [delete].
+  Future<void> restore(Store store) =>
+      writeInHousehold(ref, (session, transaction) => Store.db.insertRow(session, store, transaction: transaction));
 }

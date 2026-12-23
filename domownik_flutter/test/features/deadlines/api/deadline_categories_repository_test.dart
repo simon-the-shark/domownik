@@ -62,7 +62,12 @@ void main() {
       expect(visible().elementAt(1).kind, DeadlineType.carInsurance);
     });
 
-    await repository.remove(categories().firstWhere((category) => category.name == "Kocioł"));
+    final boiler = categories().firstWhere((category) => category.name == "Kocioł");
+    await repository.remove(boiler);
     await eventually(() => expect(categories().where((category) => category.name == "Kocioł"), isEmpty));
+
+    await repository.restore(boiler);
+    await eventually(() => expect(visible().first.name, "Kocioł"));
+    expect(visible().first.id, boiler.id, reason: "its deadlines still point to it");
   });
 }

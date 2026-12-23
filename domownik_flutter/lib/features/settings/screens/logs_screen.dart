@@ -1,6 +1,3 @@
-import "dart:async";
-
-import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
@@ -16,10 +13,10 @@ import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_segmented_control.dart";
 import "../../../widgets/app_shapes.dart";
+import "../../../widgets/copy_text.dart";
 import "../../../widgets/empty_state.dart";
 import "../../../widgets/pressable.dart";
 import "../../../widgets/status_badge.dart";
-import "../../../widgets/undo_snackbar.dart";
 import "../hooks/use_app_logs.dart";
 
 /// The app's own log (Talker history), newest first: for finding out why something failed on a phone without a
@@ -38,8 +35,7 @@ class LogsScreen extends HookWidget {
 
     void copy() {
       final text = entries.reversed.map((entry) => entry.generateTextMessage()).join("\n\n");
-      unawaited(Clipboard.setData(ClipboardData(text: text)));
-      showUndoSnackbar(context, message: t.copied);
+      copyText(context, text, message: t.copied);
     }
 
     return AppScreen(

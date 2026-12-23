@@ -7,6 +7,7 @@ import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/dates.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/status_badge.dart";
 import "../api/packing_provider.dart";
@@ -46,15 +47,18 @@ class TripCard extends ConsumerWidget {
                 Text(trip.title, style: context.typo.bodyStrong),
                 Text(tripDatesLabel(view.start, view.end), style: context.typo.secondary),
                 if (details.isNotEmpty) Text(details, style: context.typo.secondary),
-                const Gap(AppSpacing.xs),
-                StatusBadge(
-                  label: progress == null ? t.notStarted : t.progress(packed: progress.packed, total: progress.total),
-                  tone: switch (progress) {
-                    null => StatusTone.neutral,
-                    (:final packed, :final total) when packed == total => StatusTone.success,
-                    _ => StatusTone.cobalt,
-                  },
-                ),
+                // After the trip a list that was never started is no longer something to do.
+                if (progress != null || !view.end.isBefore(today())) ...[
+                  const Gap(AppSpacing.xs),
+                  StatusBadge(
+                    label: progress == null ? t.notStarted : t.progress(packed: progress.packed, total: progress.total),
+                    tone: switch (progress) {
+                      null => StatusTone.neutral,
+                      (:final packed, :final total) when packed == total => StatusTone.success,
+                      _ => StatusTone.cobalt,
+                    },
+                  ),
+                ],
               ],
             ),
           ),

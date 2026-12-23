@@ -1,5 +1,4 @@
 import "package:domownik_client/domownik_client.dart";
-import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
@@ -18,6 +17,7 @@ import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_sheet.dart";
+import "../../../widgets/copy_text.dart";
 import "../../../widgets/member_avatar.dart";
 import "household_name_sheet.dart";
 import "leave_household_sheet.dart";
@@ -120,7 +120,7 @@ class HouseholdCard extends HookConsumerWidget {
                     icon: AppIcons.copy,
                     size: AppButtonSize.small,
                     variant: AppButtonVariant.soft,
-                    onPressed: () => Clipboard.setData(ClipboardData(text: value)),
+                    onPressed: () => copyText(context, value),
                   ),
                 ],
               )

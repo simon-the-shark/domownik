@@ -1,6 +1,5 @@
 import "dart:async";
 
-import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
@@ -16,6 +15,7 @@ import "../../../theme/app_colors.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/transfer_qr.dart";
 import "../../../widgets/app_button.dart";
+import "../../../widgets/copy_text.dart";
 import "../../../widgets/error_view.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../../../widgets/undo_snackbar.dart";
@@ -101,7 +101,7 @@ class _Form extends HookConsumerWidget {
             AppButton(
               label: t.copyBlik,
               variant: AppButtonVariant.text,
-              onPressed: () => Clipboard.setData(ClipboardData(text: form.blikControl.value!.trim())),
+              onPressed: () => copyText(context, form.blikControl.value!.trim()),
             ),
           ],
           const Gap(AppSpacing.lg),

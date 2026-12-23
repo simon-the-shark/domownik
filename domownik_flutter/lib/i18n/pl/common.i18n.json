@@ -151,6 +151,7 @@
     "other": "Inne"
   },
   "copy": "Kopiuj",
+  "copied": "Skopiowano",
   "photo": {
     "reading": "Czytam zdjęcie… Możesz już wypełniać formularz.",
     "filled": "Uzupełniono ze zdjęcia: {fields}. Sprawdź przed zapisaniem.",

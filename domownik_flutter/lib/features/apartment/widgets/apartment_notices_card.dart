@@ -1,7 +1,4 @@
-import "dart:async";
-
 import "package:domownik_client/domownik_client.dart";
-import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:gap/gap.dart";
 
@@ -13,8 +10,8 @@ import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
+import "../../../widgets/copy_text.dart";
 import "../../../widgets/status_badge.dart";
-import "../../../widgets/undo_snackbar.dart";
 
 class ApartmentNoticesCard extends StatelessWidget {
   const ApartmentNoticesCard({required this.notices, required this.interactive, super.key});
@@ -87,8 +84,7 @@ class _NoticeRow extends StatelessWidget {
             variant: AppButtonVariant.text,
             onPressed: () {
               if (!interactive) return;
-              unawaited(Clipboard.setData(ClipboardData(text: link)));
-              showUndoSnackbar(context, message: t.copied);
+              copyText(context, link, message: t.copied);
             },
           ),
         ),
