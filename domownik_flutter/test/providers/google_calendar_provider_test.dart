@@ -250,4 +250,45 @@ void main() {
     );
     expect(pulled?.title, "Fryzjer");
   });
+
+  test("an event Google refuses does not hold back the others, and Google's own events are updated", () async {
+    final fake = await FakeHousehold.create();
+    final google = FakeGoogleCalendar()..refused.add("Zepsute");
+    final ref = fake.container().read(_ref);
+    var now = DateTime.fromMillisecondsSinceEpoch(DateTime.now().millisecondsSinceEpoch, isUtc: true);
+    Future<void> sync() => withClock(
+      Clock.fixed(now),
+      () => runGoogleCalendarSync(ref, google, email: "ja@example.com", active: _connected),
+    );
+    Future<CalendarEvent> add(String title) => CalendarEvent.db.insertRow(
+      fake.session,
+      CalendarEvent(
+        title: title,
+        startsAt: DateTime.utc(2026, 12, 8, 9),
+        allDay: false,
+        memberId: fake.me.id,
+        createdAt: now,
+      ),
+    );
+    // Ids Google gives itself are not ones it lets the app insert.
+    google.put("primary", {
+      "id": "abc_R20261208T090000",
+      "summary": "Joga",
+      "start": {"dateTime": "2026-12-10T18:00:00Z"},
+    });
+    final broken = await add("Zepsute");
+    final dentist = await add("Dentysta");
+
+    await sync();
+    expect(google.event("primary", googleIdOf(dentist.id!))?["summary"], "Dentysta");
+    expect((await CalendarEvent.db.findById(fake.session, broken.id!))!.googleSyncedAt, isNull);
+
+    now = now.add(const Duration(seconds: 2));
+    final yoga = (await CalendarEvent.db.findFirstRow(fake.session, where: (t) => t.title.equals("Joga")))!;
+    await CalendarEvent.db.updateRow(fake.session, yoga.copyWith(title: "Joga z Olą", updatedAt: now));
+    google.refused.clear();
+    await sync();
+    expect(google.event("primary", "abc_R20261208T090000")?["summary"], "Joga z Olą");
+    expect(google.event("primary", googleIdOf(broken.id!))?["summary"], "Zepsute");
+  });
 }

@@ -32,6 +32,62 @@ void main() {
     ]);
   });
 
+  group("days of the month", () {
+    List<DateTime> days(String rule, DateTime start, DateTime to) => occurrenceStarts(rule, start, start, to).toList();
+
+    test("the second Monday and the last Friday", () {
+      expect(days("RRULE:FREQ=MONTHLY;BYDAY=2MO", DateTime(2026, 12, 14, 18), DateTime(2027, 4)), [
+        DateTime(2026, 12, 14, 18),
+        DateTime(2027, 1, 11, 18),
+        DateTime(2027, 2, 8, 18),
+        DateTime(2027, 3, 8, 18),
+      ]);
+      expect(days("RRULE:FREQ=MONTHLY;BYDAY=-1FR;COUNT=3", DateTime(2026, 12, 25), DateTime(2028)), [
+        DateTime(2026, 12, 25),
+        DateTime(2027, 1, 29),
+        DateTime(2027, 2, 26),
+      ]);
+    });
+
+    test("numbered days, the last day and the first working day", () {
+      expect(days("RRULE:FREQ=MONTHLY;BYMONTHDAY=1,15", DateTime(2026, 12, 15), DateTime(2027, 2)), [
+        DateTime(2026, 12, 15),
+        DateTime(2027),
+        DateTime(2027, 1, 15),
+      ]);
+      expect(days("RRULE:FREQ=MONTHLY;BYMONTHDAY=-1", DateTime(2026, 12, 31), DateTime(2027, 3)), [
+        DateTime(2026, 12, 31),
+        DateTime(2027, 1, 31),
+        DateTime(2027, 2, 28),
+      ]);
+      expect(days("RRULE:FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1", DateTime(2026, 12), DateTime(2027, 3)), [
+        DateTime(2026, 12),
+        DateTime(2027),
+        DateTime(2027, 2),
+      ]);
+    });
+
+    test("yearly in a month, also on 29 February", () {
+      expect(days("RRULE:FREQ=YEARLY;BYMONTH=5;BYDAY=2SU", DateTime(2026, 5, 10), DateTime(2028, 6)), [
+        DateTime(2026, 5, 10),
+        DateTime(2027, 5, 9),
+        DateTime(2028, 5, 14),
+      ]);
+      expect(days("RRULE:FREQ=YEARLY", DateTime(2024, 2, 29), DateTime(2030)), [
+        DateTime(2024, 2, 29),
+        DateTime(2028, 2, 29),
+      ]);
+    });
+
+    test("a day that never comes ends, and a rule not understood shows only its first day", () {
+      expect(days("RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=31", DateTime(2026, 2), DateTime(2030)), isEmpty);
+      expect(days("RRULE:FREQ=YEARLY;BYDAY=20MO", DateTime(2026, 5, 18), DateTime(2030)), [DateTime(2026, 5, 18)]);
+      expect(days("RRULE:FREQ=DAILY;BYHOUR=8,20", DateTime(2026, 5, 18, 8), DateTime(2026, 6)), [
+        DateTime(2026, 5, 18, 8),
+      ]);
+    });
+  });
+
   test("simple rules round-trip; complex ones are not simple", () {
     expect(frequencyOf(recurrenceOf(RepeatFrequency.monthly)), RepeatFrequency.monthly);
     expect(frequencyOf("RRULE:FREQ=WEEKLY;BYDAY=MO"), isNull);

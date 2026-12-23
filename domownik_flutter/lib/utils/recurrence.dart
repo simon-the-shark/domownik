@@ -41,13 +41,72 @@ DateTime? _ruleDate(String value) {
 
 const _weekdays = {"MO": 1, "TU": 2, "WE": 3, "TH": 4, "FR": 5, "SA": 6, "SU": 7};
 
+/// A weekday of a BYDAY list; `nth` is which one in the month ("2MO"), from its end when negative ("-1FR"), or null
+/// for every one.
+typedef _ByDay = ({int? nth, int weekday});
+
+_ByDay? _byDay(String value) {
+  final match = RegExp(r"^([+-]?\d+)?(MO|TU|WE|TH|FR|SA|SU)$").firstMatch(value.trim());
+  if (match == null) return null;
+  final nth = match.group(1);
+  return (nth: nth == null ? null : int.parse(nth), weekday: _weekdays[match.group(2)]!);
+}
+
+/// The parts [occurrenceStarts] understands for each frequency; a rule with another one would show on wrong days.
+const _supportedParts = {
+  RepeatFrequency.daily: <String>{},
+  RepeatFrequency.weekly: {"BYDAY"},
+  RepeatFrequency.monthly: {"BYDAY", "BYMONTHDAY", "BYSETPOS"},
+  RepeatFrequency.yearly: {"BYDAY", "BYMONTHDAY", "BYSETPOS", "BYMONTH"},
+};
+
+/// The days of [month] a monthly or yearly rule picks, in order: [byDay] and [byMonthDay] (both when both are given),
+/// or [day] when there is neither; of those only the ones at [positions], when given.
+List<int> _daysOfMonth(
+  DateTime month, {
+  required int day,
+  required List<_ByDay> byDay,
+  required List<int> byMonthDay,
+  required List<int> positions,
+}) {
+  final length = daysInMonth(month);
+  bool matches(int candidate) {
+    if (byDay.isEmpty && byMonthDay.isEmpty) return candidate == day;
+    final weekday = DateTime(month.year, month.month, candidate).weekday;
+    final fromStart = (candidate - 1) ~/ DateTime.daysPerWeek + 1;
+    final fromEnd = -((length - candidate) ~/ DateTime.daysPerWeek + 1);
+    return (byMonthDay.isEmpty || byMonthDay.contains(candidate) || byMonthDay.contains(candidate - length - 1)) &&
+        (byDay.isEmpty ||
+            byDay.any((d) => d.weekday == weekday && (d.nth == null || d.nth == fromStart || d.nth == fromEnd)));
+  }
+
+  final days = [
+    for (var candidate = 1; candidate <= length; candidate++)
+      if (matches(candidate)) candidate,
+  ];
+  if (positions.isEmpty) return days;
+  return [
+    for (final (index, candidate) in days.indexed)
+      if (positions.contains(index + 1) || positions.contains(index - days.length)) candidate,
+  ];
+}
+
 /// Local starts of the occurrences of a series beginning at [start], from [from] (inclusive) to [to] (exclusive).
-/// Supports FREQ (daily to yearly), INTERVAL, COUNT, UNTIL, BYDAY on weekly rules and EXDATE lines: what Google and
-/// the app write for everyday series. Anything else yields just [start].
+/// Supports FREQ (daily to yearly), INTERVAL, COUNT, UNTIL, EXDATE lines, weekdays on weekly rules, and days of the
+/// month ("the second Monday", "the last day") on monthly and yearly ones: what Google and the app write for everyday
+/// series. Anything else yields just [start].
 Iterable<DateTime> occurrenceStarts(String recurrence, DateTime start, DateTime from, DateTime to) sync* {
   final rule = _rule(recurrence);
   final frequency = RepeatFrequency.values.asNameMap()[rule?["FREQ"]?.toLowerCase()];
-  if (rule == null || frequency == null) {
+  final byDay = [for (final day in (rule?["BYDAY"] ?? "").split(",")) ?_byDay(day)];
+  final supported =
+      rule != null &&
+      frequency != null &&
+      rule.keys.every((part) => !part.startsWith("BY") || _supportedParts[frequency]!.contains(part)) &&
+      // Numbered weekdays count within the week, month or year; only the month is understood.
+      !(frequency == RepeatFrequency.weekly && byDay.any((day) => day.nth != null)) &&
+      !(frequency == RepeatFrequency.yearly && byDay.isNotEmpty && !rule.containsKey("BYMONTH"));
+  if (!supported) {
     if (!start.isBefore(from) && start.isBefore(to)) yield start;
     return;
   }
@@ -60,17 +119,29 @@ Iterable<DateTime> occurrenceStarts(String recurrence, DateTime start, DateTime 
       if (line.startsWith("EXDATE"))
         for (final value in line.substring(line.indexOf(":") + 1).split(",")) ?_ruleDate(value.trim()),
   };
-  final byDay = [for (final day in (rule["BYDAY"] ?? "").split(",")) ?_weekdays[day.trim()]]..sort();
+  List<int> numbers(String part) => [for (final value in (rule[part] ?? "").split(",")) ?int.tryParse(value.trim())];
+  final byMonthDay = numbers("BYMONTHDAY");
+  final positions = numbers("BYSETPOS");
+  final months = rule.containsKey("BYMONTH") ? (numbers("BYMONTH")..sort()) : [start.month];
+  final weekdays = [for (final day in byDay) day.weekday]..sort();
 
   DateTime withTime(DateTime day) => DateTime(day.year, day.month, day.day, start.hour, start.minute, start.second);
+  Iterable<DateTime> inMonth(DateTime month) sync* {
+    final days = _daysOfMonth(month, day: start.day, byDay: byDay, byMonthDay: byMonthDay, positions: positions);
+    for (final day in days) {
+      final at = withTime(DateTime(month.year, month.month, day));
+      if (!at.isBefore(start)) yield at;
+    }
+  }
+
   Iterable<DateTime> candidates() sync* {
     for (var step = 0; ; step++) {
       switch (frequency) {
         case RepeatFrequency.daily:
           yield withTime(addDays(start, step * interval));
-        case RepeatFrequency.weekly when byDay.isNotEmpty:
+        case RepeatFrequency.weekly when weekdays.isNotEmpty:
           final week = addDays(startOfWeek(start), step * interval * DateTime.daysPerWeek);
-          for (final weekday in byDay) {
+          for (final weekday in weekdays) {
             final day = withTime(addDays(week, weekday - DateTime.monday));
             if (!day.isBefore(start)) yield day;
           }
@@ -78,13 +149,14 @@ Iterable<DateTime> occurrenceStarts(String recurrence, DateTime start, DateTime 
           yield withTime(addDays(start, step * interval * DateTime.daysPerWeek));
         case RepeatFrequency.monthly:
           final month = DateTime(start.year, start.month + step * interval);
-          if (start.day <= daysInMonth(month)) {
-            yield withTime(DateTime(month.year, month.month, start.day));
-          }
+          // Some months have no such day; a rule may have none at all.
+          if (!month.isBefore(to)) return;
+          yield* inMonth(month);
         case RepeatFrequency.yearly:
           final year = start.year + step * interval;
-          if (start.month != DateTime.february || start.day <= daysInMonth(DateTime(year, DateTime.february))) {
-            yield withTime(DateTime(year, start.month, start.day));
+          if (!DateTime(year).isBefore(to)) return;
+          for (final month in months) {
+            yield* inMonth(DateTime(year, month));
           }
       }
     }

@@ -59,7 +59,7 @@ void main() {
     });
 
     test("the whole series moves from its own first day", () {
-      final times = seriesTimes(series, occurrence: occurrence, times: moved);
+      final times = seriesTimes(series, occurrence: occurrence, times: moved, allDay: false);
       expect(times, (startsAt: DateTime.utc(2026, 11, 2, 18), endsAt: DateTime.utc(2026, 11, 2, 20)));
       final row = eventRow(
         series,
@@ -70,6 +70,37 @@ void main() {
         recurrence: series.recurrence,
       );
       expect((row.id, row.startsAt, row.recurrence), (series.id, times.startsAt, series.recurrence));
+    });
+
+    test("the series keeps the picked hours whatever the clock did in between", () {
+      // Local days, so this also holds where the clock changes between the two (Poland: 25 October 2026).
+      final summer = series.copyWith(
+        startsAt: DateTime(2026, 10, 5, 18).toUtc(),
+        endsAt: DateTime(2026, 10, 5, 19).toUtc(),
+      );
+      final winter = summer.copyWith(
+        startsAt: DateTime(2026, 11, 2, 18).toUtc(),
+        endsAt: DateTime(2026, 11, 2, 19).toUtc(),
+      );
+      final later = (startsAt: DateTime(2026, 11, 3, 20).toUtc(), endsAt: DateTime(2026, 11, 4, 1).toUtc());
+      expect(seriesTimes(summer, occurrence: winter, times: later, allDay: false), (
+        startsAt: DateTime(2026, 10, 6, 20).toUtc(),
+        endsAt: DateTime(2026, 10, 7, 1).toUtc(),
+      ));
+    });
+
+    test("the series becomes one of whole days, and back", () {
+      final wholeDay = (startsAt: DateTime.utc(2026, 12, 8), endsAt: null);
+      final times = seriesTimes(series, occurrence: occurrence, times: wholeDay, allDay: true);
+      expect(times, (startsAt: DateTime.utc(2026, 11, 3), endsAt: null));
+
+      final days = series.copyWith(startsAt: DateTime.utc(2026, 11, 2), allDay: true)..endsAt = null;
+      final day = days.copyWith(startsAt: DateTime.utc(2026, 12, 7));
+      final evening = (startsAt: DateTime(2026, 12, 7, 18).toUtc(), endsAt: null);
+      expect(seriesTimes(days, occurrence: day, times: evening, allDay: false), (
+        startsAt: DateTime(2026, 11, 2, 18).toUtc(),
+        endsAt: null,
+      ));
     });
   });
 }

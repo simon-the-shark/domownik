@@ -97,7 +97,7 @@ EventEditing useEventForm(
             before,
             form: form.model,
             times: before != null && isOccurrence(event!)
-                ? seriesTimes(before, occurrence: event, times: times)
+                ? seriesTimes(before, occurrence: event, times: times, allDay: allDay)
                 : times,
             allDay: allDay,
             memberId: draft.value.memberId,

@@ -26,6 +26,9 @@ class GoogleCalendarException implements Exception {
   /// This account may not touch the calendar or event (e.g. "Dom" not shared with it yet).
   bool get forbidden => status == 403 && !unauthorized && !apiDisabled && !rateLimited;
 
+  /// Only the one event is refused (wrong data, someone else's event); others in the calendar can still be written.
+  bool get refusesEvent => status == 400 || (forbidden && reason != "requiredAccessLevel");
+
   static const _scopeReasons = {"insufficientPermissions", "authError", "ACCESS_TOKEN_SCOPE_INSUFFICIENT"};
   static const _disabledReasons = {"accessNotConfigured", "SERVICE_DISABLED"};
   static const _limitReasons = {"rateLimitExceeded", "userRateLimitExceeded", "quotaExceeded", "dailyLimitExceeded"};

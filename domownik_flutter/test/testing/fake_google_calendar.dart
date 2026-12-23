@@ -14,6 +14,13 @@ class FakeGoogleCalendar extends GoogleCalendarApi {
   /// The next `events` call with a sync token answers 410 Gone, as Google does when a token expires.
   var expireToken = false;
 
+  /// Titles of events Google won't take.
+  final refused = <String>{};
+
+  void _refuse(Map<String, Object?> event) {
+    if (refused.contains(event["summary"])) throw const GoogleCalendarException(400);
+  }
+
   /// An edit made in Google (by a person, on the web).
   void put(String calendarId, Map<String, Object?> event) {
     calendars[calendarId]![event["id"]! as String] = event;
@@ -60,12 +67,16 @@ class FakeGoogleCalendar extends GoogleCalendarApi {
 
   @override
   Future<Map<String, Object?>> insert(String calendarId, Map<String, Object?> event) async {
+    _refuse(event);
+    // Google takes only base32hex ids of new events, though its own have other characters.
+    if (!RegExp(r"^[a-v0-9]{5,1024}$").hasMatch(event["id"]! as String)) throw const GoogleCalendarException(400);
     put(calendarId, event);
     return event;
   }
 
   @override
   Future<Map<String, Object?>> update(String calendarId, String eventId, Map<String, Object?> event) async {
+    _refuse(event);
     final merged = {...?calendars[calendarId]![eventId], ...event};
     put(calendarId, merged);
     return merged;

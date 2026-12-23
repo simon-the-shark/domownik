@@ -77,9 +77,25 @@ CalendarEvent eventRow(
       originalStartsAt: null,
     );
 
-/// The times of a whole [series] after its [occurrence] was moved to [times]: the same change, from the series' own
-/// first day.
-EventTimes seriesTimes(CalendarEvent series, {required CalendarEvent occurrence, required EventTimes times}) => (
-  startsAt: series.startsAt.add(times.startsAt.difference(occurrence.startsAt)),
-  endsAt: times.endsAt?.add(series.startsAt.difference(occurrence.startsAt)),
-);
+/// The times of a whole [series] after its [occurrence] was moved to [times]: the series' own first day moved by as many
+/// days, at the new hours. In calendar days and hours, not as a difference of instants, so a move across a clock change
+/// (or to and from whole days, [allDay] now) keeps the hours picked.
+EventTimes seriesTimes(
+  CalendarEvent series, {
+  required CalendarEvent occurrence,
+  required EventTimes times,
+  required bool allDay,
+}) {
+  DateTime dayOf(DateTime at, {required bool allDay}) => allDay ? readDay(at) : dateOnly(at);
+  final first = dayOf(series.startsAt, allDay: series.allDay);
+  final from = storeDay(dayOf(occurrence.startsAt, allDay: occurrence.allDay));
+  DateTime move(DateTime at) {
+    final day = addDays(first, storeDay(dayOf(at, allDay: allDay)).difference(from).inDays);
+    if (allDay) return storeDay(day);
+    final local = at.toLocal();
+    return DateTime(day.year, day.month, day.day, local.hour, local.minute).toUtc();
+  }
+
+  final endsAt = times.endsAt;
+  return (startsAt: move(times.startsAt), endsAt: endsAt == null ? null : move(endsAt));
+}
