@@ -163,5 +163,17 @@
     "limit": "Today's limit of photos to read is used up. Type it in; the photo stays attached.",
     "failed": "The photo could not be read. Try again or type it in.",
     "retry": "Try again"
+  },
+  "notSynced": "This phone hasn't sent all its changes yet. Connect to the internet, wait for the sync and try again.",
+  "deleteAccount": {
+    "button": "Delete account",
+    "title": "Delete your account?",
+    "gone": "Your account, your profile photo and everything Domownik keeps on this device will be gone.",
+    "stays": "What you added to the household stays with the others, along with your name and the settlements.",
+    "lastPerson": "You are the only one in the household, so it goes too, with everything in it. If you want to keep something, export it in Settings first.",
+    "forever": "This can't be undone.",
+    "confirm": "Delete the account for good",
+    "working": "Deleting…",
+    "error": "Could not delete the account. Check the internet and try again."
   }
 }

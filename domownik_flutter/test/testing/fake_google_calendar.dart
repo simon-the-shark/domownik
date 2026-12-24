@@ -98,6 +98,12 @@ class FakeGoogleCalendar extends GoogleCalendarApi {
   Future<void> share(String calendarId, String email) async => acl.putIfAbsent(calendarId, () => {}).add(email);
 
   @override
+  Future<void> unshare(String calendarId, String email) async => acl[calendarId]?.remove(email.toLowerCase());
+
+  @override
+  Future<void> unsubscribe(String calendarId) async => subscribed.remove(calendarId);
+
+  @override
   Future<GoogleEventsPage> events(
     String calendarId, {
     required DateTime timeMin,

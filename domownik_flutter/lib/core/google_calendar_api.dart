@@ -80,6 +80,9 @@ class GoogleCalendarApi {
     }
   }
 
+  /// Takes a calendar off this account's calendar list. One that isn't on it counts as taken off.
+  Future<void> unsubscribe(String calendarId) => _unlessGone("/users/me/calendarList/${_path(calendarId)}");
+
   /// E-mail addresses with access to [calendarId].
   Future<Set<String>> sharedWith(String calendarId) async {
     final json = await _send("GET", "/calendars/${_path(calendarId)}/acl");
@@ -99,6 +102,10 @@ class GoogleCalendarApi {
       "scope": {"type": "user", "value": email},
     },
   );
+
+  /// Takes [email]'s access to [calendarId] away. Someone without it counts as done.
+  Future<void> unshare(String calendarId, String email) =>
+      _unlessGone("/calendars/${_path(calendarId)}/acl/${_path("user:$email")}");
 
   /// Changes since [syncToken], or everything from [timeMin] on when there is no token. Series come as one event
   /// with `recurrence` plus their changed occurrences; deleted events come with `status: cancelled`.
@@ -142,9 +149,13 @@ class GoogleCalendarApi {
       _send("PATCH", "/calendars/${_path(calendarId)}/events/${_path(eventId)}", data: event);
 
   /// Deletes an event; one that is already gone counts as deleted.
-  Future<void> delete(String calendarId, String eventId) async {
+  Future<void> delete(String calendarId, String eventId) =>
+      _unlessGone("/calendars/${_path(calendarId)}/events/${_path(eventId)}");
+
+  /// Deletes what is at [path], also when it is not there anymore.
+  Future<void> _unlessGone(String path) async {
     try {
-      await _send("DELETE", "/calendars/${_path(calendarId)}/events/${_path(eventId)}");
+      await _send("DELETE", path);
     } on GoogleCalendarException catch (e) {
       if (!e.notFound && !e.gone) rethrow;
     }

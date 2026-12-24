@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
@@ -17,14 +19,14 @@ import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_sheet.dart";
+import "../../../widgets/confirm_sheet.dart";
 import "../../../widgets/copy_text.dart";
 import "../../../widgets/member_avatar.dart";
 import "household_name_sheet.dart";
-import "leave_household_sheet.dart";
 import "profile_photo_sheet.dart";
 
 /// Household name, its people (who settles the expenses and who doesn't), the ratio and a new invitation code while
-/// there is room, and the way out of the household.
+/// there is room, taking someone out, giving a free side of the settlement to someone, and the way out of the household.
 class HouseholdCard extends HookConsumerWidget {
   const HouseholdCard({required this.state, required this.onOpenRatios, super.key});
 
@@ -38,7 +40,46 @@ class HouseholdCard extends HookConsumerWidget {
     final t = context.t.settings.household;
     final code = useState<String?>(null);
     final action = useAsyncAction();
+    final actions = ref.watch(householdActionsProvider.notifier);
     final household = state.household;
+
+    void openRemove(Member member) => unawaited(
+      showAppSheet<void>(
+        context,
+        title: t.remove.title(name: member.name),
+        builder: (_) => ConfirmSheet(
+          paragraphs: [
+            t.remove.access(name: member.name),
+            t.remove.stays,
+          ],
+          confirm: t.remove.confirm,
+          working: t.remove.working,
+          errorText: (error) => switch (error) {
+            HouseholdException(reason: HouseholdError.notAllowed) => t.remove.notAllowed,
+            _ => t.remove.error,
+          },
+          onConfirm: () => actions.removeMember(member),
+        ),
+      ),
+    );
+
+    void openSettle(Member member) => unawaited(
+      showAppSheet<void>(
+        context,
+        title: t.settle.title(name: member.name),
+        builder: (_) => ConfirmSheet(
+          paragraphs: [
+            t.settle.now(name: member.name),
+            t.settle.before(name: member.name),
+          ],
+          confirm: t.settle.confirm,
+          working: t.settle.working,
+          errorText: (_) => context.t.common.saveError,
+          onConfirm: () => actions.settleWith(member),
+        ),
+      ),
+    );
+
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,8 +128,22 @@ class HouseholdCard extends HookConsumerWidget {
                       builder: (_) => ProfilePhotoSheet(me: member),
                     ),
                   ),
+                if (state.canRemove(member))
+                  AppIconButton(
+                    icon: AppIcons.userMinus,
+                    tooltip: t.remove.button(name: member.name),
+                    onPressed: () => openRemove(member),
+                  ),
               ],
             ),
+            if (state.canSettleWith(member))
+              AppButton(
+                label: t.settle.button(name: member.name),
+                icon: AppIcons.scales,
+                size: AppButtonSize.small,
+                variant: AppButtonVariant.soft,
+                onPressed: () => openSettle(member),
+              ),
             const Gap(AppSpacing.sm),
           ],
           Row(
@@ -129,11 +184,7 @@ class HouseholdCard extends HookConsumerWidget {
                 label: t.newInvite,
                 size: AppButtonSize.small,
                 variant: AppButtonVariant.soft,
-                onPressed: action.busy
-                    ? null
-                    : () => action.run(
-                        () async => code.value = await ref.read(householdActionsProvider.notifier).createInvite(),
-                      ),
+                onPressed: action.busy ? null : () => action.run(() async => code.value = await actions.createInvite()),
               ),
             if (action.error case final error?) ...[
               const Gap(AppSpacing.xs),
@@ -155,7 +206,13 @@ class HouseholdCard extends HookConsumerWidget {
               onPressed: () => showAppSheet<void>(
                 context,
                 title: t.leave.title(name: household?.name ?? t.title),
-                builder: (_) => const LeaveHouseholdSheet(),
+                builder: (_) => ConfirmSheet(
+                  paragraphs: state.others.isEmpty ? [t.leave.lastPerson] : [t.leave.access, t.leave.stays],
+                  confirm: t.leave.confirm,
+                  working: t.leave.working,
+                  errorText: (error) => error is NotSyncedException ? context.t.common.notSynced : t.leave.error,
+                  onConfirm: actions.leave,
+                ),
               ),
             ),
           ],

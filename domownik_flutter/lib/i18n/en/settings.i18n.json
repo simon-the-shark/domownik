@@ -51,11 +51,28 @@
       "title": "Leave “{name}”?",
       "access": "You will lose access to everything shared: shopping, calendar, expenses, deadlines, medicine, recipes and notes. Coming back takes a new invitation code.",
       "stays": "What you added stays with the others, along with your name and the settlements.",
-      "lastPerson": "If nobody else is here, no one will be able to open this data again. Export it in Settings first.",
+      "lastPerson": "You are the only one here, so the household will be gone for good with everything in it. If you want to keep something, export it in Settings first.",
       "confirm": "Leave the household",
       "working": "Leaving…",
-      "notSynced": "This phone hasn't sent all its changes yet. Connect to the internet, wait for the sync and try again.",
       "error": "Could not leave. Check the internet and try again."
+    },
+    "remove": {
+      "button": "Remove from the household: {name}",
+      "title": "Remove {name} from the household?",
+      "access": "{name} will lose access to everything shared. Changes their phone hasn't sent yet will be lost. Coming back takes a new invitation code.",
+      "stays": "Everything they added stays, along with their name and the settlements.",
+      "confirm": "Remove from the household",
+      "working": "Removing…",
+      "notAllowed": "You can't remove this person.",
+      "error": "Could not remove them. Check the internet and try again."
+    },
+    "settle": {
+      "button": "Settle expenses with {name}",
+      "title": "Settle expenses with {name}?",
+      "now": "{name} takes the place of the person who isn't here anymore, with their share of the ratio. From now on your shared expenses are split between you.",
+      "before": "What {name} has paid so far counted like the joint account, and will be saved as that, so closed months stay as they are.",
+      "confirm": "Add to the settlement",
+      "working": "Saving…"
     }
   },
   "connections": "Connections",

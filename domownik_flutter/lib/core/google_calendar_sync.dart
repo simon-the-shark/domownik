@@ -89,8 +89,8 @@ class GoogleCalendarSync {
   late Household _household;
   late Member _me;
 
-  /// Everyone else in the household now: the founder shares "Dom" with each of them.
-  List<Member> _others = const [];
+  /// Everyone who is or was in the household, in joining order.
+  List<Member> _members = const [];
   String? _home;
 
   /// "Dom" was deleted in Google: its rows wait here, the rest is synced.
@@ -103,12 +103,12 @@ class GoogleCalendarSync {
   /// there is no "Dom" in Google anymore.
   Future<List<OverwrittenDeadline>> run() async {
     final household = await currentHousehold(_session);
-    final members = await Member.db.find(_session, where: (t) => t.leftAt.equals(null));
-    final me = members.where((member) => member.userId == _userId).firstOrNull;
+    final members = await Member.db.find(_session, orderBy: (t) => t.joinedAt);
+    final me = members.where((member) => member.userId == _userId && member.leftAt == null).firstOrNull;
     if (household == null || me == null) return const [];
     _household = household;
     _me = me;
-    _others = members.where((member) => member.userId != _userId).toList();
+    _members = members;
     try {
       await _forgetOtherHousehold(household.id!);
       await _prepare();
@@ -153,6 +153,7 @@ class GoogleCalendarSync {
     if (previous == household.uuid) return;
     if (previous != null) {
       await _prefs.remove(GoogleCalendarConfig.knownKey);
+      await _prefs.remove(GoogleCalendarConfig.homeKey);
       for (final key in _prefs.getKeys().where((key) => key.startsWith(GoogleCalendarConfig.syncTokenKey))) {
         await _prefs.remove(key);
       }
@@ -160,7 +161,99 @@ class GoogleCalendarSync {
     await _remember(GoogleCalendarConfig.householdKey, household.uuid);
   }
 
-  /// Remembers this person's Google account, creates "Dom" on the founder's account and shares it.
+  /// Whose account "Dom" is on. Before the household kept it, "Dom" was always the founder's.
+  Member? get _owner => switch (_household) {
+    Household(googleCalendarId: null) => null,
+    Household(googleCalendarOwnerId: final id?) => _members.where((member) => member.id == id).firstOrNull,
+    _ => _members.where((member) => member.slot == MemberSlot.a).firstOrNull,
+  };
+
+  /// Whose account a new "Dom" goes on: A's, else B's, else that of whoever joined first. After an owner who left only
+  /// someone who has connected Google can take over, so the others don't wait for a phone that never will.
+  Member? _host({required bool takesOver}) {
+    final present = [
+      for (final member in _members)
+        if (member.leftAt == null && (!takesOver || member.id == _me.id || member.googleEmail != null)) member,
+    ];
+    for (final slot in const [MemberSlot.a, MemberSlot.b]) {
+      if (present.where((member) => member.slot == slot).firstOrNull case final settler?) return settler;
+    }
+    return present.firstOrNull;
+  }
+
+  /// Creates "Dom" on this person's account and makes it the household's, in place of one whose owner left. That one
+  /// stays with them as it was; everything the household has goes to the new one with this push.
+  Future<String> _createHome() async {
+    final home = await _api.createCalendar(
+      GoogleCalendarConfig.homeCalendarName,
+      timeZone: GoogleCalendarConfig.timeZone,
+    );
+    _household = await _write((session, transaction) async {
+      if (_household.googleCalendarId != null) {
+        for (final deadline in await Deadline.db.find(session, transaction: transaction)) {
+          final unsent = deadline.copyWith()
+            ..googleEventId = null
+            ..googleSyncedAt = null;
+          await unsent.storeChanges(session, since: deadline, transaction: transaction);
+        }
+      }
+      return _household
+          .copyWith(googleCalendarId: home, googleCalendarOwnerId: _me.id)
+          .storeChanges(
+            session,
+            since: _household,
+            transaction: transaction,
+            together: const {"googleCalendarId", "googleCalendarOwnerId"},
+          );
+    });
+    return home;
+  }
+
+  /// Gives everyone in the household access to "Dom" on this person's account and takes it from those who left.
+  Future<void> _shareHome(String home) async {
+    final emails = <String>{};
+    final gone = <Member>[];
+    for (final member in _members) {
+      final email = member.googleEmail?.toLowerCase();
+      if (email == null || member.id == _me.id) continue;
+      member.leftAt == null ? emails.add(email) : gone.add(member);
+    }
+    if (emails.isEmpty && gone.isEmpty) return;
+    final shared = await _api.sharedWith(home);
+    for (final email in emails.difference(shared)) {
+      await _api.share(home, email);
+    }
+    for (final member in gone) {
+      final email = member.googleEmail!.toLowerCase();
+      // Two people on one Google account, or somebody back under a new account.
+      if (!emails.contains(email) && email != this.email?.toLowerCase()) await _api.unshare(home, email);
+      // Done with it. Someone who comes back brings it again.
+      await _write(
+        (session, transaction) => member.changeStored(
+          session,
+          (stored) => stored.leftAt == null ? stored : (stored.copyWith()..googleEmail = null),
+          transaction: transaction,
+        ),
+      );
+    }
+  }
+
+  /// Takes the "Dom" used so far off this person's calendar list when the household has another one now.
+  Future<void> _rememberHome(String home) async {
+    final previous = _prefs.getString(GoogleCalendarConfig.homeKey);
+    if (previous == home) return;
+    if (previous != null) {
+      try {
+        await _api.unsubscribe(previous);
+      } on GoogleCalendarException catch (e) {
+        if (!e.forbidden) rethrow;
+      }
+      await _prefs.remove("${GoogleCalendarConfig.syncTokenKey}$previous");
+    }
+    await _remember(GoogleCalendarConfig.homeKey, home);
+  }
+
+  /// Remembers this person's Google account; creates "Dom" and shares it when it is theirs, else joins it.
   Future<void> _prepare() async {
     final email = this.email;
     if (email != null && _me.googleEmail != email) {
@@ -169,43 +262,34 @@ class GoogleCalendarSync {
       });
     }
     var home = _household.googleCalendarId;
-    if (_me.slot == MemberSlot.a) {
-      if (home == null) {
-        home = await _api.createCalendar(
-          GoogleCalendarConfig.homeCalendarName,
-          timeZone: GoogleCalendarConfig.timeZone,
-        );
-        final calendarId = home;
-        _household = await _write(
-          (session, transaction) => _household
-              .copyWith(googleCalendarId: calendarId)
-              .storeChanges(session, since: _household, transaction: transaction),
-        );
+    final abandoned = _owner?.leftAt != null;
+    if ((home == null || abandoned) && _host(takesOver: abandoned)?.id == _me.id) {
+      final old = home;
+      if (old != null && _prefs.getString(GoogleCalendarConfig.homeKey) == null) {
+        await _remember(GoogleCalendarConfig.homeKey, old);
       }
-      final emails = {
-        for (final other in _others)
-          if (other.googleEmail case final email?) email.toLowerCase(),
-      };
-      if (emails.isNotEmpty) {
-        try {
-          final shared = await _api.sharedWith(home);
-          for (final email in emails.difference(shared)) {
-            await _api.share(home, email);
-          }
-        } on GoogleCalendarException catch (e) {
-          if (!e.notFound) rethrow;
-          return _missHome();
-        }
+      home = await _createHome();
+    }
+    if (home != null && _owner?.id == _me.id) {
+      try {
+        await _shareHome(home);
+      } on GoogleCalendarException catch (e) {
+        if (!e.notFound) rethrow;
+        return _missHome();
       }
+    } else if (abandoned) {
+      // Its owner left: rows of "Dom" wait for whoever takes over.
+      home = null;
     } else if (home != null) {
       try {
         await _api.subscribe(home);
       } on GoogleCalendarException catch (e) {
-        // Not shared with this account yet: the founder's phone does it after this person's e-mail syncs.
+        // Not shared with this account yet: the owner's phone does it after this person's e-mail syncs.
         if (!e.notFound && !e.forbidden) rethrow;
         home = null;
       }
     }
+    if (home != null) await _rememberHome(home);
     _home = home;
   }
 
@@ -280,6 +364,10 @@ class GoogleCalendarSync {
   /// The calendar a row belongs in on this phone, or null when it is the other person's.
   String? _calendarOf(UuidValue? memberId) => memberId == null ? _home : (memberId == _me.id ? _mine : null);
 
+  /// Whether this person can change [calendarId]: theirs, or the household's "Dom". Not one whose owner left, and not
+  /// someone else's own: their phone takes the event out of it.
+  bool _reaches(String calendarId) => calendarId == _mine || calendarId == _home;
+
   /// Sends rows changed in the app and deletes in Google what was deleted in the app.
   Future<void> _push() async {
     final sentEvents = <_Sent<CalendarEvent>>[];
@@ -308,14 +396,16 @@ class GoogleCalendarSync {
       final calendarId = _calendarOf(event.memberId);
       // Someone else's calendar, or "Dom" while it can't be reached.
       if (calendarId == null) continue;
-      if (!pendingForGoogle(updatedAt: event.updatedAt, syncedAt: event.googleSyncedAt)) continue;
       final previous = event.googleCalendarId;
+      // Still in a "Dom" the household doesn't use anymore.
+      final leftBehind = calendarId == _home && previous != null && !_reaches(previous);
+      if (!leftBehind && !pendingForGoogle(updatedAt: event.updatedAt, syncedAt: event.googleSyncedAt)) continue;
       final old = event.googleEventId;
       final body = eventToGoogle(event.copyWith(googleEventId: previous == calendarId ? old : null));
       final eventId = body["id"]! as String;
       DateTime? updated;
       final done = await _unlessRefused(() async {
-        if (previous != null && old != null && (previous != calendarId || old != eventId)) {
+        if (previous != null && old != null && _reaches(previous) && (previous != calendarId || old != eventId)) {
           await _api.delete(_apiId(previous), old);
         }
         final known = previous == calendarId && old != null && event.googleSyncedAt != null;
@@ -348,7 +438,7 @@ class GoogleCalendarSync {
     for (final (:day, :series, :seriesId, body: _, :place, pending: _) in pending) {
       _checkActive();
       final (previous, old) = (day.googleCalendarId, day.googleEventId);
-      if (previous == null || old == null) continue;
+      if (previous == null || old == null || !_reaches(previous)) continue;
       final from = (calendarId: previous, eventId: old);
       if (from == place || taken.contains(from)) continue;
       // Still a day of the series: it goes on as planned.
@@ -384,10 +474,10 @@ class GoogleCalendarSync {
   _DayToSend? _dayToSend(CalendarEvent day, CalendarEvent series, _Place? sentTo) {
     final calendarId = sentTo?.calendarId ?? series.googleCalendarId ?? _calendarOf(series.memberId);
     // Someone else's calendar, or "Dom" while it can't be reached.
-    if (calendarId == null || (calendarId != _mine && calendarId != _home)) return null;
+    if (calendarId == null || !_reaches(calendarId)) return null;
     final previous = day.googleCalendarId;
     // A day of another person's own copy of the event.
-    if (day.memberId != series.memberId && previous != null && previous != _mine && previous != _home) return null;
+    if (day.memberId != series.memberId && previous != null && !_reaches(previous)) return null;
     final seriesId = sentTo?.eventId ?? series.googleEventId ?? googleIdOf(series.id!);
     final body = _dayBody(
       day.copyWith(googleEventId: previous == calendarId ? day.googleEventId : null),
@@ -512,9 +602,10 @@ class GoogleCalendarSync {
     };
     for (final MapEntry(key: id, value: place) in {..._readKnown(), ...sent}.entries) {
       _checkActive();
-      if (place.calendarId != _mine && place.calendarId != home) {
-        // "Dom" can't be reached now: what was deleted from it is deleted there later.
-        known.putIfAbsent(id, () => place);
+      if (!_reaches(place.calendarId)) {
+        // "Dom" can't be reached now: what was deleted from it is deleted there later. In a "Dom" the household doesn't
+        // use anymore everything stays.
+        if (home == null) known.putIfAbsent(id, () => place);
         continue;
       }
       // Given by the other phone to another calendar: only this one can take it out of its person's own.

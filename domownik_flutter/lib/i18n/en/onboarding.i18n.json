@@ -15,7 +15,8 @@
     "nameHint": "e.g. Our place",
     "create": "Create household",
     "creating": "Creating…",
-    "haveCode": "I have an invitation code"
+    "haveCode": "I have an invitation code",
+    "foundingClosed": "On this server only chosen people can start a household. If you have an invitation code, choose “I have an invitation code”."
   },
   "join": {
     "title": "Join a household",
