@@ -27,6 +27,7 @@ import "../../../widgets/photo_reading_card.dart";
 import "../../../widgets/reactive_app_text_field.dart";
 import "../../../widgets/record_attachments.dart";
 import "../../../widgets/undo_snackbar.dart";
+import "../api/exchange_rate_provider.dart";
 import "../api/expenses_writer.dart";
 import "../hooks/use_expense_form.dart";
 import "../hooks/use_receipt_scan.dart";
@@ -90,7 +91,11 @@ class ExpenseEditForm extends HookConsumerWidget {
     final draft = editing.draft.value;
 
     final save = useSave(() async {
-      if (!editing.validate()) return;
+      if (!editing.validate()) {
+        // The reason is next to the amount, out of sight at the bottom of the form.
+        if (editing.needsRate) showUndoSnackbar(context, message: t.expenses.currency.needsRate);
+        return;
+      }
       await writer.saveWithFiles(
         editing.row(),
         before: expense,
@@ -178,13 +183,13 @@ class ExpenseEditForm extends HookConsumerWidget {
 }
 
 /// Amount and currency, store, title and day.
-class _WhatAndWhen extends StatelessWidget {
+class _WhatAndWhen extends ConsumerWidget {
   const _WhatAndWhen({required this.editing});
 
   final ExpenseEditing editing;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.expenses.edit;
     final form = editing.form;
     final draft = editing.draft.value;
@@ -194,7 +199,7 @@ class _WhatAndWhen extends StatelessWidget {
       children: [
         ReactiveAppTextField<String>(
           formControl: form.amountControl,
-          label: t.amountLabel,
+          label: draft.foreign ? t.amountIn(currency: draft.currency) : t.amountLabel,
           hint: t.amountHint,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           textInputAction: TextInputAction.next,
@@ -208,6 +213,7 @@ class _WhatAndWhen extends StatelessWidget {
           convert: draft.convert,
           onChanged: (value) => editing.edit((draft) => draft.copyWith(currency: value)),
           onConvert: (value) => editing.edit((draft) => draft.copyWith(convert: value)),
+          onRetryRate: () => ref.invalidate(exchangeRateProvider(draft.currency, draft.day)),
         ),
         const Gap(AppSpacing.md),
         ReactiveAppTextField<String>(
@@ -248,7 +254,11 @@ class _WhatAndWhen extends StatelessWidget {
         if (editing.duplicate) ...[
           const Gap(AppSpacing.sm),
           Text(
-            t.duplicate(store: editing.storeName ?? "", day: formatDay(draft.day), amount: formatMoney(editing.amount)),
+            t.duplicate(
+              store: editing.storeName ?? "",
+              day: formatDay(draft.day),
+              amount: formatMoney(editing.amount, currency: draft.converted ? CurrencyConfig.home : draft.currency),
+            ),
             style: context.typo.secondary.copyWith(color: context.appColors.warning),
           ),
         ],

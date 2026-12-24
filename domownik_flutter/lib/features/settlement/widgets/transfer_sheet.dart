@@ -60,6 +60,7 @@ class _Form extends HookConsumerWidget {
     );
     final account = useStream(form.accountControl.valueChanges, initialData: form.accountControl.value).data ?? "";
     final name = useStream(form.nameControl.valueChanges, initialData: form.nameControl.value).data ?? "";
+    final blik = (useStream(form.blikControl.valueChanges, initialData: form.blikControl.value).data ?? "").trim();
     final payload = transferQrPayload(account: account, grosze: grosze, name: name, title: title);
 
     Future<void> save() async {
@@ -96,13 +97,9 @@ class _Form extends HookConsumerWidget {
           ReactiveAppTextField<String>(formControl: form.nameControl, label: t.name),
           const Gap(AppSpacing.md),
           ReactiveAppTextField<String>(formControl: form.blikControl, label: t.blik, hint: t.blikHint),
-          if ((form.blikControl.value ?? "").trim().isNotEmpty) ...[
+          if (blik.isNotEmpty) ...[
             const Gap(AppSpacing.sm),
-            AppButton(
-              label: t.copyBlik,
-              variant: AppButtonVariant.text,
-              onPressed: () => copyText(context, form.blikControl.value!.trim()),
-            ),
+            AppButton(label: t.copyBlik, variant: AppButtonVariant.text, onPressed: () => copyText(context, blik)),
           ],
           const Gap(AppSpacing.lg),
           AppButton(label: t.save, expand: true, onPressed: () => unawaited(save())),

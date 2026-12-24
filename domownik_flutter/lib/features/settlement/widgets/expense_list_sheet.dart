@@ -6,6 +6,7 @@ import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/expense_currency.dart";
 import "../../../utils/expense_labels.dart";
 import "../../../utils/expense_split.dart";
 import "../../../utils/money.dart";
@@ -41,8 +42,8 @@ class ExpenseListSheet extends StatelessWidget {
                           formatDay(readDay(expense.spentOn)),
                           if (expense.others > 0)
                             context.t.settlement.withoutOthers(
-                              amount: formatMoney(expense.amount),
-                              others: formatMoney(expense.others),
+                              amount: formatMoney(expense.amount, currency: expense.amountCurrency),
+                              others: formatMoney(expense.others, currency: expense.amountCurrency),
                             ),
                         ].join(" · "),
                         style: context.typo.secondary,
@@ -50,7 +51,7 @@ class ExpenseListSheet extends StatelessWidget {
                     ],
                   ),
                 ),
-                Text(formatMoney(expense.ours), style: context.typo.body),
+                Text(formatMoney(expense.ours, currency: expense.amountCurrency), style: context.typo.body),
               ],
             ),
           ),

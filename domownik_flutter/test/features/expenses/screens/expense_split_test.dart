@@ -20,7 +20,8 @@ import "package:spot/spot.dart";
 import "../../../testing/fake_household.dart";
 import "../../../testing/pump_app.dart";
 
-typedef _Saved = ({Expense expense, List<ExpenseItem> items});
+/// `items` is null when the saved receipt lines stay.
+typedef _Saved = ({Expense expense, List<ExpenseItem>? items});
 
 class _FakeWriter extends ExpensesWriter {
   _FakeWriter(this.saved);
@@ -28,7 +29,7 @@ class _FakeWriter extends ExpensesWriter {
   final List<_Saved> saved;
 
   @override
-  Future<Expense> save(Expense expense, {required List<ExpenseItem> items, Expense? before}) async {
+  Future<Expense> save(Expense expense, {required List<ExpenseItem>? items, Expense? before}) async {
     saved.add((expense: expense, items: items));
     return expense;
   }
@@ -177,7 +178,7 @@ void main() {
     await _tap(tester, edit.save);
     final (:expense, :items) = saved.single;
     expect((expense.shareA, expense.shareB), (6000, 4000));
-    expect((items.single.split, items.single.shareA, items.single.shareB), (SplitKind.custom, 0, 0));
+    expect((items!.single.split, items.single.shareA, items.single.shareB), (SplitKind.custom, 0, 0));
   });
 
   test("a line for someone else is still theirs when the expense is opened again", (tester) async {
@@ -255,5 +256,34 @@ void main() {
     final expense = saved.single.expense;
     expect((expense.amount, expense.originalAmount), (4251, 1000));
     expect((expense.shareA, expense.shareB), (1416, 4251 - 1416));
+  });
+
+  // The household splits 60/40 now, `_expense` was saved 50/50.
+  test("a change of the title leaves an older expense split as it was", (tester) async {
+    final saved = await _open(tester, edited: _expense(10000));
+    await _type(tester, edit.titleLabel, "Zakupy na święta");
+    await _tap(tester, edit.save);
+    expect(saved.single.expense.title, "Zakupy na święta");
+    expect((saved.single.expense.shareA, saved.single.expense.shareB), (5000, 5000));
+    expect(saved.single.items, isNull);
+  });
+
+  test("another amount of an older expense is split by the ratio it was saved with", (tester) async {
+    final saved = await _open(tester, edited: _expense(10000));
+    await _type(tester, edit.amountLabel, "200");
+    await _tap(tester, edit.save);
+    expect((saved.single.expense.shareA, saved.single.expense.shareB), (10000, 10000));
+  });
+
+  test("a note of a converted expense is saved offline, with the amount from back then", (tester) async {
+    // No rate for this day: asking the server fails.
+    final expense = _expense(4251).copyWith(currency: "EUR", originalAmount: 1000);
+    final saved = await _open(tester, edited: expense);
+    spotText(t.expenses.currency.saved(amount: "42,51 zł")).existsOnce();
+    await _type(tester, edit.notesLabel, "z wyjazdu");
+    await _tap(tester, edit.save);
+    final row = saved.single.expense;
+    expect((row.amount, row.originalAmount, row.shareA, row.shareB), (4251, 1000, 2125, 2126));
+    expect(row.notes, "z wyjazdu");
   });
 }

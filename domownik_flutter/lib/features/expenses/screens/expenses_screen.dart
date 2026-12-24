@@ -17,6 +17,7 @@ import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../providers/category_ratios_provider.dart";
 import "../../../providers/household_provider.dart";
+import "../../../providers/month_balance_provider.dart";
 import "../../../providers/month_expenses_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
@@ -81,13 +82,25 @@ class ExpensesScreen extends HookConsumerWidget {
     }, [now]);
     final household = ref.watch(householdStateProvider).value;
     final expenses = ref.watch(monthExpensesProvider(month.value));
+    final balance = ref.watch(monthBalanceProvider(month.value)).value;
     final charges = ref.watch(recurringChargesProvider).value ?? const IListConst<RecurringCharge>([]);
     final exceptions = ref.watch(categoryRatiosProvider).value ?? const IMapConst<ExpenseCategory, int>({});
     final writer = ref.watch(expensesWriterProvider.notifier);
     final isCurrent = month.value == monthKey(now);
-    final due = isCurrent ? dueCharges(charges, now) : const <RecurringCharge>[];
+    final due = isCurrent ? dueCharges(charges, now) : const <DueCharge>[];
 
-    Future<void> book(RecurringCharge charge) async {
+    Future<void> skip(DueCharge due) async {
+      final skipped = await writer.skipCharge(due.charge, due.month);
+      if (skipped == null || !context.mounted) return;
+      showUndoSnackbar(
+        context,
+        message: t.expenses.due.skipped(title: due.charge.title),
+        onUndo: () => unawaited(writer.undoSkip(skipped)),
+      );
+    }
+
+    Future<void> book(DueCharge due) async {
+      final (:charge, month: chargeMonth) = due;
       // Not the one watched above: before it loads, everything would be split as if nobody had paid.
       final household = await ref.read(householdStateProvider.future);
       if (!context.mounted) return;
@@ -113,7 +126,7 @@ class ExpensesScreen extends HookConsumerWidget {
           amount: amount,
           currency: CurrencyConfig.home,
           category: charge.category,
-          spentOn: storeDay(chargeDay(charge, monthKey(now))),
+          spentOn: storeDay(chargeDay(charge, chargeMonth)),
           payerId: charge.payerId,
           split: charge.split,
           shareA: shares.a,
@@ -174,10 +187,10 @@ class ExpensesScreen extends HookConsumerWidget {
           ),
         ),
         const SliverGap(AppSpacing.sm),
-        if (values != null && zloty != null) ...[
+        if (values != null && balance != null) ...[
           SliverToBoxAdapter(
             child: BalanceCard(
-              balanceA: balanceA(zloty, (id) => household?.slotOf(id)),
+              balanceA: balance.balanceA,
               foreignA: foreignBalancesA(values, (id) => household?.slotOf(id)).lock,
               joint: jointTotals(values).lock,
               household: household,
@@ -188,11 +201,16 @@ class ExpensesScreen extends HookConsumerWidget {
         ],
         if (due.isNotEmpty) ...[
           SliverToBoxAdapter(
-            child: _DueCharges(charges: due, onBook: (charge) => unawaited(book(charge))),
+            child: _DueCharges(
+              charges: due,
+              currentMonth: monthKey(now),
+              onBook: (due) => unawaited(book(due)),
+              onSkip: (due) => unawaited(skip(due)),
+            ),
           ),
           const SliverGap(AppSpacing.md),
         ],
-        if (personal.sum > 0)
+        if (personal.sum > 0) ...[
           SliverToBoxAdapter(
             child: AppCard(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
@@ -204,6 +222,8 @@ class ExpensesScreen extends HookConsumerWidget {
               ),
             ),
           ),
+          const SliverGap(AppSpacing.md),
+        ],
       ],
       slivers: [
         ...switch (expenses) {
@@ -278,10 +298,14 @@ List<Widget> _days(
 }
 
 class _DueCharges extends StatelessWidget {
-  const _DueCharges({required this.charges, required this.onBook});
+  const _DueCharges({required this.charges, required this.currentMonth, required this.onBook, required this.onSkip});
 
-  final List<RecurringCharge> charges;
-  final ValueChanged<RecurringCharge> onBook;
+  final List<DueCharge> charges;
+
+  /// "2026-12"; a charge of another month says which one.
+  final String currentMonth;
+  final ValueChanged<DueCharge> onBook;
+  final ValueChanged<DueCharge> onSkip;
 
   @override
   Widget build(BuildContext context) {
@@ -292,26 +316,39 @@ class _DueCharges extends StatelessWidget {
         children: [
           Text(t.title, style: context.typo.section),
           const Gap(AppSpacing.sm),
-          for (final charge in charges)
+          for (final due in charges)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(charge.title, style: context.typo.bodyStrong),
-                        Text(charge.variable ? t.variable : formatMoney(charge.amount), style: context.typo.secondary),
-                      ],
-                    ),
+                  Text(due.charge.title, style: context.typo.bodyStrong),
+                  Text(
+                    [
+                      if (due.month != currentMonth) t.forMonth(month: formatMonthYear(monthStart(due.month))),
+                      if (due.charge.variable) t.variable else formatMoney(due.charge.amount),
+                    ].join(" · "),
+                    style: context.typo.secondary,
                   ),
-                  AppButton(
-                    label: t.add,
-                    icon: AppIcons.plus,
-                    size: AppButtonSize.small,
-                    variant: AppButtonVariant.soft,
-                    onPressed: () => onBook(charge),
+                  const Gap(AppSpacing.xs),
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      AppButton(
+                        label: t.add,
+                        icon: AppIcons.plus,
+                        size: AppButtonSize.small,
+                        variant: AppButtonVariant.soft,
+                        onPressed: () => onBook(due),
+                      ),
+                      AppButton(
+                        label: t.skip,
+                        size: AppButtonSize.small,
+                        variant: AppButtonVariant.text,
+                        onPressed: () => onSkip(due),
+                      ),
+                    ],
                   ),
                 ],
               ),

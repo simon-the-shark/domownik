@@ -59,6 +59,17 @@ void main() {
     expect((usual.lineRules, usual.suggested), (null, true));
   });
 
+  test("a store not seen before takes back what the store typed before it suggested", () {
+    final usual = ExpenseDraft.fresh(household: household)
+        .withStoreHint("Rossmann", schemes: const IListConst([]), history: history);
+    final other = usual.withStoreHint("Kwiaciarnia", schemes: const IListConst([]), history: history);
+    expect((other.category, other.split, other.suggested), (ExpenseCategory.groceries, SplitKind.household, false));
+    final picked = usual
+        .copyWith(splitTouched: true)
+        .withStoreHint("Kwiaciarnia", schemes: const IListConst([]), history: history);
+    expect(picked.split, SplitKind.onlyB);
+  });
+
   test("what was picked by hand stays", () {
     final draft = ExpenseDraft.fresh(household: household);
     final split = draft.copyWith(splitTouched: true).withStoreHint("Rossmann", schemes: schemes, history: history);

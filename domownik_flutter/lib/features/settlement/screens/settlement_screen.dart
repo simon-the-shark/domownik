@@ -11,6 +11,7 @@ import "../../../config/household_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../providers/household_provider.dart";
+import "../../../providers/month_balance_provider.dart";
 import "../../../providers/month_expenses_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
@@ -20,15 +21,15 @@ import "../../../utils/expense_duplicates.dart";
 import "../../../utils/format_ratio.dart";
 import "../../../utils/money.dart";
 import "../../../utils/month_key.dart";
+import "../../../utils/personal_expense.dart";
+import "../../../utils/settlement_correction.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/sliver_error_view.dart";
+import "../api/closed_month_keys_provider.dart";
 import "../api/settlement_approvals_provider.dart";
-import "../api/settlement_correction_provider.dart";
-import "../api/settlement_provider.dart";
-import "../utils/settlement_correction.dart";
 import "../utils/settlement_math.dart";
 import "../widgets/expense_list_sheet.dart";
 import "../widgets/foreign_balances_card.dart";
@@ -57,9 +58,11 @@ class SettlementScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
     final household = ref.watch(householdStateProvider).value;
-    final settlement = ref.watch(monthSettlementProvider(month)).value;
     final expenses = ref.watch(monthExpensesProvider(month));
-    final correction = ref.watch(settlementCorrectionProvider(month)).value ?? 0;
+    // Nothing to approve before the closed settlement and the correction are known: it would be another amount.
+    final monthBalance = ref.watch(monthBalanceProvider(month));
+    final settlement = monthBalance.value?.settlement;
+    final closed = ref.watch(closedMonthKeysProvider).value ?? const ISetConst<String>({});
     final approvals = ref.watch(settlementApprovalsProvider(month)).value ?? const IListConst<SettlementApproval>([]);
     final monthName = formatMonthYear(monthStart(month));
     final ratioA = settlement?.ratioA ?? household?.ratioA ?? HouseholdConfig.defaultRatioA;
@@ -83,10 +86,14 @@ class SettlementScreen extends ConsumerWidget {
       final zloty = zlotyExpenses(all).toList();
       final breakdown = MonthBreakdown.of(zloty, (id) => household?.slotOf(id));
       final foreignA = foreignBalancesA(all, (id) => household?.slotOf(id));
-      final carried = settlement == null ? correction : settlement.correctionA ?? 0;
+      final carried = monthBalance.value?.correctionA ?? 0;
       final balance = settlement?.balanceA ?? breakdown.balanceA + carried;
       final late = settlement == null ? 0 : lateChange(settlement, zloty, (id) => household?.slotOf(id));
-      final reviews = duplicateCount(all);
+      final reviewed = [
+        for (final expense in all)
+          if (!isPartnerPersonal(expense, household)) expense,
+      ];
+      final reviews = duplicateCount(reviewed);
       final main = [
         SliverToBoxAdapter(
           child: SettlementHero(balanceA: balance, household: household, settlement: settlement),
@@ -105,7 +112,7 @@ class SettlementScreen extends ConsumerWidget {
               child: Text(
                 t.settlement.changedAfterClosing(
                   amount: formatMoney(late.abs()),
-                  month: formatMonthYear(monthStart(shiftMonth(month, 1))),
+                  month: formatMonthYear(monthStart(nextOpenMonth(month, closed.unlock))),
                 ),
                 style: context.typo.body.copyWith(color: context.appColors.onWarningSoft),
               ),
@@ -117,6 +124,7 @@ class SettlementScreen extends ConsumerWidget {
           SliverToBoxAdapter(
             child: AppCard(
               color: context.appColors.warningSoft,
+              onTap: () => showExpenses(t.settlement.reviewTitle, possibleDuplicates(reviewed)),
               child: Row(
                 children: [
                   Icon(AppIcons.warning, size: AppSizes.icon, color: context.appColors.onWarningSoft),
@@ -127,6 +135,8 @@ class SettlementScreen extends ConsumerWidget {
                       style: context.typo.bodyStrong.copyWith(color: context.appColors.onWarningSoft),
                     ),
                   ),
+                  const Gap(AppSpacing.sm),
+                  Icon(AppIcons.caretRight, size: AppSizes.iconSmall, color: context.appColors.onWarningSoft),
                 ],
               ),
             ),
@@ -155,8 +165,7 @@ class SettlementScreen extends ConsumerWidget {
           child: SettlementActions(
             month: month,
             settlement: settlement,
-            breakdown: breakdown,
-            expenses: zloty,
+            hasExpenses: zloty.isNotEmpty,
             correctionA: carried,
             balanceA: balance,
             ratioA: ratioA,
@@ -170,12 +179,12 @@ class SettlementScreen extends ConsumerWidget {
       return (main: main, side: side);
     }
 
-    final (:main, :side) = switch (expenses) {
-      AsyncError(:final error, :final stackTrace) => (
+    final (:main, :side) = switch ((expenses, monthBalance)) {
+      (AsyncError(:final error, :final stackTrace), _) || (_, AsyncError(:final error, :final stackTrace)) => (
         main: <Widget>[SliverErrorView(error, stackTrace: stackTrace)],
         side: const <Widget>[],
       ),
-      AsyncData(:final value) => content(value.reversed.toList(), interactive: true),
+      (AsyncValue(:final value?), AsyncValue(hasValue: true)) => content(value.reversed.toList(), interactive: true),
       _ => switch (content(const [], interactive: false)) {
         (:final main, :final side) => (
           main: <Widget>[Skeletonizer.sliver(child: SliverMainAxisGroup(slivers: main))],

@@ -1,9 +1,12 @@
 import "package:domownik/features/expenses/widgets/money_row.dart";
 import "package:domownik/i18n/strings.g.dart";
+import "package:domownik/theme/app_icons.dart";
 import "package:domownik_client/domownik_client.dart";
+import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
 
 import "../../../testing/fake_household.dart";
+import "../../../testing/pump_app.dart";
 
 void main() {
   final household = fixtureHouseholdState();
@@ -31,5 +34,26 @@ void main() {
       endsWith("${labels.shared(ratio: "60/40")} · ${labels.partOthers(amount: "20,00 zł")}"),
     );
     expect(detail(split: SplitKind.custom, a: 0, b: 0), endsWith(labels.onlyOthers));
+  });
+
+  testWidgets("with large text the amount goes below the title instead of cutting it", (tester) async {
+    Future<(Rect, Rect)> pump(double scale) async {
+      await pumpApp(
+        tester,
+        MediaQuery.withClampedTextScaling(
+          minScaleFactor: scale,
+          maxScaleFactor: scale,
+          child: const MoneyRow(icon: AppIcons.car, title: "Samochód", detail: "Transport", amount: "49 256,96 zł"),
+        ),
+        window: const Size(320, 640),
+      );
+      return (tester.getRect(find.text("Samochód")), tester.getRect(find.text("49 256,96 zł")));
+    }
+
+    final (title, amount) = await pump(1);
+    expect(amount.left, greaterThan(title.right));
+    final (bigTitle, bigAmount) = await pump(2);
+    expect(bigAmount.top, greaterThan(bigTitle.bottom));
+    expect(tester.takeException(), isNull);
   });
 }

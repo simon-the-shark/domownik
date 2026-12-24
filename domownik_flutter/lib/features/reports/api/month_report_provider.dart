@@ -7,12 +7,14 @@ import "../../../config/report_config.dart";
 import "../../../models/household_state.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/medicines_provider.dart";
+import "../../../providers/month_balance_provider.dart";
 import "../../../providers/month_expenses_provider.dart";
 import "../../../providers/sync_session_provider.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/expense_currency.dart";
 import "../../../utils/expense_split.dart";
 import "../../../utils/month_key.dart";
+import "../../../utils/personal_expense.dart";
 import "../models/month_report.dart";
 import "../utils/report_math.dart";
 
@@ -22,24 +24,37 @@ part "month_report_provider.g.dart";
 /// month's settlement, deadlines and cooking (closing the month on the settlement screen shows here at once).
 @riverpod
 Stream<MonthReport> monthReport(Ref ref, String month) async* {
-  final household = await ref.watch(householdStateProvider.future);
+  // All watched before the first wait: a rebuild in between would leave the rest without a valid ref.
+  final householdFuture = ref.watch(householdStateProvider.future);
+  final expensesFuture = ref.watch(monthExpensesProvider(month).future);
+  final previousFuture = ref.watch(monthExpensesProvider(shiftMonth(month, -1)).future);
+  final balanceFuture = ref.watch(monthBalanceProvider(month).future);
+  final medicinesFuture = ref.watch(medicinesProvider.future);
+  final sessionFuture = ref.watch(syncSessionProvider.future);
+  final household = await householdFuture;
   // The report is in złoty: expenses kept in a foreign currency are left out.
-  final expenses = zlotyExpenses(await ref.watch(monthExpensesProvider(month).future)).toIList();
-  final previous = zlotyExpenses(await ref.watch(monthExpensesProvider(shiftMonth(month, -1)).future)).toIList();
-  final medicines = await ref.watch(medicinesProvider.future);
-  final session = await ref.watch(syncSessionProvider.future);
+  final expenses = zlotyExpenses(await expensesFuture).toIList();
+  final previous = zlotyExpenses(await previousFuture).toIList();
+  final balance = await balanceFuture;
+  final medicines = await medicinesFuture;
+  final session = await sessionFuture;
 
   final start = storeDay(monthStart(month));
   final end = storeDay(monthStart(shiftMonth(month, 1)));
-  yield* Settlement.db
-      .watch(session, where: (t) => t.month.equals(month), alsoTriggerOnTables: [Deadline.t, CookLog.t, Recipe.t])
+  yield* CookLog.db
+      .watch(
+        session,
+        where: (t) => (t.cookedOn >= start) & (t.cookedOn < end),
+        alsoTriggerOnTables: [Deadline.t, Recipe.t],
+      )
       .asyncMap(
-        (settlements) => _report(
+        (cooked) => _report(
           session,
           month: month,
           start: start,
           end: end,
-          settlement: settlements.firstOrNull,
+          cooked: cooked,
+          balance: balance,
           household: household,
           expenses: expenses,
           previous: previous,
@@ -53,7 +68,8 @@ Future<MonthReport> _report(
   required String month,
   required DateTime start,
   required DateTime end,
-  required Settlement? settlement,
+  required List<CookLog> cooked,
+  required MonthBalance balance,
   required HouseholdState household,
   required IList<Expense> expenses,
   required IList<Expense> previous,
@@ -63,7 +79,6 @@ Future<MonthReport> _report(
   final from = monthStart(month).toUtc();
   final until = monthStart(shiftMonth(month, 1)).toUtc();
   final done = await Deadline.db.count(session, where: (t) => (t.doneAt >= from) & (t.doneAt < until));
-  final cooked = await CookLog.db.find(session, where: (t) => (t.cookedOn >= start) & (t.cookedOn < end));
   final counts = <UuidValue, int>{};
   for (final log in cooked) {
     counts.update(log.recipeId, (n) => n + 1, ifAbsent: () => 1);
@@ -81,7 +96,12 @@ Future<MonthReport> _report(
       .where((medicine) => readDay(medicine.expiresOn!).isBefore(limit))
       .length;
 
-  final spending = spendingOf(expenses: expenses, previous: previous, slotOf: household.slotOf);
+  final spending = spendingOf(
+    expenses: expenses,
+    previous: previous,
+    slotOf: household.slotOf,
+    isHidden: (expense) => isPartnerPersonal(expense, household),
+  );
   return MonthReport(
     month: month,
     total: spending.total,
@@ -92,8 +112,8 @@ Future<MonthReport> _report(
     personalB: spending.personalB,
     categories: spending.categories,
     stores: spending.stores,
-    balanceA: settlement?.balanceA ?? balanceA(expenses, household.slotOf),
-    settlement: settlement,
+    balanceA: balance.balanceA,
+    settlement: balance.settlement,
     doneDeadlines: done,
     expiringMedicines: expiring,
     topRecipe: recipe == null || top == null ? null : (name: recipe.title, times: top.value),
