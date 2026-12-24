@@ -58,6 +58,10 @@ SERVERPOD_PASSWORD_googleClientSecret=<JSON klienta "web" z Google Cloud, jedna 
   `…inboxImapUser`, `…inboxImapPassword`, …). Opis kluczy: `domownik_server/config/passwords.example.yaml`.
 - `…s3Endpoint` najlepiej pod publicznym adresem: pliki ponad 5 MB telefon wysyła prosto tam. Mniejsze (w tym zdjęcia
   profilowe) dojdą przez serwer także pod adres wewnętrzny.
+- Opcjonalnie: kto może założyć gospodarstwo (`SERVERPOD_PASSWORD_householdFounders`, e-maile kont Google po przecinku,
+  `*` = każdy). Bez tego zakłada je tylko pierwsza osoba, a każda następna potrzebuje kodu zaproszenia. Obcy może się
+  zalogować, ale bez gospodarstwa niczego nie użyje, w tym Gemini. Ustaw to przed założeniem drugiego gospodarstwa
+  na tym samym serwerze.
 - Opcjonalnie, ale bez tego apka nie czyta zdjęć: Gemini (`SERVERPOD_PASSWORD_geminiApiKey`, klucz z Google AI Studio,
   z projektu z włączonymi płatnościami: na darmowym planie Google może używać treści do ulepszania modeli). Czyta
   paragony, pudełka leków, dokumenty i przepisy ze zdjęć, układa reguły pakowania i sprawdza maile z E-maila
@@ -67,7 +71,10 @@ SERVERPOD_PASSWORD_googleClientSecret=<JSON klienta "web" z Google Cloud, jedna 
 ## 4. Deploy
 
 **Deploy**, potem w logach: zastosowane migracje i start serwera na 8080. `https://api.twojadomena.pl/` ma odpowiadać
-Serverpodem, nie 502. Włącz **Automatic Deployment**, żeby push na `main` wdrażał sam.
+Serverpodem, nie 502. Włącz **Automatic Deployment**, żeby push na `main` wdrażał sam:
+„CD” wydaje apki dopiero, gdy serwer działa w wersji z `main` (`docs/release.md`). Wersję podaje
+`curl -X POST -H 'Content-Type: application/json' -d '{}' https://api.twojadomena.pl/serverVersion/current`; ma być
+taka jak z `scripts/server_version.sh`.
 
 ## 5. Aplikacja
 
