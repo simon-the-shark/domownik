@@ -175,5 +175,7 @@
     "confirm": "Delete the account for good",
     "working": "Deleting…",
     "error": "Could not delete the account. Check the internet and try again."
-  }
+  },
+  "openLink": "Open the page",
+  "openLinkFailed": "Could not open the page. The link is on the clipboard."
 }

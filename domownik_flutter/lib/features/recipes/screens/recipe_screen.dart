@@ -25,6 +25,7 @@ import "../../../widgets/app_screen.dart";
 import "../../../widgets/copy_text.dart";
 import "../../../widgets/empty_state.dart";
 import "../../../widgets/member_avatar.dart";
+import "../../../widgets/open_link.dart";
 import "../../../widgets/record_attachments.dart";
 import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/status_badge.dart";
@@ -295,7 +296,7 @@ class _Notes extends StatelessWidget {
   }
 }
 
-/// The page the recipe comes from; a tap copies the link.
+/// The page the recipe comes from; a tap opens it.
 class _SourceLink extends StatelessWidget {
   const _SourceLink({required this.url});
 
@@ -303,15 +304,16 @@ class _SourceLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppCard(
-    onTap: () => copyText(context, url),
-    semanticLabel: "${context.t.common.copy}: $url",
+    onTap: () => openLink(context, url),
+    semanticLabel: "${context.t.common.openLink}: $url",
     child: Row(
       children: [
-        Icon(AppIcons.copy, size: AppSizes.icon, color: context.appColors.inkMuted),
+        Icon(AppIcons.link, size: AppSizes.icon, color: context.appColors.inkMuted),
         const Gap(AppSpacing.md),
         Expanded(
           child: Text(url, style: context.typo.secondary, maxLines: 2, overflow: TextOverflow.ellipsis),
         ),
+        AppIconButton(icon: AppIcons.copy, tooltip: context.t.common.copy, onPressed: () => copyText(context, url)),
       ],
     ),
   );

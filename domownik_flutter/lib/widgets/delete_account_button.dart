@@ -30,7 +30,11 @@ class DeleteAccountButton extends StatelessWidget {
           context,
           title: t.title,
           builder: (_) => ConfirmSheet(
-            paragraphs: [t.gone, if (joined && household!.others.isEmpty) t.lastPerson else if (joined) t.stays, t.forever],
+            paragraphs: [
+              t.gone,
+              if (joined && household!.others.isEmpty) t.lastPerson else if (joined) t.stays,
+              t.forever,
+            ],
             confirm: t.confirm,
             working: t.working,
             errorText: (error) => error is NotSyncedException ? context.t.common.notSynced : t.error,
