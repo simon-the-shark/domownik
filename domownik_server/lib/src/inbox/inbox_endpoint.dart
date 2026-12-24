@@ -52,30 +52,32 @@ class InboxEndpoint extends Endpoint {
     if (current.code != cleaned) {
       final taken = await HouseholdMailbox.db.findFirstRow(session, where: (t) => t.code.equals(cleaned));
       if (taken != null) throw MailboxAliasException(reason: MailboxAliasError.taken);
-      await HouseholdMailbox.db.updateRow(session, current.copyWith(code: cleaned));
+      try {
+        await HouseholdMailbox.db.updateRow(session, current.copyWith(code: cleaned));
+      } on DatabaseUniqueViolationException {
+        // Another household took it since the check.
+        throw MailboxAliasException(reason: MailboxAliasError.taken);
+      }
     }
     return mailbox(session, space);
   }
 
   Future<HouseholdMailbox> _mailboxOf(Session session, UuidValue space, UuidValue user) async {
-    final existing = await HouseholdMailbox.db.findFirstRow(session, where: (t) => t.spaceUuid.equals(space));
-    if (existing != null) return existing;
     final random = Random.secure();
-    var code = randomMailboxCode(random);
-    for (var attempt = 1; attempt < _codeTries; attempt++) {
-      if (await HouseholdMailbox.db.findFirstRow(session, where: (t) => t.code.equals(code)) == null) break;
-      code = randomMailboxCode(random, length: attempt == _codeTries - 1 ? codeLength * 2 : codeLength);
+    for (var attempt = 0; ; attempt++) {
+      final existing = await HouseholdMailbox.db.findFirstRow(session, where: (t) => t.spaceUuid.equals(space));
+      if (existing != null) return existing;
+      // Nothing is inserted when the code is taken or another phone has just made the mailbox: the next round tells.
+      await HouseholdMailbox.db.insert(session, [
+        HouseholdMailbox(
+          spaceUuid: space,
+          code: randomMailboxCode(random, length: attempt < _codeTries ? codeLength : codeLength * 2),
+          ownerUserId: user,
+          trustedSenders: const [],
+          createdAt: DateTime.now().toUtc(),
+        ),
+      ], ignoreConflicts: true);
     }
-    return HouseholdMailbox.db.insertRow(
-      session,
-      HouseholdMailbox(
-        spaceUuid: space,
-        code: code,
-        ownerUserId: user,
-        trustedSenders: const [],
-        createdAt: DateTime.now().toUtc(),
-      ),
-    );
   }
 
   Future<UuidValue> _checkMember(Session session, UuidValue space) =>

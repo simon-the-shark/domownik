@@ -48,26 +48,62 @@ bool isSenderAuthenticated(MimeMessage message, String senderAddress, {String? a
 /// One method's outcome in an `Authentication-Results` header, e.g. `dkim=pass header.d=pge.pl`.
 typedef AuthCheck = ({String method, String result, Map<String, String> properties});
 
-/// Parses an `Authentication-Results` value: the authserv-id, then `method=result property=value …` per `;`.
+/// Parses an `Authentication-Results` value: the authserv-id, then `method=result property=value …` per `;`. No checks
+/// come out of a value that ends inside quotes or a comment.
 ({String authServId, List<AuthCheck> checks}) parseAuthenticationResults(String value) {
-  final clean = value.replaceAll(RegExp(r"\([^)]*\)"), " ").replaceAll(RegExp(r"\s+"), " ");
-  final [id, ...parts] = clean.split(";");
+  final plain = _withoutQuotesAndComments(value);
+  if (plain == null) return (authServId: "", checks: const []);
+  final [id, ...parts] = plain.replaceAll(RegExp(r"\s+"), " ").split(";");
   final checks = <AuthCheck>[];
   for (final part in parts) {
-    final method = RegExp(r"^\s*([\w-]+)\s*=\s*([\w-]+)").firstMatch(part);
-    if (method == null) continue;
-    final properties = {
-      for (final match in RegExp(r'([\w-]+\.[\w-]+)\s*=\s*("[^"]*"|[^\s;]+)').allMatches(part))
-        match.group(1)!.toLowerCase(): match.group(2)!.replaceAll('"', "").toLowerCase(),
-    };
+    // The first "=" ends the name; a value may hold more of them (a forwarder's "SRS0=…=pge.pl=…@…").
+    final pairs = [
+      for (final word in part.trim().toLowerCase().split(" "))
+        if (word.indexOf("=") case final at when at > 0) (name: word.substring(0, at), value: word.substring(at + 1)),
+    ];
+    if (pairs.isEmpty) continue;
+    final (name: method, value: result) = pairs.first;
     checks.add((
-      method: method.group(1)!.toLowerCase(),
-      result: method.group(2)!.toLowerCase(),
-      properties: properties,
+      // "dkim/1" names the version of the method, too.
+      method: method.split("/").first,
+      result: result,
+      properties: {for (final (:name, :value) in pairs.skip(1)) name: value},
     ));
   }
   return (authServId: id.trim().split(" ").first.toLowerCase(), checks: checks);
 }
+
+/// [value] with comments left out and quoted texts without their quotes, or null when one is not closed. The characters
+/// that would mean something outside the quotes become "_": the sender picks the text in them (`smtp.mailfrom="x;
+/// dmarc=pass …"@evil.example`), and it must not read as another result.
+String? _withoutQuotesAndComments(String value) {
+  final plain = StringBuffer();
+  var comments = 0;
+  var quoted = false;
+  for (var i = 0; i < value.length; i++) {
+    final char = value[i];
+    final escaped = char == r"\" && (quoted || comments > 0);
+    if (escaped) i++;
+    if (quoted) {
+      if (char == '"') {
+        quoted = false;
+      } else {
+        plain.write(escaped || _separators.hasMatch(char) ? "_" : char);
+      }
+    } else if (char == "(") {
+      comments++;
+    } else if (comments > 0) {
+      if (char == ")" && --comments == 0) plain.write(" ");
+    } else if (char == '"') {
+      quoted = true;
+    } else {
+      plain.write(char);
+    }
+  }
+  return quoted || comments > 0 ? null : plain.toString();
+}
+
+final _separators = RegExp(r"[\s;=()]");
 
 String _domainOf(String value) => value.substring(value.lastIndexOf("@") + 1);
 

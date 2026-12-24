@@ -41,4 +41,47 @@ void main() {
       );
     });
   });
+
+  // Several transactions at once need real commits.
+  withServerpod(
+    "Given the inbox endpoint used by several phones at once",
+    rollbackDatabase: RollbackDatabase.disabled,
+    (sessionBuilder, endpoints) {
+      TestSessionBuilder as(UuidValue user) =>
+          sessionBuilder.copyWith(authentication: AuthenticationOverride.authenticationInfo(user.uuid, {}));
+
+      setUpAll(() => sessionBuilder.build().serverpod.initializeOfflineSync(syncTables: syncTables));
+
+      test("the household gets one mailbox", () async {
+        final user = const Uuid().v4obj();
+        final space = await endpoints.household.createSpace(as(user));
+
+        await Future.wait([
+          for (var i = 0; i < 5; i++) endpoints.inbox.setTrustedSenders(as(user), space, ["@pge.pl"]),
+        ]);
+
+        final session = sessionBuilder.build();
+        expect(await HouseholdMailbox.db.count(session, where: (t) => t.spaceUuid.equals(space)), 1);
+      });
+
+      test("one address goes to one household, the others hear it is taken", () async {
+        final users = [for (var i = 0; i < 5; i++) const Uuid().v4obj()];
+        final spaces = [for (final user in users) await endpoints.household.createSpace(as(user))];
+        for (final (index, space) in spaces.indexed) {
+          await endpoints.inbox.setTrustedSenders(as(users[index]), space, const []);
+        }
+        final alias = "a${const Uuid().v4().substring(0, 8)}";
+
+        final answers = await Future.wait([
+          for (final (index, space) in spaces.indexed)
+            endpoints.inbox
+                .setAlias(as(users[index]), space, alias)
+                .then<MailboxAliasError?>((_) => null, onError: (Object e) => (e as MailboxAliasException).reason),
+        ]);
+
+        expect(answers.where((reason) => reason == null), hasLength(1));
+        expect(answers.nonNulls.toSet(), {MailboxAliasError.taken});
+      });
+    },
+  );
 }

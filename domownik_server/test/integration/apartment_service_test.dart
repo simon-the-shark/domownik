@@ -4,6 +4,7 @@ import "package:domownik_server/src/apartment/apartment_service.dart";
 import "package:domownik_server/src/apartment/tomojdom_api.dart";
 import "package:domownik_server/src/generated/protocol.dart";
 import "package:serverpod/serverpod.dart";
+import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart";
 import "package:test/test.dart";
 
 import "test_tools/serverpod_test_tools.dart";
@@ -82,6 +83,24 @@ void main() {
       expect(stored.token, isNot(account.token));
       expect(ApartmentService.storedToken(stored).isTemporary, isFalse);
       expect(stored.lastError, isNull);
+    });
+
+    test("the communities to pick from stay known between calls", () async {
+      final user = const Uuid().v4obj();
+      final as = sessionBuilder.copyWith(authentication: AuthenticationOverride.authenticationInfo(user.uuid, {}));
+      final session = sessionBuilder.build();
+      session.serverpod.initializeOfflineSync(syncTables: syncTables);
+      final space = await endpoints.household.createSpace(as);
+      final account = await connected(_jwt({"url": "https://taurus.tomojdom.pl"}), left: const Duration(hours: 1));
+      await TomojdomAccount.db.updateRow(session, account.copyWith(spaceUuid: space));
+      ApartmentService.rememberCommunities(space, const [
+        (id: 7, name: "Słoneczna", currentYear: null, firstYear: null),
+        (id: 8, name: "Garaże", currentYear: null, firstYear: null),
+      ]);
+
+      final status = await endpoints.apartment.status(as, space);
+
+      expect(status.communities.map((c) => c.name), ["Słoneczna", "Garaże"]);
     });
   });
 }

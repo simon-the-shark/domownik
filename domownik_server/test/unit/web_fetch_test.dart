@@ -51,6 +51,15 @@ void main() {
     expect(decodeBody(utf8.encode("żółty"), null), "żółty");
   });
 
+  test("a picture is told by its bytes, not by its name", () {
+    expect(isPicture([0xff, 0xd8, 0xff, 0xe0]), isTrue);
+    expect(isPicture([0x89, 0x50, 0x4e, 0x47, 0x0d]), isTrue);
+    expect(isPicture([...ascii.encode("RIFF"), 1, 2, 3, 4, ...ascii.encode("WEBPVP8 ")]), isTrue);
+    expect(isPicture(ascii.encode("RIFF1234WAVE")), isFalse);
+    expect(isPicture(ascii.encode("<html>")), isFalse);
+    expect(isPicture(const []), isFalse);
+  });
+
   test("parseNbpRates takes the last table of the range", () {
     const body =
         '{"table":"A","currency":"euro","code":"EUR","rates":['

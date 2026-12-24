@@ -277,6 +277,17 @@ void main() {
       expect(dueNotes(dues.single), contains("12 3456 7890 1234 5678 9012 3456"));
     });
 
+    test("the notes of a due follow the amount and keep what people wrote", () {
+      final due = duesOf(snapshot(), now).single;
+      final before = dueNotes((key: due.key, dueOn: due.dueOn, amount: 123456, bankAccount: "0" * 26));
+      expect(updatedDueNotes(before, due), dueNotes(due));
+      final edited = "Pin u Ani\n${before.replaceFirst(" zł", " zł, przelewa Kuba")}";
+      final updated = updatedDueNotes(edited, due)!;
+      expect(updated, startsWith("Pin u Ani\nDo zapłaty: 412,50 zł, przelewa Kuba\nKonto: 12 3456"));
+      expect(updatedDueNotes("Zapłacone gotówką", due), "Zapłacone gotówką");
+      expect(updatedDueNotes(null, due), isNull);
+    });
+
     test("ledger lines carry the household's sign: charges negative, payments positive", () {
       final entries = entriesOf(snapshot(), now);
       final charge = entries.firstWhere((e) => e.kind == ApartmentEntryKind.charge);
@@ -345,16 +356,22 @@ void main() {
     test("a refused session is tried again while its token lasts, then waits for signing in", () {
       final refused = ApartmentError.sessionExpired.name;
       final synced = now.subtract(const Duration(minutes: 5));
-      expect(tickStep(account(lastError: refused, lastSyncedAt: synced), now), TickStep.retry);
+      expect(tickStep(account(lastError: refused, lastSyncedAt: synced), now), TickStep.sync);
       expect(tickStep(account(lastError: refused, left: Duration.zero), now), TickStep.skip);
       expect(tickStep(account(lastError: ApartmentError.unreachable.name, lastSyncedAt: synced), now), TickStep.renew);
     });
 
-    test("a refused session is tried again every few minutes, its token kept alive in between", () {
-      final refused = account(lastError: ApartmentError.sessionExpired.name);
-      final justNow = now.subtract(const Duration(minutes: 1));
-      expect(tickStep(refused, now, retriedAt: justNow), TickStep.renew);
-      expect(tickStep(refused, now, retriedAt: now.subtract(refusedRetryInterval)), TickStep.retry);
+    test("a sync that failed is tried again every few minutes, the token kept alive in between", () {
+      for (final error in [ApartmentError.sessionExpired.name, ApartmentError.unreachable.name, null]) {
+        final failing = account(lastError: error, lastSyncedAt: now.subtract(apartmentSyncInterval));
+        expect(tickStep(failing, now), TickStep.sync, reason: "$error");
+        expect(
+          tickStep(failing, now, triedAt: now.subtract(const Duration(minutes: 1))),
+          TickStep.renew,
+          reason: "$error",
+        );
+        expect(tickStep(failing, now, triedAt: now.subtract(syncRetryInterval)), TickStep.sync, reason: "$error");
+      }
     });
   });
 

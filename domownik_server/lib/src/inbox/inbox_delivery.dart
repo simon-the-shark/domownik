@@ -6,6 +6,7 @@ import "package:serverpod_auth_idp_server/providers/google.dart" as google_idp;
 import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart";
 
 import "../ai/ai_model.dart";
+import "../ai/daily_limit.dart";
 import "../attachments/attachment_storage.dart";
 import "../core/household_access.dart";
 import "../generated/protocol.dart";
@@ -14,28 +15,60 @@ import "mail_classifier.dart";
 import "mail_config.dart";
 import "mail_reader.dart";
 
-enum DeliveryResult { delivered, duplicate, noMailbox, senderRejected, unreadable }
+enum DeliveryResult { delivered, duplicate, noMailbox, senderRejected, tooLarge, unreadable }
 
-/// Puts one e-mail into "Do przejrzenia" of the household it was addressed to.
+/// A household an e-mail goes to, and the member it is written as.
+typedef MailRoute = ({UuidValue space, UuidValue writer});
+
+/// The households that take the e-mail with this [envelope]; with none, `refusal` says why.
 ///
 /// Only your own account addresses and the trusted senders get through (an entry like `@pge.pl` trusts a whole
-/// domain), and only when the mailbox host confirmed the From address (DMARC / DKIM / SPF), so a forged From does
-/// not. Files go to private storage first, then the [InboxDocument] and its [Attachment] rows are written into
-/// the household space as one of its members, so both phones get them on their next sync.
-Future<DeliveryResult> deliverMail(Session session, MailParts mail, MailConfig config, {AiModel? ai}) async {
-  final codes = mail.recipients.map(config.codeOf).nonNulls.toSet();
-  if (codes.isEmpty) return DeliveryResult.noMailbox;
-  final mailbox = await HouseholdMailbox.db.findFirstRow(session, where: (t) => t.code.inSet(codes));
-  if (mailbox == null) return DeliveryResult.noMailbox;
+/// domain), and only when the mailbox host confirmed the From address (DMARC / DKIM / SPF), so a forged From does not.
+/// The headers are enough for that: what a stranger sends is never downloaded nor read.
+Future<({List<MailRoute> routes, DeliveryResult refusal})> routeMail(
+  Session session,
+  MailEnvelope envelope,
+  MailConfig config,
+) async {
+  final codes = envelope.recipients.map(config.codeOf).nonNulls.toSet();
+  final mailboxes = codes.isEmpty
+      ? const <HouseholdMailbox>[]
+      : await HouseholdMailbox.db.find(session, where: (t) => t.code.inSet(codes));
+  final routes = <MailRoute>[];
+  var refusal = DeliveryResult.noMailbox;
+  for (final mailbox in mailboxes) {
+    final members = await session.offlineSync.spaces.members(mailbox.spaceUuid);
+    final writer = pickWriter(members, preferred: mailbox.ownerUserId);
+    if (writer == null) continue;
+    final allowed = {...await memberAddresses(session, members.keys.toSet()), ...mailbox.trustedSenders};
+    if (isAllowedSender(envelope.senderAddress, allowed) &&
+        (envelope.senderAuthenticated || !config.requireSenderAuth)) {
+      routes.add((space: mailbox.spaceUuid, writer: writer));
+    } else {
+      refusal = DeliveryResult.senderRejected;
+    }
+  }
+  return (routes: routes, refusal: refusal);
+}
 
-  final members = await session.offlineSync.spaces.members(mailbox.spaceUuid);
-  final writer = pickWriter(members, preferred: mailbox.ownerUserId);
-  if (writer == null) return DeliveryResult.noMailbox;
-  final allowed = {...await memberAddresses(session, members.keys.toSet()), ...mailbox.trustedSenders};
-  if (!isAllowedSender(mail.senderAddress, allowed)) return DeliveryResult.senderRejected;
-  if (config.requireSenderAuth && !mail.senderAuthenticated) return DeliveryResult.senderRejected;
-
-  if (await _isDelivered(session, mail, mailbox.spaceUuid, writer)) return DeliveryResult.duplicate;
+/// Puts one e-mail into "Do przejrzenia" of the households in [routes] (see [routeMail]).
+///
+/// Files go to private storage first, then the [InboxDocument] and its [Attachment] rows are written into the household
+/// space as one of its members, so the phones get them on their next sync. [ai] checks what the rules read, unless the
+/// household used up its [aiLimit] today.
+Future<DeliveryResult> deliverMail(
+  Session session,
+  MailParts mail,
+  List<MailRoute> routes, {
+  required DailyLimit aiLimit,
+  AiModel? ai,
+}) async {
+  // On a retry some of them may have it already.
+  final waiting = [
+    for (final route in routes)
+      if (!await _isDelivered(session, mail, route)) route,
+  ];
+  if (waiting.isEmpty) return DeliveryResult.duplicate;
 
   final rules = classifyMail(
     senderName: mail.senderName,
@@ -46,7 +79,7 @@ Future<DeliveryResult> deliverMail(Session session, MailParts mail, MailConfig c
     sentAt: mail.sentAt,
   );
   final proposal = await refineProposal(
-    ai,
+    ai != null && aiLimit.take(waiting.first.space.uuid, DateTime.now()) ? ai : null,
     mail,
     rules,
     onError: (error, stackTrace) => session.log(
@@ -56,7 +89,14 @@ Future<DeliveryResult> deliverMail(Session session, MailParts mail, MailConfig c
       stackTrace: stackTrace,
     ),
   );
-  final attachments = [for (final file in mail.files) _attachment(file, mailbox.spaceUuid)];
+  for (final route in waiting) {
+    await _deliverTo(session, mail, proposal, route);
+  }
+  return DeliveryResult.delivered;
+}
+
+Future<void> _deliverTo(Session session, MailParts mail, InboxProposal proposal, MailRoute route) async {
+  final attachments = [for (final file in mail.files) _attachment(file, route.space)];
   try {
     for (final (index, file) in mail.files.indexed) {
       await session.storage.storeFile(
@@ -65,26 +105,25 @@ Future<DeliveryResult> deliverMail(Session session, MailParts mail, MailConfig c
         byteData: ByteData.sublistView(file.bytes),
       );
     }
-    await _insertDocument(session, mail, proposal, attachments, mailbox.spaceUuid, writer);
+    await _insertDocument(session, mail, proposal, attachments, route);
   } on Object {
-    // The next pass delivers the message again under new names, so these files would never be used.
+    // The next try delivers the message again under new names, so these files would never be used.
     await _deleteFiles(session, attachments);
     rethrow;
   }
-  return DeliveryResult.delivered;
 }
 
-/// Whether the household [space] has this message already.
-Future<bool> _isDelivered(Session session, MailParts mail, UuidValue space, UuidValue writer) =>
-    session.db.transactionForUser(writer, (transaction) async {
+/// Whether the household of [route] has this message already.
+Future<bool> _isDelivered(Session session, MailParts mail, MailRoute route) =>
+    session.db.transactionForUser(route.writer, (transaction) async {
       final count = await InboxDocument.db.count(
         session,
         // The writer may be in other households, too: a message sent to two of them is delivered to both.
-        where: (t) => t.messageId.equals(mail.messageId) & t.spaceEquals(space),
+        where: (t) => t.messageId.equals(mail.messageId) & t.spaceEquals(route.space),
         transaction: transaction,
       );
       return count > 0;
-    }, spaceId: space);
+    }, spaceId: route.space);
 
 /// The row of [file], not tied to its document yet.
 Attachment _attachment(MailFile file, UuidValue space) {
@@ -108,8 +147,7 @@ Future<void> _insertDocument(
   MailParts mail,
   InboxProposal proposal,
   List<Attachment> attachments,
-  UuidValue space,
-  UuidValue writer,
+  MailRoute route,
 ) {
   final now = DateTime.now().toUtc();
   final document = InboxDocument(
@@ -130,13 +168,13 @@ Future<void> _insertDocument(
     messageId: mail.messageId,
     createdAt: now,
   );
-  return session.db.transactionForUser(writer, (transaction) async {
+  return session.db.transactionForUser(route.writer, (transaction) async {
     await InboxDocument.db.insertRow(session, document, transaction: transaction);
     if (attachments.isEmpty) return;
     await Attachment.db.insert(session, [
       for (final attachment in attachments) attachment.copyWith(ownerId: document.id),
     ], transaction: transaction);
-  }, spaceId: space);
+  }, spaceId: route.space);
 }
 
 /// Removes the files of [attachments] that were stored; trouble here must not hide the error that led to it.

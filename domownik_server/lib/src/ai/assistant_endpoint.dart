@@ -25,6 +25,9 @@ class AssistantEndpoint extends Endpoint {
 
   static const _maxRequestLength = 2000;
   static const _maxRules = 500;
+
+  /// Longest text of all packing rules, proposals and tags together, counted in characters.
+  static const _maxRulesLength = 50000;
   static const _maxPeople = 20;
   static const _maxNameLength = 100;
 
@@ -72,8 +75,14 @@ class AssistantEndpoint extends Endpoint {
     List<String>? earlier,
   }) => _answer(session, space, (ai) {
     final said = earlier ?? const <String>[];
-    final length = said.fold(request.length, (total, text) => total + text.length);
-    if (length > _maxRequestLength || rules.length > _maxRules) {
+    final named = [...rules, for (final proposal in previous) proposal.rule];
+    final texts = [
+      ...tags,
+      for (final rule in named) ...[rule.name, ?rule.key, ?rule.tag, ?rule.notTag],
+    ];
+    if (_lengthOf([request, ...said]) > _maxRequestLength ||
+        rules.length > _maxRules ||
+        _lengthOf(texts) > _maxRulesLength) {
       throw AssistantException(reason: AssistantError.failed);
     }
     return proposeRules(ai, request: request, rules: rules, tags: tags, previous: previous, earlier: said);
@@ -98,6 +107,9 @@ class AssistantEndpoint extends Endpoint {
       throw AssistantException(reason: AssistantError.failed);
     }
   }
+
+  /// How much of the prompt [texts] take; an empty one still takes a line.
+  static int _lengthOf(List<String> texts) => texts.fold(0, (total, text) => total + text.length + 1);
 
   static AiFile _file(ByteData photo) {
     final bytes = Uint8List.sublistView(photo);

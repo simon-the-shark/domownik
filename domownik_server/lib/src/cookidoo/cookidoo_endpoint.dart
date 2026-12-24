@@ -4,6 +4,7 @@ import "../core/household_access.dart";
 import "../core/space_locks.dart";
 import "../generated/protocol.dart";
 import "cookidoo_api.dart";
+import "cookidoo_update.dart";
 
 /// The household's Cookidoo shopping list. The app keeps its own list and calls [sync] to exchange check-offs;
 /// the server only holds the Cookidoo tokens (one account per household, shared by both people).
@@ -90,9 +91,13 @@ class CookidooEndpoint extends Endpoint {
     var account = stored;
     try {
       account = await _fresh(session, api, account);
-      if (changes.isNotEmpty) await api.setOwned(account.accessToken, changes);
-      if (account.pushAdditional && add.isNotEmpty) await api.addAdditional(account.accessToken, add);
-      final items = await api.shoppingList(account.accessToken);
+      var items = await api.shoppingList(account.accessToken);
+      final update = cookidooUpdate(items, changes, account.pushAdditional ? add : const []);
+      if (update.changes.isNotEmpty || update.add.isNotEmpty) {
+        await api.setOwned(account.accessToken, update.changes);
+        await api.addAdditional(account.accessToken, update.add);
+        items = await api.shoppingList(account.accessToken);
+      }
       if (account.lastError != null) await CookidooAccount.db.updateRow(session, account.copyWith()..lastError = null);
       return CookidooList(items: items);
     } on CookidooApiException catch (error) {

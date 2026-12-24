@@ -1,3 +1,7 @@
+import "dart:async";
+import "dart:convert";
+import "dart:io";
+
 import "package:domownik_server/src/medicine/medicine_registry.dart";
 import "package:test/test.dart";
 
@@ -73,5 +77,30 @@ void main() {
   test("packUnitText falls back to the kind of container", () {
     expect(packUnitText({"rodzajOpakowania": "tuba"}), "tuba");
     expect(packUnitText({}), isNull);
+  });
+
+  test("a page that is no register keeps the packages from before", () async {
+    var body = _xml;
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    server.listen((request) {
+      request.response.add(utf8.encode(body));
+      unawaited(request.response.close());
+    });
+    final failed = Completer<void>();
+    final registry =
+        MedicineRegistry(
+            source: Uri.parse("http://${server.address.host}:${server.port}/"),
+            refreshAfter: Duration.zero,
+          )
+          ..onFailure = (_, _) {
+            if (!failed.isCompleted) failed.complete();
+          };
+    expect((await registry.find("5909990022994"))?.name, "Apap");
+
+    body = "<html><body>Przerwa techniczna</body></html>";
+    await registry.find("5909990022994");
+    await failed.future;
+    expect((await registry.find("5909990022994"))?.name, "Apap");
   });
 }

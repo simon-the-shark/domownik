@@ -1,4 +1,4 @@
-/// Counts uses per person and day, in memory: a stop for a runaway client, not billing.
+/// Counts uses per person (or household) and day, in memory: a stop for a runaway client, not billing.
 class DailyLimit {
   DailyLimit(this.max);
 
@@ -17,5 +17,11 @@ class DailyLimit {
     if (used >= max) return false;
     _used[who] = used + 1;
     return true;
+  }
+
+  /// Takes back one use of [who] that turned out not to count.
+  void giveBack(String who) {
+    final used = _used[who] ?? 0;
+    if (used > 0) _used[who] = used - 1;
   }
 }

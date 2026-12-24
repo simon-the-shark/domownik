@@ -1,3 +1,5 @@
+import "dart:typed_data";
+
 import "package:serverpod/serverpod.dart";
 
 import "../generated/protocol.dart";
@@ -17,5 +19,12 @@ class RecipeImportEndpoint extends Endpoint {
     final draft = parseRecipePage(html, uri);
     if (draft == null) throw WebFetchException(reason: WebFetchError.notFound);
     return draft;
+  }
+
+  /// The picture of a recipe read with [fromUrl] (its `imageUrl`), for the app to keep with the recipe.
+  Future<ByteData> picture(Session session, String url) async {
+    final uri = Uri.tryParse(url.trim());
+    if (uri == null) throw WebFetchException(reason: WebFetchError.invalidUrl);
+    return ByteData.sublistView(await WebFetch.picture(session, uri));
   }
 }

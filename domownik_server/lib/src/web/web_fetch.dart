@@ -18,12 +18,35 @@ import "../generated/protocol.dart";
 abstract final class WebFetch {
   static const _timeout = Duration(seconds: 15);
   static const _maxBytes = 3 * 1024 * 1024;
+  static const _maxPictureBytes = 5 * 1024 * 1024;
   static const _maxRedirects = 5;
   static const _userAgent = "Mozilla/5.0 (compatible; DomownikBot/1.0)";
 
   /// The body of [url] as text, in the charset the server names (UTF-8 without one). What went wrong, which the thrown
   /// [WebFetchException] doesn't say, goes to the log of [session].
   static Future<String> text(Session session, Uri url, {String accept = "text/html,application/xhtml+xml"}) async {
+    final (:bytes, :charset) = await _bytes(session, url, accept: accept, maxBytes: _maxBytes);
+    return decodeBody(bytes, charset);
+  }
+
+  /// The picture at [url]; [WebFetchError.notFound] when what is there is no JPEG, PNG or WebP.
+  static Future<Uint8List> picture(Session session, Uri url) async {
+    final (:bytes, charset: _) = await _bytes(
+      session,
+      url,
+      accept: "image/jpeg,image/png,image/webp",
+      maxBytes: _maxPictureBytes,
+    );
+    if (!isPicture(bytes)) throw WebFetchException(reason: WebFetchError.notFound);
+    return bytes;
+  }
+
+  static Future<({Uint8List bytes, String? charset})> _bytes(
+    Session session,
+    Uri url, {
+    required String accept,
+    required int maxBytes,
+  }) async {
     final client = HttpClient()
       ..connectionTimeout = _timeout
       ..userAgent = _userAgent
@@ -47,12 +70,12 @@ abstract final class WebFetch {
         }
         if (response.statusCode == HttpStatus.notFound) throw WebFetchException(reason: WebFetchError.notFound);
         if (response.statusCode >= HttpStatus.badRequest) throw WebFetchException(reason: WebFetchError.unreachable);
-        final bytes = <int>[];
+        final bytes = BytesBuilder(copy: false);
         await for (final chunk in response.timeout(_timeout)) {
-          bytes.addAll(chunk);
-          if (bytes.length > _maxBytes) throw WebFetchException(reason: WebFetchError.unreachable);
+          bytes.add(chunk);
+          if (bytes.length > maxBytes) throw WebFetchException(reason: WebFetchError.unreachable);
         }
-        return decodeBody(Uint8List.fromList(bytes), response.headers.contentType?.charset);
+        return (bytes: bytes.takeBytes(), charset: response.headers.contentType?.charset);
       }
       throw WebFetchException(reason: WebFetchError.unreachable);
     } on WebFetchException {
@@ -103,6 +126,16 @@ String decodeBody(Uint8List bytes, String? charset) {
 const _metaWithin = 1024;
 final _metaCharset = RegExp(r"""<meta[^>]+charset\s*=\s*["']?([\w-]+)""", caseSensitive: false);
 
+/// Whether [bytes] start like a JPEG, PNG or WebP file, whatever the server calls them.
+bool isPicture(List<int> bytes) =>
+    _startsWith(bytes, const [0xff, 0xd8, 0xff]) ||
+    _startsWith(bytes, const [0x89, 0x50, 0x4e, 0x47]) ||
+    (_startsWith(bytes, _riff) && _startsWith(bytes.skip(_webpAt).take(_webp.length).toList(), _webp));
+
+const _webpAt = 8;
+final _riff = ascii.encode("RIFF");
+final _webp = ascii.encode("WEBP");
+
 /// False for loopback, private, link-local, carrier-grade NAT, benchmarking, reserved and unique-local addresses.
 bool isPublicAddress(InternetAddress address) {
   if (address.isLoopback || address.isLinkLocal || address.isMulticast) return false;
@@ -134,4 +167,5 @@ bool isPublicAddress(InternetAddress address) {
   return ipv4 == null || isPublicAddress(InternetAddress.fromRawAddress(ipv4));
 }
 
-bool _startsWith(List<int> bytes, List<int> prefix) => prefix.indexed.every((entry) => bytes[entry.$1] == entry.$2);
+bool _startsWith(List<int> bytes, List<int> prefix) =>
+    bytes.length >= prefix.length && prefix.indexed.every((entry) => bytes[entry.$1] == entry.$2);
