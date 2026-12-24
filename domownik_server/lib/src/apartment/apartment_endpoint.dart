@@ -39,6 +39,8 @@ class ApartmentEndpoint extends Endpoint {
       final existing = await ApartmentService.current(session, space);
       final community =
           person.communities.where((c) => c.id == existing?.communityId).firstOrNull ?? person.communities.first;
+      // Another account can lead to another community: what the screen shows of the old one goes, as in [setCommunity].
+      if (existing != null && community.id != existing.communityId) await clearApartment(session, existing);
       final now = DateTime.now().toUtc();
       final account = TomojdomAccount(
         id: existing?.id,

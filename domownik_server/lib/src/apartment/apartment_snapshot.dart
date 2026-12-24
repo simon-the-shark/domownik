@@ -185,19 +185,18 @@ String dueKeyOf(String accountKey) => "due:$accountKey:";
 /// Dues to pay that are not past: one deadline each.
 typedef ApartmentDue = ({String key, DateTime dueOn, int amount, String? bankAccount});
 
+/// Several dues of one account on the same day are one: they have the same key, and are paid with one transfer.
 List<ApartmentDue> duesOf(ApartmentSnapshot snapshot, DateTime now) {
   final today = utcDay(now);
-  return [
-    for (final account in snapshot.balances)
-      for (final due in account.dues)
-        if (due.amount < 0 && due.dueOn != null && !due.dueOn!.isBefore(today))
-          (
-            key: "${dueKeyOf(account.key)}${dayKey(due.dueOn!)}",
-            dueOn: due.dueOn!,
-            amount: -due.amount,
-            bankAccount: account.bankAccount,
-          ),
-  ];
+  final dues = <String, ApartmentDue>{};
+  for (final account in snapshot.balances) {
+    for (final (:amount, :dueOn) in account.dues) {
+      if (amount >= 0 || dueOn == null || dueOn.isBefore(today)) continue;
+      final key = "${dueKeyOf(account.key)}${dayKey(dueOn)}";
+      dues[key] = (key: key, dueOn: dueOn, amount: (dues[key]?.amount ?? 0) - amount, bankAccount: account.bankAccount);
+    }
+  }
+  return dues.values.toList();
 }
 
 /// The monthly rent: the total of the charge in force and the day it is due on.
