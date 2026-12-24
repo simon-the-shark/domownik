@@ -11,5 +11,11 @@
 	<true/>
 	<key>com.apple.security.files.user-selected.read-write</key>
 	<true/>
+	<!-- Shared with the desktop widgets (WidgetBridge.swift). Release only: a debug build has no certificate, and macOS
+	     would ask about access to other apps' data at every start. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>KWQW4NSRZ4.dev.kowalinski.domownik</string>
+	</array>
 </dict>
 </plist>

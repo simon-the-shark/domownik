@@ -7,10 +7,28 @@ import WidgetKit
 // with as many rows as fit each size.
 // Colours: asset catalog colours named after the tokens in docs/design/tokens.json (Surface, Ink, InkMuted, Cobalt,
 // OnCobalt, CobaltSoft, OnCobaltSoft, Mustard, MustardSoft, OnMustardSoft, Sage, Danger), each with a dark appearance.
+// The macOS target of the same name (macos/Runner.xcodeproj) compiles this file too; what differs is behind `#if os`.
 
-private let group = "group.dev.kowalinski.domownik"
+#if os(macOS)
+  // On a Mac the group starts with the team id: such a group needs no provisioning profile (macos/Runner/WidgetBridge.swift).
+  private let group = "KWQW4NSRZ4.dev.kowalinski.domownik"
+#else
+  private let group = "group.dev.kowalinski.domownik"
+#endif
 private let snapshotKey = "domownik.snapshot"
 private let queueKey = "domownik.queue"
+
+/// Tells a running app that a command waits in the queue. On a Mac the app often runs next to its widgets, and it would
+/// otherwise take the command only once its window is clicked. On a phone it does so when it comes to the front.
+private func announceCommand() {
+  #if os(macOS)
+    // The app reads the queue at once, so it has to be written by now.
+    UserDefaults(suiteName: group)?.synchronize()
+    CFNotificationCenterPostNotification(
+      CFNotificationCenterGetDarwinNotifyCenter(),
+      CFNotificationName("\(group).queue" as CFString), nil, nil, true)
+  #endif
+}
 
 struct Row: Decodable, Hashable {
   let id: String?
@@ -143,6 +161,7 @@ struct CheckShoppingItemIntent: AppIntent {
         defaults.set(String(data: data, encoding: .utf8), forKey: snapshotKey)
       }
     }
+    announceCommand()
     return .result()
   }
 }
@@ -175,6 +194,7 @@ struct CompleteTaskIntent: AppIntent {
         defaults.set(String(data: data, encoding: .utf8), forKey: snapshotKey)
       }
     }
+    announceCommand()
     return .result()
   }
 }
@@ -209,18 +229,22 @@ enum RowLimit {
   }
 }
 
-/// The lock-screen sizes (iOS 16), without naming them where they do not exist.
+/// The lock-screen sizes (iOS 16), without naming them where they do not exist (iOS 15, macOS).
 enum Accessory {
   case circular, rectangular, inline
 
   init?(_ family: WidgetFamily) {
-    guard #available(iOSApplicationExtension 16.0, *) else { return nil }
-    switch family {
-    case .accessoryCircular: self = .circular
-    case .accessoryRectangular: self = .rectangular
-    case .accessoryInline: self = .inline
-    default: return nil
-    }
+    #if os(iOS)
+      guard #available(iOSApplicationExtension 16.0, *) else { return nil }
+      switch family {
+      case .accessoryCircular: self = .circular
+      case .accessoryRectangular: self = .rectangular
+      case .accessoryInline: self = .inline
+      default: return nil
+      }
+    #else
+      return nil
+    #endif
   }
 }
 
@@ -712,16 +736,20 @@ extension View {
 
 enum Families {
   static var shopping: [WidgetFamily] {
-    if #available(iOSApplicationExtension 16.0, *) {
-      return [.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular, .accessoryInline]
-    }
+    #if os(iOS)
+      if #available(iOSApplicationExtension 16.0, *) {
+        return [.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular, .accessoryInline]
+      }
+    #endif
     return [.systemSmall, .systemMedium, .systemLarge]
   }
 
   static var deadlines: [WidgetFamily] {
-    if #available(iOSApplicationExtension 16.0, *) {
-      return [.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline]
-    }
+    #if os(iOS)
+      if #available(iOSApplicationExtension 16.0, *) {
+        return [.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline]
+      }
+    #endif
     return [.systemSmall, .systemMedium]
   }
 }

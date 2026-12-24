@@ -29,10 +29,11 @@ import "../routes/shopping/shopping_route.dart";
 import "../utils/home_widget_snapshot.dart";
 import "../utils/shared_content.dart";
 import "../widgets/undo_snackbar.dart";
+import "early_deep_link.dart";
 
 /// Ways into the app from outside it, wired once at startup: icon shortcuts, sharing from other apps, the home-screen
-/// widgets' data and the commands widgets and voice assistants leave while the app is closed. Mobile only; lives as
-/// long as the app.
+/// widgets' data and the commands widgets and voice assistants leave while the app is closed. Phones, and on a Mac the
+/// widgets only; lives as long as the app.
 class Incoming {
   Incoming(this._container, this._router);
 
@@ -44,11 +45,12 @@ class Incoming {
       !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
 
   Future<void> start() async {
-    if (!_mobile) return;
+    if (!HomeWidgets.supported) return;
     await HomeWidgets.init();
-    await _quickActions();
+    if (_mobile) await _quickActions();
     LocaleSettings.getLocaleStream().listen((_) => unawaited(_relabel()));
-    await _sharing();
+    if (_mobile) await _sharing();
+    await HomeWidgets.listen(onLink: (link) => _router.go(locationOf(link)), onQueued: () => unawaited(_drain()));
     _widgets();
     unawaited(_drain());
     // What was left before signing in waits until there is a household to put it into.
@@ -93,7 +95,7 @@ class Incoming {
   }
 
   Future<void> _relabel() async {
-    await _setActions();
+    if (_mobile) await _setActions();
     _schedulePublish();
   }
 
