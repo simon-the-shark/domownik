@@ -20,10 +20,10 @@ KeptMoney keptMoney({
   required ExpenseDraft now,
   required bool sameAmount,
   required bool sameParts,
-  required int Function(ExpenseCategory category) ratioOf,
+  required int Function(ExpenseDraft draft) ratioOf,
 }) {
-  final current = ratioOf(now.category);
-  final sameRatio = current == ratioOf(before.category);
+  final current = ratioOf(now);
+  final sameRatio = current == ratioOf(before);
   final amount =
       sameAmount &&
       now.currency == before.currency &&

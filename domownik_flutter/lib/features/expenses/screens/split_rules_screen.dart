@@ -15,20 +15,22 @@ import "../../../providers/household_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/category_ratio.dart";
+import "../../../utils/dates.dart";
 import "../../../utils/expense_labels.dart";
 import "../../../utils/format_ratio.dart";
+import "../../../utils/month_key.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
-import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/expenses_writer.dart";
+import "../api/ratio_writer.dart";
 import "../api/split_schemes_provider.dart";
 import "../utils/scheme_summary.dart";
 import "../widgets/category_ratio_sheet.dart";
+import "../widgets/household_ratio_sheet.dart";
 import "../widgets/money_row.dart";
-import "../widgets/ratio_stepper.dart";
 
 /// How shared expenses are split: the household ratio, exceptions per category (rent 50/50) and saved schemes.
 class SplitRulesScreen extends ConsumerWidget {
@@ -46,7 +48,36 @@ class SplitRulesScreen extends ConsumerWidget {
     final householdRatioA = household?.ratioA ?? HouseholdConfig.defaultRatioA;
     final (a: nameA, b: nameB) = household.settlerNames;
 
-    void setHousehold(int ratioA) => unawaited(ref.read(householdActionsProvider.notifier).updateRatio(ratioA));
+    final planned = household?.plannedRatios ?? const [];
+    final ratios = ref.watch(ratioWriterProvider.notifier);
+
+    Future<void> setHousehold(int ratioA, String fromMonth) async {
+      final change = await ratios.setFrom(fromMonth, ratioA);
+      if (!context.mounted) return;
+      showUndoSnackbar(
+        context,
+        message: t.householdSaved(
+          ratio: formatRatio(ratioA),
+          month: formatMonthYear(monthStart(fromMonth)),
+          n: change.expenses.length,
+        ),
+        onUndo: () => unawaited(ratios.undo(change)),
+      );
+    }
+
+    void openHousehold() => unawaited(
+      showAppSheet<void>(
+        context,
+        title: t.householdTitle,
+        builder: (_) => HouseholdRatioSheet(
+          ratioA: householdRatioA,
+          firstMonth: household?.firstMonth,
+          nameA: nameA,
+          nameB: nameB,
+          onSave: setHousehold,
+        ),
+      ),
+    );
 
     Future<void> setCategory(ExpenseCategory category, int? ratioA) async {
       final before = await writer.setCategoryRatio(category, ratioA);
@@ -114,22 +145,28 @@ class SplitRulesScreen extends ConsumerWidget {
               children: [
                 Text(t.householdTitle, style: context.typo.section),
                 const Gap(AppSpacing.sm),
-                RatioStepper(ratioA: householdRatioA, nameA: nameA, nameB: nameB, onChanged: setHousehold),
-                const Gap(AppSpacing.xs),
-                Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
-                  children: [
-                    for (final preset in HouseholdConfig.ratioPresets)
-                      AppChip(
-                        label: formatRatio(preset),
-                        selected: preset == householdRatioA,
-                        onTap: () => setHousehold(preset),
-                      ),
-                  ],
+                Text(
+                  t.householdNow(ratio: formatRatio(householdRatioA), a: nameA, b: nameB),
+                  style: context.typo.body,
                 ),
-                const Gap(AppSpacing.sm),
-                Text(t.newOnly, style: context.typo.secondary),
+                for (final ratio in planned) ...[
+                  const Gap(AppSpacing.xs),
+                  Text(
+                    t.householdPlanned(
+                      ratio: formatRatio(ratio.ratioA),
+                      month: formatMonthYear(monthStart(ratio.fromMonth)),
+                    ),
+                    style: context.typo.secondary,
+                  ),
+                ],
+                const Gap(AppSpacing.md),
+                AppButton(
+                  label: t.changeHousehold,
+                  icon: AppIcons.scales,
+                  size: AppButtonSize.small,
+                  variant: AppButtonVariant.soft,
+                  onPressed: openHousehold,
+                ),
               ],
             ),
           ),

@@ -155,7 +155,7 @@ ExpenseEditing useExpenseForm(
     return null;
   }, [current.byAmounts, current.withOthers]);
 
-  int ratioOf(ExpenseCategory category) => ratioFor(category, exceptions, household.ratioA);
+  int ratioOf(ExpenseDraft draft) => ratioFor(draft.category, exceptions, household.ratioIn(monthKey(draft.day)));
   final parts = (a: typedA, b: typedB, others: typedOthers);
   final openedParts = useMemoized(() => parts);
   final kept = expense == null
@@ -183,7 +183,7 @@ ExpenseEditing useExpenseForm(
           final found? => convertToPln(entered, found.rate),
           null => 0,
         };
-  final householdRatioA = kept?.ratioA ?? ratioOf(current.category);
+  final householdRatioA = kept?.ratioA ?? ratioOf(current);
   final payerSlot = household.slotOf(current.payerId);
   final storeName = storeText.blankToNull;
   final monthExpenses = ref.watch(monthExpensesProvider(monthKey(current.day))).value;
