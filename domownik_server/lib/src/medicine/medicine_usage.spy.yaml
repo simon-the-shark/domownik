@@ -6,6 +6,8 @@ fields:
   medicineId: UuidValue
   usedOn: DateTime
   usedBy: UuidValue?
+  ### When it was recorded, for the stock (Medicine.stock). Null for one already in it.
+  createdAt: DateTime?
 indexes:
   medicine_usage_medicine_idx:
     fields: medicineId

@@ -1,0 +1,11 @@
+### The household ratio from one month on, until the next row's month. The newest row of a month wins. Months before the
+### first one use Household.ratioA.
+class: HouseholdRatio
+table: household_ratio
+database: sync
+fields:
+  ### The first month it applies to, "yyyy-MM".
+  fromMonth: String
+  ### Person A's share in basis points.
+  ratioA: int
+  createdAt: DateTime
