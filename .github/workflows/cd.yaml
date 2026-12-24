@@ -1,7 +1,7 @@
 name: CD
 
 # Checks every push to main. When it bumps `version:` in domownik_flutter/pubspec.yaml (like mobile-topwr), ships the
-# apps, but only once the checks have passed and the server that belongs to them is running.
+# apps, but only once the checks have passed. Coolify deploys the server on its own after the same push.
 # Each platform can also be started by hand from the Actions tab.
 
 on:
@@ -44,40 +44,20 @@ jobs:
   ci:
     uses: ./.github/workflows/ci.yaml
 
-  # Coolify deploys the server on its own after the push. An app that is ahead of it can't sync.
-  server:
-    needs: [check-version, ci]
-    if: needs.check-version.outputs.bumped == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    environment: cd
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Wait for the server
-        env:
-          APP_ENV: ${{ secrets.APP_ENV }}
-        run: |
-          url=$(printf '%s\n' "$APP_ENV" | sed -n 's/^SERVER_URL=//p' | tail -1 | tr -d "\"' \r")
-          case "$url" in
-            https://*) scripts/wait_for_server.sh "$url" ;;
-            *) echo "::error::No https SERVER_URL in the APP_ENV secret (contents of domownik_flutter/.env)"; exit 1 ;;
-          esac
-
   android:
-    needs: [check-version, server]
+    needs: [check-version, ci]
     if: needs.check-version.outputs.bumped == 'true'
     uses: ./.github/workflows/deploy_android.yaml
     secrets: inherit
 
   ios:
-    needs: [check-version, server]
+    needs: [check-version, ci]
     if: needs.check-version.outputs.bumped == 'true'
     uses: ./.github/workflows/deploy_ios.yaml
     secrets: inherit
 
   desktop:
-    needs: [check-version, server]
+    needs: [check-version, ci]
     if: needs.check-version.outputs.bumped == 'true'
     permissions:
       contents: write # the GitHub release with the Windows installer
@@ -89,9 +69,9 @@ jobs:
   # A platform whose runner never came must not be asked for by name: its result here is neither "failure" nor
   # "cancelled", though its job shows as cancelled. So: anything that should have shipped and did not succeed.
   retry:
-    needs: [check-version, server, android, ios, desktop]
+    needs: [check-version, ci, android, ios, desktop]
     if: >-
-      always() && needs.server.result == 'success' &&
+      always() && needs.check-version.outputs.bumped == 'true' && needs.ci.result == 'success' &&
       !(needs.android.result == 'success' && needs.ios.result == 'success' && needs.desktop.result == 'success')
     runs-on: ubuntu-latest
     permissions:

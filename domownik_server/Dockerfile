@@ -13,9 +13,6 @@ COPY pubspec.lock .
 COPY domownik_server domownik_server
 # Generated code is not committed; `serverpod generate` also writes the client, so it needs its folder.
 COPY domownik_client domownik_client
-# Before anything is generated: the same hash as from a fresh checkout (`serverVersion.current` answers with it).
-COPY scripts/server_version.sh scripts/server_version.sh
-RUN sh scripts/server_version.sh > /tmp/version.txt && cp /tmp/version.txt domownik_server/version.txt && cat /tmp/version.txt
 RUN printf '%s\n' \
   'name: _' \
   'environment:' \
@@ -61,8 +58,6 @@ COPY --from=build /app/domownik_server/migrations/ migrations/
 
 # This file is required to enable the endpoint log filter in Insights.
 COPY --from=build /app/domownik_server/lib/src/generated/protocol.yaml lib/src/generated/protocol.yaml
-
-COPY --from=build /app/domownik_server/version.txt version.txt
 
 # Expose ports
 EXPOSE 8080

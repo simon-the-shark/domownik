@@ -71,10 +71,7 @@ SERVERPOD_PASSWORD_googleClientSecret=<JSON klienta "web" z Google Cloud, jedna 
 ## 4. Deploy
 
 **Deploy**, potem w logach: zastosowane migracje i start serwera na 8080. `https://api.twojadomena.pl/` ma odpowiadać
-Serverpodem, nie 502. Włącz **Automatic Deployment**, żeby push na `main` wdrażał sam:
-„CD” wydaje apki dopiero, gdy serwer działa w wersji z `main` (`docs/release.md`). Wersję podaje
-`curl -X POST -H 'Content-Type: application/json' -d '{}' https://api.twojadomena.pl/serverVersion/current`; ma być
-taka jak z `scripts/server_version.sh`.
+Serverpodem, nie 502. Włącz **Automatic Deployment**, żeby push na `main` wdrażał sam.
 
 ## 5. Aplikacja
 

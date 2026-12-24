@@ -182,8 +182,6 @@ class TestEndpoints {
 
   late final _CookidooEndpoint cookidoo;
 
-  late final _ServerVersionEndpoint serverVersion;
-
   late final _HouseholdEndpoint household;
 
   late final _InboxEndpoint inbox;
@@ -207,7 +205,6 @@ class _InternalTestEndpoints extends TestEndpoints implements _ist.InternalTestE
     googleIdp = _GoogleIdpEndpoint(endpoints, serializationManager);
     jwtRefresh = _JwtRefreshEndpoint(endpoints, serializationManager);
     cookidoo = _CookidooEndpoint(endpoints, serializationManager);
-    serverVersion = _ServerVersionEndpoint(endpoints, serializationManager);
     household = _HouseholdEndpoint(endpoints, serializationManager);
     inbox = _InboxEndpoint(endpoints, serializationManager);
     medicineRegistry = _MedicineRegistryEndpoint(endpoints, serializationManager);
@@ -996,39 +993,6 @@ class _CookidooEndpoint {
           _localUniqueSession,
           _localCallContext.arguments,
         ) as _ida.Future<_itrsy25c.CookidooList>);
-        return _localReturnValue;
-      } finally {
-        await _localUniqueSession.close();
-      }
-    });
-  }
-}
-
-class _ServerVersionEndpoint {
-  _ServerVersionEndpoint(this._endpointDispatch, this._serializationManager);
-
-  final _is.EndpointDispatch _endpointDispatch;
-
-  final _is.SerializationManager _serializationManager;
-
-  _ida.Future<String> current(_ist.TestSessionBuilder sessionBuilder) async {
-    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
-      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
-        endpoint: 'serverVersion',
-        method: 'current',
-      );
-      try {
-        var _localCallContext = await _endpointDispatch.getMethodCallContext(
-          createSessionCallback: (_) => _localUniqueSession,
-          endpointPath: 'serverVersion',
-          methodName: 'current',
-          parameters: _ist.testObjectToJson({}),
-          serializationManager: _serializationManager,
-        );
-        var _localReturnValue = await (_localCallContext.method.call(
-          _localUniqueSession,
-          _localCallContext.arguments,
-        ) as _ida.Future<String>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
