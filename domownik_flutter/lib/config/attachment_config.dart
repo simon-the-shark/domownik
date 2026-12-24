@@ -17,6 +17,9 @@ abstract class AttachmentConfig {
   /// Longest side of a profile photo, in pixels: shown small, downloaded by every phone.
   static const maxProfilePhotoSide = 512.0;
 
+  /// A profile photo that could not be downloaded is asked for again after this long.
+  static const profilePhotoRetryDelay = Duration(minutes: 1);
+
   /// Files of a deleted attachment (or of a deleted record) stay this long, so undo can bring them back. Longer than
   /// the undo snackbar is visible.
   static const deletedFilesGrace = Duration(minutes: 1);
