@@ -179,5 +179,7 @@
     "confirm": "Usuń konto na zawsze",
     "working": "Usuwam…",
     "error": "Nie udało się usunąć konta. Sprawdź internet i spróbuj ponownie."
-  }
+  },
+  "openLink": "Otwórz stronę",
+  "openLinkFailed": "Nie udało się otworzyć strony. Link jest w schowku."
 }

@@ -1,5 +1,6 @@
 import "dart:async";
 
+import "package:domownik/core/link_opener.dart";
 import "package:domownik/features/recipes/api/recipe_detail_provider.dart";
 import "package:domownik/features/recipes/models/recipe_detail.dart";
 import "package:domownik/features/recipes/recipes.dart";
@@ -8,6 +9,7 @@ import "package:domownik/i18n/strings.g.dart";
 import "package:domownik/providers/attachments_provider.dart";
 import "package:domownik/providers/shopping_list_keys_provider.dart";
 import "package:domownik/providers/shopping_list_writer.dart";
+import "package:domownik/theme/app_icons.dart";
 import "package:domownik/utils/add_shopping_items.dart";
 import "package:domownik/utils/product_key.dart";
 import "package:domownik/widgets/undo_snackbar.dart";
@@ -108,61 +110,71 @@ void main() {
     expect(cooked, 5);
   });
 
-  testWidgets("servings follow an edited recipe; the link copies; an ingredient on the list can be missing too", (
-    tester,
-  ) async {
-    usePhoneSize(tester);
-    RecipeDetail detail(int servings) => RecipeDetail(
-      recipe: Recipe(
-        id: _id,
-        title: "Żurek",
-        servings: servings,
-        tags: "",
-        sourceUrl: "https://example.com/zurek",
-        favorite: false,
-        createdAt: _at,
-        updatedAt: _at,
-      ),
-      ingredients: [
-        Ingredient(
-          id: UuidValue.fromString("01900000-0000-7000-8000-000000000401"),
-          recipeId: _id,
-          name: "Mąka",
-          quantity: 600,
-          unit: "g",
-          position: 0,
+  testWidgets(
+    "servings follow an edited recipe; the link opens or copies; an ingredient on the list can be missing too",
+    (tester) async {
+      usePhoneSize(tester);
+      RecipeDetail detail(int servings) => RecipeDetail(
+        recipe: Recipe(
+          id: _id,
+          title: "Żurek",
+          servings: servings,
+          tags: "",
+          sourceUrl: "https://example.com/zurek",
+          favorite: false,
+          createdAt: _at,
+          updatedAt: _at,
         ),
-      ].toIList(),
-    );
-    final details = StreamController<RecipeDetail?>();
-    addTearDown(details.close);
-    await pumpApp(
-      tester,
-      RecipeScreen(id: _id, onBack: () {}, onEdit: () {}, onCook: (_) {}),
-      overrides: [
-        ...widgetTestOverrides(),
-        recipeDetailProvider(_id).overrideWith((ref) => details.stream),
-        shoppingListKeysProvider.overrideWith((ref) => Stream.value({productKey("mąki")}.lock)),
-        recordAttachmentsProvider(_id.uuid).overrideWith((ref) => Stream.value(const IListConst([]))),
-      ],
-    );
-    details.add(detail(4));
-    await tester.pump();
-    await tester.pumpAndSettle();
-    details.add(detail(6));
-    await tester.pumpAndSettle();
-    spotText("600 g").existsOnce();
+        ingredients: [
+          Ingredient(
+            id: UuidValue.fromString("01900000-0000-7000-8000-000000000401"),
+            recipeId: _id,
+            name: "Mąka",
+            quantity: 600,
+            unit: "g",
+            position: 0,
+          ),
+        ].toIList(),
+      );
+      final details = StreamController<RecipeDetail?>();
+      addTearDown(details.close);
+      final opened = <Uri>[];
+      await pumpApp(
+        tester,
+        RecipeScreen(id: _id, onBack: () {}, onEdit: () {}, onCook: (_) {}),
+        overrides: [
+          ...widgetTestOverrides(),
+          linkOpenerProvider.overrideWithValue((uri) async {
+            opened.add(uri);
+            return true;
+          }),
+          recipeDetailProvider(_id).overrideWith((ref) => details.stream),
+          shoppingListKeysProvider.overrideWith((ref) => Stream.value({productKey("mąki")}.lock)),
+          recordAttachmentsProvider(_id.uuid).overrideWith((ref) => Stream.value(const IListConst([]))),
+        ],
+      );
+      details.add(detail(4));
+      await tester.pump();
+      await tester.pumpAndSettle();
+      details.add(detail(6));
+      await tester.pumpAndSettle();
+      spotText("600 g").existsOnce();
 
-    spot<IngredientRow>().spotText(t.recipes.onList).existsOnce();
-    await tester.tap(find.text("Mąka"));
-    await tester.pumpAndSettle();
-    spotText(t.recipes.addMissing(n: 1)).existsOnce();
+      spot<IngredientRow>().spotText(t.recipes.onList).existsOnce();
+      await tester.tap(find.text("Mąka"));
+      await tester.pumpAndSettle();
+      spotText(t.recipes.addMissing(n: 1)).existsOnce();
 
-    await tester.ensureVisible(find.text("https://example.com/zurek"));
-    await tester.tap(find.text("https://example.com/zurek"));
-    await tester.pump();
-    spotText(t.common.copied).existsOnce();
-    hideUndoSnackbar();
-    await tester.pumpAndSettle();
-  });
+      await tester.ensureVisible(find.text("https://example.com/zurek"));
+      await tester.tap(find.text("https://example.com/zurek"));
+      await tester.pump();
+      expect(opened, [Uri.parse("https://example.com/zurek")]);
+      spotText(t.common.copied).doesNotExist();
+      await tester.tap(find.byIcon(AppIcons.copy));
+      await tester.pump();
+      spotText(t.common.copied).existsOnce();
+      hideUndoSnackbar();
+      await tester.pumpAndSettle();
+    },
+  );
 }
