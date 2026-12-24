@@ -49,3 +49,14 @@ Zostaje ręcznie, raz, na koncie Apple Developer (team z Runnera; identyfikatory
 2. Na urządzeniu: pierwsze uruchomienie z Xcode albo `flutter run`, potem sprawdzić poniższe.
 
 Sprawdzić: Siri („Dodaj do listy w Domowniku”, potem nazwa produktu), widgety na ekranie w każdym rozmiarze i na ekranie blokady (Terminy, Lista zakupów), udostępnienie PDF-a z Plików i linku z Safari.
+
+## macOS
+
+Widżety na biurko i w Centrum powiadomień (macOS 14+) to ten sam kod co na iOS: cel `DomownikWidgets` w `macos/Runner.xcodeproj` (dodał go `scripts/add_macos_widgets.rb`) kompiluje pliki z `ios/DomownikWidgets/`, a różnice są za `#if os(macOS)`. Osobne są tylko uprawnienia (`macos/DomownikWidgets/`).
+
+- `home_widget` nie obsługuje macOS, więc wspólny magazyn, odświeżanie i linki `domownik://` robi `macos/Runner/WidgetBridge.swift` (Dart: `core/mac_widget_bridge.dart`, używany przez `core/home_widgets.dart`).
+- Grupa to `KWQW4NSRZ4.dev.kowalinski.domownik`: na Macu grupa z prefiksem teamu nie potrzebuje rejestracji ani profilu.
+- Na Macu apka zwykle działa obok widżetów, więc odhaczenie od razu ją budzi (powiadomienie Darwin `….queue`); na telefonie polecenia czekają do otwarcia apki.
+- Build debug nie ma podpisu ani grupy, więc widżety nie dostają danych. Sprawdzać na buildzie release podpisanym certyfikatem Apple Development albo z TestFlight.
+
+Sprawdzić: dodać każdy widżet (prawy przycisk na biurku → „Edytuj widżety”), odhaczyć pozycję i zadanie przy otwartej i przy zamkniętej apce, kliknąć widżet przy zamkniętej apce (otwiera właściwy ekran).

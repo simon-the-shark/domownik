@@ -11,6 +11,7 @@ class MainFlutterWindow: NSWindow {
     self.title = "Domownik"
 
     RegisterGeneratedPlugins(registry: flutterViewController)
+    WidgetBridge.shared.attach(to: flutterViewController.engine.binaryMessenger)
 
     super.awakeFromNib()
   }
