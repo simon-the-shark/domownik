@@ -12,6 +12,7 @@ import "../core/serverpod_client.dart";
 import "../models/household_state.dart";
 import "../utils/current_household.dart";
 import "../utils/store_changes.dart";
+import "../utils/vacant_slot.dart";
 import "auth_provider.dart";
 import "sync_request_provider.dart";
 import "sync_session_provider.dart";
@@ -19,7 +20,8 @@ import "sync_status_provider.dart";
 
 part "household_provider.g.dart";
 
-/// Leaving the household was refused, because this phone may still hold changes the others don't have.
+/// Leaving the household or deleting the account was refused, because this phone may still hold changes the others
+/// don't have.
 class NotSyncedException implements Exception {
   const NotSyncedException();
 
@@ -39,24 +41,25 @@ Stream<HouseholdState> householdState(Ref ref) async* {
   if (userId == null) throw const SignedOutException();
   final session = await ref.watch(syncSessionProvider.future);
   var synced = false;
-  yield* Household.db.watch(session, orderBy: (t) => t.createdAt, alsoTriggerOnTables: [Member.t]).asyncMap((
-    households,
-  ) async {
-    var household = households.firstOrNull;
-    Future<HouseholdState> read() async => HouseholdState.of(
-      userId: userId,
-      household: household,
-      all: await Member.db.find(session, orderBy: (t) => t.joinedAt),
-    );
-    var state = await read();
-    if (!state.joined && !synced) {
-      await _firstSyncRound(ref);
-      household = await currentHousehold(session);
-      state = await read();
-    }
-    synced = true;
-    return state;
-  });
+  yield* Household.db
+      .watch(session, orderBy: (t) => t.createdAt, alsoTriggerOnTables: [Member.t, HouseholdRatio.t])
+      .asyncMap((households) async {
+        var household = households.firstOrNull;
+        Future<HouseholdState> read() async => HouseholdState.of(
+          userId: userId,
+          household: household,
+          all: await Member.db.find(session, orderBy: (t) => t.joinedAt),
+          ratios: await HouseholdRatio.db.find(session),
+        );
+        var state = await read();
+        if (!state.joined && !synced) {
+          await _firstSyncRound(ref);
+          household = await currentHousehold(session);
+          state = await read();
+        }
+        synced = true;
+        return state;
+      });
 }
 
 extension SettledHouseholdX on AsyncValue<HouseholdState> {
@@ -134,8 +137,9 @@ class HouseholdActions extends _$HouseholdActions {
   @override
   void build() {}
 
-  /// Changes the household ratio (person A's share in basis points).
-  Future<void> updateRatio(int ratioA) => writeInHousehold(ref, (session, transaction) async {
+  /// Sets the ratio a new household starts with (person A's share in basis points). Later changes apply from a month
+  /// on: `RatioWriter` of the expenses.
+  Future<void> setFirstRatio(int ratioA) => writeInHousehold(ref, (session, transaction) async {
     final household = await currentHousehold(session, transaction: transaction);
     if (household == null) return;
     await household.copyWith(ratioA: ratioA).storeChanges(session, since: household, transaction: transaction);
@@ -155,6 +159,28 @@ class HouseholdActions extends _$HouseholdActions {
     final space = await requireHouseholdSpace(ref);
     return ref.read(serverpodClientProvider).household.createInvite(space);
   }
+
+  /// Takes [member] out of the household, as if they had left (server call). They disappear with the next sync.
+  Future<void> removeMember(Member member) async {
+    final space = await requireHouseholdSpace(ref);
+    await ref.read(serverpodClientProvider).household.removeMember(space, member.userId);
+    ref.read(syncRequestsProvider.notifier).syncNow();
+  }
+
+  /// Gives [member] the side of the settlement left by someone who is gone. Changes nothing when it is taken by now.
+  ///
+  /// What they paid so far counted like money of the joint account, and becomes that: with a side it would change the
+  /// balance of months already settled.
+  Future<void> settleWith(Member member) => writeInHousehold(ref, (session, transaction) async {
+    final slot = vacantSlot(await Member.db.find(session, transaction: transaction));
+    final stored = await Member.db.findById(session, member.id!, transaction: transaction);
+    if (slot == null || stored == null || stored.leftAt != null) return;
+    final paid = await Expense.db.find(session, where: (t) => t.payerId.equals(member.id), transaction: transaction);
+    for (final expense in paid) {
+      await (expense.copyWith()..payerId = null).storeChanges(session, since: expense, transaction: transaction);
+    }
+    await stored.copyWith(slot: slot).storeChanges(session, since: stored, transaction: transaction);
+  });
 
   /// Takes the signed-in person out of the household (server call). What they wrote stays with the others. The next
   /// sync hides the household on this phone, and the router goes to onboarding.

@@ -167,5 +167,19 @@
     "limit": "Dzisiejszy limit czytania zdjęć się skończył. Wpisz dane ręcznie, zdjęcie zostanie przy wpisie.",
     "failed": "Nie udało się odczytać zdjęcia. Spróbuj jeszcze raz albo wpisz dane ręcznie.",
     "retry": "Spróbuj jeszcze raz"
-  }
+  },
+  "notSynced": "Telefon nie wysłał jeszcze wszystkich zmian. Połącz się z internetem, poczekaj na synchronizację i spróbuj ponownie.",
+  "deleteAccount": {
+    "button": "Usuń konto",
+    "title": "Usunąć konto?",
+    "gone": "Znikną Twoje konto, zdjęcie profilowe i wszystko, co Domownik trzyma na tym urządzeniu.",
+    "stays": "To, co jest od Ciebie w gospodarstwie, zostaje u pozostałych domowników razem z Twoim imieniem i rozliczeniami.",
+    "lastPerson": "Jesteś jedyną osobą w gospodarstwie, więc zniknie też ono ze wszystkim, co w nim jest. Jeśli chcesz coś zachować, najpierw zrób eksport w Ustawieniach.",
+    "forever": "Tego nie da się cofnąć.",
+    "confirm": "Usuń konto na zawsze",
+    "working": "Usuwam…",
+    "error": "Nie udało się usunąć konta. Sprawdź internet i spróbuj ponownie."
+  },
+  "openLink": "Otwórz stronę",
+  "openLinkFailed": "Nie udało się otworzyć strony. Link jest w schowku."
 }

@@ -18,8 +18,13 @@ fields:
   nextPurchaseOn: DateTime?
   ### Diabetes supplies: the order allows the next purchase only from this day.
   earliestPurchaseOn: DateTime?
-  ### Units in stock (sensors, pens, the cartridges inside a medicine's box), lowered by "zużyte". Null: not counted.
+  ### Units in stock (sensors, pens, the cartridges inside a medicine's box) as counted at stockCountedAt. Purchases add
+  ### and uses take away what was recorded later (their createdAt), so two phones offline at once never overwrite each
+  ### other's change. Null: not counted then.
   stock: int?
+  ### When someone last typed the stock in. Null for a number from before this was kept: it already has every purchase
+  ### and use without a createdAt in it.
+  stockCountedAt: DateTime?
   ### Diabetes supplies: how many days one unit lasts (a sensor: 14).
   wearDays: int?
   ### Diabetes supplies: when the unit in use was put on.

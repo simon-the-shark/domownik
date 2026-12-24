@@ -30,13 +30,14 @@ One name per domain entity across models, providers, folders, routes and commit 
 | Entity (model) | pl | Notes |
 | --- | --- | --- |
 | `Household` | Gospodarstwo | Up to 8 members (`HouseholdConfig.maxMembers` = `HouseholdEndpoint.maxMembers`); every synced record belongs to one. Shared offline-sync space. |
-| `Member` | Domownik / osoba | Person A (founder, `person-a`) and person B (first to join, `person-b`) settle the expenses; later members are `MemberSlot.other`, outside the settlement (`person-c` / `person-d`). Someone who left keeps their row with `leftAt` set (written by the server) and is in `HouseholdState.departed`, not `members`: only their name and side in past expenses remain. The profile photo (zdjęcie profilowe) is their newest `Attachment` with `AttachmentOwner.member` (`memberPhotosProvider`). `PersonSlot` = side in the settlement, `PersonTone` = colour. |
+| `Member` | Domownik / osoba | Person A (founder, `person-a`) and person B (first to join, `person-b`) settle the expenses; later members are `MemberSlot.other`, outside the settlement (`person-c` / `person-d`). A side freed by someone who left goes to the next person to join, or to a later member who is given it. Someone who left keeps their row with `leftAt` set (written by the server) and is in `HouseholdState.departed`, not `members`: only their name and side in past expenses remain. The profile photo (zdjęcie profilowe) is their newest `Attachment` with `AttachmentOwner.member` (`memberPhotosProvider`). `PersonSlot` = side in the settlement, `PersonTone` = colour. |
+| `HouseholdRatio` | Proporcja od miesiąca | One row per change: `ratioA` holds from `fromMonth` until the next row. `Household.ratioA` is what counts before the first one. |
 | `HouseholdInvite` | Zaproszenie | Server only: 6-character code → household space, valid 7 days. |
 | `Recipe`, `Ingredient`, `RecipeStep` | Przepis, składnik, krok | `CookLog` = "kiedy robione", `RecipeRating` per member. |
 | `ShoppingItem` | Pozycja na liście | `source`: manual / recipe / cookidoo / medicine. |
 | `Store`, `StoreSection` | Sklep, dział | Store profile = ordered sections. |
 | `DiabetesSupply`, `Prescription`, `Purchase` | Sprzęt cukrzycowy, recepta/zlecenie, wykup | `Purchase.coverage` drives the next-purchase date. |
-| `Medicine` | Lek | Other medicines with expiry dates. |
+| `Medicine` | Lek | Other medicines with expiry dates. `stock` is what someone counted at `stockCountedAt`; the current stock adds later `Purchase`s and takes away later `MedicineUsage`s (`utils/medicine_stock.dart`). |
 | `CalendarEvent` | Wydarzenie | Mirrors Google Calendar; "Dom" is the shared calendar. A series keeps its `recurrence`; a changed or skipped day is a row with `recurringEventId` + `originalStartsAt`. |
 | `Task`, `TaskList`, `TaskSuggestion` | Zadanie, lista, sugestia | Lists: mine / partner's / shared. A change on someone else's list is a `TaskSuggestion`. |
 | `Deadline` | Termin (sejf) | All-day event in "Dom"; `DeadlineType` (built-in category) or `categoryId`. |

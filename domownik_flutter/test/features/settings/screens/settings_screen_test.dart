@@ -3,10 +3,12 @@ import "package:domownik/core/haptics.dart";
 import "package:domownik/core/photo_taker.dart";
 import "package:domownik/features/settings/settings.dart";
 import "package:domownik/i18n/strings.g.dart";
+import "package:domownik/providers/account_provider.dart";
 import "package:domownik/providers/app_version_provider.dart";
 import "package:domownik/providers/household_provider.dart";
 import "package:domownik/providers/settings_provider.dart";
 import "package:domownik/widgets/app_icon_button.dart";
+import "package:domownik_client/domownik_client.dart" show Member;
 import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
@@ -120,7 +122,7 @@ void main() {
 
     await act.tap(spotText(t.settings.household.leave.confirm));
     await tester.pumpAndSettle();
-    spotText(t.settings.household.leave.notSynced).existsOnce();
+    spotText(t.common.notSynced).existsOnce();
 
     await act.tap(spotText(t.common.cancel));
     await tester.pumpAndSettle();
@@ -149,6 +151,65 @@ void main() {
     await tester.pumpAndSettle();
     spotText(photo.error).existsOnce();
   });
+
+  testWidgets("A takes someone out after a confirmation, and the account can be deleted", (tester) async {
+    final removed = <String>[];
+    var deleted = false;
+    await pumpApp(
+      tester,
+      SettingsScreen(onBack: () {}, onOpenRatios: () {}, onOpenBoard: () {}, onOpenLicenses: () {}, onOpenLogs: () {}),
+      overrides: [
+        ...widgetTestOverrides(),
+        _version,
+        householdActionsProvider.overrideWith(() => _RemovingActions(removed)),
+        accountActionsProvider.overrideWith(() => _FakeAccount(() => deleted = true)),
+      ],
+    );
+    final remove = t.settings.household.remove;
+    final button = find.byWidgetPredicate(
+      (widget) => widget is AppIconButton && widget.tooltip == remove.button(name: "Ola"),
+    );
+    await tester.scrollUntilVisible(button, 200);
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(removed, isEmpty);
+    await act.tap(spotText(remove.confirm));
+    await tester.pumpAndSettle();
+    expect(removed, ["Ola"]);
+    spotText(remove.confirm).doesNotExist();
+
+    final delete = t.common.deleteAccount;
+    await tester.scrollUntilVisible(find.text(delete.button), 200);
+    await tester.ensureVisible(find.text(delete.button));
+    await tester.pumpAndSettle();
+    await act.tap(spotText(delete.button));
+    await tester.pumpAndSettle();
+    spotText(delete.stays).existsOnce();
+    expect(deleted, isFalse);
+    await act.tap(spotText(delete.confirm));
+    await tester.pumpAndSettle();
+    expect(deleted, isTrue);
+  });
+}
+
+class _RemovingActions extends HouseholdActions {
+  _RemovingActions(this.removed);
+
+  final List<String> removed;
+
+  @override
+  Future<void> removeMember(Member member) async => removed.add(member.name);
+}
+
+class _FakeAccount extends AccountActions {
+  _FakeAccount(this.onDelete);
+
+  final VoidCallback onDelete;
+
+  @override
+  Future<void> delete() async => onDelete();
 }
 
 class _UnsyncedActions extends HouseholdActions {

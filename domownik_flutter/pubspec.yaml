@@ -2,7 +2,7 @@ name: domownik
 description: Domownik, a shared household app for two.
 publish_to: none
 
-version: 0.25.0+51
+version: 0.26.0+52
 
 environment:
   sdk: ^3.14.0
@@ -102,6 +102,8 @@ dependencies:
   flutter_inappwebview: ^6.1.5
   flutter_secure_storage: ^10.0.0
   html: ^0.15.8
+  # Web links open in the browser (core/link_opener.dart).
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

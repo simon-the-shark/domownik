@@ -19,6 +19,7 @@ part '20261216224410409-trip-outdoor-hours/migration.dart';
 part '20261217053921519-diabetyk24/migration.dart';
 part '20261221103941639-notes/migration.dart';
 part '20261222172311289-member-left-at/migration.dart';
+part '20261224102403215-stock-ledger-and-ratios/migration.dart';
 
 /// Migration registry for the client-side database.
 class MigrationRegistry {
@@ -40,6 +41,7 @@ class MigrationRegistry {
     _Migration20261217053921519_diabetyk24(),
     _Migration20261221103941639_notes(),
     _Migration20261222172311289_member_left_at(),
+    _Migration20261224102403215_stock_ledger_and_ratios(),
   ];
 
   /// List of all client-side database migration versions.

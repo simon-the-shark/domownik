@@ -7,7 +7,9 @@ fields:
   createdAt: DateTime
   ### The shared offline-sync space of the household (created on the server, see HouseholdEndpoint).
   spaceUuid: UuidValue?
-  ### Person A's share of shared expenses in basis points (6000 = 60/40).
+  ### Person A's share of shared expenses in basis points (6000 = 60/40), in the months before the first HouseholdRatio.
   ratioA: int, default=5000
-  ### The shared "Dom" calendar in Google, on the founder's account and shared with the other person.
+  ### The shared "Dom" calendar in Google, on one member's account and shared with the others.
   googleCalendarId: String?
+  ### The Member whose Google account has "Dom". Null for one made before this was kept: the founder's.
+  googleCalendarOwnerId: UuidValue?

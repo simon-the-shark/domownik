@@ -12,6 +12,8 @@ import "src/cache_busting.dart";
 import "src/core/poller.dart";
 import "src/generated/serverpod.dart";
 import "src/household/departed_members.dart";
+import "src/household/founding_policy.dart";
+import "src/household/household_endpoint.dart";
 import "src/inbox/inbox_poller.dart";
 import "src/inbox/mail_config.dart";
 import "src/medicine/medicine_registry.dart";
@@ -28,6 +30,9 @@ Future<void> run(List<String> args) async {
   // Gemini reads photos for the app's forms and checks the household e-mail. Off without `geminiApiKey` in
   // passwords.yaml (or SERVERPOD_PASSWORD_geminiApiKey). Set before the server takes calls, so none finds it missing.
   AssistantEndpoint.model = Gemini.fromPasswords(pod.getPassword);
+
+  // Without `householdFounders` only the first household is founded freely; everyone else needs an invitation.
+  HouseholdEndpoint.founding = FoundingPolicy.parse(pod.getPassword("householdFounders"));
 
   await pod.start();
 

@@ -65,7 +65,7 @@ class SettlementScreen extends ConsumerWidget {
     final closed = ref.watch(closedMonthKeysProvider).value ?? const ISetConst<String>({});
     final approvals = ref.watch(settlementApprovalsProvider(month)).value ?? const IListConst<SettlementApproval>([]);
     final monthName = formatMonthYear(monthStart(month));
-    final ratioA = settlement?.ratioA ?? household?.ratioA ?? HouseholdConfig.defaultRatioA;
+    final ratioA = settlement?.ratioA ?? household?.ratioIn(month) ?? HouseholdConfig.defaultRatioA;
     // Month keys sort as strings. No settling of months before the household existed.
     final firstMonth = household?.firstMonth;
     final hasPrevious = firstMonth == null || month.compareTo(firstMonth) > 0;

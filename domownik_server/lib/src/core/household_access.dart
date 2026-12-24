@@ -4,9 +4,12 @@ import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart
 
 /// The signed-in person, who has to be in the household [space]: otherwise what [refuse] gives is thrown (each
 /// endpoint has its own exception for the app). Every endpoint method that takes a space starts with this.
+///
+/// Everyone also has a personal space (their own user id), which is no household: with it, anyone with a Google account
+/// could use what the server pays for, without ever being invited.
 Future<UuidValue> requireMember(Session session, UuidValue space, {required Exception Function() refuse}) async {
   final user = session.authenticated!.authUserId;
-  final role = await session.offlineSync.spaces.roleOf(user: user, space: space);
+  final role = space == user ? null : await session.offlineSync.spaces.roleOf(user: user, space: space);
   if (role != OfflineSyncSpaceRole.readWrite) throw refuse();
   return user;
 }

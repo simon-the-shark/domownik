@@ -7,11 +7,13 @@ fields:
   purchasedOn: DateTime
   quantity: String?
   coverageDays: int
-  ### Units bought, added to Medicine.stock.
+  ### Units bought, added to the stock.
   units: int?
   purchasedBy: UuidValue?
   ### Where the purchase was imported from, e.g. "diabetyk24:<order number>:<product>", so an import never repeats.
   externalRef: String?
+  ### When it was recorded, for the stock (Medicine.stock). Null for one already in it.
+  createdAt: DateTime?
 indexes:
   medicine_purchase_medicine_idx:
     fields: medicineId

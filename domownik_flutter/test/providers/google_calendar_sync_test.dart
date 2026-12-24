@@ -546,4 +546,108 @@ void main() {
     await sync();
     expect(google.event(calendar, id)!["status"], "confirmed");
   });
+
+  /// [member] leaves the household.
+  Future<void> leave(Member member) => Member.db.updateRow(session, member.copyWith(leftAt: now));
+
+  /// "Dom" on the account of Ola, who founded the household and has left. Szymon used it until then.
+  Future<String> domOfOla() async {
+    const old = "ola-dom@group.calendar.google.com";
+    google.calendars[old] = {};
+    google.acl[old] = {_email};
+    await Household.db.updateRow(
+      session,
+      (await Household.db.findFirstRow(session))!
+          .copyWith(googleCalendarId: old, googleCalendarOwnerId: fake.partner.id),
+    );
+    return old;
+  }
+
+  test("someone who left loses access to Dom, and their address is forgotten", () async {
+    await Member.db.updateRow(session, fake.partner.copyWith(googleEmail: "Ola@Example.com"));
+    await sync();
+    expect(google.acl[await home()], {"ola@example.com"});
+    expect((await Household.db.findFirstRow(session))!.googleCalendarOwnerId, fake.me.id);
+
+    await leave((await Member.db.findById(session, fake.partner.id!))!);
+    await sync();
+
+    expect(google.acl[await home()], isEmpty);
+    expect((await Member.db.findById(session, fake.partner.id!))!.googleEmail, isNull);
+  });
+
+  test("a Dom from before its owner was kept belongs to the founder", () async {
+    google.calendars["old"] = {};
+    await Household.db.updateRow(
+      session,
+      (await Household.db.findFirstRow(session))!.copyWith(googleCalendarId: "old"),
+    );
+    await Member.db.updateRow(session, fake.partner.copyWith(googleEmail: "ola@example.com"));
+    await sync();
+    expect(await home(), "old");
+    expect(google.acl["old"], {"ola@example.com"});
+  });
+
+  test("after Dom's owner left, it starts anew on the account of who stayed, with everything in it", () async {
+    final old = await domOfOla();
+    final plumber = await add(event("Hydraulik"));
+    final training = await add(event("Trening", recurrence: "RRULE:FREQ=WEEKLY"));
+    final insurance = await Deadline.db.insertRow(session, deadline("OC auta"));
+    await sync();
+    inGoogle(old, {
+      "id": "stove1",
+      "summary": "Przegląd pieca",
+      "start": {"dateTime": "2026-12-12T09:00:00Z"},
+      "end": {"dateTime": "2026-12-12T10:00:00Z"},
+    });
+    await sync();
+    expect(google.subscribed, {old});
+    final before = jsonEncode(google.calendars[old]);
+
+    await leave(fake.partner);
+    await sync();
+    await sync();
+
+    final household = (await Household.db.findFirstRow(session))!;
+    expect(household.googleCalendarId, isNot(old));
+    expect(household.googleCalendarOwnerId, fake.me.id);
+    Set<Object?> confirmed(String calendarId) => {
+      for (final event in google.calendars[calendarId]!.values)
+        if (event["status"] != "cancelled") event["summary"],
+    };
+    expect(confirmed(household.googleCalendarId!), {"Hydraulik", "Trening", "OC auta", "Przegląd pieca"});
+    for (final row in [plumber, training]) {
+      expect((await stored(row))!.googleCalendarId, household.googleCalendarId);
+    }
+    expect((await storedDeadline(insurance))!.googleSyncedAt, isNotNull);
+    expect(await CalendarEvent.db.count(session), 3);
+    expect(jsonEncode(google.calendars[old]), before, reason: "it stays with its owner as it was");
+    expect(google.subscribed, isEmpty);
+  });
+
+  test("with somebody else to take over, Dom's rows wait for their phone", () async {
+    await domOfOla();
+    await Member.db.updateRow(session, fake.me.copyWith(slot: MemberSlot.other));
+    final jan = await Member.db.insertRow(
+      session,
+      Member(
+        userId: const Uuid().v7obj(),
+        name: "Jan",
+        slot: MemberSlot.a,
+        joinedAt: now.add(const Duration(seconds: 1)),
+        googleEmail: "jan@example.com",
+      ),
+    );
+    await leave(fake.partner);
+    final plumber = await add(event("Hydraulik"));
+    await sync();
+    expect((await stored(plumber))!.googleSyncedAt, isNull);
+    expect(google.calendars, hasLength(2));
+
+    // Jan never connected Google: this phone takes over.
+    await Member.db.updateRow(session, jan..googleEmail = null);
+    await sync();
+    expect((await Household.db.findFirstRow(session))!.googleCalendarOwnerId, fake.me.id);
+    expect((await stored(plumber))!.googleSyncedAt, isNotNull);
+  });
 }

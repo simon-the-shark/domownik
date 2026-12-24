@@ -6,10 +6,13 @@ import "package:serverpod/serverpod.dart";
 import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart";
 import "package:test/test.dart";
 
+import "../testing/founding.dart";
 import "../unit/fake_ai_model.dart";
 import "test_tools/serverpod_test_tools.dart";
 
 void main() {
+  letAnyoneFound();
+
   withServerpod("Given the assistant endpoint", (sessionBuilder, endpoints) {
     final photo = ByteData.sublistView(Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0]));
 

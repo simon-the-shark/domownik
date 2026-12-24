@@ -1,5 +1,3 @@
-import "dart:math" as math;
-
 import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
@@ -10,6 +8,7 @@ import "../../../providers/attachments_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../utils/current_household.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/medicine_stock.dart";
 import "../../../utils/store_changes.dart";
 import "../models/imported_supply.dart";
 import "../utils/diabetyk24_history.dart";
@@ -31,7 +30,15 @@ typedef RecordedPurchases = ({List<MedicinePurchase> purchases, List<({Medicine 
 typedef AddedSupplies = ({List<Medicine> medicines, List<MedicinePurchase> purchases});
 
 /// What deleting an item takes with it, so [MedicineRepository.restore] can put it back.
-typedef MedicineHistory = ({List<MedicinePurchase> purchases, List<MedicineUsage> usages, List<Attachment> files});
+typedef MedicineHistory = ({
+  Medicine medicine,
+  List<MedicinePurchase> purchases,
+  List<MedicineUsage> usages,
+  List<Attachment> files,
+});
+
+/// The count and its time only make sense together.
+const _stockColumns = {"stock", "stockCountedAt"};
 
 /// Writes to the medicine cabinet. Reading goes through the shared `medicinesProvider`.
 @Riverpod(keepAlive: true)
@@ -43,19 +50,55 @@ class MedicineRepository extends _$MedicineRepository {
   /// Needs the server (only the code leaves the phone): throws when offline or when the register is unreachable.
   Future<MedicinePack?> findPack(String gtin) => ref.read(serverpodClientProvider).medicineRegistry.lookup(gtin);
 
-  /// Inserts a new item (no id) or stores what changed in an existing one since [before], the row it was made from.
-  Future<Medicine> save(Medicine medicine, {Medicine? before}) => writeInHousehold(
-    ref,
-    (session, transaction) => medicine.id == null
-        ? Medicine.db.insertRow(session, medicine.copyWith(createdAt: clock.now().toUtc()), transaction: transaction)
-        : medicine.storeChanges(session, since: before, transaction: transaction),
-  );
+  /// Inserts a new item (no id) or stores what changed in an existing one since [before], the item it was made from,
+  /// both with the stock as the screens show it (`medicinesProvider`). Another number in [medicine] is a new count.
+  Future<Medicine> save(Medicine medicine, {Medicine? before}) {
+    final now = clock.now().toUtc();
+    return writeInHousehold(ref, (session, transaction) async {
+      if (medicine.id == null) {
+        final added = medicine.copyWith(createdAt: now, stockCountedAt: now);
+        return Medicine.db.insertRow(session, added, transaction: transaction);
+      }
+      final opened = before ?? await _shown(session, medicine, transaction);
+      final counted = medicine.stock == opened.stock
+          ? medicine
+          : medicine.copyWith(stockCountedAt: await _countedAt(session, medicine.id!, now, transaction));
+      return counted.storeChanges(session, since: opened, transaction: transaction, together: _stockColumns);
+    });
+  }
+
+  Future<DateTime> _countedAt(DatabaseSession session, UuidValue id, DateTime now, Transaction transaction) async {
+    final purchases = await MedicinePurchase.db.find(
+      session,
+      where: (t) => t.medicineId.equals(id),
+      transaction: transaction,
+    );
+    final usages = await MedicineUsage.db.find(
+      session,
+      where: (t) => t.medicineId.equals(id),
+      transaction: transaction,
+    );
+    return countedAt([
+      for (final purchase in purchases) purchase.createdAt,
+      for (final usage in usages) usage.createdAt,
+    ], now);
+  }
+
+  /// [medicine] as it is stored, with what is in stock now.
+  Future<Medicine> shown(Medicine medicine) =>
+      writeInHousehold(ref, (session, transaction) => _shown(session, medicine, transaction));
+
+  Future<Medicine> _shown(DatabaseSession session, Medicine medicine, Transaction transaction) async =>
+      (await withCurrentStock(session, [
+        await _stored(session, medicine, transaction),
+      ], transaction: transaction)).single;
 
   /// Deletes the item with its purchases, uses and files; [restore] puts everything back.
   Future<MedicineHistory> delete(Medicine medicine) async {
     final id = medicine.id;
     final files = id == null ? const <Attachment>[] : await ref.read(attachmentWriterProvider.notifier).deleteOwned(id);
     return writeInHousehold(ref, (session, transaction) async {
+      final stored = await _stored(session, medicine, transaction);
       final purchases = await MedicinePurchase.db.find(
         session,
         where: (t) => t.medicineId.equals(medicine.id),
@@ -69,13 +112,13 @@ class MedicineRepository extends _$MedicineRepository {
       await MedicinePurchase.db.delete(session, purchases, transaction: transaction);
       await MedicineUsage.db.delete(session, usages, transaction: transaction);
       await Medicine.db.deleteRow(session, medicine, transaction: transaction);
-      return (purchases: purchases, usages: usages, files: files);
+      return (medicine: stored, purchases: purchases, usages: usages, files: files);
     });
   }
 
-  Future<void> restore(Medicine medicine, MedicineHistory history) async {
+  Future<void> restore(MedicineHistory history) async {
     await writeInHousehold(ref, (session, transaction) async {
-      await Medicine.db.insertRow(session, medicine, transaction: transaction);
+      await Medicine.db.insertRow(session, history.medicine, transaction: transaction);
       await MedicinePurchase.db.insert(session, history.purchases, transaction: transaction);
       await MedicineUsage.db.insert(session, history.usages, transaction: transaction);
     });
@@ -128,6 +171,7 @@ class MedicineRepository extends _$MedicineRepository {
         coverageDays: coverageDays,
         purchasedBy: me,
         externalRef: externalRef,
+        createdAt: recordedAt(before, clock.now().toUtc()),
       ),
       transaction: transaction,
     );
@@ -136,7 +180,6 @@ class MedicineRepository extends _$MedicineRepository {
       purchasedOn: purchasedOn,
       coverageDays: coverageDays,
       quantity: quantity,
-      units: units,
       keepLater: externalRef != null || newer > 0,
     ).storeChanges(session, since: before, transaction: transaction);
     return (purchase: purchase, before: before, after: after);
@@ -156,6 +199,7 @@ class MedicineRepository extends _$MedicineRepository {
     List<({UuidValue medicineId, ImportedPurchase purchase})> lines,
   ) => writeInHousehold(ref, (session, transaction) async {
     final me = await myMemberId(ref, session, transaction: transaction);
+    final recorded = clock.now().toUtc();
     final sorted = [...lines]..sort((a, b) => a.purchase.purchasedOn.compareTo(b.purchase.purchasedOn));
     final before = <UuidValue, Medicine>{};
     final current = <UuidValue, Medicine>{};
@@ -167,7 +211,7 @@ class MedicineRepository extends _$MedicineRepository {
       purchases.add(
         await MedicinePurchase.db.insertRow(
           session,
-          _importedRow(purchase, medicineId: medicineId, me: me),
+          _importedRow(purchase, medicineId: medicineId, me: me, recorded: recordedAt(medicine, recorded)),
           transaction: transaction,
         ),
       );
@@ -175,7 +219,6 @@ class MedicineRepository extends _$MedicineRepository {
         medicine,
         purchasedOn: purchase.purchasedOn,
         coverageDays: purchase.coverageDays,
-        units: purchase.units,
         keepLater: true,
       );
     }
@@ -186,16 +229,21 @@ class MedicineRepository extends _$MedicineRepository {
     return (purchases: purchases, supplies: supplies);
   });
 
-  MedicinePurchase _importedRow(ImportedPurchase purchase, {required UuidValue medicineId, required UuidValue? me}) =>
-      MedicinePurchase(
-        id: importedPurchaseId(medicineId, purchase.externalRef),
-        medicineId: medicineId,
-        purchasedOn: storeDay(purchase.purchasedOn),
-        units: purchase.units,
-        coverageDays: purchase.coverageDays,
-        purchasedBy: me,
-        externalRef: purchase.externalRef,
-      );
+  MedicinePurchase _importedRow(
+    ImportedPurchase purchase, {
+    required UuidValue medicineId,
+    required UuidValue? me,
+    required DateTime recorded,
+  }) => MedicinePurchase(
+    id: importedPurchaseId(medicineId, purchase.externalRef),
+    medicineId: medicineId,
+    purchasedOn: storeDay(purchase.purchasedOn),
+    units: purchase.units,
+    coverageDays: purchase.coverageDays,
+    purchasedBy: me,
+    externalRef: purchase.externalRef,
+    createdAt: recorded,
+  );
 
   Future<void> undoPurchases(RecordedPurchases recorded) => writeInHousehold(ref, (session, transaction) async {
     await MedicinePurchase.db.delete(session, recorded.purchases, transaction: transaction);
@@ -207,6 +255,8 @@ class MedicineRepository extends _$MedicineRepository {
   /// Adds diabetes supplies worked out from orders (for the person using this phone), each with its purchases.
   Future<AddedSupplies> addSupplies(List<SupplySetup> setups) => writeInHousehold(ref, (session, transaction) async {
     final me = await myMemberId(ref, session, transaction: transaction);
+    // The stock was worked out from these purchases, so they are recorded when it is counted and not on top of it.
+    final now = clock.now().toUtc();
     final medicines = <Medicine>[];
     final purchases = <MedicinePurchase>[];
     for (final setup in setups) {
@@ -218,9 +268,10 @@ class MedicineRepository extends _$MedicineRepository {
           kind: MedicineKind.diabetes,
           memberId: me,
           stock: setup.stock,
+          stockCountedAt: now,
           wearDays: setup.wearDays,
           nextPurchaseOn: next == null ? null : storeDay(next),
-          createdAt: clock.now().toUtc(),
+          createdAt: now,
         ),
         transaction: transaction,
       );
@@ -229,7 +280,7 @@ class MedicineRepository extends _$MedicineRepository {
         purchases.add(
           await MedicinePurchase.db.insertRow(
             session,
-            _importedRow(purchase, medicineId: medicine.id!, me: me),
+            _importedRow(purchase, medicineId: medicine.id!, me: me, recorded: now),
             transaction: transaction,
           ),
         );
@@ -258,6 +309,7 @@ class MedicineRepository extends _$MedicineRepository {
           kind: MedicineKind.diabetes,
           memberId: me,
           stock: 0,
+          stockCountedAt: now,
           wearDays: supply.wearDays,
           createdAt: now,
         ),
@@ -275,23 +327,24 @@ class MedicineRepository extends _$MedicineRepository {
     await _undo(session, before: recorded.before, after: recorded.after, transaction: transaction);
   });
 
-  /// A new unit was opened (a sensor put on, a pen started): one less in stock, and with a wear time set,
-  /// the current one is in use from [day].
+  /// A new unit was opened (a sensor put on, a pen started): one less in stock (`currentStock` counts it), and with a
+  /// wear time set, the current one is in use from [day].
   Future<RecordedUsage> recordUsage(Medicine medicine, {required DateTime day}) =>
       writeInHousehold(ref, (session, transaction) async {
         final me = await myMemberId(ref, session, transaction: transaction);
+        final before = await _stored(session, medicine, transaction);
         final usage = await MedicineUsage.db.insertRow(
           session,
-          MedicineUsage(medicineId: medicine.id!, usedOn: storeDay(day), usedBy: me),
+          MedicineUsage(
+            medicineId: medicine.id!,
+            usedOn: storeDay(day),
+            usedBy: me,
+            createdAt: recordedAt(before, clock.now().toUtc()),
+          ),
           transaction: transaction,
         );
-        final before = await _stored(session, medicine, transaction);
-        final stock = before.stock;
         final after = await before
-            .copyWith(
-              stock: stock == null ? null : math.max(0, stock - 1),
-              inUseSince: before.wearDays == null ? before.inUseSince : storeDay(day),
-            )
+            .copyWith(inUseSince: before.wearDays == null ? before.inUseSince : storeDay(day))
             .storeChanges(session, since: before, transaction: transaction);
         return (usage: usage, before: before, after: after);
       });

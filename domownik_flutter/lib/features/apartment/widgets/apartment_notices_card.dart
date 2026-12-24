@@ -11,6 +11,7 @@ import "../../../utils/dates.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/copy_text.dart";
+import "../../../widgets/open_link.dart";
 import "../../../widgets/status_badge.dart";
 
 class ApartmentNoticesCard extends StatelessWidget {
@@ -77,15 +78,28 @@ class _NoticeRow extends StatelessWidget {
         if (notice.body case final body?) Text(body, style: context.typo.body),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: AppButton(
-            label: t.copyLink,
-            icon: AppIcons.link,
-            size: AppButtonSize.small,
-            variant: AppButtonVariant.text,
-            onPressed: () {
-              if (!interactive) return;
-              copyText(context, link, message: t.copied);
-            },
+          child: Wrap(
+            spacing: AppSpacing.xs,
+            children: [
+              AppButton(
+                label: context.t.common.openLink,
+                icon: AppIcons.link,
+                size: AppButtonSize.small,
+                variant: AppButtonVariant.text,
+                onPressed: () {
+                  if (interactive) openLink(context, link);
+                },
+              ),
+              AppButton(
+                label: t.copyLink,
+                icon: AppIcons.copy,
+                size: AppButtonSize.small,
+                variant: AppButtonVariant.text,
+                onPressed: () {
+                  if (interactive) copyText(context, link, message: t.copied);
+                },
+              ),
+            ],
           ),
         ),
       ],

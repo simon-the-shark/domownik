@@ -7,3 +7,7 @@ values:
   - codeExpired
   ### The household already has HouseholdEndpoint.maxMembers people.
   - householdFull
+  ### This server is taken: only people from `householdFounders` may start another household (FoundingPolicy).
+  - foundingClosed
+  ### Only the founder may take this person out (see HouseholdEndpoint.removeMember).
+  - notAllowed

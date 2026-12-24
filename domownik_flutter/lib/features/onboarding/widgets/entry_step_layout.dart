@@ -7,14 +7,16 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "../../../config/spacing_config.dart";
 import "../../../hooks/use_async_action.dart";
 import "../../../i18n/strings.g.dart";
+import "../../../providers/account_provider.dart";
 import "../../../providers/auth_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../widgets/app_button.dart";
+import "../../../widgets/delete_account_button.dart";
 import "../../../widgets/oczko.dart";
 import "step_layout.dart";
 
 /// The two ways into a household, founding one and joining with a code: a short form, a link to the other way and
-/// signing out, the only way out of onboarding before the household exists (e.g. the wrong account).
+/// the ways out of onboarding before the household exists: signing out (e.g. the wrong account) and deleting the account.
 class EntryStepLayout extends ConsumerWidget {
   const EntryStepLayout({
     required this.title,
@@ -60,6 +62,11 @@ class EntryStepLayout extends ConsumerWidget {
           icon: AppIcons.signOut,
           variant: AppButtonVariant.text,
           onPressed: action.busy ? null : () => unawaited(action.run(() => ref.read(authProvider.notifier).signOut())),
+        ),
+        DeleteAccountButton(
+          household: null,
+          enabled: !action.busy,
+          onDelete: ref.watch(accountActionsProvider.notifier).delete,
         ),
       ],
     ),

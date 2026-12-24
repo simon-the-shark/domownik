@@ -117,7 +117,7 @@ class ExpensesScreen extends HookConsumerWidget {
       final payer = household.slotOf(charge.payerId);
       final ratio = charge.split == SplitKind.custom
           ? charge.customRatioA ?? HouseholdConfig.defaultRatioA
-          : ratioFor(charge.category, exceptions, household.ratioA);
+          : ratioFor(charge.category, exceptions, household.ratioIn(chargeMonth));
       final shares = splitAmount(amount: amount, split: charge.split, ratioA: ratio, payer: payer);
       final booked = await writer.bookCharge(
         charge,

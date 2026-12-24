@@ -7,7 +7,8 @@ import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart
 import "../ai/daily_limit.dart";
 import "../core/household_access.dart";
 import "../generated/protocol.dart";
-import "departed_members.dart";
+import "founding_policy.dart";
+import "household_exit.dart";
 
 /// Household membership: the shared offline-sync space and invitations for new members.
 /// The data itself (Household, Member, everything else) is written by the clients into that space and synced.
@@ -28,10 +29,31 @@ class HouseholdEndpoint extends Endpoint {
 
   static final _wrongCodes = DailyLimit(maxWrongCodes);
 
-  /// Creates the shared space of a new household for the signed-in user and returns its id.
-  Future<UuidValue> createSpace(Session session) {
+  /// Who may start a household; set in `server.dart` (and by tests).
+  static var founding = const FoundingPolicy({});
+
+  /// Creates the shared space of a new household for the signed-in user and returns its id. Only for those [founding]
+  /// allows; a retry after a lost answer gets the space the first call created.
+  Future<UuidValue> createSpace(Session session) async {
     final user = session.authenticated!.authUserId;
-    return session.offlineSync.spaces.createFor(user);
+    if (await founding.allows(session, user)) return session.offlineSync.spaces.createFor(user);
+    return await _unusedSpace(session, user) ?? (throw HouseholdException(reason: HouseholdError.foundingClosed));
+  }
+
+  /// A space [user] has to themselves with no household in it yet, or null.
+  Future<UuidValue?> _unusedSpace(Session session, UuidValue user) async {
+    final mine = await OfflineSyncSpaceMember.db.find(
+      session,
+      where: (t) => t.userUuid.equals(user),
+      include: OfflineSyncSpaceMember.include(space: OfflineSyncSpace.include()),
+    );
+    for (final space in [for (final membership in mine) ?membership.space?.uuidSpaceId]) {
+      final members = await session.offlineSync.spaces.members(space);
+      if (members.length == 1 && await Household.db.count(session, where: (t) => t.spaceEquals(space)) == 0) {
+        return space;
+      }
+    }
+    return null;
   }
 
   /// Creates an invitation code for [spaceUuid]. Only a member of the space can invite, and only while the household
@@ -76,7 +98,7 @@ class HouseholdEndpoint extends Endpoint {
     _wrongCodes.giveBack(user.uuid);
 
     return session.db.transaction((transaction) async {
-      await _lockSpace(session, found.spaceUuid, transaction);
+      await lockHousehold(session, found.spaceUuid, transaction);
       // Read again under the lock: someone else may have used the code meanwhile.
       final invite = await find(transaction);
       if (invite == null) throw HouseholdException(reason: HouseholdError.invalidCode);
@@ -100,79 +122,52 @@ class HouseholdEndpoint extends Endpoint {
     });
   }
 
-  /// Takes the signed-in user out of the household [spaceUuid]: their phones stop seeing its data on the next sync.
-  /// What they wrote stays with the others, who see them as gone ([Member.leftAt]). Leaving again (a retry after a lost
-  /// answer) changes nothing more.
+  /// Takes the signed-in user out of the household [spaceUuid] (see [takeOutOfHousehold]). Leaving again (a retry after
+  /// a lost answer) changes nothing more; coming back takes a new invitation.
+  Future<void> leave(Session session, UuidValue spaceUuid) =>
+      takeOutOfHousehold(session, user: session.authenticated!.authUserId, space: spaceUuid);
+
+  /// Takes someone else, with the account [userId], out of the household [spaceUuid], just as if they had left.
   ///
-  /// The codes they made or came in with stop working, so coming back takes a new invitation. When nobody is left,
-  /// the household's connections (ToMojDom, Cookidoo, e-mail) are forgotten too.
-  Future<void> leave(Session session, UuidValue spaceUuid) async {
-    final user = session.authenticated!.authUserId;
-    final left = await _revokeAccess(session, user, spaceUuid);
-    if (!left) return;
-    // In its own transaction, after the access is gone: the person is out even when this fails, and the next server
-    // start marks them (markAllDeparted).
-    try {
-      await markDeparted(session, spaceUuid);
-    } on Exception catch (error, stackTrace) {
-      session.log(
-        "Household: marking the departed member failed",
-        level: LogLevel.warning,
-        exception: error,
-        stackTrace: stackTrace,
-      );
-    }
+  /// The founder (A) may take out anyone, the other person of the settlement (B) everyone but the founder, and those
+  /// outside the settlement nobody: a child can't lock the parents out. Keep in step with `HouseholdState.canRemove`.
+  Future<void> removeMember(Session session, UuidValue spaceUuid, UuidValue userId) async {
+    final user = await requireMember(
+      session,
+      spaceUuid,
+      refuse: () => HouseholdException(reason: HouseholdError.notAMember),
+    );
+    if (userId == user) throw HouseholdException(reason: HouseholdError.notAllowed);
+    await takeOutOfHousehold(
+      session,
+      user: userId,
+      space: spaceUuid,
+      check: (transaction) async {
+        final present = await session.offlineSync.spaces.members(spaceUuid, transaction: transaction);
+        final members = await Member.db.find(
+          session,
+          where: (t) => t.spaceEquals(spaceUuid) & t.leftAt.equals(null),
+          orderBy: (t) => t.joinedAt,
+          transaction: transaction,
+        );
+        final mine = _slotOf(members, user);
+        final allowed = switch (mine) {
+          MemberSlot.a => true,
+          MemberSlot.b => _slotOf(members, userId) != MemberSlot.a,
+          MemberSlot.other => false,
+        };
+        // Taken out by someone else a moment ago, too.
+        if (!allowed || !present.containsKey(user)) throw HouseholdException(reason: HouseholdError.notAllowed);
+      },
+    );
   }
 
-  /// Lets one change of the people in the household [space] run at a time, until [transaction] ends: a code is used
-  /// once, the household does not grow over [maxMembers], and the last one out cleans up.
-  Future<void> _lockSpace(Session session, UuidValue space, Transaction transaction) =>
-      OfflineSyncSpace.db.findFirstRow(
-        session,
-        where: (t) => t.uuidSpaceId.equals(space),
-        lockMode: LockMode.forUpdate,
-        transaction: transaction,
-      );
-
-  /// The access part of [leave]. Returns false when [user] was not in the household.
-  Future<bool> _revokeAccess(Session session, UuidValue user, UuidValue spaceUuid) {
-    return session.db.transaction((transaction) async {
-      await _lockSpace(session, spaceUuid, transaction);
-      final spaces = session.offlineSync.spaces;
-      final role = await spaces.roleOf(user: user, space: spaceUuid, transaction: transaction);
-      // The personal space is always the user's own; there is nothing to leave.
-      if (role == null || spaceUuid == user) return false;
-      await spaces.revoke(space: spaceUuid, user: user, transaction: transaction);
-      await HouseholdInvite.db.deleteWhere(
-        session,
-        where: (t) => t.spaceUuid.equals(spaceUuid) & (t.createdBy.equals(user) | t.usedBy.equals(user)),
-        transaction: transaction,
-      );
-
-      final left = await spaces.members(spaceUuid, transaction: transaction);
-      if (left.isNotEmpty) return true;
-      await HouseholdInvite.db.deleteWhere(
-        session,
-        where: (t) => t.spaceUuid.equals(spaceUuid),
-        transaction: transaction,
-      );
-      await TomojdomLink.db.deleteWhere(session, where: (t) => t.spaceUuid.equals(spaceUuid), transaction: transaction);
-      await TomojdomAccount.db.deleteWhere(
-        session,
-        where: (t) => t.spaceUuid.equals(spaceUuid),
-        transaction: transaction,
-      );
-      await CookidooAccount.db.deleteWhere(
-        session,
-        where: (t) => t.spaceUuid.equals(spaceUuid),
-        transaction: transaction,
-      );
-      await HouseholdMailbox.db.deleteWhere(
-        session,
-        where: (t) => t.spaceUuid.equals(spaceUuid),
-        transaction: transaction,
-      );
-      return true;
-    });
+  /// The place of [user] among [members], in joining order. Of two people who took A or B while offline, the first one
+  /// has it, as in the app (`HouseholdState.slotOf`).
+  static MemberSlot _slotOf(List<Member> members, UuidValue user) {
+    for (final slot in const [MemberSlot.a, MemberSlot.b]) {
+      if (members.where((member) => member.slot == slot).firstOrNull?.userId == user) return slot;
+    }
+    return MemberSlot.other;
   }
 }

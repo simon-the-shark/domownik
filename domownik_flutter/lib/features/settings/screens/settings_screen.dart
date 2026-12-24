@@ -5,6 +5,7 @@ import "package:material_ui/material_ui.dart" show ThemeMode;
 
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
+import "../../../providers/account_provider.dart";
 import "../../../providers/auth_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/settings_provider.dart";
@@ -16,6 +17,7 @@ import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_segmented_control.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/card_header.dart";
+import "../../../widgets/delete_account_button.dart";
 import "../../../widgets/masonry_columns.dart";
 import "../../../widgets/reading_width.dart";
 import "../widgets/about_card.dart";
@@ -25,7 +27,7 @@ import "../widgets/export_card.dart";
 import "../widgets/household_card.dart";
 
 /// Ustawienia: how the app looks and speaks on this phone, the household, the connected services, board mode, the
-/// data export, the app's version (with its licenses and hidden logs) and signing out.
+/// data export, the app's version (with its licenses and hidden logs), signing out and deleting the account.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({
     required this.onBack,
@@ -173,6 +175,15 @@ class SettingsScreen extends ConsumerWidget {
               label: t.signOut,
               variant: AppButtonVariant.outlined,
               onPressed: () => ref.read(authProvider.notifier).signOut(),
+            ),
+          ),
+        ),
+        const SliverGap(AppSpacing.sm),
+        SliverToBoxAdapter(
+          child: ReadingWidth(
+            child: DeleteAccountButton(
+              household: household,
+              onDelete: ref.watch(accountActionsProvider.notifier).delete,
             ),
           ),
         ),

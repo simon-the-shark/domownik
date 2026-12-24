@@ -7,6 +7,7 @@ import "package:serverpod/serverpod.dart";
 import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart";
 import "package:test/test.dart";
 
+import "../testing/founding.dart";
 import "test_tools/serverpod_test_tools.dart";
 
 String _jwt(Map<String, Object?> claims) =>
@@ -35,6 +36,8 @@ class _RotatingTomojdom {
 }
 
 void main() {
+  letAnyoneFound();
+
   withServerpod("Given the ToMojDom poller", (sessionBuilder, endpoints) {
     Future<TomojdomAccount> connected(String token, {required Duration left, DateTime? lastSyncedAt}) {
       final now = DateTime.now().toUtc();

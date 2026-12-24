@@ -231,5 +231,5 @@ class _FakeHouseholdActions extends HouseholdActions {
   Future<String> createInvite() async => "K7Q2PX";
 
   @override
-  Future<void> updateRatio(int ratioA) async {}
+  Future<void> setFirstRatio(int ratioA) async {}
 }

@@ -51,11 +51,28 @@
       "title": "Wypisać się z „{name}”?",
       "access": "Stracisz dostęp do wszystkiego, co wspólne: zakupów, kalendarza, wydatków, terminów, apteczki, przepisów i notatek. Wrócić można tylko z nowym kodem zaproszenia.",
       "stays": "Wszystko, co tu jest od Ciebie, zostaje u pozostałych domowników razem z Twoim imieniem i rozliczeniami.",
-      "lastPerson": "Jeśli nikogo więcej tu nie ma, tych danych nie otworzy już nikt. Najpierw zrób eksport w Ustawieniach.",
+      "lastPerson": "Jesteś tu jedyną osobą, więc gospodarstwo zniknie na zawsze ze wszystkim, co w nim jest. Jeśli chcesz coś zachować, najpierw zrób eksport w Ustawieniach.",
       "confirm": "Wypisz mnie",
       "working": "Wypisuję…",
-      "notSynced": "Telefon nie wysłał jeszcze wszystkich zmian. Połącz się z internetem, poczekaj na synchronizację i spróbuj ponownie.",
       "error": "Nie udało się wypisać. Sprawdź internet i spróbuj ponownie."
+    },
+    "remove": {
+      "button": "Usuń z gospodarstwa: {name}",
+      "title": "Usunąć z gospodarstwa: {name}?",
+      "access": "{name} straci dostęp do wszystkiego, co wspólne. Zmiany, których telefon tej osoby jeszcze nie wysłał, przepadną. Wrócić można tylko z nowym kodem zaproszenia.",
+      "stays": "Wszystko, co ta osoba tu dodała, zostaje razem z jej imieniem i rozliczeniami.",
+      "confirm": "Usuń z gospodarstwa",
+      "working": "Usuwam…",
+      "notAllowed": "Tej osoby nie możesz usunąć.",
+      "error": "Nie udało się usunąć. Sprawdź internet i spróbuj ponownie."
+    },
+    "settle": {
+      "button": "Rozliczaj wydatki: {name}",
+      "title": "Rozliczać wydatki: {name}?",
+      "now": "{name} zajmie w rozliczeniu miejsce osoby, której już tu nie ma, razem z jej udziałem w podziale. Od teraz Wasze wspólne wydatki będą się między Wami dzielić.",
+      "before": "To, za co płaci do tej pory {name}, liczyło się jak płatność ze wspólnego konta i tak zostanie zapisane, żeby zamknięte miesiące się nie zmieniły.",
+      "confirm": "Włącz do rozliczenia",
+      "working": "Zapisuję…"
     }
   },
   "connections": "Połączenia",
