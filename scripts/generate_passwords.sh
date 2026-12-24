@@ -20,6 +20,8 @@ development:
   serviceSecret: "$(secret)"
   jwtHmacSha512PrivateKey: "$(secret 64)"
   jwtRefreshTokenHashPepper: "$(secret)"
+  # Several households on one development server.
+  householdFounders: "*"
 
 test:
   database: "$(secret 16)"

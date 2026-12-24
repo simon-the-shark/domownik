@@ -13,6 +13,7 @@ import "package:serverpod/serverpod.dart";
 import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart";
 import "package:test/test.dart";
 
+import "../testing/founding.dart";
 import "../unit/fake_ai_model.dart";
 import "test_tools/serverpod_test_tools.dart";
 
@@ -64,6 +65,8 @@ class _MailHost {
 }
 
 void main() {
+  letAnyoneFound();
+
   withServerpod(
     "Given household e-mail",
     rollbackDatabase: RollbackDatabase.disabled,

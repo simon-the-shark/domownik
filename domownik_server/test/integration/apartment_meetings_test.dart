@@ -6,9 +6,12 @@ import "package:serverpod/serverpod.dart";
 import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart";
 import "package:test/test.dart";
 
+import "../testing/founding.dart";
 import "test_tools/serverpod_test_tools.dart";
 
 void main() {
+  letAnyoneFound();
+
   // The sync engine around the database and real commits, as in household_endpoint_test.dart.
   withServerpod(
     "Given meetings from ToMojDom",
