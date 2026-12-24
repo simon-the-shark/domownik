@@ -94,6 +94,9 @@ dependencies:
   receive_sharing_intent: ^1.9.0
   # Google Play in-app updates (core/app_update.dart).
   in_app_update: ^4.2.3
+  # Updates of the Windows app from GitHub releases (core/windows_update.dart); the second package is WinSparkle itself.
+  auto_updater: ^2.0.0
+  auto_updater_winsparkle: ^1.0.0
   # Diabetyk24 order import: sign-in in a WebView (reCAPTCHA), the session cookies in the keychain/keystore,
   # the account pages parsed from HTML (core/diabetyk24_*.dart).
   flutter_inappwebview: ^6.1.5

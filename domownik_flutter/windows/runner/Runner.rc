@@ -54,6 +54,15 @@ END
 // remains consistent on all systems.
 IDI_APP_ICON            ICON                    "resources\\app_icon.ico"
 
+/////////////////////////////////////////////////////////////////////////////
+//
+// Updates
+//
+
+// WinSparkle installs only what is signed with the other half of this key (secret WINDOWS_UPDATE_KEY).
+// Changing it cuts off every installed copy from updates. See docs/release.md.
+EdDSAPub                EDDSA                   {"AlrkonScbNYwdUAXao6mOQvUVDuefMdbU+p5T90xLEc="}
+
 
 /////////////////////////////////////////////////////////////////////////////
 //
