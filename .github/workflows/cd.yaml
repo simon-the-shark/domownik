@@ -50,18 +50,18 @@ jobs:
     uses: ./.github/workflows/deploy_android.yaml
     secrets: inherit
 
-  ios:
+  apple:
     needs: [check-version, ci]
     if: needs.check-version.outputs.bumped == 'true'
-    uses: ./.github/workflows/deploy_ios.yaml
+    uses: ./.github/workflows/deploy_apple.yaml
     secrets: inherit
 
-  desktop:
+  windows:
     needs: [check-version, ci]
     if: needs.check-version.outputs.bumped == 'true'
     permissions:
       contents: write # the GitHub release with the Windows installer
-    uses: ./.github/workflows/deploy_desktop.yaml
+    uses: ./.github/workflows/deploy_windows.yaml
     secrets: inherit
 
   # No free macOS runner is the usual reason for a failed deploy; cd_retry.yaml decides whether to try again.
@@ -69,10 +69,10 @@ jobs:
   # A platform whose runner never came must not be asked for by name: its result here is neither "failure" nor
   # "cancelled", though its job shows as cancelled. So: anything that should have shipped and did not succeed.
   retry:
-    needs: [check-version, ci, android, ios, desktop]
+    needs: [check-version, ci, android, apple, windows]
     if: >-
       always() && needs.check-version.outputs.bumped == 'true' && needs.ci.result == 'success' &&
-      !(needs.android.result == 'success' && needs.ios.result == 'success' && needs.desktop.result == 'success')
+      !(needs.android.result == 'success' && needs.apple.result == 'success' && needs.windows.result == 'success')
     runs-on: ubuntu-latest
     permissions:
       actions: write

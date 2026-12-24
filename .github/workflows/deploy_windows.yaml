@@ -1,8 +1,7 @@
-name: CD - macOS (TestFlight) and Windows (GitHub release)
+name: CD - Windows (GitHub release)
 
-# On main: the macOS app goes to TestFlight and the Windows installer to a GitHub release, where installed copies look
-# for updates (docs/release.md, section 7). Started by hand on another branch it only builds both, to check that they
-# still do; the Windows installer is then an artifact of the run.
+# On main: the installer goes to a GitHub release, where installed copies look for updates (docs/release.md, section 7).
+# Started by hand on another branch it only builds and tries out the installer, which is then an artifact of the run.
 
 on:
   workflow_call:
@@ -16,18 +15,8 @@ env:
   RELEASE: ${{ github.ref == 'refs/heads/main' }}
 
 jobs:
-  build:
-    name: ${{ matrix.name }}
-    strategy:
-      # One platform failing must not cancel the other.
-      fail-fast: false
-      matrix:
-        include:
-          - name: macOS
-            runner: xcode-27 # macOS 27, the same image as in deploy_ios.yaml
-          - name: Windows
-            runner: windows-latest
-    runs-on: ${{ matrix.runner }}
+  deploy:
+    runs-on: windows-latest
     timeout-minutes: 90
     environment: cd
     permissions:
@@ -49,7 +38,7 @@ jobs:
 
       - name: Install Melos and the Serverpod CLI
         env:
-          # One place on every system; without it `dart install` picks a different folder on each.
+          # A folder we know, to put on the PATH below.
           DART_DATA_HOME: ${{ runner.temp }}/dart_data
         run: |
           dart pub global activate melos "$(awk '/^  melos:/{f=1} f && /version:/{gsub(/"/,"",$2); print $2; exit}' pubspec.lock | tr -d '\r')"
@@ -64,9 +53,9 @@ jobs:
           printf '%s\n' "$APP_ENV" > domownik_flutter/.env
 
       - name: Code generation
-        # On Windows the CLI is a .bat file, which bash only finds by its full name.
+        # The CLI is a .bat file, which bash only finds by its full name.
         run: |
-          (cd domownik_server && serverpod${{ runner.os == 'Windows' && '.bat' || '' }} generate)
+          (cd domownik_server && serverpod.bat generate)
           (cd domownik_flutter && dart run slang)
           dart run melos run build_runner --no-select
 
@@ -74,74 +63,7 @@ jobs:
         id: version
         run: echo "version=$(grep '^version:' domownik_flutter/pubspec.yaml | sed 's/version:[[:space:]]*//' | tr -d '\r\n ')" >> "$GITHUB_OUTPUT"
 
-      # macOS
-
-      - name: Build for macOS (check only)
-        if: runner.os == 'macOS' && env.RELEASE != 'true'
-        working-directory: domownik_flutter
-        # Swift package resolution sometimes crashes in Xcode (see deploy_ios.yaml), so try again before failing.
-        run: |
-          for attempt in 1 2 3; do
-            if flutter build macos --release; then exit 0; fi
-            echo "::warning::Attempt $attempt of 3 failed"
-          done
-          exit 1
-
-      - name: Flutter build settings for Xcode
-        if: runner.os == 'macOS' && env.RELEASE == 'true'
-        working-directory: domownik_flutter
-        run: |
-          for attempt in 1 2 3; do
-            if flutter build macos --release --config-only; then exit 0; fi
-            echo "::warning::Attempt $attempt of 3 failed"
-          done
-          exit 1
-
-      - uses: ruby/setup-ruby@v1
-        if: runner.os == 'macOS' && env.RELEASE == 'true'
-        with:
-          ruby-version: "3.3"
-          bundler-cache: true
-          working-directory: domownik_flutter/ios
-
-      - name: SSH key for the match repo
-        if: runner.os == 'macOS' && env.RELEASE == 'true'
-        env:
-          MATCH_GIT_PRIVATE_KEY: ${{ secrets.MATCH_GIT_PRIVATE_KEY }}
-        run: |
-          mkdir -p ~/.ssh
-          echo "$MATCH_GIT_PRIVATE_KEY" > ~/.ssh/match_key
-          chmod 600 ~/.ssh/match_key
-          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts
-
-      - name: App Store Connect API key
-        if: runner.os == 'macOS' && env.RELEASE == 'true'
-        env:
-          APP_STORE_CONNECT_API_KEY_P8_B64: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8_B64 }}
-        run: echo "$APP_STORE_CONNECT_API_KEY_P8_B64" | base64 -d > domownik_flutter/ios/AuthKey.p8
-
-      - name: Build and upload to TestFlight
-        if: runner.os == 'macOS' && env.RELEASE == 'true'
-        # The lanes of both Apple platforms live in ios/fastlane.
-        working-directory: domownik_flutter/ios
-        env:
-          CI: "true"
-          FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "60"
-          FASTLANE_XCODEBUILD_SETTINGS_RETRIES: "6"
-          MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
-          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
-          GIT_SSH_COMMAND: ssh -i ~/.ssh/match_key -o IdentitiesOnly=yes
-          APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY_ID }}
-          APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
-          APP_STORE_CONNECT_API_KEY_KEY_PATH: ${{ github.workspace }}/domownik_flutter/ios/AuthKey.p8
-          APP_VERSION: ${{ steps.version.outputs.version }}
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-        run: bundle exec fastlane mac internal
-
-      # Windows
-
       - name: Build for Windows
-        if: runner.os == 'Windows'
         working-directory: domownik_flutter
         # The Visual C++ runtime goes next to the app: a fresh Windows does not have it.
         run: |
@@ -151,7 +73,6 @@ jobs:
           done
 
       - name: Installer
-        if: runner.os == 'Windows'
         shell: pwsh
         working-directory: domownik_flutter
         env:
@@ -166,7 +87,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Install it the way an update does and see the app open
-        if: runner.os == 'Windows'
         shell: pwsh
         working-directory: domownik_flutter/build/desktop
         run: |
@@ -188,7 +108,7 @@ jobs:
           Stop-Process -Name domownik
 
       - name: Appcast
-        if: runner.os == 'Windows' && env.RELEASE == 'true'
+        if: env.RELEASE == 'true'
         id: appcast
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -202,7 +122,7 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
-        if: runner.os == 'Windows' && env.RELEASE != 'true'
+        if: env.RELEASE != 'true'
         with:
           name: domownik-windows-${{ steps.version.outputs.version }}
           path: domownik_flutter/build/desktop
@@ -210,7 +130,7 @@ jobs:
           retention-days: 7
 
       - name: GitHub release
-        if: runner.os == 'Windows' && env.RELEASE == 'true'
+        if: env.RELEASE == 'true'
         working-directory: domownik_flutter/build/desktop
         env:
           GH_TOKEN: ${{ github.token }}

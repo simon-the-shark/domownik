@@ -1,4 +1,4 @@
-; Installer of the Windows app (Inno Setup 6), built by .github/workflows/deploy_desktop.yaml:
+; Installer of the Windows app (Inno Setup 6), built by .github/workflows/deploy_windows.yaml:
 ;   ISCC /DAppVersion=0.24.0 /DSourceDir=<folder with domownik.exe> /DOutputDir=<folder> domownik.iss
 ; WinSparkle runs the same file with /SILENT to update the app (scripts/windows_appcast.sh).
 

@@ -6,8 +6,9 @@ Identyfikator apki na obu platformach: **`dev.kowalinski.domownik`**. Rozszerzen
 
 CD działa jak w mobile-topwr: push na `main`, który podnosi `version:` w `domownik_flutter/pubspec.yaml`, buduje
 apkę i wysyła ją do Google Play (ścieżka testów wewnętrznych) i TestFlight (testerzy wewnętrzni). Każdą platformę
-można też odpalić ręcznie: Actions → „CD - Android” / „CD - iOS” → Run workflow. Pliki:
-`.github/workflows/cd.yaml`, `deploy_android.yaml`, `deploy_ios.yaml`, `domownik_flutter/{android,ios}/fastlane/`.
+można też odpalić ręcznie: Actions → „CD - Android” / „CD - iOS and macOS” / „CD - Windows” → Run workflow.
+Pliki: `.github/workflows/cd.yaml`, `deploy_android.yaml`, `deploy_apple.yaml`, `deploy_windows.yaml`,
+`domownik_flutter/{android,ios}/fastlane/`.
 Ten sam push wysyła też apkę na macOS do TestFlight i instalator Windows do wydań na GitHubie (sekcja 7).
 
 Zanim cokolwiek wyjdzie do testerów, „CD” na `main` uruchamia wszystkie sprawdzenia z `ci.yaml` (testy apki i serwera,
@@ -132,7 +133,12 @@ wymaganie akceptacji) albo Settings → Secrets and variables → Actions:
 
 Gdy GitHub przez 15 minut nie znajdzie wolnego runnera (zwykle macOS), anuluje job, zanim ten ruszy. Wtedy „CD” samo
 ponawia nieudane joby, najwyżej 11 razy (`.github/workflows/cd_retry.yaml`). Joby, które padły w trakcie, zostają
-czerwone. Buildy odpalone ręcznie („CD - iOS” / „CD - Android”) nie są ponawiane.
+czerwone. Buildy odpalone ręcznie nie są ponawiane.
+
+iOS i macOS budują się po kolei w jednym jobie (`deploy_apple.yaml`), żeby wydanie czekało na jeden runner macOS, a nie
+dwa. Błąd jednej platformy nie zatrzymuje drugiej, ale job jest wtedy czerwony. Nie ponawiaj całego joba, bo App Store
+Connect odrzuci numer builda, który już ma: Actions → „CD - iOS and macOS” → Run workflow na `main` → wybierz tylko
+brakującą platformę.
 
 ## 6. Aktualizacje w apce (Android)
 
@@ -147,10 +153,10 @@ apki w Sklepie Play, zanim zgłosi aktualizację.
 
 ## 7. macOS (TestFlight) i Windows (wydania na GitHubie)
 
-`.github/workflows/deploy_desktop.yaml` wydaje obie wersje razem z telefonami albo ręcznie: Actions → „CD - macOS
-(TestFlight) and Windows (GitHub release)” → Run workflow. Odpalony na innej gałęzi niż `main` tylko buduje i sprawdza,
-nic nie wydaje (instalator Windows jest wtedy w artefaktach przebiegu). Na komputerze nie ma aparatu ani udostępniania
-do apki, a na Windows też widżetów i przypomnień.
+macOS wydaje `.github/workflows/deploy_apple.yaml` (razem z iOS), a Windows `deploy_windows.yaml`: razem z telefonami
+albo ręcznie (Actions → „CD - iOS and macOS” / „CD - Windows” → Run workflow). Odpalone na innej gałęzi niż `main` tylko
+budują i sprawdzają, nic nie wydają (instalator Windows jest wtedy w artefaktach przebiegu).
+Na komputerze nie ma aparatu ani udostępniania do apki, a na Windows też widżetów i przypomnień.
 
 ### macOS
 
@@ -164,7 +170,7 @@ dla iOS. Raz, przed pierwszym wydaniem:
    cd domownik_flutter/ios && MATCH_GIT_URL=git@github.com:<ty>/domownik-certificates.git bundle exec fastlane mac certificates
    ```
 
-Dopóki tego nie ma, job macOS w „CD” kończy się błędem; pozostałe platformy wydają się normalnie.
+Dopóki tego nie ma, krok macOS w „CD” kończy się błędem; pozostałe platformy wydają się normalnie.
 
 Kto miał apkę z `.dmg`: usuń ją z Aplikacji przed instalacją z TestFlight. Ma ten sam identyfikator, ale inny podpis,
 więc macOS może raz zapytać o dostęp do jej danych albo pęku kluczy, a apka poprosić o ponowne logowanie.
