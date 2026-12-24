@@ -8,6 +8,7 @@ import "../../../i18n/strings.g.dart";
 import "../../../providers/attachments_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/sync_session_provider.dart";
+import "../../../utils/medicine_stock.dart";
 import "../../../utils/personal_expense.dart";
 import "../utils/data_archive.dart";
 
@@ -47,7 +48,7 @@ class DataExporter extends _$DataExporter {
       "cook_logs": rows(await CookLog.db.find(session)),
       "shopping_items": rows(await ShoppingItem.db.find(session)),
       "stores": rows(await Store.db.find(session)),
-      "medicines": rows(await Medicine.db.find(session)),
+      "medicines": rows(await withCurrentStock(session, await Medicine.db.find(session))),
       "medicine_purchases": rows(await MedicinePurchase.db.find(session)),
       "medicine_usages": rows(await MedicineUsage.db.find(session)),
       "calendar_events": rows(await CalendarEvent.db.find(session)),
@@ -66,6 +67,7 @@ class DataExporter extends _$DataExporter {
       "expense_items": rows(items),
       "recurring_charges": rows(await RecurringCharge.db.find(session)),
       "split_schemes": rows(await SplitScheme.db.find(session)),
+      "household_ratios": rows(await HouseholdRatio.db.find(session)),
       "category_ratios": rows(await CategoryRatio.db.find(session)),
       "settlements": rows(await Settlement.db.find(session)),
       "settlement_approvals": rows(await SettlementApproval.db.find(session)),

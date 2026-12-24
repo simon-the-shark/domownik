@@ -8,6 +8,7 @@ import "package:domownik/features/medicine/models/diabetyk24_status.dart";
 import "package:domownik/features/medicine/utils/diabetyk24_proposals.dart";
 import "package:domownik/features/medicine/utils/diabetyk24_setup.dart";
 import "package:domownik/providers/auth_provider.dart";
+import "package:domownik/utils/medicine_stock.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -180,7 +181,9 @@ void main() {
     await container.read(medicineRepositoryProvider.notifier).recordPurchases([
       (medicineId: proposal.medicine!.id!, purchase: importedPurchase(proposal, wearDays: proposal.medicine!.wearDays)),
     ]);
-    final sensor = (await Medicine.db.findById(fake.session, proposal.medicine!.id!))!;
+    final sensor = (await withCurrentStock(fake.session, [
+      (await Medicine.db.findById(fake.session, proposal.medicine!.id!))!,
+    ])).single;
     expect((sensor.stock, sensor.nextPurchaseOn), (5, DateTime.utc(2027, 1, 7)));
   });
 
