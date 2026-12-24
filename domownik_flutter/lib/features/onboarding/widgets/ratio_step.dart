@@ -29,7 +29,7 @@ class RatioStep extends HookConsumerWidget {
     final action = useAsyncAction();
 
     Future<void> save() async {
-      if (await action.run(() => ref.read(householdActionsProvider.notifier).updateRatio(ratioA))) onDone();
+      if (await action.run(() => ref.read(householdActionsProvider.notifier).setFirstRatio(ratioA))) onDone();
     }
 
     return StepLayout(

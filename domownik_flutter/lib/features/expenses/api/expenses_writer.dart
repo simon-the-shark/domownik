@@ -12,6 +12,7 @@ import "../../../utils/dates.dart";
 import "../../../utils/month_key.dart";
 import "../../../utils/store_changes.dart";
 import "../utils/due_charges.dart";
+import "../utils/money_columns.dart";
 
 part "expenses_writer.g.dart";
 
@@ -36,26 +37,23 @@ class ExpensesWriter extends _$ExpensesWriter {
   /// Inserts a new expense (no id; the current user is its author) or stores what changed in an existing one since
   /// [before], the row it was made from. The amount, its original currency and its split are stored as one.
   /// [items] become the expense's receipt lines (empty when it is not split per line); null leaves the saved ones.
-  Future<Expense> save(Expense expense, {required List<ExpenseItem>? items, Expense? before}) =>
-      writeInHousehold(ref, (session, transaction) async {
-        final saved = expense.id != null
-            ? await expense.storeChanges(
-                session,
-                since: before,
-                transaction: transaction,
-                together: const {"amount", "originalAmount", "currency", "split", "shareA", "shareB"},
-              )
-            : await Expense.db.insertRow(
-                session,
-                expense.copyWith(
-                  createdBy: await myMemberId(ref, session, transaction: transaction),
-                  createdAt: clock.now().toUtc(),
-                ),
-                transaction: transaction,
-              );
-        if (items != null) await _saveItems(session, saved.id!, items, transaction);
-        return saved;
-      });
+  Future<Expense> save(Expense expense, {required List<ExpenseItem>? items, Expense? before}) => writeInHousehold(ref, (
+    session,
+    transaction,
+  ) async {
+    final saved = expense.id != null
+        ? await expense.storeChanges(session, since: before, transaction: transaction, together: expenseMoneyColumns)
+        : await Expense.db.insertRow(
+            session,
+            expense.copyWith(
+              createdBy: await myMemberId(ref, session, transaction: transaction),
+              createdAt: clock.now().toUtc(),
+            ),
+            transaction: transaction,
+          );
+    if (items != null) await _saveItems(session, saved.id!, items, transaction);
+    return saved;
+  });
 
   /// Changes the lines saved with the expense into [items] in place. Lines deleted and added again would double when
   /// the other person did the same offline.
@@ -89,12 +87,7 @@ class ExpensesWriter extends _$ExpensesWriter {
       } else {
         await row
             .copyWith(id: old.id)
-            .storeChanges(
-              session,
-              since: old,
-              transaction: transaction,
-              together: const {"amount", "discount", "split", "shareA", "shareB"},
-            );
+            .storeChanges(session, since: old, transaction: transaction, together: itemMoneyColumns);
       }
     }
     if (left.isNotEmpty) await ExpenseItem.db.delete(session, left, transaction: transaction);

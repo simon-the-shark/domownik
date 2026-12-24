@@ -39,24 +39,25 @@ Stream<HouseholdState> householdState(Ref ref) async* {
   if (userId == null) throw const SignedOutException();
   final session = await ref.watch(syncSessionProvider.future);
   var synced = false;
-  yield* Household.db.watch(session, orderBy: (t) => t.createdAt, alsoTriggerOnTables: [Member.t]).asyncMap((
-    households,
-  ) async {
-    var household = households.firstOrNull;
-    Future<HouseholdState> read() async => HouseholdState.of(
-      userId: userId,
-      household: household,
-      all: await Member.db.find(session, orderBy: (t) => t.joinedAt),
-    );
-    var state = await read();
-    if (!state.joined && !synced) {
-      await _firstSyncRound(ref);
-      household = await currentHousehold(session);
-      state = await read();
-    }
-    synced = true;
-    return state;
-  });
+  yield* Household.db
+      .watch(session, orderBy: (t) => t.createdAt, alsoTriggerOnTables: [Member.t, HouseholdRatio.t])
+      .asyncMap((households) async {
+        var household = households.firstOrNull;
+        Future<HouseholdState> read() async => HouseholdState.of(
+          userId: userId,
+          household: household,
+          all: await Member.db.find(session, orderBy: (t) => t.joinedAt),
+          ratios: await HouseholdRatio.db.find(session),
+        );
+        var state = await read();
+        if (!state.joined && !synced) {
+          await _firstSyncRound(ref);
+          household = await currentHousehold(session);
+          state = await read();
+        }
+        synced = true;
+        return state;
+      });
 }
 
 extension SettledHouseholdX on AsyncValue<HouseholdState> {
@@ -134,8 +135,9 @@ class HouseholdActions extends _$HouseholdActions {
   @override
   void build() {}
 
-  /// Changes the household ratio (person A's share in basis points).
-  Future<void> updateRatio(int ratioA) => writeInHousehold(ref, (session, transaction) async {
+  /// Sets the ratio a new household starts with (person A's share in basis points). Later changes apply from a month
+  /// on: `RatioWriter` of the expenses.
+  Future<void> setFirstRatio(int ratioA) => writeInHousehold(ref, (session, transaction) async {
     final household = await currentHousehold(session, transaction: transaction);
     if (household == null) return;
     await household.copyWith(ratioA: ratioA).storeChanges(session, since: household, transaction: transaction);

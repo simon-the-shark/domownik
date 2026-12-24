@@ -105,6 +105,15 @@
     "title": "Ratios",
     "subtitle": "How you split shared expenses",
     "householdTitle": "Household ratio",
+    "householdNow": "{ratio} now ({a}/{b})",
+    "householdPlanned": "From {month}: {ratio}",
+    "changeHousehold": "Change the ratio",
+    "fromMonthLabel": "From month",
+    "fromMonthHint": "Shared expenses of this month and later ones are split again, the saved ones too. Closed settlements and expenses split in their own way stay as they are.",
+    "householdSaved(param=n)": {
+      "one": "{ratio} from {month}. {n} expense split again.",
+      "other": "{ratio} from {month}. {n} expenses split again."
+    },
     "newOnly": "Applies to new expenses. Saved ones keep their split.",
     "categoriesTitle": "Category exceptions",
     "categoriesHint": "E.g. rent half and half, food by the household ratio.",

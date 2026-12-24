@@ -105,6 +105,17 @@
     "title": "Proporcje",
     "subtitle": "Jak dzielicie wspólne wydatki",
     "householdTitle": "Proporcja domu",
+    "householdNow": "Teraz {ratio} ({a}/{b})",
+    "householdPlanned": "Od: {month} – {ratio}",
+    "changeHousehold": "Zmień proporcję",
+    "fromMonthLabel": "Od miesiąca",
+    "fromMonthHint": "Wspólne wydatki z tego miesiąca i późniejszych podzielą się na nowo, też te już zapisane. Zamknięte rozliczenia i wydatki dzielone po swojemu zostają bez zmian.",
+    "householdSaved(param=n)": {
+      "one": "{ratio} od: {month}. Przeliczono {n} wydatek.",
+      "few": "{ratio} od: {month}. Przeliczono {n} wydatki.",
+      "many": "{ratio} od: {month}. Przeliczono {n} wydatków.",
+      "other": "{ratio} od: {month}. Przeliczono {n} wydatku."
+    },
     "newOnly": "Dotyczy nowych wydatków. Zapisane zostają podzielone tak jak były.",
     "categoriesTitle": "Wyjątki dla kategorii",
     "categoriesHint": "Np. czynsz po połowie, a jedzenie według proporcji domu.",
