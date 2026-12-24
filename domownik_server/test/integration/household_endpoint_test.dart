@@ -1,5 +1,6 @@
 import "package:domownik_server/src/generated/protocol.dart";
 import "package:domownik_server/src/household/departed_members.dart";
+import "package:domownik_server/src/household/founding_policy.dart";
 import "package:domownik_server/src/household/household_endpoint.dart";
 import "package:serverpod/serverpod.dart";
 import "package:serverpod_offline_sync_server/serverpod_offline_sync_server.dart";
@@ -24,6 +25,8 @@ void main() {
 
       // The test tools build a plain Serverpod, so the generated one's sync setup has to be repeated here.
       setUpAll(() => sessionBuilder.build().serverpod.initializeOfflineSync(syncTables: syncTables));
+      setUp(() => HouseholdEndpoint.founding = FoundingPolicy.everyone);
+      tearDown(() => HouseholdEndpoint.founding = const FoundingPolicy({}));
 
       test("the founder creates a space, invites and the partner joins with the code", () async {
         final space = await endpoints.household.createSpace(as(founder));
@@ -235,6 +238,85 @@ void main() {
         expect(await session.offlineSync.spaces.members(space), isEmpty);
         expect(await HouseholdMailbox.db.count(session, where: (t) => t.spaceUuid.equals(space)), 0);
         expect(await HouseholdInvite.db.count(session, where: (t) => t.spaceUuid.equals(space)), 0);
+      });
+
+      test("the last person leaving takes everything the household had with them", () async {
+        final space = await endpoints.household.createSpace(as(founder));
+        await seed(space, {founder: MemberSlot.a});
+        final session = sessionBuilder.build();
+        expect(await Member.db.count(session, where: (t) => t.spaceEquals(space)), 1);
+
+        await endpoints.household.leave(as(founder), space);
+
+        expect(await Household.db.count(session, where: (t) => t.spaceUuid.equals(space)), 0);
+        expect(await OfflineSyncSpace.db.count(session, where: (t) => t.uuidSpaceId.equals(space)), 0);
+        // A retry after a lost answer.
+        await endpoints.household.leave(as(founder), space);
+      });
+
+      Matcher refused(HouseholdError reason) =>
+          throwsA(isA<HouseholdException>().having((e) => e.reason, "reason", reason));
+
+      test("taking people out: the founder anyone, B everyone but the founder, others nobody", () async {
+        final child = const Uuid().v4obj();
+        final lodger = const Uuid().v4obj();
+        final space = await endpoints.household.createSpace(as(founder));
+        for (final person in [partner, child, lodger]) {
+          await endpoints.household.joinWithCode(
+            as(person),
+            await endpoints.household.createInvite(as(founder), space),
+          );
+        }
+        await seed(space, {
+          founder: MemberSlot.a,
+          partner: MemberSlot.b,
+          child: MemberSlot.other,
+          lodger: MemberSlot.other,
+        });
+
+        await expectLater(endpoints.household.removeMember(as(stranger), space, child), refused(.notAMember));
+        await expectLater(endpoints.household.removeMember(as(child), space, lodger), refused(.notAllowed));
+        await expectLater(endpoints.household.removeMember(as(partner), space, founder), refused(.notAllowed));
+        await expectLater(endpoints.household.removeMember(as(founder), space, founder), refused(.notAllowed));
+        expect((await gone(space)).values, everyElement(isFalse));
+
+        await endpoints.household.removeMember(as(partner), space, lodger);
+        await endpoints.household.removeMember(as(founder), space, partner);
+        // A retry after a lost answer.
+        await endpoints.household.removeMember(as(founder), space, partner);
+
+        expect(await gone(space), {founder: false, partner: true, child: false, lodger: true});
+        expect(
+          (await sessionBuilder.build().offlineSync.spaces.members(space)).keys,
+          unorderedEquals([founder, child]),
+        );
+        await expectLater(endpoints.household.createInvite(as(partner), space), refused(.notAMember));
+      });
+
+      test("on a server that is taken a stranger can't start a household, only join one", () async {
+        final space = await endpoints.household.createSpace(as(founder));
+        final code = await endpoints.household.createInvite(as(founder), space);
+        HouseholdEndpoint.founding = FoundingPolicy.parse(null);
+
+        await expectLater(endpoints.household.createSpace(as(const Uuid().v4obj())), refused(.foundingClosed));
+        final guest = const Uuid().v4obj();
+        expect(await endpoints.household.joinWithCode(as(guest), code), space);
+      });
+
+      test("a founder whose first answer got lost gets the same empty space again", () async {
+        final person = const Uuid().v4obj();
+        final space = await endpoints.household.createSpace(as(person));
+        HouseholdEndpoint.founding = FoundingPolicy.parse(null);
+
+        expect(await endpoints.household.createSpace(as(person)), space);
+
+        await seed(space, {person: MemberSlot.a});
+        await expectLater(endpoints.household.createSpace(as(person)), refused(.foundingClosed));
+      });
+
+      test("the personal space is no household: an account alone reaches nothing the server pays for", () async {
+        final person = const Uuid().v4obj();
+        await expectLater(endpoints.household.createInvite(as(person), person), refused(.notAMember));
       });
 
       test("one code used by many people at once lets one in", () async {

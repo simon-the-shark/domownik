@@ -174,6 +174,8 @@ class TestEndpoints {
 
   late final _AttachmentEndpoint attachment;
 
+  late final _AccountEndpoint account;
+
   late final _GoogleIdpEndpoint googleIdp;
 
   late final _JwtRefreshEndpoint jwtRefresh;
@@ -199,6 +201,7 @@ class _InternalTestEndpoints extends TestEndpoints implements _ist.InternalTestE
     assistant = _AssistantEndpoint(endpoints, serializationManager);
     apartment = _ApartmentEndpoint(endpoints, serializationManager);
     attachment = _AttachmentEndpoint(endpoints, serializationManager);
+    account = _AccountEndpoint(endpoints, serializationManager);
     googleIdp = _GoogleIdpEndpoint(endpoints, serializationManager);
     jwtRefresh = _JwtRefreshEndpoint(endpoints, serializationManager);
     cookidoo = _CookidooEndpoint(endpoints, serializationManager);
@@ -689,6 +692,39 @@ class _AttachmentEndpoint {
   }
 }
 
+class _AccountEndpoint {
+  _AccountEndpoint(this._endpointDispatch, this._serializationManager);
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<void> delete(_ist.TestSessionBuilder sessionBuilder) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'account',
+        method: 'delete',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'account',
+          methodName: 'delete',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
 class _GoogleIdpEndpoint {
   _GoogleIdpEndpoint(this._endpointDispatch, this._serializationManager);
 
@@ -1059,6 +1095,35 @@ class _HouseholdEndpoint {
           endpointPath: 'household',
           methodName: 'leave',
           parameters: _ist.testObjectToJson({'spaceUuid': spaceUuid}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<void> removeMember(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue spaceUuid,
+    _is.UuidValue userId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'household',
+        method: 'removeMember',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'household',
+          methodName: 'removeMember',
+          parameters: _ist.testObjectToJson({'spaceUuid': spaceUuid, 'userId': userId}),
           serializationManager: _serializationManager,
         );
         var _localReturnValue = await (_localCallContext.method.call(
