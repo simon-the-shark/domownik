@@ -5,6 +5,7 @@ import "package:domownik/providers/sync_request_provider.dart";
 import "package:domownik/providers/sync_status_provider.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter_test/flutter_test.dart";
+import "package:shared_preferences/shared_preferences.dart";
 
 import "../../../testing/create_container.dart";
 import "../../../testing/fake_household.dart";
@@ -87,6 +88,28 @@ void main() {
     await container.read(onboardingRepositoryProvider.notifier).join(code: "k7q2px", myName: "Ola");
     return Member.db.find(fake.session, where: (t) => t.userId.equals(fake.userId));
   }
+
+  test("founding for an account that has a household already, but no member row, enters that household", () async {
+    final fake = await FakeHousehold.create(withHousehold: false);
+    final now = clock.now().toUtc();
+    await Household.db.insertRow(fake.session, Household(name: "Dom", createdAt: now, spaceUuid: fake.userId));
+    await Member.db.insertRow(
+      fake.session,
+      Member(userId: const Uuid().v7obj(), name: "Szymon", slot: MemberSlot.a, joinedAt: now),
+    );
+    SharedPreferences.setMockInitialValues({});
+    final client = _Client(fake.userId);
+    addTearDown(client.close);
+    final container = createContainer(
+      overrides: [...fake.overrides, serverpodClientProvider.overrideWithValue(client)],
+    );
+
+    await container.read(onboardingRepositoryProvider.notifier).createHousehold(name: "Nowy", myName: " Ola ");
+
+    expect((await Household.db.find(fake.session)).single.name, "Dom");
+    final me = await Member.db.findFirstRow(fake.session, where: (t) => t.userId.equals(fake.userId));
+    expect((me?.name, me?.slot), ("Ola", MemberSlot.b));
+  });
 
   final joinedAt = DateTime.utc(2026, 12);
   final leftAt = DateTime.utc(2026, 12, 20);

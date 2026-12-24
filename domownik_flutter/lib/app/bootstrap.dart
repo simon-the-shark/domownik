@@ -13,6 +13,7 @@ import "../i18n/strings.g.dart";
 import "../providers/auth_provider.dart";
 import "../providers/settings_provider.dart";
 import "../providers/sync_session_provider.dart";
+import "../routes/deadlines/deadlines_route.dart";
 import "../routes/router.dart";
 import "app.dart";
 import "background_work.dart";
@@ -50,7 +51,12 @@ Future<void> bootstrap() async {
       appLogger.warning("Google sign-in is not configured", error, stackTrace);
     }
     // Restores the stored session from disk only; validating it needs the network, so it runs in the background.
-    await client.auth.restore();
+    try {
+      await client.auth.restore();
+    } on Object catch (error, stackTrace) {
+      // No keyring, a denied keychain: the person signs in again instead of looking at an empty screen.
+      reportError(error, stackTrace, message: "Could not read the stored session");
+    }
     unawaited(
       client.auth.validateAuthentication().catchError((Object error, StackTrace stackTrace) {
         appLogger.warning("Could not validate the session", error, stackTrace);
@@ -61,7 +67,8 @@ Future<void> bootstrap() async {
     if (appContainer.read(authProvider) != null) {
       try {
         await appContainer.read(syncSessionProvider.future);
-      } on Exception catch (error, stackTrace) {
+      } on Object catch (error, stackTrace) {
+        // Also an Error (a missing library, a web worker that doesn't match): the screens say what they can't load.
         reportError(error, stackTrace, message: "Could not open the local database");
       }
     }
@@ -70,7 +77,7 @@ Future<void> bootstrap() async {
     if (initialLink != null) appLogger.info("Opened from a link");
     final router = createRouter(appContainer, initialLocation: initialLink);
     unawaited(Incoming(appContainer, router).start());
-    startBackgroundWork(appContainer);
+    startBackgroundWork(appContainer, openDeadlines: () => router.go(const DeadlinesRoute().location));
 
     runApp(
       UncontrolledProviderScope(

@@ -13,6 +13,7 @@ import "../core/logger.dart";
 import "../i18n/strings.g.dart";
 import "../providers/auth_provider.dart";
 import "../providers/home_widget_provider.dart";
+import "../providers/household_provider.dart";
 import "../providers/quick_commands_provider.dart";
 import "../providers/shared_inbox_provider.dart";
 import "../routes/app_routes.dart";
@@ -50,6 +51,10 @@ class Incoming {
     await _sharing();
     _widgets();
     unawaited(_drain());
+    // What was left before signing in waits until there is a household to put it into.
+    _container.listen(householdStateProvider.select((state) => state.settled?.joined ?? false), (_, joined) {
+      if (joined) unawaited(_drain());
+    });
     AppLifecycleListener(
       onResume: () {
         unawaited(_drain());
@@ -123,8 +128,12 @@ class Incoming {
         unawaited(_router.push(RecipeNewRoute(url: url.toString()).location));
       case final SharedDocuments documents:
         try {
-          final kept = await _container.read(sharedInboxProvider.notifier).receive(documents);
-          _toast(kept ? t.shortcuts.share.saved : t.shortcuts.share.failed);
+          final (:kept, :tooLarge) = await _container.read(sharedInboxProvider.notifier).receive(documents);
+          _toast(switch ((kept, tooLarge)) {
+            (_, true) => t.common.attachments.tooBig,
+            (true, false) => t.shortcuts.share.saved,
+            (false, false) => t.shortcuts.share.failed,
+          });
           if (kept) _router.go(const InboxRoute().location);
         } on Exception catch (error, stackTrace) {
           appLogger.warning("Could not keep what was shared", error, stackTrace);

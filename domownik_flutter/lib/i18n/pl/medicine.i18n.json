@@ -26,6 +26,13 @@
     "title": "Zapasy",
     "empty": "Dodaj insulinę, sensory, paski albo igły. Apka przypilnuje zleceń, wykupów i ważności partii.",
     "batch": "partia do {date}",
+    "batchLeft(param=n)": {
+      "zero": "ważne do dziś",
+      "one": "ważne {n} dzień",
+      "few": "ważne {n} dni",
+      "many": "ważne {n} dni",
+      "other": "ważne {n} dnia"
+    },
     "nextPurchase": "wykup {when}",
     "presets": {
       "insulin": "Insulina",
@@ -88,6 +95,7 @@
     "batchLabel": "Partia ważna do",
     "prescriptionLabel": "Recepta albo zlecenie ważne do",
     "earliestLabel": "Kolejny wykup najwcześniej od",
+    "inUseSinceLabel": "Obecna sztuka w użyciu od",
     "noDosage": "Apka nie podpowiada dawkowania. Zawsze według zaleceń lekarza i ulotki.",
     "stockLabel": "W zapasie",
     "stockHint": "np. 4",
@@ -135,6 +143,10 @@
   "history": {
     "title": "Historia wykupów i zużycia",
     "empty": "Jeszcze nie ma wykupów ani zużycia.",
+    "units": "{n} szt.",
+    "remove": "Usuń wpis: {name}, {day}",
+    "removed": "{name}: usunięto wpis",
+    "removedStock": "{name}: usunięto wpis, w zapasie {n}",
     "coverage(param=n)": {
       "one": "na {n} dzień",
       "few": "na {n} dni",
@@ -179,6 +191,12 @@
     "matches": "Pasuje do: {name} · {coverage}",
     "skip": "Pomiń",
     "skipAll": "Pomiń wszystkie",
+    "skipped(param=n)": {
+      "one": "Pominięto {n} pozycję",
+      "few": "Pominięto {n} pozycje",
+      "many": "Pominięto {n} pozycji",
+      "other": "Pominięto {n} pozycji"
+    },
     "checkedAt": "Sprawdzono {when}",
     "checkNow": "Sprawdź teraz",
     "signInAgain": "Zaloguj ponownie",

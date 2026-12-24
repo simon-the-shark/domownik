@@ -3,6 +3,9 @@ abstract class TripsConfig {
   /// Calendar events this many days ahead are offered as trips to pack for.
   static const lookAheadDays = 90;
 
+  /// SharedPreferences key of the events the person said are not trips.
+  static const dismissedSuggestionsKey = "trips.dismissedSuggestions";
+
   /// Dziś shows a trip this many days before its first day.
   static const upcomingDays = 7;
 
@@ -36,8 +39,12 @@ abstract class TripsConfig {
 
   static const hoursPerDay = 24;
 
-  /// Tags offered on every trip; rules can use any other tag too.
-  static const tags = ["góry", "plaża", "za granicą", "praca"];
+  /// Tags offered on every trip, as they are stored (shown with `tagLabel`); rules can use any other tag too.
+  static const tags = [mountainsTag, beachTag, abroadTag, workTag];
+  static const mountainsTag = "góry";
+  static const beachTag = "plaża";
+  static const abroadTag = "za granicą";
+  static const workTag = "praca";
 
   /// Weather set by hand: the coldest and warmest temperature (°C) of each choice.
   static const manualWeather = {

@@ -12,4 +12,10 @@ abstract class AttachmentConfig {
   /// Files of a deleted attachment (or of a deleted record) stay this long, so undo can bring them back. Longer than
   /// the undo snackbar is visible.
   static const deletedFilesGrace = Duration(minutes: 1);
+
+  /// Shared preferences key of the deleted files that are still to go (path by attachment id and when it was deleted).
+  static const deletedFilesKey = "attachments.deleted";
+
+  /// The server is asked this long to delete a file; then the household was probably left or changed.
+  static const deletedFilesMaxAge = Duration(days: 30);
 }

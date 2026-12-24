@@ -33,7 +33,7 @@ class AppNotifications {
   Future<void> _replacing = Future.value();
   var _replacement = 0;
 
-  /// Buttons pressed on deadline reminders (also the one that started the app).
+  /// Deadline reminders tapped and buttons pressed on them (also the one that started the app).
   Stream<NotificationAction> get actions {
     unawaited(_guard(_init));
     return _actions.stream;
@@ -45,14 +45,18 @@ class AppNotifications {
   /// "Przypomnij jutro": shown again tomorrow at the reminder hour.
   static const actionSnooze = "snooze";
 
-  /// Replaces every planned reminder with [reminders]; snoozed ones stay. Asks for permission the first time.
+  /// The reminder itself was tapped: the app shows the deadlines.
+  static const actionOpen = "open";
+
+  /// Replaces every planned reminder with [reminders]. Snoozed ones stay while their deadline is among the
+  /// [openDeadlines] (ids). Asks for permission the first time.
   ///
   /// One replacement at a time, and one that a newer call has made out of date is skipped: two at once would leave
   /// reminders of both.
-  Future<void> replaceAll(List<Reminder> reminders) {
+  Future<void> replaceAll(List<Reminder> reminders, {required Set<String> openDeadlines}) {
     final number = ++_replacement;
     return _inTurn(() async {
-      if (number == _replacement) await _replaceAll(reminders);
+      if (number == _replacement) await _replaceAll(reminders, openDeadlines);
     });
   }
 
@@ -70,11 +74,14 @@ class AppNotifications {
   Future<void> _inTurn(Future<void> Function() body) =>
       _replacing = _replacing.then((_) {}, onError: (_) {}).then((_) => body());
 
-  Future<void> _replaceAll(List<Reminder> reminders) => _guard(() async {
+  Future<void> _replaceAll(List<Reminder> reminders, Set<String> openDeadlines) => _guard(() async {
     if (!await _init()) return;
     if (reminders.isNotEmpty) await _askPermission();
     for (final pending in await _plugin.pendingNotificationRequests()) {
-      if (pending.id < _snoozeBase) await _plugin.cancel(id: pending.id);
+      final snoozed = pending.id >= _snoozeBase && pending.id < _instantBase;
+      if (pending.id < _snoozeBase || (snoozed && !openDeadlines.contains(_deadlineOf(pending.payload)?.deadlineId))) {
+        await _plugin.cancel(id: pending.id);
+      }
     }
     for (final (index, reminder) in reminders.indexed) {
       await _schedule(index, reminder);
@@ -112,6 +119,53 @@ class AppNotifications {
       ),
     );
   });
+
+  /// The cooking timer: a notice at [at], for when the phone is locked or another app is open. One at a time, apart
+  /// from the reminders; [cancelTimer] takes it back.
+  Future<void> planTimer({required DateTime at, required String title, required String body}) => _inTurn(
+    () => _guard(() async {
+      if (!await _init()) return;
+      await _askPermission();
+      await _plugin.zonedSchedule(
+        id: _timerId,
+        scheduledDate: tz.TZDateTime.from(at.toUtc(), tz.UTC),
+        notificationDetails: _timerDetails(),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        title: title,
+        body: body,
+      );
+    }),
+  );
+
+  /// Shows the notice of [planTimer] now, unless the phone already did: Android may be minutes late with a planned one.
+  Future<void> ringTimer({required String title, required String body}) => _inTurn(
+    () => _guard(() async {
+      if (!await _init()) return;
+      final planned = await _plugin.pendingNotificationRequests();
+      if (!planned.any((request) => request.id == _timerId)) return;
+      await _plugin.cancel(id: _timerId);
+      await _plugin.show(id: _timerId, title: title, body: body, notificationDetails: _timerDetails());
+    }),
+  );
+
+  /// Takes back the notice of [planTimer], shown or not.
+  Future<void> cancelTimer() => _inTurn(
+    () => _guard(() async {
+      if (await _init()) await _plugin.cancel(id: _timerId);
+    }),
+  );
+
+  NotificationDetails _timerDetails() => NotificationDetails(
+    android: AndroidNotificationDetails(
+      _timerChannel,
+      t.reminders.timerChannel,
+      channelDescription: t.reminders.timerChannelDescription,
+      importance: Importance.high,
+      priority: Priority.high,
+      category: AndroidNotificationCategory.alarm,
+    ),
+    iOS: const DarwinNotificationDetails(),
+  );
 
   Future<void> _schedule(int id, Reminder reminder) {
     final deadlineId = reminder.deadlineId;
@@ -218,19 +272,26 @@ class AppNotifications {
   }
 
   void _onResponse(NotificationResponse response) {
-    final action = response.actionId;
-    final payload = response.payload;
-    if (action == null || payload == null) return;
-    final Object? json;
+    if (_deadlineOf(response.payload) case (:final deadlineId, :final title, :final body)) {
+      _actions.add((action: response.actionId ?? actionOpen, deadlineId: deadlineId, title: title, body: body));
+    }
+  }
+
+  /// The deadline reminder a notification carries, null for the others.
+  ({String deadlineId, String title, String body})? _deadlineOf(String? payload) {
+    if (payload == null) return null;
     try {
-      json = jsonDecode(payload);
+      if (jsonDecode(payload) case {
+        "deadlineId": final String deadlineId,
+        "title": final String title,
+        "body": final String body,
+      }) {
+        return (deadlineId: deadlineId, title: title, body: body);
+      }
     } on FormatException catch (e, stackTrace) {
       appLogger.warning("Unreadable notification payload", e, stackTrace);
-      return;
     }
-    if (json case {"deadlineId": final String id, "title": final String title, "body": final String body}) {
-      _actions.add((action: action, deadlineId: id, title: title, body: body));
-    }
+    return null;
   }
 
   Future<void> _guard(Future<void> Function() body) async {
@@ -246,12 +307,15 @@ class AppNotifications {
 
 const _channel = "reminders";
 const _tasksChannel = "tasks";
+const _timerChannel = "timer";
 const _deadlineCategory = "deadline";
 
-/// Ids: planned reminders from 0, snoozed ones from [_snoozeBase], instant notices from [_instantBase].
+/// Ids: planned reminders from 0, snoozed ones from [_snoozeBase], instant notices from [_instantBase], the cooking
+/// timer [_timerId].
 const _snoozeBase = 100000;
 const _snoozeSlots = 100000;
 const _instantBase = 200000;
+const _timerId = 1000000;
 
 @Riverpod(keepAlive: true)
 AppNotifications appNotifications(Ref ref) => AppNotifications();

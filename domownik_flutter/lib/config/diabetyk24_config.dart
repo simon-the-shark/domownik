@@ -25,6 +25,9 @@ abstract class Diabetyk24Config {
   /// Secure storage key of the session cookies.
   static const cookiesKey = "diabetyk24.cookies";
 
+  /// Secure storage key of the user who connected the shop: someone else signing in on this phone starts without it.
+  static const ownerKey = "diabetyk24.owner";
+
   /// SharedPreferences keys: the last orders read, when they were read, and the order lines the person skipped.
   static const ordersKey = "diabetyk24.orders";
   static const checkedAtKey = "diabetyk24.checkedAt";

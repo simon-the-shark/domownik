@@ -39,6 +39,15 @@ extension StoreChangesX<T extends TableRow<UuidValue?>> on T {
     );
   }
 
+  /// Whether [other] would store the same values, apart from the columns in [except].
+  bool sameValuesAs(T other, {Set<String> except = const {}}) {
+    final (mine, theirs) = (_encoded(this), _encoded(other));
+    return {
+      ...mine.keys,
+      ...theirs.keys,
+    }.difference({"id", "spaceId", ...except}).every((column) => mine[column] == theirs[column]);
+  }
+
   /// Applies [change] to this row as it is stored now, not as the screen last saw it: for a tick, an undo or another
   /// single step, where this copy may be older than the last tap. Null when the row is gone; [change] returning the row
   /// it got stores nothing.

@@ -10,12 +10,15 @@
   "add": "Dodaj termin",
   "empty": "Sejf jest pusty. Dodajcie OC, przegląd, dowody i gwarancje, a apka przypomni o nich w kalendarzu.",
   "groups": {
+    "overdue": "Po terminie",
     "week": "W ciągu 7 dni",
     "soon": "W najbliższych 2 miesiącach",
     "later": "Później"
   },
   "overdue": "po terminie",
   "done": "Załatwione",
+  "doneCount": "Załatwione ({n})",
+  "doneRow": "Termin {due} · załatwione {done}",
   "doneNext": "Załatwione, następny termin: {day}",
   "repeat": {
     "once": "jednorazowo",
@@ -28,13 +31,14 @@
     "badge": "szablon sezonowy",
     "tyresSpring": "Zmiana opon na letnie",
     "tyresAutumn": "Zmiana opon na zimowe",
-    "pit": "PIT za {year}",
+    "pit": "Rozliczenie PIT",
     "radiators": "Odpowietrzyć grzejniki",
     "medicineCheck": "Przegląd apteczki"
   },
   "sheet": {
     "newTitle": "Nowy termin",
     "editTitle": "Termin",
+    "reopen": "Przywróć",
     "scan": "Zrób zdjęcie dokumentu",
     "typeLabel": "Kategoria",
     "editCategories": "Edytuj",

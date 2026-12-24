@@ -1,0 +1,26 @@
+# What the server image (domownik_server/Dockerfile, built from this folder) must not or need not get.
+
+# Secrets. In production they come only from SERVERPOD_PASSWORD_* variables (docs/deploy-coolify.md).
+**/.env
+**/passwords.yaml
+**/firebase_service_account_key.json
+**/service-account-key.json
+**/*.p8
+**/*.jks
+**/*.keystore
+**/key.properties
+
+# Local state and build outputs
+**/.dart_tool
+**/.serverpod
+**/build
+.git
+.fvm
+
+# Not part of the server
+domownik_flutter
+packages
+bricks
+docs
+assets
+domownik_server/test

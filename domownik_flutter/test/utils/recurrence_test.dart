@@ -90,8 +90,50 @@ void main() {
 
   test("simple rules round-trip; complex ones are not simple", () {
     expect(frequencyOf(recurrenceOf(RepeatFrequency.monthly)), RepeatFrequency.monthly);
-    expect(frequencyOf("RRULE:FREQ=WEEKLY;BYDAY=MO"), isNull);
+    expect(frequencyOf("RRULE:FREQ=WEEKLY;WKST=MO;BYDAY=TU"), RepeatFrequency.weekly);
+    expect(frequencyOf("RRULE:FREQ=WEEKLY;BYDAY=MO,TH"), isNull);
+    expect(frequencyOf("RRULE:FREQ=WEEKLY;INTERVAL=2"), isNull);
     expect(frequencyOf(null), isNull);
+  });
+
+  test("the weekdays of a weekly rule move with the series", () {
+    expect(shiftWeekdays("RRULE:FREQ=WEEKLY;BYDAY=TU,SU", 1), "RRULE:FREQ=WEEKLY;BYDAY=WE,MO");
+    expect(shiftWeekdays("RRULE:FREQ=WEEKLY;BYDAY=MO", -1), "RRULE:FREQ=WEEKLY;BYDAY=SU");
+    expect(shiftWeekdays("RRULE:FREQ=MONTHLY;BYDAY=2MO", 1), "RRULE:FREQ=MONTHLY;BYDAY=2MO");
+    expect(shiftWeekdays("RRULE:FREQ=WEEKLY", 3), "RRULE:FREQ=WEEKLY");
+  });
+
+  test("two people's copies of one series have their own changed days, two rows for one day show the newer", () {
+    CalendarEvent series(int id, UuidValue member) => CalendarEvent(
+      id: UuidValue.fromString("01938a2c-7b1e-7c3d-9f00-0123456789a$id"),
+      title: "Trening",
+      startsAt: monday.toUtc(),
+      allDay: false,
+      memberId: member,
+      googleEventId: "training1",
+      recurrence: "RRULE:FREQ=WEEKLY",
+      createdAt: DateTime.utc(2026),
+    );
+    final me = UuidValue.fromString("01938a2c-7b1e-7c3d-9f00-000000000001");
+    final other = UuidValue.fromString("01938a2c-7b1e-7c3d-9f00-000000000002");
+    CalendarEvent day(String title, {required int updated, bool cancelled = false}) => CalendarEvent(
+      title: title,
+      startsAt: monday.toUtc(),
+      allDay: false,
+      memberId: me,
+      recurringEventId: "training1",
+      originalStartsAt: monday.toUtc(),
+      cancelled: cancelled,
+      updatedAt: DateTime.utc(2026, 1, updated),
+      createdAt: DateTime.utc(2026),
+    );
+
+    final shown = expandEvents(
+      [series(1, me), series(2, other), day("Później", updated: 2), day("", updated: 1, cancelled: true)],
+      monday,
+      monday.add(const Duration(days: 1)),
+    );
+    expect(shown.map((event) => (event.title, event.memberId)), [("Trening", other), ("Później", me)]);
   });
 
   test("expandEvents unfolds series, applies changed and cancelled days", () {

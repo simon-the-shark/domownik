@@ -17,6 +17,7 @@
   "addEvent": "Add event",
   "nothingThisDay": "Nothing on this day.",
   "allDay": "all day",
+  "hasEntries": "something planned",
   "until": "until {time}",
   "untilDay": "until {day}",
   "dayOf": "day {n} of {count}",
@@ -90,6 +91,7 @@
     "requestSent": "Request sent to {name}",
     "done": "Done",
     "doneCount": "Done ({n})",
+    "showOlder": "Show older",
     "doneBy": "done by {name}",
     "sheet": {
       "title": "Task",
@@ -155,6 +157,7 @@
       "authorization": "Google asks you to sign in again.",
       "apiDisabled": "The Google Calendar API is disabled in this app's Google Cloud project. Signing in again won't help: whoever set up the server has to enable it in the Google Cloud console.",
       "offline": "No connection to Google. Changes will wait.",
+      "homeMissing": "The shared “Dom” calendar is no longer in Google. Your own calendar keeps syncing.",
       "failed": "Sync failed. We'll try again.",
       "connect": "Could not connect to Google."
     }

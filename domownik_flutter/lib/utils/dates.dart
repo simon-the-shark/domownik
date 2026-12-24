@@ -47,6 +47,23 @@ String formatDay(DateTime day) {
       : d.dayMonthYear(day: day.day, month: month, year: day.year);
 }
 
+/// "2–6 stycznia", "30 stycznia – 2 lutego 2027", "30 grudnia – 2 stycznia 2027": what both days share is said once,
+/// the current year not at all.
+String formatDayRange(DateTime start, DateTime end) {
+  if (isSameDay(start, end)) return formatDay(start);
+  final d = t.common.dates;
+  if (start.year != end.year) return d.range(from: formatDay(start), to: formatDay(end));
+  final month = d.monthsOf[end.month - 1];
+  final thisYear = end.year == today().year;
+  if (start.month != end.month) {
+    final from = d.dayMonth(day: start.day, month: d.monthsOf[start.month - 1]);
+    return d.range(from: from, to: formatDay(end));
+  }
+  return thisYear
+      ? d.daysMonth(from: start.day, to: end.day, month: month)
+      : d.daysMonthYear(from: start.day, to: end.day, month: month, year: end.year);
+}
+
 /// "dziś", "jutro", "wczoraj", or [formatDay].
 String formatRelativeDay(DateTime day) => switch (daysFromToday(day)) {
   0 => t.common.dates.today,
@@ -54,6 +71,9 @@ String formatRelativeDay(DateTime day) => switch (daysFromToday(day)) {
   -1 => t.common.dates.yesterday,
   _ => formatDay(day),
 };
+
+/// "dziś", "jutro", "za 5 dni" for something due in [days], or "po terminie" once that has passed.
+String formatDueIn(int days) => days < 0 ? t.common.overdue : t.common.inDays(n: days);
 
 /// "grudzień 2026".
 String formatMonthYear(DateTime day) =>

@@ -4,7 +4,7 @@ import "dart:typed_data";
 import "package:archive/archive.dart";
 
 /// Reads a workbook and calculates its formulas, the way a spreadsheet would: numbers, texts, + - * / =, references,
-/// SUM, IF, AND, OR and INT, which is all our exports use.
+/// SUM, IF, AND, OR, INT and ROUND, which is all our exports use.
 class XlsxFormulas {
   XlsxFormulas(Uint8List bytes) {
     final book = ZipDecoder().decodeBytes(bytes);
@@ -134,6 +134,8 @@ class _Formula {
       "IF" => arguments[0] as bool ? arguments[1] : arguments[2],
       "AND" => arguments.every((argument) => argument as bool),
       "OR" => arguments.any((argument) => argument as bool),
+      // Only to whole numbers.
+      "ROUND" when arguments[1] == 0 => (arguments[0] as num).round(),
       "INT" => (arguments.single as num).floor(),
       _ => throw FormatException("Unknown function $name"),
     };

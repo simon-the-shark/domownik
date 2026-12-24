@@ -8,7 +8,7 @@ import "../../../providers/sync_status_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 
-/// Synced / waiting / offline, never blocking anything.
+/// Synced / waiting / offline / too old to sync, never blocking anything.
 class SyncPill extends ConsumerWidget {
   const SyncPill({super.key});
 
@@ -20,6 +20,7 @@ class SyncPill extends ConsumerWidget {
       SyncStatus.synced => (AppIcons.cloudCheck, t.synced),
       SyncStatus.pending => (AppIcons.arrowsClockwise, t.pending),
       SyncStatus.offline => (AppIcons.cloudSlash, t.offline),
+      SyncStatus.outdated => (AppIcons.cloudSlash, t.outdated),
     };
     return Semantics(
       label: label,

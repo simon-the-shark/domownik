@@ -20,3 +20,8 @@ int _digits(double value) {
   if (value * 10 == (value * 10).roundToDouble()) return 1;
   return 2;
 }
+
+/// [quantity] for a text field that is parsed back on save: exact to four decimals and without thousands separators,
+/// "1500" or "0,125" (in Polish).
+String editableQuantity(double? quantity) =>
+    quantity == null ? "" : NumberFormat("0.####", LocaleSettings.currentLocale.languageCode).format(quantity);

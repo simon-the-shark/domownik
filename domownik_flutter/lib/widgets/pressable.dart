@@ -30,6 +30,9 @@ class Pressable extends HookWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final ShapeBorder shape;
+
+  /// Read before the texts inside [child], not instead of them (a card may hold buttons of its own): leave it out when
+  /// they say it all, or wrap a text it repeats in `ExcludeSemantics`.
   final String? semanticLabel;
   final bool button;
 

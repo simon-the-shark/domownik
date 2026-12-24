@@ -8,12 +8,15 @@
   "add": "Add deadline",
   "empty": "The safe is empty. Add insurance, car inspection, IDs and warranties, and they'll show up in the calendar.",
   "groups": {
+    "overdue": "Overdue",
     "week": "Within 7 days",
     "soon": "In the next 2 months",
     "later": "Later"
   },
   "overdue": "overdue",
   "done": "Done",
+  "doneCount": "Done ({n})",
+  "doneRow": "Due {due} · done {done}",
   "doneNext": "Done, next one: {day}",
   "repeat": {
     "once": "one-off",
@@ -26,13 +29,14 @@
     "badge": "seasonal template",
     "tyresSpring": "Summer tyres",
     "tyresAutumn": "Winter tyres",
-    "pit": "Tax return for {year}",
+    "pit": "Tax return",
     "radiators": "Bleed the radiators",
     "medicineCheck": "Check the medicine cabinet"
   },
   "sheet": {
     "newTitle": "New deadline",
     "editTitle": "Deadline",
+    "reopen": "Put back",
     "scan": "Photograph the document",
     "typeLabel": "Category",
     "editCategories": "Edit",

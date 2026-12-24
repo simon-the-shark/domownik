@@ -45,6 +45,9 @@ class AppTabBar extends StatelessWidget {
 class AppTab extends StatelessWidget {
   const AppTab({required this.item, required this.active, required this.onTap, super.key});
 
+  /// Five labels share one row: with a big system font they grow only as far as they still fit whole.
+  static const _maxTextScale = 1.3;
+
   final AppTabItem item;
   final bool active;
   final VoidCallback onTap;
@@ -60,18 +63,19 @@ class AppTab extends StatelessWidget {
         shape: const RoundedRectangleBorder(),
         semanticLabel: item.label,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs, vertical: AppSpacing.sm),
           child: ExcludeSemantics(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(active ? item.activeIcon : item.icon, size: AppSizes.icon, color: color),
                 const Gap(AppSpacing.xxs),
-                Text(
-                  item.label,
-                  style: context.typo.caption.copyWith(color: color),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: _maxTextScale,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(item.label, style: context.typo.caption.copyWith(color: color), maxLines: 1),
+                  ),
                 ),
               ],
             ),

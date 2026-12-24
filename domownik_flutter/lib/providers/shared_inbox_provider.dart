@@ -2,6 +2,7 @@ import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 
+import "../config/attachment_config.dart";
 import "../config/shortcuts_config.dart";
 import "../core/local_bytes.dart";
 import "../core/logger.dart";
@@ -12,6 +13,10 @@ import "household_provider.dart";
 
 part "shared_inbox_provider.g.dart";
 
+/// What happened to a share: whether it waits in the inbox now, and whether a file over `AttachmentConfig.maxBytes` was
+/// left out of it.
+typedef ShareResult = ({bool kept, bool tooLarge});
+
 /// Files and text shared into the app from another one (a PDF invoice, a photo of a receipt, an e-receipt) wait in
 /// "Do przejrzenia", like messages of the household e-mail, until someone saves them as an expense or a deadline.
 @Riverpod(keepAlive: true)
@@ -21,14 +26,16 @@ class SharedInbox extends _$SharedInbox {
   @override
   void build() {}
 
-  /// Puts [content] into the inbox; false when nothing could be kept.
-  Future<bool> receive(SharedDocuments content) async {
-    final files = [
+  /// Puts [content] into the inbox, without the files that are too large.
+  Future<ShareResult> receive(SharedDocuments content) async {
+    final readable = [
       for (final file in content.files)
         (name: sharedFileName(file.path), mimeType: sharedMimeType(file), bytes: await _files.readExternal(file.path)),
     ].where((file) => file.bytes != null).toList();
+    final files = readable.where((file) => file.bytes!.length <= AttachmentConfig.maxBytes).toList();
+    final tooLarge = files.length < readable.length;
     final text = content.text;
-    if (files.isEmpty && text == null) return false;
+    if (files.isEmpty && text == null) return (kept: false, tooLarge: tooLarge);
     final kind = switch (files.firstOrNull?.mimeType) {
       "application/pdf" => InboxKind.invoice,
       final mime? when mime.startsWith("image/") => InboxKind.receipt,
@@ -64,8 +71,8 @@ class SharedInbox extends _$SharedInbox {
         mimeType: file.mimeType,
         bytes: file.bytes!,
       );
-      if (!kept) appLogger.warning("A shared file was too large to keep");
+      if (!kept) appLogger.warning("A shared file could not be kept");
     }
-    return true;
+    return (kept: true, tooLarge: tooLarge);
   }
 }

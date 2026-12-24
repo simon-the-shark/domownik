@@ -7,6 +7,7 @@ void main() {
     expect(splitSpokenList("milk and bread"), ["milk", "bread"]);
     expect(splitSpokenList("milk, bread, and eggs"), ["milk", "bread", "eggs"]);
     expect(splitSpokenList("mleko, imbir, i jajka"), ["mleko", "imbir", "jajka"]);
+    expect(splitSpokenList("ser 1,5 kg,mleko i 2,5 kg ziemniaków"), ["ser 1,5 kg", "mleko", "2,5 kg ziemniaków"]);
     expect(splitSpokenList("  "), isEmpty);
     // "i" inside a word is not a separator.
     expect(splitSpokenList("imbir"), ["imbir"]);

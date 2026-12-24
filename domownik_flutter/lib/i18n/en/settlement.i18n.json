@@ -46,7 +46,7 @@
     "what": "What",
     "payer": "Paid by",
     "split": "Split",
-    "amount": "Amount (grosze)",
+    "amount": "Amount (PLN)",
     "joint": "Joint account",
     "paid": "Shared paid (P)",
     "shareOfShared": "Share of shared (U)",
@@ -63,18 +63,22 @@
     "correction": "Corrections",
     "rangeFileName": "domownik-settlement-{from}-{to}.xlsx",
     "create": "Export",
-    "inGrosze": "Amounts in grosze",
-    "balanceInZloty": "Balance (PLN)",
     "ratioA": "Ratio A (out of {scale})",
-    "itemsShare": "Share {slot} per line (grosze)",
-    "correctionA": "Correction A (grosze)",
+    "itemsShare": "Share {slot} (PLN)",
+    "correctionA": "Correction A (PLN)",
     "sheets": {
       "summary": "Summary",
       "expenses": "Expenses",
       "splits": "Splits",
       "corrections": "Corrections"
     },
-    "others": "For someone else (gr)"
+    "others": "For someone else (PLN)",
+    "inZloty": "Amounts in złoty",
+    "store": "Store",
+    "category": "Category",
+    "originalAmount": "Amount in the currency",
+    "originalCurrency": "Currency",
+    "personal": "Personal: {name}"
   },
   "qr": {
     "button": "Transfer QR",
@@ -99,8 +103,10 @@
     "approved": "{name}: approved",
     "stale": "{name} approved {amount}, but the balance has changed",
     "both": "You have both approved the balance. Close the month.",
-    "onlySettling": "{a} and {b} approve and settle the balance."
+    "onlySettling": "{a} and {b} approve and settle the balance.",
+    "notYet": "You can approve the balance once the month is over: from {day}."
   },
   "openReport": "Monthly report",
-  "withoutOthers": "of {amount}, the rest ({others}) for someone else"
+  "withoutOthers": "of {amount}, the rest ({others}) for someone else",
+  "reviewTitle": "Possible duplicates"
 }

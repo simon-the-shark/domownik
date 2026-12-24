@@ -58,7 +58,7 @@ class DateChipField extends StatelessWidget {
                 },
                 icon: AppIcons.calendarBlank,
                 selected: day != null && onChanged != null,
-                onTap: onChanged == null ? () {} : () => unawaited(pick()),
+                onTap: onChanged == null ? null : () => unawaited(pick()),
               ),
             ),
             if (day != null && onClear != null) AppIconButton(icon: AppIcons.x, tooltip: t.clear, onPressed: onClear),

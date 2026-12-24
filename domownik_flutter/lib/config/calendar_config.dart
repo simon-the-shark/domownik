@@ -3,8 +3,16 @@ abstract class CalendarConfig {
   /// Series are unfolded this many days before the shown range, so a long occurrence started earlier still shows.
   static const expandBefore = 31;
 
-  /// Checked tasks leave the list at once; the "Done" section keeps those from this long ago, to uncheck by mistake.
+  /// Checked tasks leave the list at once; the "Done" section shows those from this long ago, older ones on
+  /// request.
   static const doneTasksKept = Duration(days: 7);
+
+  /// How many older checked tasks each "Pokaż starsze" adds.
+  static const olderTasksPage = 30;
+
+  /// The largest text in the week strip and the month grid: seven days share the width of a phone. The list under them
+  /// has everything in the size the person picked.
+  static const maxGridTextScale = 1.2;
 
   /// Height of one day in the month view; entries that don't fit are clipped.
   static const monthCellHeight = 88.0;

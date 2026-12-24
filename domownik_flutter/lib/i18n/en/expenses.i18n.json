@@ -21,7 +21,10 @@
     "variable": "variable amount, enter the real one",
     "add": "Add",
     "booked": "Added: {title}",
-    "amountTitle": "{title}: actual amount"
+    "amountTitle": "{title}: actual amount",
+    "forMonth": "for {month}",
+    "skip": "Skip",
+    "skipped": "Skipped: {title}"
   },
   "row": {
     "joint": "joint account",
@@ -38,6 +41,7 @@
     "newTitle": "New expense",
     "editTitle": "Expense",
     "amountLabel": "Amount in PLN",
+    "amountIn": "Amount ({currency})",
     "amountHint": "e.g. 86.47",
     "titleLabel": "What",
     "titleHint": "e.g. weekend groceries",
@@ -141,7 +145,10 @@
     "loading": "Getting the NBP rate…",
     "offline": "No NBP rate. Go online to save.",
     "convert": "Convert to złoty at the NBP rate",
-    "kept": "Not converted: what is owed is shown in {currency}"
+    "kept": "Not converted: what is owed is shown in {currency}",
+    "saved": "Saved as {amount}",
+    "needsRate": "No NBP rate. Connect to the internet or untick converting to złoty.",
+    "retry": "Check the rate again"
   },
   "inbox": {
     "paymentTitle": "Payment: {name}"

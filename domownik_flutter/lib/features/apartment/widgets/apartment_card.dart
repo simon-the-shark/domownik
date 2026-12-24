@@ -41,7 +41,6 @@ class ApartmentCard extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: AppCard(
         onTap: onOpen,
-        semanticLabel: headline,
         color: background,
         child: Row(
           children: [

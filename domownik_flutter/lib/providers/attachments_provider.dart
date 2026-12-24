@@ -1,10 +1,12 @@
 import "dart:async";
+import "dart:convert";
 import "dart:typed_data";
 
 import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
+import "package:shared_preferences/shared_preferences.dart";
 
 import "../config/attachment_config.dart";
 import "../core/local_bytes.dart";
@@ -34,6 +36,7 @@ Stream<IList<Attachment>> recordAttachments(Ref ref, String ownerId) async* {
 class AttachmentWriter extends _$AttachmentWriter {
   final _files = LocalBytes();
   var _uploadingPending = false;
+  var _droppingDeleted = false;
 
   @override
   void build() {}
@@ -141,20 +144,61 @@ class AttachmentWriter extends _$AttachmentWriter {
     );
   }
 
-  /// Deletes the local and stored files of [rows] once undo is no longer possible, unless the rows are back.
+  /// Deletes the local and stored files of [rows] once undo is no longer possible. Noted on this phone first: the app
+  /// may be closed by then, or the server out of reach.
   Future<void> _dropFilesLater(List<Attachment> rows) async {
+    final now = clock.now().toUtc().toIso8601String();
+    await _changeDeleted(
+      (files) => files.addAll({
+        for (final row in rows) "${row.id}": {"path": row.storagePath, "at": now},
+      }),
+    );
     await Future<void>.delayed(AttachmentConfig.deletedFilesGrace);
+    if (ref.mounted) await dropDeletedFiles();
+  }
+
+  /// Deletes the files of removed attachments whose time for undo has passed, unless their rows are back. What the
+  /// server doesn't answer to waits for the next call.
+  Future<void> dropDeletedFiles() async {
+    if (_droppingDeleted) return;
+    _droppingDeleted = true;
     try {
       final session = await ref.read(syncSessionProvider.future);
-      for (final row in rows) {
-        if (await Attachment.db.findById(session, row.id!) != null) continue;
-        await _files.delete(row.storagePath);
-        await _deleteRemote(row);
+      final files = _readDeleted(await SharedPreferences.getInstance());
+      for (final MapEntry(key: id, value: file) in files.entries) {
+        if (file case {"path": final String path, "at": final String at}) {
+          final age = clock.now().difference(DateTime.parse(at));
+          if (age < AttachmentConfig.deletedFilesGrace) continue;
+          if (await Attachment.db.findById(session, UuidValue.fromString(id)) == null) {
+            await _files.delete(path);
+            if (!await _deleteRemote(path) && age < AttachmentConfig.deletedFilesMaxAge) continue;
+          }
+        }
+        await _changeDeleted((files) => files.remove(id));
       }
     } on Exception catch (error, stackTrace) {
       appLogger.warning("Could not delete the files of removed attachments", error, stackTrace);
+    } finally {
+      _droppingDeleted = false;
     }
   }
+
+  Future<void> _changeDeleted(void Function(Map<String, Object?> files) change) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final files = _readDeleted(prefs);
+      change(files);
+      await prefs.setString(AttachmentConfig.deletedFilesKey, jsonEncode(files));
+    } on Object catch (error, stackTrace) {
+      appLogger.warning("Could not note deleted attachments", error, stackTrace);
+    }
+  }
+
+  Map<String, Object?> _readDeleted(SharedPreferences prefs) =>
+      switch (jsonDecode(prefs.getString(AttachmentConfig.deletedFilesKey) ?? "{}")) {
+        final Map<String, Object?> files => files,
+        _ => {},
+      };
 
   /// Uploads the files this phone saved while the server was out of reach (rows not marked uploaded whose bytes are
   /// here). Called whenever sync gets through again; one run at a time.
@@ -196,13 +240,15 @@ class AttachmentWriter extends _$AttachmentWriter {
     }
   }
 
-  Future<void> _deleteRemote(Attachment row) async {
+  Future<bool> _deleteRemote(String path) async {
     try {
       final space = await householdSpace(ref);
-      if (space == null) return;
-      await ref.read(serverpodClientProvider).attachment.delete(space, row.storagePath);
+      if (space == null) return false;
+      await ref.read(serverpodClientProvider).attachment.delete(space, path);
+      return true;
     } on Object catch (error, stackTrace) {
       appLogger.warning("Could not delete an attachment from storage", error, stackTrace);
+      return false;
     }
   }
 }

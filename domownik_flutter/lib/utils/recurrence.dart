@@ -11,12 +11,29 @@ enum RepeatFrequency { daily, weekly, monthly, yearly }
 /// The RFC 5545 rule of a simple series ("RRULE:FREQ=WEEKLY").
 String recurrenceOf(RepeatFrequency frequency) => "RRULE:FREQ=${frequency.name.toUpperCase()}";
 
-/// The simple frequency of [recurrence], or null when there is none or it is more than that.
+/// The simple frequency of [recurrence], or null when there is none or it is more than that. Every week on one weekday
+/// is how Google writes a plain weekly series.
 RepeatFrequency? frequencyOf(String? recurrence) {
   if (recurrence == null) return null;
   final rule = _rule(recurrence);
-  if (rule == null || rule.length != 1) return null;
-  return RepeatFrequency.values.asNameMap()[rule["FREQ"]?.toLowerCase()];
+  if (rule == null) return null;
+  final frequency = RepeatFrequency.values.asNameMap()[rule["FREQ"]?.toLowerCase()];
+  final parts = {...rule.keys}..removeAll(const {"FREQ", "WKST"});
+  if (frequency == RepeatFrequency.weekly && _weekdays.containsKey(rule["BYDAY"])) parts.remove("BYDAY");
+  return parts.isEmpty ? frequency : null;
+}
+
+/// [recurrence] of a series whose days all moved by [days]: the weekdays a weekly rule names move along.
+String shiftWeekdays(String recurrence, int days) {
+  final rule = _rule(recurrence);
+  final byDay = rule?["BYDAY"];
+  if (byDay == null || rule?["FREQ"] != "WEEKLY") return recurrence;
+  final names = _weekdays.keys.toList();
+  final moved = [
+    for (final day in byDay.split(","))
+      if (names.indexOf(day.trim()) case final index when index >= 0) names[(index + days) % names.length] else day,
+  ];
+  return recurrence.replaceFirst("BYDAY=$byDay", "BYDAY=${moved.join(",")}");
 }
 
 Map<String, String>? _rule(String recurrence) {
@@ -173,6 +190,27 @@ Iterable<DateTime> occurrenceStarts(String recurrence, DateTime start, DateTime 
   }
 }
 
+/// The series among some events, to find the one a changed or skipped day belongs to. An event two people are invited
+/// to has the same Google id in the calendars of both, so the id alone doesn't tell.
+class SeriesIndex {
+  SeriesIndex(Iterable<CalendarEvent> events) {
+    for (final event in events) {
+      if (event.recurrence == null || event.recurringEventId != null) continue;
+      _byGoogleId.putIfAbsent(event.googleEventId ?? googleIdOf(event.id!), () => []).add(event);
+    }
+  }
+
+  final _byGoogleId = <String, List<CalendarEvent>>{};
+
+  /// The series of [day], null when it is not a day of one or the series is gone. One given to "Dom" or taken from it
+  /// may still have days of its person before; two people's series are never one another's.
+  CalendarEvent? of(CalendarEvent day) {
+    final series = _byGoogleId[day.recurringEventId] ?? const [];
+    return series.where((event) => event.memberId == day.memberId).firstOrNull ??
+        series.where((event) => event.memberId == null || day.memberId == null).firstOrNull;
+  }
+}
+
 /// [events] as they show between [from] and [to]: series unfolded into occurrences (each a copy of the series row
 /// with its own start and `originalStartsAt` set to it), changed occurrences in place of the planned ones, cancelled
 /// occurrences and rows deleted in the app left out. Other rows pass as they are.
@@ -181,22 +219,30 @@ List<CalendarEvent> expandEvents(Iterable<CalendarEvent> events, DateTime from, 
     for (final event in events)
       if (event.deletedAt == null) event,
   ];
-  final series = {
-    for (final event in all)
-      if (event.recurrence != null && event.recurringEventId == null) event.googleEventId ?? googleIdOf(event.id!),
-  };
-  // A changed day whose series is gone (deleted in the app or in Google) goes with it.
-  final visible = [
-    for (final event in all)
-      if (event.recurringEventId == null || series.contains(event.recurringEventId)) event,
-  ];
-  final replaced = {
-    for (final event in visible)
-      if ((event.recurringEventId, event.originalStartsAt) case (final series?, final original?))
-        (series, original.toUtc()),
-  };
+  final index = SeriesIndex(all);
+  // One row for each changed day: two phones can each have made one (from Google and from our own sync).
+  final changed = <(UuidValue, DateTime), CalendarEvent>{};
+  final shown = <CalendarEvent>[];
+  for (final event in all) {
+    if (event.recurringEventId == null) {
+      shown.add(event);
+      continue;
+    }
+    // A changed day whose series is gone (deleted in the app or in Google) goes with it.
+    final series = index.of(event);
+    if (series == null) continue;
+    final original = event.originalStartsAt;
+    if (original == null) {
+      shown.add(event);
+      continue;
+    }
+    final key = (series.id!, original.toUtc());
+    final other = changed[key];
+    if (other == null || _editedAt(event).isAfter(_editedAt(other))) changed[key] = event;
+  }
+  final replaced = changed.keys.toSet();
   return [
-    for (final event in visible)
+    for (final event in [...shown, ...changed.values])
       if (event.cancelled)
         ...const <CalendarEvent>[]
       else if (event.recurrence case final recurrence? when event.recurringEventId == null)
@@ -206,14 +252,15 @@ List<CalendarEvent> expandEvents(Iterable<CalendarEvent> events, DateTime from, 
   ];
 }
 
+DateTime _editedAt(CalendarEvent event) => event.updatedAt ?? event.createdAt;
+
 Iterable<CalendarEvent> _occurrences(
   CalendarEvent series,
   String recurrence,
   DateTime from,
   DateTime to,
-  Set<(String, DateTime)> replaced,
+  Set<(UuidValue, DateTime)> replaced,
 ) sync* {
-  final seriesId = series.googleEventId ?? googleIdOf(series.id!);
   final start = series.allDay ? readDay(series.startsAt) : series.startsAt.toLocal();
   final endsAt = series.endsAt;
   // All-day lengths in calendar days (a DST change inside the event must not move its last day).
@@ -221,7 +268,7 @@ Iterable<CalendarEvent> _occurrences(
   final days = endsAt == null || !series.allDay ? null : endsAt.difference(series.startsAt).inDays;
   for (final occurrence in occurrenceStarts(recurrence, start, from, to)) {
     final stored = series.allDay ? storeDay(occurrence) : occurrence.toUtc();
-    if (replaced.contains((seriesId, stored))) continue;
+    if (replaced.contains((series.id!, stored))) continue;
     final end = switch ((length, days)) {
       (final length?, _) => occurrence.add(length).toUtc(),
       (_, final days?) => storeDay(addDays(occurrence, days)),

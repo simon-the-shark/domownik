@@ -34,6 +34,10 @@ class TomojdomCard extends HookConsumerWidget {
     final status = ref.watch(tomojdomConnectionProvider);
     final notifier = ref.watch(tomojdomConnectionProvider.notifier);
     final action = useAsyncAction();
+    useEffect(() {
+      unawaited(notifier.refresh());
+      return null;
+    }, const []);
     final form = TomojdomSignInFormForm(
       useFormGroup(() => TomojdomSignInFormForm.formElements(const TomojdomSignInForm())),
       null,

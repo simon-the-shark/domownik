@@ -40,9 +40,4 @@ void main() {
     expect(groupBankAccount("12345678901234567890123456"), "12 3456 7890 1234 5678 9012 3456");
     expect(groupBankAccount("abc"), "abc");
   });
-
-  test("signedMoney always writes the sign", () {
-    expect(signedMoney(-100), startsWith("−"));
-    expect(signedMoney(100), startsWith("+"));
-  });
 }

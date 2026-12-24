@@ -13,12 +13,12 @@ abstract class SenderForm with _$SenderForm {
   }) = _SenderForm;
 }
 
-/// An e-mail address or "@domain"; the server checks the same.
+/// An e-mail address or "@domain"; the same pattern as `normalizeSenders` on the server, which drops anything else.
 class SenderValidator extends Validator<dynamic> {
   const SenderValidator();
 
   static const key = "sender";
-  static final _pattern = RegExp(r"^([^@\s]+)?@[^@\s]+\.[^@\s]+$");
+  static final _pattern = RegExp(r"^([\w.+\-]+)?@[\w\-]+(\.[\w\-]+)+$");
 
   @override
   Map<String, dynamic>? validate(AbstractControl<dynamic> control) {

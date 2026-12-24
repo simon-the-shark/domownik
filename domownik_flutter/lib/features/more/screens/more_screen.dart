@@ -107,8 +107,18 @@ class _ModuleLink extends StatelessWidget {
           children: [
             Icon(icon, size: AppSizes.icon, color: c.inkMuted),
             const Gap(AppSpacing.md),
-            Expanded(child: Text(label, style: context.typo.body)),
-            if (badge case final badge?) ...[badge, const Gap(AppSpacing.sm)],
+            Expanded(
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: AppSpacing.sm,
+                children: [
+                  Text(label, style: context.typo.body),
+                  ?badge,
+                ],
+              ),
+            ),
+            const Gap(AppSpacing.sm),
             Icon(AppIcons.caretRight, size: AppSizes.iconSmall, color: c.inkMuted),
           ],
         ),

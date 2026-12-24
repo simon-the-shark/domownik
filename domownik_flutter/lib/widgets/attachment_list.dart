@@ -46,7 +46,6 @@ class AttachmentList extends StatelessWidget {
                 child: Pressable(
                   onTap: () => onOpen(index),
                   shape: AppShapes.rounded(AppRadius.xs),
-                  semanticLabel: name,
                   child: Text(name, style: context.typo.body, maxLines: 1, overflow: TextOverflow.ellipsis),
                 ),
               ),

@@ -26,6 +26,11 @@
     "title": "Supplies",
     "empty": "Add insulin, sensors, strips or needles. The app keeps an eye on prescriptions, purchases and batch dates.",
     "batch": "batch until {date}",
+    "batchLeft(param=n)": {
+      "zero": "valid until today",
+      "one": "valid {n} day",
+      "other": "valid {n} days"
+    },
     "nextPurchase": "purchase {when}",
     "presets": {
       "insulin": "Insulin",
@@ -84,6 +89,7 @@
     "batchLabel": "Batch valid until",
     "prescriptionLabel": "Prescription or order valid until",
     "earliestLabel": "Next purchase allowed from",
+    "inUseSinceLabel": "Current piece in use since",
     "noDosage": "The app never suggests a dosage. Always follow your doctor and the leaflet.",
     "stockLabel": "In stock",
     "stockHint": "e.g. 4",
@@ -125,6 +131,10 @@
   "history": {
     "title": "Purchases and use",
     "empty": "No purchases or use yet.",
+    "units": "{n} pcs",
+    "remove": "Delete entry: {name}, {day}",
+    "removed": "{name}: entry deleted",
+    "removedStock": "{name}: entry deleted, {n} in stock",
     "coverage(param=n)": {
       "one": "for {n} day",
       "other": "for {n} days"
@@ -165,6 +175,10 @@
     "matches": "Matches: {name} · {coverage}",
     "skip": "Skip",
     "skipAll": "Skip all",
+    "skipped(param=n)": {
+      "one": "Skipped {n} item",
+      "other": "Skipped {n} items"
+    },
     "checkedAt": "Checked {when}",
     "checkNow": "Check now",
     "signInAgain": "Sign in again",

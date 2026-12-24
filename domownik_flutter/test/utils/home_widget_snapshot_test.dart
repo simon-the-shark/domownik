@@ -55,7 +55,7 @@ void main() {
             createdAt: created,
           ),
         ],
-        monthExpenses: const [],
+        balanceA: 0,
         household: null,
         undatedTasks: false,
       );
@@ -93,7 +93,7 @@ void main() {
           tasks: inputs.tasks,
           medicines: inputs.medicines,
           deadlines: inputs.deadlines,
-          monthExpenses: inputs.monthExpenses,
+          balanceA: inputs.balanceA,
           household: null,
           undatedTasks: true,
         ), links),
@@ -122,7 +122,7 @@ void main() {
         tasks: const [],
         medicines: const [],
         deadlines: deadlines,
-        monthExpenses: const [],
+        balanceA: 0,
         household: null,
         undatedTasks: false,
       );

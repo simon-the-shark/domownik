@@ -8,8 +8,6 @@ import "../i18n/strings.g.dart";
 import "../models/household_state.dart";
 import "balance_label.dart";
 import "dates.dart";
-import "expense_currency.dart";
-import "expense_split.dart";
 import "format_quantity.dart";
 import "money.dart";
 
@@ -30,7 +28,9 @@ typedef HomeWidgetInputs = ({
   List<Task> tasks,
   List<Medicine> medicines,
   List<Deadline> deadlines,
-  List<Expense> monthExpenses,
+
+  /// This month's balance, see `monthBalanceProvider`.
+  int balanceA,
   HouseholdState? household,
 
   /// The "Zadania" widget lists tasks without a due date too (a setting).
@@ -49,11 +49,11 @@ typedef HomeWidgetInputs = ({
 /// - `balance`: the month's balance, `settled` when nobody owes anything; empty while A or B is missing;
 /// - `expense`: the quick expense button.
 String homeWidgetSnapshot(HomeWidgetInputs inputs, HomeWidgetLinks links) {
-  final (:shopping, :tasks, :medicines, :deadlines, :monthExpenses, :household, :undatedTasks) = inputs;
+  final (:shopping, :tasks, :medicines, :deadlines, :balanceA, :household, :undatedTasks) = inputs;
   final w = t.shortcuts.widgets;
   final day = today();
   final open = shopping.where((item) => item.checkedAt == null).toList();
-  final balance = household == null || !household.hasSettlingPair ? null : _balance(monthExpenses, household);
+  final balance = household == null || !household.hasSettlingPair ? null : _balance(balanceA, household);
   return jsonEncode({
     "updatedAt": formatTime(clock.now()),
     "shopping": {
@@ -225,8 +225,7 @@ String _inDays(DateTime day) => switch (daysFromToday(day)) {
   final n => t.common.inDays(n: n),
 };
 
-({String label, String amount, bool settled}) _balance(List<Expense> expenses, HouseholdState household) {
-  // Only złoty: expenses kept in a foreign currency are settled in it, apart from this balance.
-  final (amount: mine, :label) = balanceLabel(balanceA(zlotyExpenses(expenses), household.slotOf), household);
+({String label, String amount, bool settled}) _balance(int balanceA, HouseholdState household) {
+  final (amount: mine, :label) = balanceLabel(balanceA, household);
   return (label: label, amount: formatMoney(mine.abs()), settled: mine == 0);
 }

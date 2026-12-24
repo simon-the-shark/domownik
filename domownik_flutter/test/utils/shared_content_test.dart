@@ -1,3 +1,4 @@
+import "package:domownik/config/shortcuts_config.dart";
 import "package:domownik/utils/shared_content.dart";
 import "package:flutter_test/flutter_test.dart";
 
@@ -20,6 +21,10 @@ void main() {
     final text = classifyShared(files: [], text: "Paragon\nBiedronka\nSUMA 23,40");
     expect((text! as SharedDocuments).text, startsWith("Paragon"));
     expect(classifyShared(files: [], text: " "), isNull);
+  });
+
+  test("the app's own link from a tapped widget is not a share", () {
+    expect(classifyShared(files: [], text: "${ShortcutsConfig.deepLinkBase}/shopping?focus=true"), isNull);
   });
 
   test("file names and types", () {

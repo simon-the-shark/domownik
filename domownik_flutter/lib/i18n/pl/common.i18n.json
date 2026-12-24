@@ -1,6 +1,7 @@
 {
   "appName": "Domownik",
   "notFound": "Nie ma takiej strony",
+  "goToToday": "Przejdź do Dziś",
   "undo": "Cofnij",
   "close": "Zamknij",
   "save": "Zapisz",
@@ -78,6 +79,9 @@
     "monthYear": "{month} {year}",
     "dayMonth": "{day} {month}",
     "dayMonthYear": "{day} {month} {year}",
+    "daysMonth": "{from}–{to} {month}",
+    "daysMonthYear": "{from}–{to} {month} {year}",
+    "range": "{from} – {to}",
     "week": "tydzień {n}",
     "today": "dziś",
     "tomorrow": "jutro",
@@ -112,6 +116,7 @@
     "invoice": "Faktura",
     "other": "Inne"
   },
+  "overdue": "po terminie",
   "inDays(param=n)": {
     "zero": "dziś",
     "one": "jutro",
@@ -131,7 +136,8 @@
     "addFile": "Plik PDF",
     "addAnyFile": "Plik",
     "remove": "Usuń załącznik",
-    "tooBig": "Plik jest za duży. Limit to 15 MB."
+    "tooBig": "Plik jest za duży. Limit to 15 MB.",
+    "downloadFailed": "Nie udało się pobrać pliku. Sprawdź internet i spróbuj ponownie."
   },
   "shared": "wspólne",
   "money": "{amount} zł",

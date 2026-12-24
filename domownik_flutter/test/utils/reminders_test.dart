@@ -58,6 +58,7 @@ void main() {
           nextPurchaseOn: DateTime.utc(2026, 12, 20),
           inUseSince: DateTime.utc(2026, 12),
           wearDays: 14,
+          expiresOn: DateTime.utc(2027, 4),
           createdAt: _created,
         ),
         Medicine(name: "Apap", kind: MedicineKind.medicine, expiresOn: DateTime.utc(2027, 3), createdAt: _created),
@@ -74,6 +75,7 @@ void main() {
     expect(titled(DateTime(2027, 1, 2, 9)), t.reminders.prescriptionTitle(name: "Sensory"));
     expect(titled(DateTime(2027, 1, 25, 9)), t.reminders.prescriptionTitle(name: "Sensory"));
     expect(titled(DateTime(2027, 1, 30, 9)), "Apap");
+    expect(titled(DateTime(2027, 3, 2, 9)), "Sensory", reason: "its batch expires");
   });
 
   test("days set per deadline type, buttons on deadline reminders, the review and a closed Sunday", () {

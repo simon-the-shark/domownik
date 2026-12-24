@@ -97,4 +97,22 @@ void main() {
     expect(tester.getRect(back).right, lessThan(text(tester, "Tytuł").left));
     expect(tester.getRect(back).center.dy, moreOrLessEquals(text(tester, "Tytuł").center.dy, epsilon: 1));
   });
+
+  testWidgets("with a big system font the buttons go above the title, whose words stay whole", (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    const buttons = [SizedBox.square(dimension: 48), SizedBox.square(dimension: 48, key: ValueKey("last"))];
+    await pumpApp(
+      tester,
+      const AppScreen(title: "Wydatki", trailing: buttons, slivers: []),
+      window: const Size(320, 640),
+    );
+    final last = tester.getRect(find.byKey(const ValueKey("last")));
+    expect(last.bottom, lessThanOrEqualTo(text(tester, "Wydatki").top));
+    expect(last.right, 320 - AppSpacing.lg);
+
+    tester.platformDispatcher.textScaleFactorTestValue = 1;
+    await tester.pump();
+    expect(tester.getRect(find.byKey(const ValueKey("last"))).bottom, greaterThan(text(tester, "Wydatki").top));
+  });
 }

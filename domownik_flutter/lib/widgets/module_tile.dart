@@ -34,7 +34,6 @@ class ModuleTile extends StatelessWidget {
       color: background,
       radius: AppRadius.md,
       onTap: onTap,
-      semanticLabel: [title, status].join(", "),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -44,7 +43,7 @@ class ModuleTile extends StatelessWidget {
           Text(title, style: context.typo.bodyStrong.copyWith(color: foreground), maxLines: 2),
           const Gap(AppSpacing.xs),
           Text(status, style: context.typo.secondary.copyWith(color: foreground), maxLines: 2),
-          ?badge,
+          if (badge != null) ...[const Gap(AppSpacing.xs), badge],
         ],
       ),
     );

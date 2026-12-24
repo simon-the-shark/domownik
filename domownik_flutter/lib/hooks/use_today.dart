@@ -14,9 +14,18 @@ DateTime useToday() {
   final shown = useState(today());
   void refresh() => shown.value = today();
   useEffect(() {
-    final now = clock.now();
-    final timer = Timer(addDays(now, 1).difference(now), refresh);
-    return timer.cancel;
+    late Timer timer;
+    void waitForMidnight() {
+      final now = clock.now();
+      timer = Timer(addDays(now, 1).difference(now), () {
+        refresh();
+        // Again also when the clock was set back meanwhile and it is still the same day.
+        waitForMidnight();
+      });
+    }
+
+    waitForMidnight();
+    return () => timer.cancel();
   }, [shown.value]);
   useOnAppLifecycleStateChange((_, state) {
     if (state == AppLifecycleState.resumed) refresh();

@@ -21,7 +21,10 @@
     "variable": "kwota zmienna, wpisz faktyczną",
     "add": "Dodaj",
     "booked": "Dodano: {title}",
-    "amountTitle": "{title}: faktyczna kwota"
+    "amountTitle": "{title}: faktyczna kwota",
+    "forMonth": "za {month}",
+    "skip": "Pomiń",
+    "skipped": "Pominięto: {title}"
   },
   "row": {
     "joint": "wspólne konto",
@@ -38,6 +41,7 @@
     "newTitle": "Nowy wydatek",
     "editTitle": "Wydatek",
     "amountLabel": "Kwota w złotych",
+    "amountIn": "Kwota ({currency})",
     "amountHint": "np. 86,47",
     "titleLabel": "Co",
     "titleHint": "np. zakupy na weekend",
@@ -141,7 +145,10 @@
     "loading": "Pobieram kurs NBP…",
     "offline": "Brak kursu NBP. Połącz się z internetem, żeby zapisać.",
     "convert": "Przelicz na złotówki po kursie NBP",
-    "kept": "Bez przeliczania: kto ile oddaje, pokażę w {currency}"
+    "kept": "Bez przeliczania: kto ile oddaje, pokażę w {currency}",
+    "saved": "Zapisane jako {amount}",
+    "needsRate": "Nie mam kursu NBP. Połącz się z internetem albo odznacz przeliczanie na złotówki.",
+    "retry": "Sprawdź kurs jeszcze raz"
   },
   "inbox": {
     "paymentTitle": "Zapłata: {name}"

@@ -5,6 +5,8 @@ import "package:domownik/models/household_state.dart";
 import "package:domownik/providers/active_deadlines_provider.dart";
 import "package:domownik/providers/medicines_provider.dart";
 import "package:domownik/providers/month_expenses_provider.dart";
+import "package:domownik/providers/month_settlement_provider.dart";
+import "package:domownik/providers/settlement_correction_provider.dart";
 import "package:domownik/theme/app_icons.dart";
 import "package:domownik/utils/money.dart";
 import "package:domownik/widgets/app_icon_button.dart";
@@ -146,6 +148,8 @@ void main() {
       overrides: [
         ...widgetTestOverrides(household: (ref) => Stream.value(household)),
         monthExpensesProvider.overrideWith((ref, _) => Stream.value(expenses)),
+        monthSettlementProvider.overrideWith((ref, _) => Stream.value(null)),
+        settlementCorrectionProvider.overrideWith((ref, _) => Stream.value(0)),
       ],
     );
     await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {

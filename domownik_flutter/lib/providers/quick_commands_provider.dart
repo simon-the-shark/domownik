@@ -7,11 +7,14 @@ import "../core/home_widgets.dart";
 import "../core/logger.dart";
 import "../utils/add_shopping_items.dart";
 import "../utils/complete_task.dart";
+import "../utils/current_household.dart";
 import "../utils/parse_id.dart";
 import "../utils/parse_quantity_line.dart";
 import "../utils/quick_command.dart";
 import "../utils/store_changes.dart";
+import "auth_provider.dart";
 import "household_provider.dart";
+import "sync_session_provider.dart";
 
 part "quick_commands_provider.g.dart";
 
@@ -20,11 +23,20 @@ part "quick_commands_provider.g.dart";
 /// them to the other phone.
 @Riverpod(keepAlive: true)
 class QuickCommands extends _$QuickCommands {
+  Future<int> _draining = Future.syncValue(0);
+
   @override
   void build() {}
 
-  /// Applies the waiting commands; how many shopping items were added or ticked off.
-  Future<int> drain() async {
+  /// Applies the waiting commands; how many shopping items were added or ticked off. Without a household they go on
+  /// waiting: in the personal space nobody would ever see them.
+  ///
+  /// One at a time: the app start, the household being read and a resume ask for it within moments, and two reading the
+  /// queue at once would add its items twice.
+  Future<int> drain() => _draining = _draining.then((_) => _drain(), onError: (_) => _drain());
+
+  Future<int> _drain() async {
+    if (!await _hasHousehold()) return 0;
     final queue = await HomeWidgets.takeQueue();
     if (queue == null || queue.trim().isEmpty) return 0;
     try {
@@ -34,6 +46,16 @@ class QuickCommands extends _$QuickCommands {
       appLogger.warning("Could not apply widget and assistant commands", error, stackTrace);
       await HomeWidgets.putBack(queue);
       return 0;
+    }
+  }
+
+  Future<bool> _hasHousehold() async {
+    if (ref.read(authProvider) == null) return false;
+    try {
+      return await currentHousehold(await ref.read(syncSessionProvider.future)) != null;
+    } on Exception catch (error, stackTrace) {
+      appLogger.warning("Widget and assistant commands wait: the database is not open", error, stackTrace);
+      return false;
     }
   }
 

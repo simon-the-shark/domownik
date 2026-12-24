@@ -16,6 +16,7 @@ import "../models/pending_attachment.dart";
 import "../providers/attachments_provider.dart";
 import "../utils/attachment_path.dart";
 import "attachment_list.dart";
+import "open_attachment.dart";
 import "undo_snackbar.dart";
 
 /// Files of one record. Before it has an [ownerId], new files stay in [pending] until save.
@@ -60,7 +61,7 @@ class RecordAttachments extends ConsumerWidget {
       final ok = await ref
           .read(attachmentWriterProvider.notifier)
           .add(kind: kind, ownerId: ownerId, fileName: file.fileName, mimeType: file.mimeType, bytes: file.bytes);
-      if (!ok && context.mounted) showUndoSnackbar(context, message: context.t.common.attachments.tooBig);
+      if (!ok && context.mounted) showUndoSnackbar(context, message: context.t.common.saveError);
     }
 
     Future<void> removeAt(int index) async {
@@ -80,9 +81,7 @@ class RecordAttachments extends ConsumerWidget {
 
     Future<void> openAt(int index) async {
       if (index < saved.length) {
-        final bytes = await ref.read(attachmentWriterProvider.notifier).load(saved[index]);
-        if (bytes == null) return;
-        await AppShare.bytesFile(bytes, name: saved[index].fileName, mimeType: saved[index].mimeType);
+        await openAttachment(context, ref, saved[index]);
         return;
       }
       final file = pending[index - saved.length];
