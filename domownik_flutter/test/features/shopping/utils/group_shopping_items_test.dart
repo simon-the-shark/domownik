@@ -30,6 +30,24 @@ void main() {
     expect(view.toBuyCount, 2);
   });
 
+  test("joins word forms and units that add up, keeps different products apart", () {
+    List<(String, double?, String?)> grouped(List<(String, double?, String?)> rows) => [
+      for (final (_, groups) in groupShoppingItems([
+        for (final (name, quantity, unit) in rows) _item(name, ShopSection.other, quantity: quantity, unit: unit),
+      ], ShopSection.values).sections)
+        for (final group in groups) (group.name, group.quantity, group.unit),
+    ];
+    expect(grouped([("Cebula", 1, null), ("cebule", 2, "szt.")]), [("Cebula", 3, "szt.")]);
+    expect(grouped([("Mąka", 500, "g"), ("mąki", 1, "kg")]), [("Mąka", 1.5, "kg")]);
+    expect(grouped([("Masło", 20, "dag"), ("masło", 50, "g")]), [("Masło", 250, "g")]);
+    expect(grouped([("Mleko", 1, "l"), ("Mleko", 0.5, "l")]), [("Mleko", 1.5, "l")]);
+    expect(grouped([("Mleko", 250, "ml"), ("Mleko", 1, "l")]), [("Mleko", 1.25, "l")]);
+    expect(grouped([("Miód", 1, "łyżka"), ("Miód", 2, "łyżki")]), [("Miód", 3, "łyżka")]);
+    expect(grouped([("Ser żółty", 200, "g"), ("Ser biały", 200, "g")]), hasLength(2));
+    expect(grouped([("Mleko", 1, "l"), ("Mleko", null, null)]), hasLength(2));
+    expect(grouped([("Cukier", 1, "kg"), ("Cukinia", 1, "kg")]), hasLength(2));
+  });
+
   test("orders sections like the store and moves checked items to the end", () {
     final view = groupShoppingItems(
       [

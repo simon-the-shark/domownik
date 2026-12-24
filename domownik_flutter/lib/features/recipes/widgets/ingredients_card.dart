@@ -1,4 +1,4 @@
-import "package:domownik_client/domownik_client.dart";
+import "package:domownik_client/domownik_client.dart" show UuidValue;
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/widgets.dart";
 import "package:gap/gap.dart";
@@ -40,10 +40,6 @@ class IngredientsCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.recipes;
     final onList = ref.watch(shoppingListKeysProvider).value ?? const ISetConst<String>({});
-    final sections = <String?, List<Ingredient>>{};
-    for (final item in detail.ingredients) {
-      (sections[item.section] ??= []).add(item);
-    }
     final missingCount = detail.ingredients.where((item) => missing.contains(item.id)).length;
     return AppCard(
       child: Column(
@@ -57,7 +53,7 @@ class IngredientsCard extends ConsumerWidget {
           ),
           const Gap(AppSpacing.xs),
           Text(t.markMissingHint, style: context.typo.secondary),
-          for (final MapEntry(key: section, value: items) in sections.entries) ...[
+          for (final MapEntry(key: section, value: items) in detail.ingredientsBySection.entries) ...[
             if (section != null) ...[const Gap(AppSpacing.sm), SectionLabel(section)],
             for (final item in items)
               IngredientRow(

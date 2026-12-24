@@ -6,6 +6,7 @@ import "../../../config/search_config.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/sync_session_provider.dart";
 import "../../../utils/expense_currency.dart";
+import "../../../utils/personal_expense.dart";
 import "../../../utils/stable_sorted.dart";
 import "../models/search_hit.dart";
 import "../utils/search_text.dart";
@@ -19,7 +20,9 @@ part "search_results_provider.g.dart";
 Future<IList<SearchHit>> searchResults(Ref ref, String query) async {
   final folded = foldForSearch(query);
   if (folded.length < SearchConfig.minLength) return const IListConst([]);
+  final householdFuture = ref.watch(householdStateProvider.future);
   final session = await ref.watch(syncSessionProvider.future);
+  final household = await householdFuture;
   bool title(String text) => matchesSearch(folded, text);
   bool any(Iterable<String?> texts) => texts.any((text) => matchesSearch(folded, text));
 
@@ -74,7 +77,8 @@ Future<IList<SearchHit>> searchResults(Ref ref, String query) async {
   ];
   final expenses = [
     for (final expense in (await Expense.db.find(session, orderBy: (t) => t.spentOn)).reversed)
-      if (title(expense.title) || any([expense.store, expense.notes]))
+      // Someone else's personal expense: only the month's sum is for everybody.
+      if (!isPartnerPersonal(expense, household) && (title(expense.title) || any([expense.store, expense.notes])))
         _hit(
           SearchKind.expense,
           expense.id,

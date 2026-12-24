@@ -22,7 +22,6 @@ import "../../../providers/attachments_provider.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/blank_to_null.dart";
-import "../../../utils/format_quantity.dart";
 import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
@@ -134,14 +133,30 @@ class _RecipeEditForm extends HookConsumerWidget {
     final t = context.t.recipes.edit;
     final detail = this.detail;
     final form = RecipeFormForm(useFormGroup(() => RecipeFormForm.formElements(_initial(detail))), null, null);
+    // What the form was filled from. [detail] may already have the other person's changes, which this form never saw.
+    final before = useMemoized(() => detail);
     final pending = useState<List<PendingAttachment>>([]);
     final repository = ref.watch(recipesRepositoryProvider.notifier);
     final link = useTextEditingController(text: importUrl);
     final importing = useAsyncAction();
 
+    final importedPicture = useRef<PendingAttachment?>(null);
+    // The form is ready without it; the picture of another link takes the place of the one before.
+    Future<void> importPicture(String? url) async {
+      final picture = url == null ? null : await ref.read(recipeImporterProvider.notifier).picture(url);
+      if (!context.mounted) return;
+      pending.value = [
+        for (final file in pending.value)
+          if (file != importedPicture.value) file,
+        ?picture,
+      ];
+      importedPicture.value = picture;
+    }
+
     Future<void> import() => importing.run(() async {
       final recipe = await ref.read(recipeImporterProvider.notifier).fromUrl(link.text);
       form.updateValue(webRecipeForm(recipe, form.model));
+      unawaited(importPicture(recipe.imageUrl));
     });
 
     final camera = ref.watch(photoTakerProvider);
@@ -200,7 +215,7 @@ class _RecipeEditForm extends HookConsumerWidget {
         notes: model.notes.blankToNull,
         ingredients: parseIngredients(model.ingredients),
         steps: parseSteps(model.steps),
-      ), existing: detail?.recipe);
+      ), existing: before);
       await ref
           .read(attachmentWriterProvider.notifier)
           .addPending(kind: AttachmentOwner.recipe, ownerId: id, pending: pending.value);
@@ -306,7 +321,7 @@ class _RecipeEditForm extends HookConsumerWidget {
       ingredients: ingredientsToText([
         for (final item in detail.ingredients)
           (name: item.name, quantity: item.quantity, unit: item.unit, section: item.section),
-      ], formatQuantity),
+      ]),
       steps: detail.steps.map((step) => step.text).join("\n"),
     );
   }

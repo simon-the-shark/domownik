@@ -5,6 +5,7 @@ import "package:domownik/features/search/models/search_hit.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter_test/flutter_test.dart";
 
+import "../../../testing/create_container.dart";
 import "../../../testing/eventually.dart";
 import "../../../testing/fake_household.dart";
 
@@ -52,7 +53,8 @@ void main() {
       expect(cleared.single.text, "Ręczniki");
       expect((await NoteItem.db.find(fake.session)).single.text, "Mydło");
 
-      final hits = await container.read(searchResultsProvider("mydło").future);
+      final search = searchResultsProvider("mydło");
+      final hits = await readAsync(container, search, container.read(search.future));
       expect(hits.map((hit) => (hit.kind, hit.title)), [(SearchKind.note, "Do łazienki")]);
 
       await Attachment.db.insertRow(

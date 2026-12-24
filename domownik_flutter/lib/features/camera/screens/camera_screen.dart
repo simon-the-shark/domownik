@@ -39,6 +39,7 @@ class CameraScreen extends HookConsumerWidget {
     ref.watch(assistantProvider);
     final guessing = useState(false);
     final photo = useRef(0);
+    final taken = useRef(false);
     final picked = useRef(false);
 
     void pick(PhotoKind kind) {
@@ -70,7 +71,13 @@ class CameraScreen extends HookConsumerWidget {
       guessing.value = false;
       final file = await camera.take();
       if (!context.mounted) return;
-      if (file == null) return onCancel();
+      if (file == null) {
+        // Gave up on another photo: the one before still waits for its form.
+        if (!taken.value) return onCancel();
+        asking.value = true;
+        return;
+      }
+      taken.value = true;
       ref.read(pendingPhotoProvider.notifier).put(file);
       asking.value = true;
       await guess(file);

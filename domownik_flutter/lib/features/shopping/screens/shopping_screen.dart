@@ -102,12 +102,20 @@ class ShoppingScreen extends HookConsumerWidget {
       if (focusAddOnOpen) WidgetsBinding.instance.addPostFrameCallback((_) => quickAddFocus.requestFocus());
       return null;
     }, [focusAddOnOpen]);
+    // Also when the connection becomes known later (opened offline).
+    final connected = cookidoo?.connected ?? false;
     useEffect(() {
-      unawaited(ref.read(cookidooProvider.future).then((_) => ref.read(cookidooProvider.notifier).sync()));
+      if (connected) unawaited(ref.read(cookidooProvider.notifier).sync());
       return null;
-    }, const []);
+    }, [connected]);
+    useOnAppLifecycleStateChange((_, state) {
+      if (state == AppLifecycleState.resumed) unawaited(ref.read(cookidooProvider.notifier).syncOnResume());
+    });
 
+    // Kept for after a delete, when this screen may be gone.
+    final sync = ref.watch(cookidooProvider.notifier);
     void showDeleted(List<ShoppingItem> items) {
+      unawaited(sync.itemsDeleted(items));
       if (items.isEmpty || !context.mounted) return;
       showUndoSnackbar(
         context,
@@ -121,7 +129,12 @@ class ShoppingScreen extends HookConsumerWidget {
       if (item == null) return;
       quickAdd.clear();
       quickAddFocus.requestFocus();
-      unawaited(ref.read(shoppingListWriterProvider.notifier).add([item], source: ShoppingSource.manual));
+      unawaited(
+        ref
+            .read(shoppingListWriterProvider.notifier)
+            .add([item], source: ShoppingSource.manual)
+            .then((_) => sync.scheduleAdded()),
+      );
     }
 
     void edit(ShoppingItem item) => unawaited(
@@ -136,7 +149,7 @@ class ShoppingScreen extends HookConsumerWidget {
     return AppScreen(
       title: t.shopping.title,
       subtitle: view == null ? null : t.shopping.summary(toBuy: view.toBuyCount, checked: view.checked.length),
-      onRefresh: (cookidoo?.connected ?? false) ? () => ref.read(cookidooProvider.notifier).sync() : null,
+      onRefresh: connected ? () => ref.read(cookidooProvider.notifier).sync() : null,
       trailing: [
         if (cookidoo case CookidooStatus(connected: true, error: _?))
           StatusBadge(label: t.shopping.cookidoo.offline, tone: StatusTone.warning),
@@ -253,23 +266,20 @@ class ShoppingScreen extends HookConsumerWidget {
         const SliverGap(AppSpacing.md),
       ],
       SliverToBoxAdapter(
-        child: Row(
+        child: Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
           children: [
-            Expanded(
-              child: AppButton(
-                label: t.addReceipt,
-                icon: AppIcons.receipt,
-                variant: AppButtonVariant.soft,
-                onPressed: onAddReceipt,
-              ),
+            AppButton(
+              label: t.addReceipt,
+              icon: AppIcons.receipt,
+              variant: AppButtonVariant.soft,
+              onPressed: onAddReceipt,
             ),
-            const Gap(AppSpacing.sm),
-            Expanded(
-              child: AppButton(
-                label: t.clearChecked,
-                variant: AppButtonVariant.outlined,
-                onPressed: view.checked.isEmpty ? null : onClearChecked,
-              ),
+            AppButton(
+              label: t.clearChecked,
+              variant: AppButtonVariant.outlined,
+              onPressed: view.checked.isEmpty ? null : onClearChecked,
             ),
           ],
         ),

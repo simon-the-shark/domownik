@@ -4,7 +4,8 @@ import "package:freezed_annotation/freezed_annotation.dart";
 
 part "shopping_group.freezed.dart";
 
-/// One product on the list: rows with the same name and unit (e.g. onion from two recipes) merged into one.
+/// One product on the list: rows of the same product whose amounts add up (e.g. onion from two recipes) merged into
+/// one.
 @freezed
 abstract class ShoppingGroup with _$ShoppingGroup {
   const factory ShoppingGroup({
