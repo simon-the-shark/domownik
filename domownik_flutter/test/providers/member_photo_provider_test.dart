@@ -1,15 +1,26 @@
 import "dart:typed_data";
 
+import "package:domownik/config/attachment_config.dart";
 import "package:domownik/core/serverpod_client.dart";
 import "package:domownik/models/pending_attachment.dart";
 import "package:domownik/providers/attachments_provider.dart";
 import "package:domownik/providers/member_photo_provider.dart";
+import "package:domownik/providers/sync_status_provider.dart";
 import "package:domownik_client/domownik_client.dart";
+import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter_test/flutter_test.dart";
 
 import "../testing/create_container.dart";
 import "../testing/fake_household.dart";
 import "../testing/png_photo.dart";
+
+/// Downloads fail until [reachable].
+class _FlakyWriter extends AttachmentWriter {
+  var reachable = false;
+
+  @override
+  Future<Uint8List?> load(Attachment row) async => reachable ? Uint8List(1) : null;
+}
 
 void main() {
   Attachment photo(UuidValue owner, String path, int day) => Attachment(
@@ -80,5 +91,46 @@ void main() {
     expect(await writer.replace(fake.me.id!, text), isFalse);
 
     expect(await Attachment.db.count(fake.session), 1);
+  });
+
+  test(
+    "a photo that could not be downloaded shows up once sync gets through, with the avatar still on screen",
+    () async {
+      final fake = await FakeHousehold.create();
+      final me = fake.me.id!;
+      await Attachment.db.insertRow(fake.session, photo(me, "mine", 1));
+      final writer = _FlakyWriter();
+      final container = createContainer(
+        overrides: [...fake.overrides, attachmentWriterProvider.overrideWith(() => writer)],
+      )..listen(memberPhotosProvider, (_, _) {});
+      await container.read(memberPhotosProvider.future);
+      container.listen(memberPhotoProvider(me), (_, _) {});
+      expect(await container.read(memberPhotoProvider(me).future), isNull);
+
+      writer.reachable = true;
+      container.read(syncStatusProvider.notifier).report(SyncStatus.synced);
+      await container.pump();
+
+      expect(await container.read(memberPhotoProvider(me).future), hasLength(1));
+    },
+  );
+
+  testWidgets("a photo that could not be downloaded is asked for again after a while", (tester) async {
+    final me = fixtureHouseholdState().me!.id!;
+    final writer = _FlakyWriter();
+    final container = createContainer(
+      overrides: [
+        memberPhotosProvider.overrideWith((ref) => Stream.value({me: photo(me, "mine", 1)}.lock)),
+        attachmentWriterProvider.overrideWith(() => writer),
+      ],
+    )..listen(memberPhotosProvider, (_, _) {});
+    await container.read(memberPhotosProvider.future);
+    container.listen(memberPhotoProvider(me), (_, _) {});
+    expect(await container.read(memberPhotoProvider(me).future), isNull);
+
+    writer.reachable = true;
+    await tester.pump(AttachmentConfig.profilePhotoRetryDelay);
+
+    expect(await container.read(memberPhotoProvider(me).future), hasLength(1));
   });
 }

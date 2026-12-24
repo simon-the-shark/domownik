@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:typed_data";
 
 import "package:domownik_client/domownik_client.dart";
@@ -10,6 +11,7 @@ import "../models/pending_attachment.dart";
 import "../utils/shrink_photo.dart";
 import "attachments_provider.dart";
 import "sync_session_provider.dart";
+import "sync_status_provider.dart";
 
 part "member_photo_provider.g.dart";
 
@@ -33,9 +35,16 @@ Future<Uint8List?> memberPhoto(Ref ref, UuidValue memberId) async {
   if (row == null) return null;
   final link = ref.keepAlive();
   final bytes = await ref.read(attachmentWriterProvider.notifier).load(row);
-  // Kept once it is here, so avatars don't blink from screen to screen; a failed download is tried again next time.
-  if (bytes == null) link.close();
-  return bytes;
+  // Kept once it is here, so avatars don't blink from screen to screen.
+  if (bytes != null || !ref.mounted) return bytes;
+  link.close();
+  // Some avatar is always on screen, so nothing else would ask again: try once sync gets through, and in a while.
+  ref.listen(syncStatusProvider, (_, status) {
+    if (status == SyncStatus.synced) ref.invalidateSelf();
+  });
+  final retry = Timer(AttachmentConfig.profilePhotoRetryDelay, ref.invalidateSelf);
+  ref.onDispose(retry.cancel);
+  return null;
 }
 
 (String, bool)? _version(Attachment? row) => row == null ? null : (row.storagePath, row.uploadedAt != null);
