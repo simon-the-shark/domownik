@@ -27,7 +27,7 @@ void logHttpError(InAppWebViewController _, WebResourceRequest request, WebResou
 /// An error of the page's own scripts.
 void logConsoleError(InAppWebViewController _, ConsoleMessage message) {
   if (message.messageLevel == ConsoleMessageLevel.ERROR) {
-    appLogger.info("Diabetyk24 WebView console error: ${message.message}");
+    appLogger.info("Diabetyk24 WebView console error: ${_short(message.message)}");
   }
 }
 

@@ -69,11 +69,11 @@ class Diabetyk24Api {
     final status = response.statusCode ?? 0;
     final cookies = mergeSetCookies(session.cookies, response.headers["set-cookie"] ?? const []);
     final html = response.data ?? "";
-    // Signed out: a redirect to the sign-in page, or an account page without the "Wyloguj się" link.
-    if (status == 401 || status == 403 || (status >= 300 && status < 400) || !html.contains(_signedInMarker)) {
-      throw const Diabetyk24SignedOutException();
-    }
+    // Signed out: a redirect to the sign-in page, or an account page without the "Wyloguj się" link. Other errors (too
+    // many requests, a page that moved) say nothing about the session, though their pages lack the link, too.
+    if (status == 401 || status == 403 || (status >= 300 && status < 400)) throw const Diabetyk24SignedOutException();
     if (status != 200) throw Diabetyk24Exception(status, response.statusMessage);
+    if (!html.contains(_signedInMarker)) throw const Diabetyk24SignedOutException();
     return (html: html, session: (userAgent: session.userAgent, cookies: cookies));
   }
 
