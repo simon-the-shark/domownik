@@ -8,7 +8,7 @@ CD działa jak w mobile-topwr: push na `main`, który podnosi `version:` w `domo
 apkę i wysyła ją do Google Play (ścieżka testów wewnętrznych) i TestFlight (testerzy wewnętrzni). Każdą platformę
 można też odpalić ręcznie: Actions → „CD - Android” / „CD - iOS” → Run workflow. Pliki:
 `.github/workflows/cd.yaml`, `deploy_android.yaml`, `deploy_ios.yaml`, `domownik_flutter/{android,ios}/fastlane/`.
-Ten sam push buduje też apkę na macOS i Windows jako artefakty (sekcja 7).
+Ten sam push wysyła też apkę na macOS do TestFlight i instalator Windows do wydań na GitHubie (sekcja 7).
 
 Numer builda (`+N` w `version:`) musi rosnąć przy każdym wydaniu: obie sklepowe konsole odrzucają powtórzony.
 
@@ -116,6 +116,7 @@ wymaganie akceptacji) albo Settings → Secrets and variables → Actions:
 | `MATCH_GIT_PRIVATE_KEY` | zawartość `match_key` (prywatny klucz) |
 | `APP_STORE_CONNECT_API_KEY_KEY_ID`, `APP_STORE_CONNECT_API_KEY_ISSUER_ID` | z kroku 3.3 |
 | `APP_STORE_CONNECT_API_KEY_P8_B64` | `base64` pliku `.p8` |
+| `WINDOWS_UPDATE_KEY` | klucz, którym podpisane są aktualizacje na Windows (sekcja 7) |
 | `DISCORD_WEBHOOK_URL` | opcjonalnie: powiadomienia o wydaniu i błędach |
 
 ## 5. Wydanie
@@ -139,26 +140,57 @@ Testowanie: Play Console → Test and release → Internal app sharing (albo dwa
 wewnętrznej), zainstaluj starszy, wydaj nowszy, otwórz apkę. Play czasem potrzebuje kilku minut i otwarcia strony
 apki w Sklepie Play, zanim zgłosi aktualizację.
 
-## 7. macOS i Windows (artefakty)
+## 7. macOS (TestFlight) i Windows (wydania na GitHubie)
 
-`.github/workflows/deploy_desktop.yaml` buduje obie wersje razem z wydaniem albo ręcznie: Actions → „CD - macOS and
-Windows (artifacts)” → Run workflow. Gotowe pliki: Actions → dany przebieg → **Artifacts** (trzeba być zalogowanym w
-GitHubie; znikają po 90 dniach). Repo jest publiczne, więc pobierze je każdy zalogowany.
+`.github/workflows/deploy_desktop.yaml` wydaje obie wersje razem z telefonami albo ręcznie: Actions → „CD - macOS
+(TestFlight) and Windows (GitHub release)” → Run workflow. Odpalony na innej gałęzi niż `main` tylko buduje i sprawdza,
+nic nie wydaje (instalator Windows jest wtedy w artefaktach przebiegu). Na komputerze nie ma aparatu ani udostępniania
+do apki, a na Windows też widżetów i przypomnień.
 
-- **`domownik-macos-<wersja>`**: zip z obrazem `.dmg`. Przeciągnij Domownika do Aplikacji. Apka nie ma podpisu
-  Developer ID ani notaryzacji, więc przy pierwszym uruchomieniu macOS ją zablokuje: Ustawienia systemowe → Prywatność i
-  ochrona → „Otwórz mimo to”, albo `xattr -dr com.apple.quarantine /Applications/Domownik.app`.
-- **`domownik-windows-<wersja>`**: zip z folderem `Domownik`. Rozpakuj cały folder i uruchom `domownik.exe` (biblioteki
-  Visual C++ są w środku). Przy pierwszym uruchomieniu SmartScreen ostrzeże o nieznanym wydawcy: „Więcej informacji” →
-  „Uruchom mimo to”.
+### macOS
 
-Potrzebny sekret to tylko `APP_ENV`. Na komputerze nie ma aparatu, widżetów ani udostępniania do apki, a na Windows też
-przypomnień.
+Ta sama apka w App Store Connect co na iOS i ci sami testerzy; TestFlight aktualizuje ją sam. Sekrety są te same co
+dla iOS. Raz, przed pierwszym wydaniem:
+
+1. App Store Connect → Apps → Domownik → obok „iOS App” **Add Platform** → **macOS**.
+2. TestFlight → grupa testerów wewnętrznych: automatyczna dystrybucja ma obejmować także buildy macOS.
+3. Certyfikat instalatora i profile macOS w repo match (z Maca, zmienne jak w sekcji 3.5; `MATCH_PASSWORD` ten sam):
+   ```bash
+   cd domownik_flutter/ios && MATCH_GIT_URL=git@github.com:<ty>/domownik-certificates.git bundle exec fastlane mac certificates
+   ```
+
+Dopóki tego nie ma, job macOS w „CD” kończy się błędem; pozostałe platformy wydają się normalnie.
+
+Kto miał apkę z `.dmg`: usuń ją z Aplikacji przed instalacją z TestFlight. Ma ten sam identyfikator, ale inny podpis,
+więc macOS może raz zapytać o dostęp do jej danych albo pęku kluczy, a apka poprosić o ponowne logowanie.
+
+### Windows
+
+Instalator (`domownik_flutter/windows/installer/domownik.iss`, Inno Setup) trafia do
+[wydań na GitHubie](https://github.com/simon-the-shark/domownik/releases/latest) i może go pobrać każdy. Instaluje się
+bez uprawnień administratora. Nie ma płatnego certyfikatu, więc przy pierwszej instalacji SmartScreen może ostrzec o
+nieznanym wydawcy: „Więcej informacji” → „Uruchom mimo to”.
+
+Potem apka aktualizuje się sama (`core/windows_update.dart`, WinSparkle): co 6 godzin czyta `appcast.xml` z najnowszego
+wydania, pyta o zgodę, pobiera instalator, sprawdza podpis i uruchamia się ponownie w nowej wersji. Kto używał apki z
+zipa, instaluje ją raz instalatorem i usuwa stary folder; dane zostają.
+
+Aktualizacje podpisuje klucz Ed25519 z sekretu **`WINDOWS_UPDATE_KEY`** (cały plik PEM). Jego publiczna połowa jest w
+`windows/runner/Runner.rc` (`EdDSAPub`); `scripts/windows_appcast.sh` przerywa wydanie, gdy do siebie nie pasują.
+**Trzymaj kopię klucza w menedżerze haseł:** GitHub nie pokaże go ponownie, a bez niego zainstalowane apki nie przyjmą
+żadnej aktualizacji i każdy musi zainstalować nową wersję ręcznie. Nowy klucz:
+
+```bash
+openssl genpkey -algorithm ed25519 -out windows-update-key.pem
+openssl pkey -in windows-update-key.pem -pubout -outform DER | tail -c 32 | base64   # do Runner.rc
+gh secret set WINDOWS_UPDATE_KEY --env cd < windows-update-key.pem
+```
+
+### Logowanie i kalendarz
 
 **Logowanie** otwiera Google w zwykłej przeglądarce, a ta wraca do apki przez adres `http://127.0.0.1:47836/googlesignin`
 (`core/browser_sign_in.dart`). Ten adres musi być dopisany do klienta **Web application** (sekcja 1), inaczej Google pokaże
 `redirect_uri_mismatch`; zmiana w konsoli działa czasem dopiero po kilku minutach. Kod z Google wymienia na sesję serwer,
-więc w apce nie ma sekretu. Sesja leży w systemowym magazynie haseł. Na macOS po aktualizacji apki system może zapytać o
-hasło do pęku kluczy (bez podpisu każda wersja jest dla niego nową apką): „Zawsze pozwalaj”.
+więc w apce nie ma sekretu. Sesja leży w systemowym magazynie haseł.
 
 Kalendarz Google łączy się tylko z telefonu; na komputerze widać to, co telefon zsynchronizował.

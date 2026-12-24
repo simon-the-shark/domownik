@@ -55,6 +55,8 @@ jobs:
   desktop:
     needs: check-version
     if: needs.check-version.outputs.bumped == 'true'
+    permissions:
+      contents: write # the GitHub release with the Windows installer
     uses: ./.github/workflows/deploy_desktop.yaml
     secrets: inherit
 

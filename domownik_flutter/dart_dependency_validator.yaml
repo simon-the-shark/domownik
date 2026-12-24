@@ -14,6 +14,8 @@ ignore:
   # Asset-only packages (fonts, icons). phosphor_flutter: only its fonts are used, see theme/app_icons.dart.
   - cupertino_icons
   - phosphor_flutter
+  # The Windows side of auto_updater, registered by Flutter.
+  - auto_updater_winsparkle
   # Used only as executables, builders or analyzer plugins, which the
   # validator would otherwise report as unused.
   - build_runner
