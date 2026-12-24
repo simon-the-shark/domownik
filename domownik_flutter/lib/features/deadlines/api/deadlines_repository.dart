@@ -7,6 +7,8 @@ import "../../../providers/attachments_provider.dart";
 import "../../../providers/google_calendar_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/sync_session_provider.dart";
+import "../../../utils/google_event_mapping.dart";
+import "../../../utils/next_due.dart";
 import "../../../utils/store_changes.dart";
 import "../utils/deadline_rules.dart";
 
@@ -31,10 +33,22 @@ class DeadlinesRepository extends _$DeadlinesRepository {
               deadline.copyWith(createdAt: now, updatedAt: now),
               transaction: transaction,
             )
-          : deadline.copyWith(updatedAt: now).storeChanges(session, since: before, transaction: transaction),
+          : _change(deadline, before: before, session: session, transaction: transaction),
     );
     _schedule();
     return saved;
+  }
+
+  Future<Deadline> _change(
+    Deadline deadline, {
+    required Deadline? before,
+    required DatabaseSession session,
+    required Transaction transaction,
+  }) async {
+    final stored = await Deadline.db.findById(session, deadline.id!, transaction: transaction);
+    return deadline
+        .copyWith(updatedAt: editedAt(stored?.googleSyncedAt))
+        .storeChanges(session, since: before, transaction: transaction);
   }
 
   /// Adds a deadline from a template, unless one with its title is open already (a double tap, or the other phone was
@@ -67,7 +81,7 @@ class DeadlinesRepository extends _$DeadlinesRepository {
       ref,
       (session, transaction) => deadline.changeStored(
         session,
-        (stored) => stored.copyWith(updatedAt: clock.now().toUtc(), deletedInGoogleAt: null),
+        (stored) => stored.copyWith(updatedAt: editedAt(stored.googleSyncedAt))..deletedInGoogleAt = null,
         transaction: transaction,
       ),
     );
@@ -83,17 +97,18 @@ class DeadlinesRepository extends _$DeadlinesRepository {
       final now = clock.now().toUtc();
       final stored = await Deadline.db.findById(session, deadline.id!, transaction: transaction);
       if (stored == null || stored.doneAt != null) return null;
-      await stored.copyWith(doneAt: now, updatedAt: now).storeChanges(session, since: stored, transaction: transaction);
-      final dueOn = nextDeadline(
-        stored.dueOn,
-        stored.repeat,
-        startedOnLeapDay: await _startedOnLeapDay(session, transaction, stored),
-      );
+      await stored
+          .copyWith(doneAt: now, updatedAt: editedAt(stored.googleSyncedAt))
+          .storeChanges(session, since: stored, transaction: transaction);
+      final dueOn = await _nextDueOn(session, transaction, stored);
       if (dueOn == null) return null;
+      final nextId = nextRowId(stored.id!);
+      // Kept when this one was reopened, because it was changed or dealt with by then.
+      if (await Deadline.db.findById(session, nextId, transaction: transaction) != null) return null;
       return Deadline.db.insertRow(
         session,
         stored.copyWith(
-          id: null,
+          id: nextId,
           dueOn: dueOn,
           doneAt: null,
           createdAt: now,
@@ -108,6 +123,13 @@ class DeadlinesRepository extends _$DeadlinesRepository {
     return next;
   }
 
+  Future<DateTime?> _nextDueOn(DatabaseSession session, Transaction transaction, Deadline deadline) async =>
+      nextDeadline(
+        deadline.dueOn,
+        deadline.repeat,
+        startedOnLeapDay: await _startedOnLeapDay(session, transaction, deadline),
+      );
+
   /// Whether [deadline], due on 28 February, came from one due on 29 February. Occurrences aren't linked: it is the
   /// same deadline by title, done, on the last leap day before.
   Future<bool> _startedOnLeapDay(DatabaseSession session, Transaction transaction, Deadline deadline) async {
@@ -121,18 +143,46 @@ class DeadlinesRepository extends _$DeadlinesRepository {
     return row != null;
   }
 
-  /// Takes back [markDone]: reopens it and removes the next occurrence it created.
-  Future<void> undoDone(Deadline deadline, Deadline? next) async {
+  /// Takes back [markDone], right away or later: reopens it and removes the next occurrence it created, unless that one
+  /// was changed, dealt with or got files meanwhile.
+  Future<void> undoDone(Deadline deadline) async {
     await writeInHousehold(ref, (session, transaction) async {
-      await deadline.changeStored(
+      final stored = await Deadline.db.findById(session, deadline.id!, transaction: transaction);
+      if (stored == null || stored.doneAt == null) return;
+      await (stored.copyWith(
+        updatedAt: editedAt(stored.googleSyncedAt),
+      )..doneAt = null).storeChanges(session, since: stored, transaction: transaction);
+      // One made by an earlier version has an id of its own: it was created at the moment this one was done.
+      final next =
+          await Deadline.db.findById(session, nextRowId(stored.id!), transaction: transaction) ??
+          await Deadline.db.findFirstRow(
+            session,
+            where: (t) => t.createdAt.equals(stored.doneAt) & t.title.equals(stored.title) & t.id.notEquals(stored.id),
+            transaction: transaction,
+          );
+      if (next == null || next.doneAt != null) return;
+      if (next.dueOn != await _nextDueOn(session, transaction, stored)) return;
+      if (!next.sameValuesAs(stored, except: _ownColumns)) return;
+      final files = await Attachment.db.count(
         session,
-        (stored) => stored.copyWith(doneAt: null, updatedAt: clock.now().toUtc()),
+        where: (t) => t.ownerId.equals(next.id),
         transaction: transaction,
       );
-      if (next != null) await Deadline.db.deleteRow(session, next, transaction: transaction);
+      if (files == 0) await Deadline.db.deleteRow(session, next, transaction: transaction);
     });
     _schedule();
   }
+
+  /// What each occurrence of a repeating deadline has of its own.
+  static const _ownColumns = {
+    "dueOn",
+    "doneAt",
+    "createdAt",
+    "updatedAt",
+    "googleEventId",
+    "googleSyncedAt",
+    "deletedInGoogleAt",
+  };
 
   /// Deletes the deadline and its files; returns the files for [restore].
   Future<List<Attachment>> delete(Deadline deadline) async {
@@ -162,10 +212,15 @@ class DeadlinesRepository extends _$DeadlinesRepository {
 
   /// Marks the deadline with [id] dealt with (from a notification); null when it is gone or already done.
   Future<Deadline?> markDoneById(UuidValue id) async {
+    final deadline = await openById(id);
+    if (deadline != null) await markDone(deadline);
+    return deadline;
+  }
+
+  /// The deadline with [id], null when it is gone or already done.
+  Future<Deadline?> openById(UuidValue id) async {
     final session = await ref.read(syncSessionProvider.future);
     final deadline = await Deadline.db.findById(session, id);
-    if (deadline == null || deadline.doneAt != null) return null;
-    await markDone(deadline);
-    return deadline;
+    return deadline?.doneAt == null ? deadline : null;
   }
 }

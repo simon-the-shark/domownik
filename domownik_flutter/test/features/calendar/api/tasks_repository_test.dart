@@ -1,9 +1,15 @@
 import "package:domownik/features/calendar/api/tasks_repository.dart";
+import "package:domownik/providers/sync_session_provider.dart";
+import "package:domownik/utils/dates.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter_test/flutter_test.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
 
+import "../../../testing/create_container.dart";
 import "../../../testing/fake_household.dart";
+import "../../../testing/local_session.dart";
+import "../../../testing/sync_phones.dart";
 
 void main() {
   test("reopening a repeating task takes its next occurrence back; a double tap leaves one", () async {
@@ -20,6 +26,32 @@ void main() {
     expect(await Task.db.count(fake.session), 2);
 
     await repository.reopen(task);
+    final row = (await Task.db.find(fake.session)).single;
+    expect((row.id, row.doneAt), (task.id, null));
+  });
+
+  test("reopening a task ticked late by an earlier version takes its next occurrence back", () async {
+    final fake = await FakeHousehold.create();
+    final container = fake.container();
+    container.listen(tasksRepositoryProvider, (_, _) {});
+    final doneAt = DateTime.utc(2026, 12, 20, 12);
+    final task = await Task.db.insertRow(
+      fake.session,
+      Task(
+        title: "Śmieci",
+        dueOn: DateTime.utc(2026, 12),
+        repeat: TaskRepeat.weekly,
+        doneAt: doneAt,
+        createdAt: DateTime.utc(2026),
+      ),
+    );
+    // One step later, though that was in the past already, with an id of its own.
+    await Task.db.insertRow(
+      fake.session,
+      Task(title: "Śmieci", dueOn: DateTime.utc(2026, 12, 8), repeat: TaskRepeat.weekly, createdAt: doneAt),
+    );
+
+    await container.read(tasksRepositoryProvider.notifier).reopen(task);
     final row = (await Task.db.find(fake.session)).single;
     expect((row.id, row.doneAt), (task.id, null));
   });
@@ -76,12 +108,7 @@ void main() {
     container.listen(tasksRepositoryProvider, (_, _) {});
     final repository = container.read(tasksRepositoryProvider.notifier);
 
-    await repository.add(
-      title: "Wynieść szkło",
-      ownerId: null,
-      dueOn: DateTime.utc(2026, 12, 3),
-      repeat: TaskRepeat.weekly,
-    );
+    await repository.add(title: "Wynieść szkło", ownerId: null, dueOn: storeDay(today()), repeat: TaskRepeat.weekly);
     final task = (await Task.db.find(fake.session)).single;
     await repository.take(task);
     final mine = (await Task.db.findById(fake.session, task.id!))!;
@@ -90,7 +117,7 @@ void main() {
     expect(await repository.complete(mine), isFalse);
     final rows = await Task.db.find(fake.session, orderBy: (t) => t.createdAt);
     expect(rows.length, 2);
-    expect(rows.where((row) => row.doneAt == null).single.dueOn, DateTime.utc(2026, 12, 10));
+    expect(rows.where((row) => row.doneAt == null).single.dueOn, storeDay(addDays(today(), 7)));
     expect(await TaskSuggestion.db.count(fake.session), 0);
   });
 
@@ -131,14 +158,14 @@ void main() {
     final container = fake.container();
     container.listen(tasksRepositoryProvider, (_, _) {});
     final repository = container.read(tasksRepositoryProvider.notifier);
-    await repository.add(title: "Czynsz", ownerId: null, dueOn: DateTime.utc(2027, 1, 31), repeat: TaskRepeat.monthly);
+    await repository.add(title: "Czynsz", ownerId: null, dueOn: DateTime.utc(2099, 1, 31), repeat: TaskRepeat.monthly);
     Future<Task> open() async => (await Task.db.find(fake.session)).singleWhere((task) => task.doneAt == null);
 
     await repository.complete(await open());
-    expect((await open()).dueOn, DateTime.utc(2027, 2, 28));
+    expect((await open()).dueOn, DateTime.utc(2099, 2, 28));
     await repository.take(await open());
     await repository.complete(await open());
-    expect((await open()).dueOn, DateTime.utc(2027, 3, 31));
+    expect((await open()).dueOn, DateTime.utc(2099, 3, 31));
   });
 
   test("reopening leaves the next occurrence that got another day or list", () async {
@@ -193,4 +220,47 @@ void main() {
       {TaskSuggestionKind.complete: true, TaskSuggestionKind.delete: false},
     );
   });
+
+  test(
+    "both phones check a repeating task off offline: one next task, also after it is opened and done again",
+    () async {
+      final mine = await FakeHousehold.create();
+      final hers = await createLocalSession(mine.userId);
+      TasksRepository repositoryOf(ProviderContainer container) =>
+          (container..listen(tasksRepositoryProvider, (_, _) {})).read(tasksRepositoryProvider.notifier);
+      final here = repositoryOf(mine.container());
+      final there = repositoryOf(
+        createContainer(
+          overrides: [
+            ...mine.overrides.where((override) => override != mine.overrides.last),
+            syncSessionProvider.overrideWith((ref) => Future.syncValue(hers)),
+          ],
+        ),
+      );
+      final task = await Task.db.insertRow(
+        mine.session,
+        Task(
+          title: "Śmieci",
+          dueOn: DateTime.utc(2026, 12, 8),
+          repeat: TaskRepeat.weekly,
+          createdAt: DateTime.utc(2026),
+        ),
+      );
+      Future<void> onBoth(int count) async {
+        await syncPhones(mine.session, hers);
+        for (final phone in [mine.session, hers]) {
+          expect(await Task.db.count(phone), count);
+        }
+      }
+
+      await onBoth(1);
+      await here.complete(task);
+      await there.complete(task);
+      await onBoth(2);
+      await here.reopen(task);
+      await onBoth(1);
+      await there.complete(task);
+      await onBoth(2);
+    },
+  );
 }

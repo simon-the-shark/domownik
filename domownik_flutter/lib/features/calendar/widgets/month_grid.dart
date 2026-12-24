@@ -44,55 +44,64 @@ class MonthGrid extends StatelessWidget {
         final velocity when velocity < -CalendarConfig.monthSwipeVelocity => flip(1),
         _ => null,
       },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              AppIconButton(icon: AppIcons.caretLeft, tooltip: t.common.dates.previousMonth, onPressed: () => flip(-1)),
-              Expanded(
-                child: Text(formatMonthYear(selected), style: context.typo.section, textAlign: TextAlign.center),
-              ),
-              AppIconButton(icon: AppIcons.caretRight, tooltip: t.common.dates.nextMonth, onPressed: () => flip(1)),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-            child: Row(
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: CalendarConfig.maxGridTextScale,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
               children: [
-                for (final weekday in t.common.dates.weekdaysShort)
-                  Expanded(
-                    child: Text(
-                      weekday,
-                      style: context.typo.caption.copyWith(color: c.inkMuted),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
+                AppIconButton(
+                  icon: AppIcons.caretLeft,
+                  tooltip: t.common.dates.previousMonth,
+                  onPressed: () => flip(-1),
+                ),
+                Expanded(
+                  child: Text(formatMonthYear(selected), style: context.typo.section, textAlign: TextAlign.center),
+                ),
+                AppIconButton(icon: AppIcons.caretRight, tooltip: t.common.dates.nextMonth, onPressed: () => flip(1)),
               ],
             ),
-          ),
-          for (var week = 0; week < days.length; week += DateTime.daysPerWeek)
-            DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: c.line)),
-              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
               child: Row(
                 children: [
-                  for (final day in days.sublist(week, week + DateTime.daysPerWeek))
+                  for (final weekday in t.common.dates.weekdaysShort)
                     Expanded(
-                      child: _DayCell(
-                        day: day,
-                        entries: entriesOf(day),
-                        household: household,
-                        selected: isSameDay(day, selected),
-                        inMonth: day.month == selected.month,
-                        onTap: () => onSelect(day),
+                      child: Text(
+                        weekday,
+                        style: context.typo.caption.copyWith(color: c.inkMuted),
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        softWrap: false,
                       ),
                     ),
                 ],
               ),
             ),
-        ],
+            for (var week = 0; week < days.length; week += DateTime.daysPerWeek)
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: c.line)),
+                ),
+                child: Row(
+                  children: [
+                    for (final day in days.sublist(week, week + DateTime.daysPerWeek))
+                      Expanded(
+                        child: _DayCell(
+                          day: day,
+                          entries: entriesOf(day),
+                          household: household,
+                          selected: isSameDay(day, selected),
+                          inMonth: day.month == selected.month,
+                          onTap: () => onSelect(day),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -163,6 +172,8 @@ class _DayCell extends StatelessWidget {
                                       : c.inkMuted,
                                   fontWeight: isToday || selected ? FontWeight.w700 : null,
                                 ),
+                                maxLines: 1,
+                                softWrap: false,
                               ),
                             ),
                           ),

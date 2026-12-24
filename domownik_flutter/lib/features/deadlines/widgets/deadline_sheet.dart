@@ -32,7 +32,14 @@ import "deadline_categories_sheet.dart";
 /// Add or edit a deadline. Picking a category fills in the name while it is still empty or the previous category's
 /// name, and how often it comes back until the person picks that.
 class DeadlineSheet extends HookConsumerWidget {
-  const DeadlineSheet({required this.deadline, required this.onDeleted, this.photo, this.inbox, super.key});
+  const DeadlineSheet({
+    required this.deadline,
+    required this.onDeleted,
+    required this.onToggleDone,
+    this.photo,
+    this.inbox,
+    super.key,
+  });
 
   final Deadline? deadline;
 
@@ -42,6 +49,9 @@ class DeadlineSheet extends HookConsumerWidget {
   /// The household e-mail message a new deadline is made from; its files move to the deadline on save.
   final InboxDocument? inbox;
   final void Function(Deadline deadline, List<Attachment> files) onDeleted;
+
+  /// The open deadline was dealt with, or a done one is put back.
+  final ValueChanged<Deadline> onToggleDone;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -108,6 +118,17 @@ class DeadlineSheet extends HookConsumerWidget {
               onRemovePending: (file) => pending.value = [...pending.value]..remove(file),
             ),
             if (deadline != null) ...[
+              const Gap(AppSpacing.md),
+              AppButton(
+                label: deadline.doneAt == null ? context.t.deadlines.done : t.reopen,
+                icon: deadline.doneAt == null ? AppIcons.check : AppIcons.arrowCounterClockwise,
+                variant: AppButtonVariant.soft,
+                expand: true,
+                onPressed: () {
+                  close();
+                  onToggleDone(deadline);
+                },
+              ),
               const Gap(AppSpacing.sm),
               AppButton(
                 label: context.t.common.delete,

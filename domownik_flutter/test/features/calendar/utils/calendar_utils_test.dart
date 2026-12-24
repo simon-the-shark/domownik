@@ -79,22 +79,36 @@ void main() {
 
   test("next due dates", () {
     final due = DateTime.utc(2026, 1, 31);
-    expect(nextDue(due, TaskRepeat.none), isNull);
-    expect(nextDue(due, TaskRepeat.daily), DateTime.utc(2026, 2));
-    expect(nextDue(due, TaskRepeat.weekly), DateTime.utc(2026, 2, 7));
-    expect(nextDue(due, TaskRepeat.monthly), DateTime.utc(2026, 2, 28));
-    expect(nextDue(null, TaskRepeat.weekly), isNull);
+    DateTime? next(DateTime? due, TaskRepeat repeat) => nextDue(due, repeat, doneOn: DateTime(2026, 1, 30));
+    expect(next(due, TaskRepeat.none), isNull);
+    expect(next(due, TaskRepeat.daily), DateTime.utc(2026, 2));
+    expect(next(due, TaskRepeat.weekly), DateTime.utc(2026, 2, 7));
+    expect(next(due, TaskRepeat.monthly), DateTime.utc(2026, 2, 28));
+    expect(next(null, TaskRepeat.weekly), isNull);
+  });
+
+  test("a task done late comes back after the day it was done", () {
+    final due = DateTime.utc(2026, 12);
+    DateTime? next(TaskRepeat repeat, DateTime doneOn) => nextDue(due, repeat, doneOn: doneOn);
+    expect(next(TaskRepeat.daily, DateTime(2026, 12, 5)), DateTime.utc(2026, 12, 6));
+    expect(next(TaskRepeat.weekly, DateTime(2026, 12, 2)), DateTime.utc(2026, 12, 8));
+    expect(next(TaskRepeat.weekly, DateTime(2026, 12, 8)), DateTime.utc(2026, 12, 15));
+    expect(
+      nextDue(DateTime.utc(2027, 1, 31), TaskRepeat.monthly, doneOn: DateTime(2027, 3, 5)),
+      DateTime.utc(2027, 3, 31),
+    );
   });
 
   test("a monthly task on the 31st goes back to its day after a short month", () {
-    DateTime? next(DateTime previous, DateTime due) => nextDue(due, TaskRepeat.monthly, previousDue: previous);
+    DateTime? next(DateTime previous, DateTime due) =>
+        nextDue(due, TaskRepeat.monthly, doneOn: due, previousDue: previous);
     expect(next(DateTime.utc(2026, 1, 31), DateTime.utc(2026, 2, 28)), DateTime.utc(2026, 3, 31));
     expect(next(DateTime.utc(2026, 3, 31), DateTime.utc(2026, 4, 30)), DateTime.utc(2026, 5, 31));
     expect(next(DateTime.utc(2026, 1, 28), DateTime.utc(2026, 2, 28)), DateTime.utc(2026, 3, 28));
     expect(next(DateTime.utc(2026, 1, 10), DateTime.utc(2026, 2, 5)), DateTime.utc(2026, 3, 5));
   });
 
-  test("lists: open by due date, checked ones go to the done section for a week", () {
+  test("lists: open by due date, checked ones go to the done section, the last week first", () {
     withClock(Clock.fixed(DateTime.utc(2026, 12, 5, 12)), () {
       final tasks = [
         _task("bez terminu"),
@@ -105,7 +119,9 @@ void main() {
         _task("zrobione dawno", doneAt: DateTime.utc(2026, 11, 20)),
       ];
       expect(tasksOnList(tasks, null).map((task) => task.title), ["wcześniej", "później", "bez terminu"]);
-      expect(doneTasksOnList(tasks, null).map((task) => task.title), ["zrobione przed chwilą", "zrobione wczoraj"]);
+      final done = doneTasksOnList(tasks, null);
+      expect(done.map((task) => task.title), ["zrobione przed chwilą", "zrobione wczoraj", "zrobione dawno"]);
+      expect(recentlyDoneCount(done), 2);
     });
   });
 

@@ -13,10 +13,13 @@ List<Task> tasksOnList(Iterable<Task> tasks, UuidValue? ownerId) =>
       return dueA.compareTo(dueB);
     });
 
-/// Tasks on one list checked within [CalendarConfig.doneTasksKept], newest first: the "Done" section, to uncheck one.
-/// Older ones stay only in the database.
-List<Task> doneTasksOnList(Iterable<Task> tasks, UuidValue? ownerId) {
+/// The checked tasks of one list, newest first: the "Done" section, to uncheck one or look up when it was done.
+List<Task> doneTasksOnList(Iterable<Task> tasks, UuidValue? ownerId) =>
+    tasks.where((task) => task.ownerId == ownerId && task.doneAt != null).toList()
+      ..sort((a, b) => b.doneAt!.compareTo(a.doneAt!));
+
+/// How many of [done] were checked within [CalendarConfig.doneTasksKept]: shown first, the older ones on request.
+int recentlyDoneCount(Iterable<Task> done) {
   final cutoff = clock.now().toUtc().subtract(CalendarConfig.doneTasksKept);
-  return tasks.where((task) => task.ownerId == ownerId && (task.doneAt?.isAfter(cutoff) ?? false)).toList()
-    ..sort((a, b) => b.doneAt!.compareTo(a.doneAt!));
+  return done.where((task) => task.doneAt?.isAfter(cutoff) ?? false).length;
 }

@@ -8,6 +8,7 @@ import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 
+import "../../../config/calendar_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
@@ -138,7 +139,7 @@ class TasksSection extends HookConsumerWidget {
   }
 }
 
-/// The open tasks of a list (or an empty state), then the ones checked lately.
+/// The open tasks of a list (or an empty state), then the checked ones.
 class _TaskSection extends StatelessWidget {
   const _TaskSection({required this.open, required this.done, required this.row});
 
@@ -157,41 +158,56 @@ class _TaskSection extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
           child: Column(children: [for (final task in open) row(task)]),
         ),
-      if (done.isNotEmpty) ...[
-        const Gap(AppSpacing.sm),
-        _DoneTasks(children: [for (final task in done) row(task)]),
-      ],
+      if (done.isNotEmpty) ...[const Gap(AppSpacing.sm), _DoneTasks(tasks: done, row: row)],
     ],
   );
 }
 
-/// Tasks checked lately, folded under "Zrobione (n)": a checked task leaves the list at once, here it can be unchecked.
+/// Checked tasks, folded under "Zrobione (n)": a checked task leaves the list at once, here it can be unchecked. The
+/// ones of the last days come first, older ones page by page.
 class _DoneTasks extends HookWidget {
-  const _DoneTasks({required this.children});
+  const _DoneTasks({required this.tasks, required this.row});
 
-  final List<Widget> children;
+  final List<Task> tasks;
+  final Widget Function(Task task) row;
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t.calendar.tasks;
     final open = useState(false);
+    final olderPages = useState(0);
+    final recent = recentlyDoneCount(tasks);
+    // With nothing done lately, opening the section shows the older ones at once.
+    final shown = recent + (olderPages.value + (recent == 0 ? 1 : 0)) * CalendarConfig.olderTasksPage;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: AppButton(
-            label: context.t.calendar.tasks.doneCount(n: children.length),
+            label: t.doneCount(n: tasks.length),
             icon: open.value ? AppIcons.caretUp : AppIcons.caretDown,
             variant: AppButtonVariant.text,
             size: AppButtonSize.small,
             onPressed: () => open.value = !open.value,
           ),
         ),
-        if (open.value)
+        if (open.value) ...[
           AppCard(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
-            child: Column(children: children),
+            child: Column(children: [for (final task in tasks.take(shown)) row(task)]),
           ),
+          if (shown < tasks.length)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AppButton(
+                label: t.showOlder,
+                variant: AppButtonVariant.text,
+                size: AppButtonSize.small,
+                onPressed: () => olderPages.value++,
+              ),
+            ),
+        ],
       ],
     );
   }

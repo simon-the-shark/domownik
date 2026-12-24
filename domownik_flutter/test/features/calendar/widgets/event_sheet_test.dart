@@ -115,4 +115,20 @@ void main() {
     final saved = again.saved.single;
     expect((saved.id, saved.recurrence, saved.startsAt), (_series.id, _series.recurrence, _series.startsAt));
   });
+
+  testWidgets("a day changed before stays that day of the series", (tester) async {
+    final changed = _series.copyWith(
+      id: UuidValue.fromString("01900000-0000-7000-8000-0000000000e2"),
+      recurringEventId: "s1",
+      originalStartsAt: _series.startsAt,
+    )..recurrence = null;
+    final events = await pump(tester, changed);
+    expect(find.text(t.whoLabel), findsNothing);
+    expect(chip(t.repeat.weekly), findsNothing);
+    expect(find.text(t.skipOccurrence), findsOneWidget);
+
+    await save(tester);
+    final saved = events.saved.single;
+    expect((saved.id, saved.recurringEventId, saved.originalStartsAt), (changed.id, "s1", _series.startsAt));
+  });
 }

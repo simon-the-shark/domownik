@@ -54,6 +54,25 @@ class _FakeEvents extends EventsRepository {
   );
 }
 
+class _DoneTasks extends TasksRepository {
+  @override
+  Stream<TasksData> build() => Stream.value(
+    TasksData(
+      tasks: [
+        for (final (title, day) in [("Zakupy", 4), ("Pranie", 1)])
+          Task(
+            id: UuidValue.fromString("01900000-0000-7000-8000-00000000050$day"),
+            title: title,
+            ownerId: _household.me!.id,
+            repeat: TaskRepeat.none,
+            createdAt: _created,
+            doneAt: DateTime.utc(2026, day == 1 ? 11 : 12, day),
+          ),
+      ].toIList(),
+    ),
+  );
+}
+
 class _FakeTasks extends TasksRepository {
   final answers = <bool>[];
 
@@ -145,6 +164,32 @@ void main() {
       await tester.pumpAndSettle();
       spotText("Odpowietrzyć grzejniki").existsOnce();
       spotText(t.calendar.tasks.take).existsOnce();
+    });
+  });
+
+  testWidgets("checked tasks: the last week first, older ones on request", (tester) async {
+    await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
+      await pumpApp(
+        tester,
+        CalendarScreen(onOpenDeadlines: () {}, onOpenMedicine: () {}, onCamera: () {}, onPlanTrip: (_) {}),
+        window: const Size(390, 1600),
+        overrides: [
+          ...widgetTestOverrides(),
+          eventsRepositoryProvider.overrideWith(_FakeEvents.new),
+          tasksRepositoryProvider.overrideWith(_DoneTasks.new),
+          activeDeadlinesProvider.overrideWith((ref) => Stream.value(const IListConst([]))),
+        ],
+      );
+      await tester.pump();
+      await act.tap(spotText(t.calendar.tasks.doneCount(n: 2)));
+      await tester.pumpAndSettle();
+      spotText("Zakupy").existsOnce();
+      spotText("Pranie").doesNotExist();
+
+      await act.tap(spotText(t.calendar.tasks.showOlder));
+      await tester.pumpAndSettle();
+      spotText("Pranie").existsOnce();
+      spotText(t.calendar.tasks.showOlder).doesNotExist();
     });
   });
 

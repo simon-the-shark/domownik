@@ -41,10 +41,11 @@ DeadlineRepeat usualRepeat(DeadlineType? type) => switch (type) {
   _ => DeadlineRepeat.yearly,
 };
 
-enum DeadlineGroup { week, soon, later }
+enum DeadlineGroup { overdue, week, soon, later }
 
-/// Overdue and the next 7 days, then the next ~2 months, then the rest.
+/// Overdue, the next 7 days, then the next ~2 months, then the rest.
 DeadlineGroup deadlineGroup(Deadline deadline) => switch (daysFromToday(readDay(deadline.dueOn))) {
+  < 0 => DeadlineGroup.overdue,
   <= deadlineWarningDays => DeadlineGroup.week,
   <= DeadlinesConfig.soonDays => DeadlineGroup.soon,
   _ => DeadlineGroup.later,
