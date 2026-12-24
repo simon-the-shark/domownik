@@ -1,5 +1,7 @@
 import "package:dio/dio.dart";
 
+import "../config/google_calendar_config.dart";
+
 /// A Google Calendar v3 call that failed; [status] 0 means no answer (offline). [reason] is Google's own
 /// (`error.errors[0].reason`, e.g. `insufficientPermissions`, `accessNotConfigured`, `rateLimitExceeded`): a 403 means
 /// very different things, and only some of them are fixed by signing in again.
@@ -56,7 +58,16 @@ typedef GoogleEventsPage = ({List<Map<String, Object?>> items, String? nextPageT
 /// The few Google Calendar REST calls Domownik needs, over dio with the user's OAuth access token
 /// (asked again with `refresh` after a 401). JSON in and out; mapping lives in `utils/google_event_mapping.dart`.
 class GoogleCalendarApi {
-  GoogleCalendarApi({required this.accessToken, Dio? dio}) : _dio = dio ?? Dio(BaseOptions(baseUrl: baseUrl));
+  GoogleCalendarApi({required this.accessToken, Dio? dio})
+    : _dio =
+          dio ??
+          Dio(
+            BaseOptions(
+              baseUrl: baseUrl,
+              connectTimeout: GoogleCalendarConfig.requestTimeout,
+              receiveTimeout: GoogleCalendarConfig.requestTimeout,
+            ),
+          );
 
   static const baseUrl = "https://www.googleapis.com/calendar/v3";
   static const scope = "https://www.googleapis.com/auth/calendar";

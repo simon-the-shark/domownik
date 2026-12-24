@@ -15,6 +15,9 @@ abstract class GoogleCalendarConfig {
   /// While the app is open, Google is asked for changes this often.
   static const pullInterval = Duration(minutes: 5);
 
+  /// How long Google may take to connect and to answer. Without a limit one call that hangs stops every later sync.
+  static const requestTimeout = Duration(seconds: 30);
+
   /// How long a Google access token is reused before asking for a new one (Google's last an hour).
   static const accessTokenLifetime = Duration(minutes: 50);
 
