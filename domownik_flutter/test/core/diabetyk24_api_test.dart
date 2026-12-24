@@ -82,6 +82,15 @@ void main() {
     await expectLater(_api(form).ordersPage(_session), throwsA(isA<Diabetyk24SignedOutException>()));
   });
 
+  test("an error of the shop is not taken for signing out", () async {
+    for (final status in [404, 429]) {
+      await expectLater(
+        _api(_FakeAdapter(status, body: "<h1>Błąd</h1>")).ordersPage(_session),
+        throwsA(isA<Diabetyk24Exception>().having((e) => e.status, "status", status)),
+      );
+    }
+  });
+
   test("no answer is a Diabetyk24Exception with status 0", () async {
     final dio = Dio(BaseOptions(baseUrl: "https://diabetyk24.test"))..httpClientAdapter = _ThrowingAdapter();
     await expectLater(

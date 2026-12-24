@@ -169,6 +169,7 @@ class AppNotifications {
 
   Future<void> _schedule(int id, Reminder reminder) {
     final deadlineId = reminder.deadlineId;
+    final darwin = DarwinNotificationDetails(categoryIdentifier: deadlineId == null ? null : _deadlineCategory);
     return _plugin.zonedSchedule(
       id: id,
       scheduledDate: tz.TZDateTime.from(reminder.at.toUtc(), tz.UTC),
@@ -184,7 +185,9 @@ class AppNotifications {
                   AndroidNotificationAction(actionSnooze, t.reminders.actions.snooze, showsUserInterface: true),
                 ],
         ),
-        iOS: DarwinNotificationDetails(categoryIdentifier: deadlineId == null ? null : _deadlineCategory),
+        iOS: darwin,
+        // Without its own details a Mac shows the reminder without the buttons.
+        macOS: darwin,
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       title: reminder.title,

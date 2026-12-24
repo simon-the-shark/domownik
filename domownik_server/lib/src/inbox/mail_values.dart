@@ -43,7 +43,8 @@ final _thinSpaces = RegExp("[\u00a0\u2007\u2009\u202f]");
 /// What follows a label of a net amount or of the tax alone ("Kwota netto", "Suma VAT").
 final _partOfTotal = RegExp(r"^\s*(?:netto|vat|podatk|podatek|net\b|tax\b)", caseSensitive: false);
 
-const _number = r"(\d{1,3}(?:[  .]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)";
+/// The first form is the English one, "1,234.56": read as a Polish one it would end at "1,23".
+const _number = r"(\d{1,3}(?:,\d{3})+\.\d{2}(?!\d)|\d{1,3}(?:[  .]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)";
 const _currency = r"(zł|zl|pln|eur|€|usd|\$|gbp|£|chf|czk)";
 final _moneyWithCurrency = RegExp("$_number\\s*$_currency(?![a-z])", caseSensitive: false);
 final _currencyFirst = RegExp("$_currency\\s*$_number", caseSensitive: false);

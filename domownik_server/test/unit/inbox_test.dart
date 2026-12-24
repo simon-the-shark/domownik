@@ -124,6 +124,12 @@ void main() {
       expect(readAmount("Do zapłaty 1\u202f234,56 zł")?.amount, 123456);
     });
 
+    test("readAmount takes thousands written the English way", () {
+      expect(readAmount(r"Total: $1,234.56"), (amount: 123456, currency: "USD"));
+      expect(readAmount("Amount due: 1,234,567.89 USD"), (amount: 123456789, currency: "USD"));
+      expect(readAmount("Do zapłaty: 1,23 zł"), (amount: 123, currency: "PLN"));
+    });
+
     test("a number too long for an amount is none", () {
       expect(readAmount("${"9" * 400} zł"), isNull);
       expect(readAmount("${"9" * 25} zł"), isNull);

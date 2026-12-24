@@ -10,15 +10,10 @@ można też odpalić ręcznie: Actions → „CD - Android” / „CD - iOS” �
 `.github/workflows/cd.yaml`, `deploy_android.yaml`, `deploy_ios.yaml`, `domownik_flutter/{android,ios}/fastlane/`.
 Ten sam push wysyła też apkę na macOS do TestFlight i instalator Windows do wydań na GitHubie (sekcja 7).
 
-Zanim cokolwiek wyjdzie do testerów, „CD” na `main`:
-
-1. uruchamia wszystkie sprawdzenia z `ci.yaml` (testy apki i serwera, analiza, build web),
-2. czeka do 30 minut, aż serwer spod `SERVER_URL` (sekret `APP_ENV`) będzie działał w tej samej wersji co kod
-   (`scripts/wait_for_server.sh`). Serwer wdraża Coolify, więc musi mieć włączone **Automatic Deployment**. Apka nowsza
-   niż serwer nie mogłaby się synchronizować.
-
-Gdy serwer nie zdąży, job „server” kończy się błędem: sprawdź wdrożenie w Coolify i wybierz „Re-run failed jobs”.
-Buildy odpalone ręcznie dla jednej platformy na nic nie czekają.
+Zanim cokolwiek wyjdzie do testerów, „CD” na `main` uruchamia wszystkie sprawdzenia z `ci.yaml` (testy apki i serwera,
+analiza, build web). Serwer wdraża osobno Coolify po tym samym pushu (**Automatic Deployment**), „CD” na niego nie czeka.
+Gdy wdrożenie w Coolify padnie, a zmieniły się synchronizowane tabele, nowa apka zacznie się synchronizować dopiero
+z nowym serwerem.
 
 Numer builda (`+N` w `version:`) musi rosnąć przy każdym wydaniu: obie sklepowe konsole odrzucają powtórzony.
 
@@ -132,8 +127,8 @@ wymaganie akceptacji) albo Settings → Secrets and variables → Actions:
 ## 5. Wydanie
 
 1. Podnieś `version:` w `domownik_flutter/pubspec.yaml` (np. `0.1.0+1` → `0.1.1+2`) i zmerguj do `main`.
-2. Gdy testy przejdą i nowy serwer wstanie, workflow „CD” wyśle build do Google Play (internal) i TestFlight. Testerzy dostaną aktualizację w Play Store
-   i w aplikacji TestFlight.
+2. Gdy testy przejdą, workflow „CD” wyśle build do Google Play (internal) i TestFlight. Testerzy dostaną
+   aktualizację w Play Store i w aplikacji TestFlight.
 
 Gdy GitHub przez 15 minut nie znajdzie wolnego runnera (zwykle macOS), anuluje job, zanim ten ruszy. Wtedy „CD” samo
 ponawia nieudane joby, najwyżej 11 razy (`.github/workflows/cd_retry.yaml`). Joby, które padły w trakcie, zostają

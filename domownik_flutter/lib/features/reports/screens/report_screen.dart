@@ -82,7 +82,9 @@ class ReportScreen extends ConsumerWidget {
       ],
       slivers: switch (ref.watch(monthReportProvider(month))) {
         AsyncError(:final error, :final stackTrace) => [SliverErrorView(error, stackTrace: stackTrace)],
-        AsyncData(:final value) => [content(value)],
+        // Every change of an expense works the report out again, which is an AsyncLoading that still has the previous one:
+        // keep showing it, or the screen would collapse to the skeleton for a moment and lose its scroll position.
+        AsyncValue(:final value?) => [content(value)],
         _ => [Skeletonizer.sliver(child: content(reportFixture(month)))],
       },
     );

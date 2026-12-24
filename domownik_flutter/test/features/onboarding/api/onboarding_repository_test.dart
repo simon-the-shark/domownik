@@ -46,15 +46,23 @@ void main() {
     );
     container.read(syncStatusProvider.notifier).report(SyncStatus.synced);
 
-    // The household and its founder arrive with the sync round that joining asks for.
+    // The household and its founder arrive with the sync round that joining asks for: in one transaction, like the sync
+    // engine writes everything a round brings for a space.
     final founder = const Uuid().v7obj();
     container.listen(syncRequestsProvider, (_, _) async {
       final now = clock.now().toUtc();
-      await Household.db.insertRow(fake.session, Household(name: "Dom", createdAt: now, spaceUuid: fake.userId));
-      await Member.db.insertRow(
-        fake.session,
-        Member(userId: founder, name: "Szymon", slot: MemberSlot.a, joinedAt: now),
-      );
+      await fake.session.db.transactionForUser(fake.userId, (transaction) async {
+        await Household.db.insertRow(
+          fake.session,
+          Household(name: "Dom", createdAt: now, spaceUuid: fake.userId),
+          transaction: transaction,
+        );
+        await Member.db.insertRow(
+          fake.session,
+          Member(userId: founder, name: "Szymon", slot: MemberSlot.a, joinedAt: now),
+          transaction: transaction,
+        );
+      });
     });
 
     await container.read(onboardingRepositoryProvider.notifier).join(code: "k7q2px", myName: " Ola ");

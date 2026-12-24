@@ -223,7 +223,7 @@ void main() {
 
   group("what a sync writes", () {
     final now = DateTime.utc(2026, 12, 11, 12);
-    ApartmentSnapshot snapshot({int balance = -41250}) => (
+    ApartmentSnapshot snapshot({int balance = -41250, List<TomojdomDue> moreDues = const []}) => (
       community: "WM Słoneczna 1",
       balances: [
         (
@@ -237,6 +237,7 @@ void main() {
           dues: [
             (amount: -41250, dueOn: DateTime.utc(2026, 12, 15)),
             (amount: -41250, dueOn: DateTime.utc(2026, 11, 15)),
+            ...moreDues,
           ],
         ),
       ],
@@ -275,6 +276,16 @@ void main() {
       expect(dues.single.key, "due:7:2026-12-15");
       expect(dues.single.amount, 41250);
       expect(dueNotes(dues.single), contains("12 3456 7890 1234 5678 9012 3456"));
+    });
+
+    test("dues of one account on the same day are one, with their sum", () {
+      final dues = duesOf(
+        snapshot(
+          moreDues: [(amount: -8750, dueOn: DateTime.utc(2026, 12, 15)), (amount: -100, dueOn: DateTime.utc(2027))],
+        ),
+        now,
+      );
+      expect(dues.map((due) => (due.key, due.amount)), [("due:7:2026-12-15", 50000), ("due:7:2027-01-01", 100)]);
     });
 
     test("the notes of a due follow the amount and keep what people wrote", () {
