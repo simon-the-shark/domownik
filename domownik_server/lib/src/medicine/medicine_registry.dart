@@ -58,6 +58,8 @@ class MedicineRegistry {
   Future<Map<String, MedicinePack>> _load() => _loading ??= () async {
     try {
       final packs = await parseMedicineRegistry(_download());
+      // A maintenance page, or a new format: the register from before is better than an empty one.
+      if (packs.isEmpty) throw const FormatException("No packages in the register");
       _packs = packs;
       _loadedAt = DateTime.now();
       return packs;

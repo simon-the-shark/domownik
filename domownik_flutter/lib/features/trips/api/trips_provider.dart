@@ -7,6 +7,7 @@ import "../../../providers/sync_session_provider.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/trip_detection.dart";
 import "../models/trip_view.dart";
+import "../providers/dismissed_suggestions_provider.dart";
 
 part "trips_provider.g.dart";
 
@@ -22,11 +23,7 @@ Stream<IList<TripView>> trips(Ref ref) async* {
         ? const <CalendarEvent>[]
         : await CalendarEvent.db.find(session, where: (t) => t.id.inSet(ids));
     final views = [
-      for (final trip in trips)
-        switch (events.where((event) => event.id == trip.eventId && event.deletedAt == null).firstOrNull) {
-          final event? => (trip: trip, start: eventDays(event).start, end: eventDays(event).end, event: event),
-          null => (trip: trip, start: readDay(trip.startsOn), end: readDay(trip.endsOn), event: null),
-        },
+      for (final trip in trips) tripView(trip, events.where((event) => event.id == trip.eventId).firstOrNull),
     ]..sort((a, b) => a.start.compareTo(b.start));
     return views.toIList();
   });
@@ -39,9 +36,11 @@ Future<TripView?> trip(Ref ref, String id) async {
   return all.where((view) => view.trip.id.toString() == id).firstOrNull;
 }
 
-/// Events of the next weeks that look like trips and have none planned yet: the "W kalendarzu" suggestions.
+/// Events of the next weeks that look like trips, have none planned yet and were not waved off: the "W kalendarzu"
+/// suggestions.
 @riverpod
 Stream<IList<CalendarEvent>> tripSuggestions(Ref ref) async* {
+  final dismissed = await ref.watch(dismissedSuggestionsProvider.future);
   final session = await ref.watch(syncSessionProvider.future);
   yield* CalendarEvent.db.watch(session, orderBy: (t) => t.startsAt, alsoTriggerOnTables: [Trip.t]).asyncMap((
     events,
@@ -51,7 +50,7 @@ Stream<IList<CalendarEvent>> tripSuggestions(Ref ref) async* {
     final until = addDays(from, TripsConfig.lookAheadDays);
     return [
       for (final event in events)
-        if (!planned.contains(event.id) && looksLikeTrip(event))
+        if (!planned.contains(event.id) && !dismissed.contains(event.id.toString()) && looksLikeTrip(event))
           if (eventDays(event) case (:final start, :final end) when !end.isBefore(from) && !start.isAfter(until)) event,
     ].toIList();
   });

@@ -26,8 +26,9 @@ final class CompleteTask extends QuickCommand {
   final String id;
 }
 
+/// A comma between two digits is a decimal one: "ser 1,5 kg".
 final _separators = RegExp(
-  r"\s*(?:[,;\n](?:\s*(?:i|oraz|and)\s)?|\s(?:i|oraz|and)\s)\s*",
+  r"\s*(?:(?:(?<!\d),|,(?!\d)|[;\n])(?:\s*(?:i|oraz|and)\s)?|\s(?:i|oraz|and)\s)\s*",
   caseSensitive: false,
   unicode: true,
 );
@@ -39,7 +40,8 @@ List<String> splitSpokenList(String text) => [
 ];
 
 /// The commands in the queue the native side writes: one JSON object per line (`{"op": "shopping.add", "text": …}`
-/// `{"op": "shopping.check", "id": …}` or `{"op": "task.done", "id": …}`). A plain line counts as items to add; anything unreadable is skipped.
+/// `{"op": "shopping.check", "id": …}` or `{"op": "task.done", "id": …}`). A plain line counts as items to add;
+/// anything unreadable is skipped.
 List<QuickCommand> parseQuickCommands(String queue) => [
   for (final line in const LineSplitter().convert(queue))
     if (line.trim().isNotEmpty) ?_command(line.trim()),

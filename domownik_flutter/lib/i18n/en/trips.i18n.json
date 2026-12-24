@@ -6,7 +6,9 @@
   "suggestions": {
     "title": "In the calendar",
     "hint": "Looks like a trip. Each of you can make your own list.",
-    "plan": "Plan"
+    "plan": "Plan",
+    "dismiss": "Not a trip",
+    "dismissed": "“{title}” is no longer listed as a trip"
   },
   "upcoming": "Coming up",
   "past": "Past",
@@ -14,7 +16,6 @@
     "one": "{n} day",
     "other": "{n} days"
   },
-  "dates": "{from} – {to}",
   "progress": "{packed} of {total} packed",
   "notStarted": "no list of yours",
   "today": {
@@ -70,6 +71,12 @@
     "change": "Hours"
   },
   "tags": "Trip tags",
+  "tagNames": {
+    "mountains": "mountains",
+    "beach": "beach",
+    "abroad": "abroad",
+    "work": "work"
+  },
   "laundry": "Laundry there",
   "lists": {
     "mine": "My list",
@@ -124,7 +131,9 @@
   },
   "warnings": {
     "expires": "expires {day}",
+    "expiresBatch": "batch expires {day}",
     "short": "You have {stock}, {need} needed",
+    "shortByThen": "{left} left by the trip, {need} needed",
     "buyFrom": "can buy from {day}",
     "prescription": "prescription ends {day}"
   },

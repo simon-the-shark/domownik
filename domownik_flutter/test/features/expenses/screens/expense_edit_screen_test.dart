@@ -32,9 +32,9 @@ class _FakeWriter extends ExpensesWriter {
   final List<List<ExpenseItem>> savedItems;
 
   @override
-  Future<Expense> save(Expense expense, {required List<ExpenseItem> items, Expense? before}) async {
+  Future<Expense> save(Expense expense, {required List<ExpenseItem>? items, Expense? before}) async {
     saved.add(expense);
-    savedItems.add(items);
+    savedItems.add(items ?? const []);
     return expense;
   }
 }
@@ -44,7 +44,7 @@ class _SavingWriter extends _FakeWriter {
   _SavingWriter(super.saved);
 
   @override
-  Future<Expense> save(Expense expense, {required List<ExpenseItem> items, Expense? before}) async =>
+  Future<Expense> save(Expense expense, {required List<ExpenseItem>? items, Expense? before}) async =>
       (await super.save(expense, items: items, before: before)).copyWith(id: const Uuid().v7obj());
 }
 
@@ -403,6 +403,52 @@ void main() {
       final expense = saved.single;
       expect((expense.amount, expense.originalAmount, expense.currency), (4251, 1000, "EUR"));
       expect(expense.shareA + expense.shareB, 4251);
+    });
+  });
+
+  testWidgets("saving a converted amount without the rate says why, and the rate can be asked for again", (
+    tester,
+  ) async {
+    usePhoneSize(tester);
+    final saved = <Expense>[];
+    var online = false;
+    await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
+      await pumpApp(
+        tester,
+        ExpenseEditScreen(id: null, store: "Spar", scanOnOpen: false, onDone: () {}),
+        overrides: [
+          ...widgetTestOverrides(),
+          expensesWriterProvider.overrideWith(() => _FakeWriter(saved)),
+          monthExpensesProvider("2026-12").overrideWith((ref) => Stream.value(const IListConst([]))),
+          storeHistoryProvider.overrideWith((ref) => Future.syncValue(const IListConst([]))),
+          exchangeRateProvider("EUR", DateTime(2026, 12, 5)).overrideWith(
+            (ref) => online
+                ? ExchangeRate(currency: "EUR", rate: 4.2512, effectiveOn: DateTime.utc(2026, 12, 4))
+                : throw const ServerpodClientNetworkException("offline"),
+          ),
+        ],
+      );
+      await tester.pump();
+      await tester.enterText(find.byType(EditableText).first, "10,00");
+      await act.tap(spotText("PLN"));
+      await tester.pumpAndSettle();
+      await act.tap(spotText("EUR"));
+      await tester.pump(const Duration(seconds: 1));
+      spotText(t.expenses.edit.amountIn(currency: "EUR")).existsOnce();
+      await tester.tap(find.text(t.expenses.edit.save));
+      await tester.pump(const Duration(seconds: 1));
+      expect(saved, isEmpty);
+      spotText(t.expenses.currency.needsRate).existsOnce();
+
+      online = true;
+      await tester.tap(find.text(t.expenses.currency.retry));
+      // Until the message at the bottom is gone.
+      await tester.pumpAndSettle(const Duration(seconds: 10));
+      await tester.tap(find.text(t.expenses.edit.save));
+      await tester.pump();
+      expect(saved.single.amount, 4251);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(minutes: 1));
     });
   });
 

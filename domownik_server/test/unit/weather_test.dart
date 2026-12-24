@@ -32,6 +32,15 @@ void main() {
     });
   });
 
+  test("a trip a year ahead or later gets the last year whose days are measured already", () {
+    final today = DateTime.utc(2026, 12, 23);
+    final far = weatherRange(DateTime.utc(2028, 2, 10), DateTime.utc(2028, 2, 17), today);
+    expect((far.from, far.to), (DateTime.utc(2026, 2, 10), DateTime.utc(2026, 2, 17)));
+    // A year before, it ended three days ago: too fresh for the archive.
+    final near = weatherRange(DateTime.utc(2027, 12, 15), DateTime.utc(2027, 12, 20), today);
+    expect((near.from, near.to), (DateTime.utc(2025, 12, 15), DateTime.utc(2025, 12, 20)));
+  });
+
   test("summarizeDailyWeather finds the extremes and the rainy and snowy days", () {
     const body =
         '{"daily":{"time":["2026-12-20","2026-12-21","2026-12-22","2026-12-23"],'

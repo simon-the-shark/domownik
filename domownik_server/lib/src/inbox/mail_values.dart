@@ -15,7 +15,8 @@ const _amountLabels = [
 /// An amount in grosze with its currency, read from labelled lines first ("Do zapłaty: 123,45 zł"), then the largest
 /// amount with a currency anywhere in the text.
 ({int amount, String currency})? readAmount(String text) {
-  final lines = text.split(RegExp(r"\r?\n"));
+  final plain = text.replaceAll(_thinSpaces, " ");
+  final lines = plain.split(RegExp(r"\r?\n"));
   for (final label in _amountLabels) {
     for (var i = 0; i < lines.length; i++) {
       final lower = lines[i].toLowerCase();
@@ -23,17 +24,24 @@ const _amountLabels = [
       if (at < 0) continue;
       // The value can be on the same line after the label, or on the next one (tables in HTML mails).
       final rest = lines[i].substring(at + label.length);
+      if (_partOfTotal.hasMatch(rest)) continue;
       final found = _moneyIn(rest) ?? (i + 1 < lines.length ? _moneyIn(lines[i + 1]) : null);
       if (found != null) return found;
     }
   }
   ({int amount, String currency})? best;
-  for (final match in _moneyWithCurrency.allMatches(text)) {
+  for (final match in _moneyWithCurrency.allMatches(plain)) {
     final found = _fromMatch(match);
     if (found != null && (best == null || found.amount > best.amount)) best = found;
   }
   return best;
 }
+
+/// The spaces invoices put between thousands besides the usual one.
+final _thinSpaces = RegExp("[\u00a0\u2007\u2009\u202f]");
+
+/// What follows a label of a net amount or of the tax alone ("Kwota netto", "Suma VAT").
+final _partOfTotal = RegExp(r"^\s*(?:netto|vat|podatk|podatek|net\b|tax\b)", caseSensitive: false);
 
 const _number = r"(\d{1,3}(?:[  .]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)";
 const _currency = r"(zł|zl|pln|eur|€|usd|\$|gbp|£|chf|czk)";
@@ -74,7 +82,7 @@ String _currencyCode(String raw) => switch (raw.toLowerCase()) {
   final other => other.toUpperCase(),
 };
 
-/// "1 234,56", "1.234,56", "1234.56", "99" → grosze.
+/// "1 234,56", "1.234,56", "1234.56", "99" → grosze; null when it is too much to be an amount (a number of something).
 int? parseGrosze(String raw) {
   var value = raw.replaceAll(RegExp("[ \u00a0]"), "");
   final lastSeparator = value.lastIndexOf(RegExp("[.,]"));
@@ -86,9 +94,11 @@ int? parseGrosze(String raw) {
     value = value.replaceAll(RegExp("[.,]"), "");
   }
   final parsed = double.tryParse(value);
-  if (parsed == null) return null;
+  if (parsed == null || parsed > _maxAmount) return null;
   return (parsed * 100).round();
 }
+
+const _maxAmount = 100000000;
 
 /// The first date after one of [labels], on the same line or the next one.
 DateTime? labelledDate(String text, List<String> labels) {

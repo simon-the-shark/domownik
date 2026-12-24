@@ -8,6 +8,7 @@ import "../../../models/household_state.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/format_ratio.dart";
 import "../../../utils/money.dart";
+import "../../../widgets/amount_text.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_shapes.dart";
 import "../../../widgets/pressable.dart";
@@ -37,7 +38,6 @@ class SettlementSteps extends StatelessWidget {
     final t = context.t.settlement;
     final (:a, :b) = household.settlerNames;
     final common = breakdown.categories.isEmpty ? ratioA : breakdown.commonRatioA;
-    String signed(int value) => value > 0 ? "+${formatMoney(value)}" : formatMoney(value);
 
     Widget row(String label, PerPerson values, {String Function(int)? format, bool strong = false}) {
       final style = strong ? context.typo.bodyStrong : context.typo.body;
@@ -66,8 +66,8 @@ class SettlementSteps extends StatelessWidget {
             label: t.steps.difference,
             style: context.typo.body,
             cells: [
-              (text: signed(breakdown.differenceA), onTap: null),
-              (text: signed(breakdown.differenceB), onTap: null),
+              (text: signedMoney(breakdown.differenceA), onTap: null),
+              (text: signedMoney(breakdown.differenceB), onTap: null),
             ],
           ),
           row(t.steps.forOther, breakdown.forOther),
@@ -75,12 +75,12 @@ class SettlementSteps extends StatelessWidget {
             _TableRow(
               label: t.steps.correction,
               style: context.typo.body,
-              cells: [(text: signed(correctionA), onTap: null), (text: signed(-correctionA), onTap: null)],
+              cells: [(text: signedMoney(correctionA), onTap: null), (text: signedMoney(-correctionA), onTap: null)],
             ),
           _TableRow(
             label: t.steps.balance,
             style: context.typo.bodyStrong,
-            cells: [(text: signed(balance), onTap: null), (text: signed(-balance), onTap: null)],
+            cells: [(text: signedMoney(balance), onTap: null), (text: signedMoney(-balance), onTap: null)],
           ),
           const Gap(AppSpacing.sm),
           Text(t.steps.hint(amount: formatMoney(breakdown.sharedTotal)), style: context.typo.secondary),
@@ -90,6 +90,8 @@ class SettlementSteps extends StatelessWidget {
   }
 }
 
+/// The label with a number per person beside it, or below it when there is no room for both. A number never breaks: it
+/// gets smaller instead.
 class _TableRow extends StatelessWidget {
   const _TableRow({required this.label, required this.style, required this.cells});
 
@@ -98,33 +100,51 @@ class _TableRow extends StatelessWidget {
   final List<({String text, VoidCallback? onTap})> cells;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-    child: Row(
-      children: [
-        Expanded(
-          flex: _labelFlex,
-          child: Text(label, style: style),
+  Widget build(BuildContext context) {
+    Widget cell(({String text, VoidCallback? onTap}) cell) {
+      final onTap = cell.onTap;
+      final text = AmountText(
+        cell.text,
+        style: onTap == null ? style : style.copyWith(decoration: TextDecoration.underline),
+        alignment: AlignmentDirectional.centerEnd,
+      );
+      if (onTap == null) return Align(alignment: AlignmentDirectional.centerEnd, child: text);
+      return Pressable(
+        onTap: onTap,
+        shape: AppShapes.rounded(AppRadius.xs),
+        semanticLabel: "$label ${cell.text}",
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSizes.tap),
+          child: Align(alignment: AlignmentDirectional.centerEnd, heightFactor: 1, child: text),
         ),
-        for (final cell in cells)
-          Expanded(
-            flex: _cellFlex,
-            child: cell.onTap == null
-                ? Text(cell.text, style: style, textAlign: TextAlign.end)
-                : Pressable(
-                    onTap: cell.onTap,
-                    shape: AppShapes.rounded(AppRadius.xs),
-                    semanticLabel: "$label ${cell.text}",
-                    child: Text(
-                      cell.text,
-                      style: style.copyWith(decoration: TextDecoration.underline),
-                      textAlign: TextAlign.end,
-                    ),
-                  ),
-          ),
-      ],
-    ),
-  );
+      );
+    }
+
+    final values = [
+      for (final item in cells) ...[const Gap(AppSpacing.sm), Expanded(flex: _cellFlex, child: cell(item))],
+    ];
+    final text = Text(label, style: style);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: LayoutBuilder(
+        builder: (context, constraints) =>
+            constraints.maxWidth < MediaQuery.textScalerOf(context).scale(AppSizes.personTableMin)
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (label.isNotEmpty) text,
+                  Row(children: values),
+                ],
+              )
+            : Row(
+                children: [
+                  Expanded(flex: _labelFlex, child: text),
+                  ...values,
+                ],
+              ),
+      ),
+    );
+  }
 }
 
 const _labelFlex = 4;

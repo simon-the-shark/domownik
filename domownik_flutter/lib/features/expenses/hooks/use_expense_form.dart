@@ -5,6 +5,7 @@ import "package:flutter_hooks/flutter_hooks.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:reactive_forms/reactive_forms.dart";
 
+import "../../../config/currency_config.dart";
 import "../../../config/expenses_config.dart";
 import "../../../hooks/use_form_group.dart";
 import "../../../models/household_state.dart";
@@ -15,6 +16,7 @@ import "../../../utils/blank_to_null.dart";
 import "../../../utils/category_ratio.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/expense_duplicates.dart";
+import "../../../utils/expense_split.dart";
 import "../../../utils/money.dart";
 import "../../../utils/month_key.dart";
 import "../../../utils/validate_form.dart";
@@ -27,6 +29,7 @@ import "../utils/convert_currency.dart";
 import "../utils/entered_split.dart";
 import "../utils/expense_rows.dart";
 import "../utils/expense_shares.dart";
+import "../utils/kept_money.dart";
 import "../utils/store_hints.dart";
 
 /// The expense form as it stands: the typed texts, what is picked, and what follows from both.
@@ -43,6 +46,7 @@ class ExpenseEditing {
     required this.storeName,
     required this.duplicate,
     required this.storeSuggestions,
+    required this._keepsSplit,
     required this._expense,
   });
 
@@ -52,13 +56,13 @@ class ExpenseEditing {
   /// The amount as typed; 0 while there is none.
   final int entered;
 
-  /// The exchange rate of a converted foreign amount, null for the others.
+  /// The exchange rate of a converted foreign amount, null for the others and for a saved amount that stays as it was.
   final AsyncValue<ExchangeRate>? rate;
 
   /// The amount in the currency saved; 0 while the rate is not known.
   final int amount;
 
-  /// Person A's share for "Wspólne": the household ratio or the category's exception.
+  /// Person A's share for "Wspólne": the household ratio or the category's exception, in a saved expense its own one.
   final int householdRatioA;
   final PersonSlot? payerSlot;
   final ExpenseShares split;
@@ -69,12 +73,18 @@ class ExpenseEditing {
 
   /// Stores used lately, except the one typed.
   final List<String> storeSuggestions;
+
+  /// Whether a saved expense stays split as it was.
+  final bool _keepsSplit;
   final Expense? _expense;
 
   void edit(ExpenseDraft Function(ExpenseDraft draft) change) => draft.value = change(draft.value);
 
   /// Whether the expense can be saved; shows what is missing when not.
-  bool validate() => validateForm(form.form) && split.fits && (rate == null || rate!.hasValue);
+  bool validate() => validateForm(form.form) && split.fits && !needsRate;
+
+  /// Whether saving waits for the exchange rate (there is none without the internet).
+  bool get needsRate => rate != null && !rate!.hasValue;
 
   Expense row() => expenseRow(
     before: _expense,
@@ -85,7 +95,9 @@ class ExpenseEditing {
     shares: split.shares,
   );
 
-  List<ExpenseItem> items() => expenseItemRows(draft.value, ratioA: householdRatioA, payer: payerSlot);
+  /// The receipt lines to save, null when the saved ones stay.
+  List<ExpenseItem>? items() =>
+      _keepsSplit ? null : expenseItemRows(draft.value, ratioA: householdRatioA, payer: payerSlot);
 }
 
 /// The state of the expense form: a new expense at [store] or from the e-mail message [inbox], or [expense] with its
@@ -112,13 +124,12 @@ ExpenseEditing useExpenseForm(
     null,
     null,
   );
-  final draft = useState(
-    useMemoized(
-      () => expense == null || saved == null
-          ? ExpenseDraft.fresh(household: household, inbox: inbox)
-          : ExpenseDraft.of(expense, items: items, entered: saved),
-    ),
+  final opened = useMemoized(
+    () => expense == null || saved == null
+        ? ExpenseDraft.fresh(household: household, inbox: inbox)
+        : ExpenseDraft.of(expense, items: items, entered: saved),
   );
+  final draft = useState(opened);
   final storeText = _useText(form.storeControl);
   final entered = parseMoney(_useText(form.amountControl)) ?? 0;
   final typedA = parseMoney(_useText(form.shareAControl));
@@ -144,13 +155,35 @@ ExpenseEditing useExpenseForm(
     return null;
   }, [current.byAmounts, current.withOthers]);
 
-  final rate = current.converted ? ref.watch(exchangeRateProvider(current.currency, current.day)) : null;
-  final amount = switch (rate) {
-    null => entered,
-    AsyncData(:final value) => convertToPln(entered, value.rate),
-    _ => 0,
-  };
-  final householdRatioA = ratioFor(current.category, exceptions, household.ratioA);
+  int ratioOf(ExpenseCategory category) => ratioFor(category, exceptions, household.ratioA);
+  final parts = (a: typedA, b: typedB, others: typedOthers);
+  final openedParts = useMemoized(() => parts);
+  final kept = expense == null
+      ? null
+      : keptMoney(
+          expense: expense,
+          items: items,
+          before: opened,
+          now: current,
+          sameAmount: entered == (expense.originalAmount ?? expense.amount),
+          sameParts: parts == openedParts,
+          ratioOf: ratioOf,
+        );
+  final keepsAmount = kept?.amount ?? false;
+  final keepsSplit = kept?.split ?? false;
+
+  final rate = current.converted && !keepsAmount
+      ? ref.watch(exchangeRateProvider(current.currency, current.day))
+      : null;
+  final amount = expense != null && keepsAmount
+      ? expense.amount
+      : rate == null
+      ? entered
+      : switch (rate.value) {
+          final found? => convertToPln(entered, found.rate),
+          null => 0,
+        };
+  final householdRatioA = kept?.ratioA ?? ratioOf(current.category);
   final payerSlot = household.slotOf(current.payerId);
   final storeName = storeText.blankToNull;
   final monthExpenses = ref.watch(monthExpensesProvider(monthKey(current.day))).value;
@@ -162,21 +195,30 @@ ExpenseEditing useExpenseForm(
     amount: amount,
     householdRatioA: householdRatioA,
     payerSlot: payerSlot,
-    split: expenseShares(
-      current,
-      entered: entered,
-      amount: amount,
-      typedA: typedA,
-      typedB: typedB,
-      typedOthers: typedOthers,
-      householdRatioA: householdRatioA,
-      payer: payerSlot,
-    ),
+    split: expense != null && keepsSplit
+        ? (
+            shares: (a: expense.shareA, b: expense.shareB),
+            others: expense.others,
+            typed: current.byAmounts ? typedShares(amount: entered, a: typedA, b: typedB) : null,
+            excess: 0,
+            fits: true,
+          )
+        : expenseShares(
+            current,
+            entered: entered,
+            amount: amount,
+            typedA: typedA,
+            typedB: typedB,
+            typedOthers: typedOthers,
+            householdRatioA: householdRatioA,
+            payer: payerSlot,
+          ),
     storeName: storeName,
     duplicate: isDuplicate(
       store: storeName,
       spentOn: storeDay(current.day),
       amount: amount,
+      currency: current.converted ? CurrencyConfig.home : current.currency,
       id: expense?.id,
       expenses: monthExpenses ?? const IListConst<Expense>([]),
     ),
@@ -184,6 +226,7 @@ ExpenseEditing useExpenseForm(
         .where((name) => name.toLowerCase() != storeName?.toLowerCase())
         .take(ExpensesConfig.storeSuggestions)
         .toList(),
+    keepsSplit: keepsSplit,
     expense: expense,
   );
 }

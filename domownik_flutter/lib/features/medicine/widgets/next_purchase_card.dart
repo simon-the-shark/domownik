@@ -34,7 +34,7 @@ class NextPurchaseCard extends StatelessWidget {
       headline = t.medicine.next.noneTitle;
       detail = t.medicine.next.noneHint;
     } else {
-      headline = t.common.inDays(n: daysFromToday(day));
+      headline = formatDueIn(daysFromToday(day));
       detail = earliest != null && earliest.isBefore(day)
           ? t.medicine.next.detailEarliest(name: next.name, day: formatDay(day), earliest: formatDay(earliest))
           : t.medicine.next.detail(name: next.name, day: formatDay(day));

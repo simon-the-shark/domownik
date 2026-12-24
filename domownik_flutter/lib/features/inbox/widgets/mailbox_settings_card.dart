@@ -8,6 +8,7 @@ import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:reactive_forms/reactive_forms.dart";
 
+import "../../../config/inbox_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../hooks/use_async_action.dart";
 import "../../../hooks/use_form_group.dart";
@@ -37,6 +38,7 @@ class MailboxSettingsCard extends HookConsumerWidget {
     final action = useAsyncAction();
     final form = SenderFormForm(useFormGroup(() => SenderFormForm.formElements(const SenderForm())), null, null);
     final senders = mailbox?.trustedSenders ?? const <String>[];
+    final own = mailbox?.ownAddresses ?? const <String>[];
 
     Future<void> save(List<String> next) => ref.read(inboxActionsProvider.notifier).setTrustedSenders(next);
 
@@ -57,6 +59,13 @@ class MailboxSettingsCard extends HookConsumerWidget {
           else
             Text(t.addressMissing, style: context.typo.secondary),
           if (mailbox?.address != null) ...[
+            if (own.isNotEmpty) ...[
+              const Gap(AppSpacing.lg),
+              Text(t.own.title, style: context.typo.bodyStrong),
+              Text(t.own.hint, style: context.typo.secondary),
+              const Gap(AppSpacing.sm),
+              for (final address in own) Text(address, style: context.typo.body),
+            ],
             const Gap(AppSpacing.lg),
             Text(t.trusted.title, style: context.typo.bodyStrong),
             Text(t.trusted.hint, style: context.typo.secondary),
@@ -74,32 +83,35 @@ class MailboxSettingsCard extends HookConsumerWidget {
                 ],
               ),
             const Gap(AppSpacing.sm),
-            ReactiveForm(
-              formGroup: form.form,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: ReactiveAppTextField<String>(
-                      formControl: form.senderControl,
-                      hint: t.trusted.placeholder,
-                      keyboardType: TextInputType.emailAddress,
-                      textCapitalization: TextCapitalization.none,
-                      textInputAction: TextInputAction.done,
-                      onSubmitted: (_) => unawaited(add()),
-                      validationMessages: {SenderValidator.key: (_) => t.trusted.invalid},
+            if (senders.length >= InboxConfig.maxTrustedSenders)
+              Text(t.trusted.full(n: InboxConfig.maxTrustedSenders), style: context.typo.secondary)
+            else
+              ReactiveForm(
+                formGroup: form.form,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: ReactiveAppTextField<String>(
+                        formControl: form.senderControl,
+                        hint: t.trusted.placeholder,
+                        keyboardType: TextInputType.emailAddress,
+                        textCapitalization: TextCapitalization.none,
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) => unawaited(add()),
+                        validationMessages: {SenderValidator.key: (_) => t.trusted.invalid},
+                      ),
                     ),
-                  ),
-                  const Gap(AppSpacing.sm),
-                  AppButton(
-                    label: t.trusted.add,
-                    size: AppButtonSize.small,
-                    variant: AppButtonVariant.soft,
-                    onPressed: action.busy ? null : () => unawaited(add()),
-                  ),
-                ],
+                    const Gap(AppSpacing.sm),
+                    AppButton(
+                      label: t.trusted.add,
+                      size: AppButtonSize.small,
+                      variant: AppButtonVariant.soft,
+                      onPressed: action.busy ? null : () => unawaited(add()),
+                    ),
+                  ],
+                ),
               ),
-            ),
             if (action.error != null) ...[
               const Gap(AppSpacing.xs),
               Text(t.trusted.failed, style: context.typo.caption.copyWith(color: context.appColors.danger)),

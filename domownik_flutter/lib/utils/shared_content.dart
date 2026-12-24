@@ -1,3 +1,5 @@
+import "../config/shortcuts_config.dart";
+
 /// A file another app shared into Domownik.
 typedef SharedFile = ({String path, String? mimeType});
 
@@ -24,11 +26,12 @@ final class SharedDocuments extends SharedContent {
 final _link = RegExp(r"https?://[^\s<>]+", caseSensitive: false);
 
 /// Sorts what came in. Text that is only a link (maybe with a page title around it) is a [SharedLink]; null when
-/// nothing usable came.
+/// nothing usable came: also for the app's own links (a tapped widget), which receive_sharing_intent reports like
+/// shares on Android and which the router opens.
 SharedContent? classifyShared({required List<SharedFile> files, required String text}) {
   final message = text.trim();
   if (files.isEmpty) {
-    if (message.isEmpty) return null;
+    if (message.isEmpty || message.startsWith(ShortcutsConfig.deepLinkBase)) return null;
     final links = _link.allMatches(message).toList();
     final rest = message.replaceAll(_link, "").trim();
     if (links.length == 1 && !rest.contains("\n") && rest.length <= _titleLength) {

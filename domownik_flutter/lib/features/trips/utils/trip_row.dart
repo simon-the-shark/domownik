@@ -6,7 +6,8 @@ import "../../../utils/dates.dart";
 import "../models/trip_form.dart";
 
 /// The row to save from the form: [before] with its changes, or a new trip. A trip planned from a calendar event
-/// ([linked]) keeps its stored days: the event's count. A new place needs new weather, unless it was set by hand.
+/// ([linked]) keeps its stored days: the event's count. A new place or new days need new weather, unless it was set by
+/// hand.
 Trip tripRow(
   Trip? before, {
   required TripForm form,
@@ -23,6 +24,9 @@ Trip tripRow(
     startsOn: linked ? base.startsOn : storeDay(start),
     endsOn: linked ? base.endsOn : storeDay(end),
   );
-  if (destination != before?.destination && row.weatherSource != TripWeatherSource.manual) row.weatherUpdatedAt = null;
+  final moved = row.startsOn != before?.startsOn || row.endsOn != before?.endsOn;
+  if ((moved || destination != before?.destination) && row.weatherSource != TripWeatherSource.manual) {
+    row.weatherUpdatedAt = null;
+  }
   return row;
 }

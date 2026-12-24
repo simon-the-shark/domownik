@@ -38,11 +38,17 @@ class AppSegmentedControl<T> extends StatelessWidget {
                         constraints: const BoxConstraints(minHeight: AppSizes.buttonSmall + AppSpacing.xs),
                         child: Center(
                           child: ExcludeSemantics(
-                            child: Text(
-                              label,
-                              style: context.typo.button.copyWith(color: value == selected ? c.ink : c.inkMuted),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            // A big system font makes the label smaller rather than cut: two cut ones look alike.
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  label,
+                                  style: context.typo.button.copyWith(color: value == selected ? c.ink : c.inkMuted),
+                                  maxLines: 1,
+                                ),
+                              ),
                             ),
                           ),
                         ),

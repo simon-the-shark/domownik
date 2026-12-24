@@ -16,6 +16,7 @@ import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/blank_to_null.dart";
 import "../../../utils/format_quantity.dart";
+import "../../../utils/parse_quantity_line.dart";
 import "../../../utils/validate_form.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_sheet_body.dart";
@@ -37,7 +38,7 @@ class ShoppingItemSheet extends HookConsumerWidget {
     final form = ShoppingItemFormForm(
       useFormGroup(
         () => ShoppingItemFormForm.formElements(
-          ShoppingItemForm(name: item.name, quantity: formatQuantity(item.quantity, null), unit: item.unit ?? ""),
+          ShoppingItemForm(name: item.name, quantity: editableQuantity(item.quantity), unit: item.unit ?? ""),
         ),
         [item.id],
       ),
@@ -53,7 +54,7 @@ class ShoppingItemSheet extends HookConsumerWidget {
       await repository.save(
         item.copyWith(
           name: model.name.trim(),
-          quantity: parseDecimal(model.quantity),
+          quantity: parseQuantity(model.quantity),
           unit: model.unit.blankToNull,
           section: section.value,
         ),

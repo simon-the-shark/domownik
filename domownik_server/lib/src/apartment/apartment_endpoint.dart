@@ -35,6 +35,7 @@ class ApartmentEndpoint extends Endpoint {
         throw ApartmentException(reason: error.reason);
       }
       if (person.communities.isEmpty) throw ApartmentException(reason: ApartmentError.noCommunity);
+      ApartmentService.rememberCommunities(space, person.communities);
       final existing = await ApartmentService.current(session, space);
       final community =
           person.communities.where((c) => c.id == existing?.communityId).firstOrNull ?? person.communities.first;
@@ -54,7 +55,7 @@ class ApartmentEndpoint extends Endpoint {
       final saved = existing == null
           ? await TomojdomAccount.db.insertRow(session, account)
           : await TomojdomAccount.db.updateRow(session, account);
-      return _statusOf(await _syncQuietly(session, service, saved), communities: person.communities);
+      return _statusOf(await _syncQuietly(session, service, saved));
     });
   }
 
@@ -68,6 +69,7 @@ class ApartmentEndpoint extends Endpoint {
       try {
         final (fresh, token) = await service.freshToken(session, account);
         final person = await service.api.person(token);
+        ApartmentService.rememberCommunities(space, person.communities);
         final community = person.communities.where((c) => c.id == communityId).firstOrNull;
         if (community == null) throw ApartmentException(reason: ApartmentError.noCommunity);
         if (community.id != fresh.communityId) await clearApartment(session, fresh);
@@ -75,7 +77,7 @@ class ApartmentEndpoint extends Endpoint {
           session,
           fresh.copyWith(communityId: community.id, communityName: community.name, updatedAt: DateTime.now().toUtc()),
         );
-        return _statusOf(await _syncQuietly(session, service, saved), communities: person.communities);
+        return _statusOf(await _syncQuietly(session, service, saved));
       } on TomojdomApiException catch (error) {
         throw ApartmentException(reason: error.reason);
       }
@@ -109,6 +111,7 @@ class ApartmentEndpoint extends Endpoint {
         }
         await clearApartment(session, account);
         await TomojdomAccount.db.deleteRow(session, account);
+        ApartmentService.rememberCommunities(space, const []);
       }
       return _statusOf(null);
     });
@@ -123,8 +126,11 @@ class ApartmentEndpoint extends Endpoint {
     }
   }
 
-  ApartmentStatus _statusOf(TomojdomAccount? account, {List<TomojdomCommunity> communities = const []}) {
+  ApartmentStatus _statusOf(TomojdomAccount? account) {
     final community = account == null ? null : ApartmentCommunity(id: account.communityId, name: account.communityName);
+    final communities = account == null
+        ? const <TomojdomCommunity>[]
+        : ApartmentService.communitiesOf(account.spaceUuid);
     return ApartmentStatus(
       connected: account != null,
       userNumber: account?.userNumber,

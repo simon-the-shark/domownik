@@ -3,6 +3,8 @@ import "package:domownik/features/recipes/recipes.dart";
 import "package:domownik/features/today/today.dart";
 import "package:domownik/i18n/strings.g.dart";
 import "package:domownik/providers/month_expenses_provider.dart";
+import "package:domownik/providers/month_settlement_provider.dart";
+import "package:domownik/providers/settlement_correction_provider.dart";
 import "package:domownik/widgets/app_side_bar.dart";
 import "package:domownik/widgets/app_tab_bar.dart";
 import "package:domownik/widgets/tab_shell.dart";
@@ -105,6 +107,8 @@ void main() {
           ...widgetTestOverrides(),
           // Without a database it would load forever, which the report does not survive being left.
           monthExpensesProvider.overrideWith((ref, month) => Stream.value(const IListConst([]))),
+          monthSettlementProvider.overrideWith((ref, month) => Stream.value(null)),
+          settlementCorrectionProvider.overrideWith((ref, month) => Stream.value(0)),
         ],
       );
       final router = await pumpRouterApp(tester, container, window: size);

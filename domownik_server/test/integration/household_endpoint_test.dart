@@ -237,6 +237,55 @@ void main() {
         expect(await HouseholdInvite.db.count(session, where: (t) => t.spaceUuid.equals(space)), 0);
       });
 
+      test("one code used by many people at once lets one in", () async {
+        final space = await endpoints.household.createSpace(as(founder));
+        final code = await endpoints.household.createInvite(as(founder), space);
+
+        final answers = await Future.wait([
+          for (var i = 0; i < 6; i++)
+            endpoints.household
+                .joinWithCode(as(const Uuid().v4obj()), code)
+                .then<HouseholdError?>((_) => null, onError: (Object e) => (e as HouseholdException).reason),
+        ]);
+
+        expect(answers.where((reason) => reason == null), hasLength(1));
+        expect(answers.nonNulls.toSet(), {HouseholdError.codeUsed});
+        expect(await sessionBuilder.build().offlineSync.spaces.members(space), hasLength(2));
+      });
+
+      test("many codes used at once don't let in more people than fit", () async {
+        final space = await endpoints.household.createSpace(as(founder));
+        final codes = [
+          for (var i = 0; i < HouseholdEndpoint.maxMembers + 2; i++)
+            await endpoints.household.createInvite(as(founder), space),
+        ];
+
+        await Future.wait([
+          for (final code in codes)
+            endpoints.household
+                .joinWithCode(as(const Uuid().v4obj()), code)
+                .then<void>((_) {}, onError: (Object e) => expect(e, isA<HouseholdException>())),
+        ]);
+
+        final members = await sessionBuilder.build().offlineSync.spaces.members(space);
+        expect(members, hasLength(HouseholdEndpoint.maxMembers));
+      });
+
+      test("after too many wrong codes in a day even the right one is refused, the same way", () async {
+        final space = await endpoints.household.createSpace(as(founder));
+        final code = await endpoints.household.createInvite(as(founder), space);
+        final guesser = const Uuid().v4obj();
+        Matcher invalid() =>
+            throwsA(isA<HouseholdException>().having((e) => e.reason, "reason", HouseholdError.invalidCode));
+
+        for (var i = 0; i < HouseholdEndpoint.maxWrongCodes; i++) {
+          await expectLater(endpoints.household.joinWithCode(as(guesser), "WRONG$i"), invalid());
+        }
+        await expectLater(endpoints.household.joinWithCode(as(guesser), code), invalid());
+
+        expect(await endpoints.household.joinWithCode(as(partner), code), space, reason: "others are not held back");
+      });
+
       test("an unknown code is rejected", () {
         expect(
           () => endpoints.household.joinWithCode(as(partner), "ZZZZZZ"),

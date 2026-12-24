@@ -202,4 +202,11 @@ void main() {
     expect(photoType(Uint8List.fromList("%PDF-1.7".codeUnits)), isNull);
     expect(photoType(Uint8List(0)), isNull);
   });
+
+  test("the daily limit counts per person, and a use taken back does not count", () {
+    final limit = DailyLimit(2);
+    expect([limit.take("a", _now), limit.take("a", _now), limit.take("a", _now)], [true, true, false]);
+    limit.giveBack("a");
+    expect([limit.take("a", _now), limit.take("a", _now), limit.take("b", _now)], [true, false, true]);
+  });
 }

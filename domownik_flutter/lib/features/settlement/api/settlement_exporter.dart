@@ -9,7 +9,7 @@ import "../../../providers/sync_session_provider.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/expense_currency.dart";
 import "../../../utils/month_key.dart";
-import "../utils/settlement_correction.dart";
+import "../../../utils/settlement_correction.dart";
 import "../utils/settlement_xlsx.dart";
 
 part "settlement_exporter.g.dart";
@@ -20,8 +20,8 @@ class SettlementExporter extends _$SettlementExporter {
   @override
   void build() {}
 
-  /// The months [from]..[to] ("2026-01".."2026-11", in either order) as one workbook, with the correction from
-  /// [rangeCorrection].
+  /// The months [from]..[to] ("2026-01".."2026-11", in either order, the same one for a single month) as one workbook,
+  /// with the correction from [rangeCorrection].
   Future<Uint8List> rangeXlsx(String from, String to) async {
     final (first, last) = from.compareTo(to) <= 0 ? (from, to) : (to, from);
     final session = await ref.read(syncSessionProvider.future);
@@ -32,10 +32,12 @@ class SettlementExporter extends _$SettlementExporter {
     final settlements = await Settlement.db.find(session);
     final firstDay = storeDay(monthStart(first));
     return settlementXlsx(
-      title: t.settlement.export.monthsTitle(
-        from: formatMonthYear(monthStart(first)),
-        to: formatMonthYear(monthStart(last)),
-      ),
+      title: first == last
+          ? t.settlement.export.title(month: formatMonthYear(monthStart(first)))
+          : t.settlement.export.monthsTitle(
+              from: formatMonthYear(monthStart(first)),
+              to: formatMonthYear(monthStart(last)),
+            ),
       expenses: all.where((expense) => !expense.spentOn.isBefore(firstDay)).toList(),
       correctionA: rangeCorrection(
         first: first,

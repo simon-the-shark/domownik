@@ -1,9 +1,13 @@
 import "package:clock/clock.dart";
 import "package:domownik/features/medicine/api/medicine_repository.dart";
+import "package:domownik/providers/sync_session_provider.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter_test/flutter_test.dart";
 
+import "../../../testing/create_container.dart";
 import "../../../testing/fake_household.dart";
+import "../../../testing/local_session.dart";
+import "../../../testing/sync_phones.dart";
 
 void main() {
   test("a purchase sets the next one; undo and delete with restore keep the history straight", () async {
@@ -24,7 +28,7 @@ void main() {
     var row = (await Medicine.db.find(fake.session)).single;
     expect(row.nextPurchaseOn, DateTime.utc(2027, 3, 5));
     expect(row.quantity, "3 sztuki");
-    expect(recorded.purchase.coverageDays, 90);
+    expect(recorded!.purchase.coverageDays, 90);
 
     await repository.undoPurchase(recorded);
     row = (await Medicine.db.find(fake.session)).single;
@@ -98,7 +102,7 @@ void main() {
     );
     await repository.recordUsage(sensors, day: DateTime(2026, 12, 6));
 
-    await repository.undoPurchase(bought);
+    await repository.undoPurchase(bought!);
     final row = (await Medicine.db.find(fake.session)).single;
     expect(row.stock, 1);
     expect(row.nextPurchaseOn, isNull);
@@ -227,8 +231,128 @@ void main() {
       coverageDays: 35,
       externalRef: "diabetyk24:1:s",
     );
-    expect(old.after.nextPurchaseOn, DateTime.utc(2027, 1, 14));
+    expect(old!.after.nextPurchaseOn, DateTime.utc(2027, 1, 14));
     final corrected = await repository.recordPurchase(sensors, purchasedOn: DateTime(2026, 12, 10), coverageDays: 30);
-    expect(corrected.after.nextPurchaseOn, DateTime.utc(2027, 1, 9));
+    expect(corrected!.after.nextPurchaseOn, DateTime.utc(2027, 1, 9));
+  });
+
+  test("a forgotten older purchase typed in later leaves the next one where the newer purchase put it", () async {
+    final fake = await FakeHousehold.create();
+    final repository = fake.container().read(medicineRepositoryProvider.notifier);
+    final sensors = await repository.save(
+      Medicine(name: "Sensory", kind: MedicineKind.diabetes, createdAt: clock.now().toUtc()),
+    );
+    await repository.recordPurchase(sensors, purchasedOn: DateTime(2026, 12), coverageDays: 30);
+
+    final forgotten = await repository.recordPurchase(sensors, purchasedOn: DateTime(2026, 11), coverageDays: 30);
+
+    expect(forgotten!.after.nextPurchaseOn, DateTime.utc(2026, 12, 31));
+  });
+
+  test("a purchase clears the day it was allowed from, undo brings it back; a later day stays", () async {
+    final fake = await FakeHousehold.create();
+    final repository = fake.container().read(medicineRepositoryProvider.notifier);
+    final sensors = await repository.save(
+      Medicine(
+        name: "Sensory",
+        kind: MedicineKind.diabetes,
+        earliestPurchaseOn: DateTime.utc(2026, 12, 3),
+        createdAt: clock.now().toUtc(),
+      ),
+    );
+    Future<Medicine> stored() async => (await Medicine.db.find(fake.session)).single;
+
+    final bought = await repository.recordPurchase(sensors, purchasedOn: DateTime(2026, 12, 5), coverageDays: 90);
+    expect((await stored()).earliestPurchaseOn, isNull);
+    await repository.undoPurchase(bought!);
+    expect((await stored()).earliestPurchaseOn, DateTime.utc(2026, 12, 3));
+
+    await repository.recordPurchase(sensors, purchasedOn: DateTime(2026, 11, 20), coverageDays: 90);
+    expect((await stored()).earliestPurchaseOn, DateTime.utc(2026, 12, 3));
+  });
+
+  test("a purchase or a use recorded by mistake is deleted with what it changed, and can be put back", () async {
+    final fake = await FakeHousehold.create();
+    final repository = fake.container().read(medicineRepositoryProvider.notifier);
+    final sensors = await repository.save(
+      Medicine(name: "Sensory", kind: MedicineKind.diabetes, stock: 1, wearDays: 14, createdAt: clock.now().toUtc()),
+    );
+    Future<(int?, DateTime?, DateTime?)> stored() async {
+      final row = (await Medicine.db.find(fake.session)).single;
+      return (row.stock, row.nextPurchaseOn, row.inUseSince);
+    }
+
+    await repository.recordPurchase(sensors, purchasedOn: DateTime(2026, 10), coverageDays: 60, units: 4);
+    final mistake = await repository.recordPurchase(
+      sensors,
+      purchasedOn: DateTime(2026, 12, 5),
+      coverageDays: 90,
+      units: 6,
+    );
+    await repository.recordUsage(sensors, day: DateTime(2026, 12, 6));
+    final used = await repository.recordUsage(sensors, day: DateTime(2026, 12, 20));
+    final all = (9, DateTime.utc(2027, 3, 5), DateTime.utc(2026, 12, 20));
+    expect(await stored(), all);
+
+    final deleted = await repository.deletePurchase(mistake!.purchase);
+    expect(await stored(), (3, DateTime.utc(2026, 11, 30), DateTime.utc(2026, 12, 20)));
+    expect(await MedicinePurchase.db.count(fake.session), 1);
+    expect(await repository.deletePurchase(mistake.purchase), isNull, reason: "a second tap");
+    await repository.undoDeletePurchase(deleted!);
+    expect(await stored(), all);
+
+    final unused = await repository.deleteUsage(used.usage);
+    expect(await stored(), (10, DateTime.utc(2027, 3, 5), DateTime.utc(2026, 12, 6)));
+    await repository.undoDeleteUsage(unused!);
+    expect(await stored(), all);
+    expect(await MedicineUsage.db.count(fake.session), 2);
+  });
+
+  test("an order line recorded on both phones while offline is one purchase after the sync", () async {
+    const ref = "diabetyk24:1:s";
+    final line = (externalRef: ref, purchasedOn: DateTime(2026, 12, 10), units: 5, coverageDays: 35);
+    final mine = await FakeHousehold.create();
+    final hers = await createLocalSession(mine.userId);
+    final here = mine.container().read(medicineRepositoryProvider.notifier);
+    final sensors = await here.save(
+      Medicine(name: "Sensory", kind: MedicineKind.diabetes, stock: 1, createdAt: clock.now().toUtc()),
+    );
+    await syncPhones(mine.session, hers);
+    final there = createContainer(
+      overrides: [
+        ...mine.overrides.where((override) => override != mine.overrides.last),
+        syncSessionProvider.overrideWith((ref) => Future.syncValue(hers)),
+      ],
+    ).read(medicineRepositoryProvider.notifier);
+    Future<void> expectBoth({required int purchases, required int stock}) async {
+      await syncPhones(mine.session, hers);
+      for (final phone in [mine.session, hers]) {
+        expect(await MedicinePurchase.db.count(phone), purchases);
+        expect((await Medicine.db.find(phone)).single.stock, stock);
+      }
+    }
+
+    Future<RecordedPurchase?> recordThere() => there.recordPurchase(
+      sensors,
+      purchasedOn: line.purchasedOn,
+      coverageDays: line.coverageDays,
+      units: line.units,
+      externalRef: ref,
+    );
+
+    final recorded = await here.recordPurchases([(medicineId: sensors.id!, purchase: line)]);
+    expect(await recordThere(), isNotNull);
+    await expectBoth(purchases: 1, stock: 6);
+
+    // The proposal was still on her screen when the purchase arrived.
+    expect(await recordThere(), isNull);
+    expect((await there.recordPurchases([(medicineId: sensors.id!, purchase: line)])).purchases, isEmpty);
+    await expectBoth(purchases: 1, stock: 6);
+
+    // Taken back, the line can be recorded again, under the same id.
+    await here.undoPurchases(recorded);
+    await expectBoth(purchases: 0, stock: 1);
+    expect(await recordThere(), isNotNull);
+    await expectBoth(purchases: 1, stock: 6);
   });
 }

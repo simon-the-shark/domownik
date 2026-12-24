@@ -24,7 +24,6 @@ import "../../../utils/dates.dart";
 import "../../../utils/deadline_labels.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
-import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
 import "../../../widgets/app_sheet.dart";
@@ -33,14 +32,16 @@ import "../../../widgets/sliver_cards.dart";
 import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/deadlines_repository.dart";
+import "../api/done_deadlines_provider.dart";
 import "../utils/deadline_rules.dart";
-import "../utils/seasonal_templates.dart";
 import "../widgets/deadline_row.dart";
 import "../widgets/deadline_sheet.dart";
+import "../widgets/done_deadlines.dart";
 import "../widgets/reminder_settings_sheet.dart";
+import "../widgets/seasonal_templates_card.dart";
 import "deadlines_screen_fixtures.dart";
 
-/// The deadline safe: a timeline of what's coming, the next 7 days first.
+/// The deadline safe: what is overdue first, then a timeline of what's coming.
 class DeadlinesScreen extends HookConsumerWidget {
   const DeadlinesScreen({required this.onBack, this.scanOnOpen = false, this.inboxId, super.key});
 
@@ -60,7 +61,18 @@ class DeadlinesScreen extends HookConsumerWidget {
     final household = ref.watch(householdStateProvider).value;
     final repository = ref.watch(deadlinesRepositoryProvider.notifier);
     final deadlines = ref.watch(activeDeadlinesProvider);
+    final dealtWith = ref.watch(doneDeadlinesProvider).value ?? const IListConst<Deadline>([]);
     final categories = ref.watch(deadlineCategoriesProvider).value ?? const IListConst<DeadlineCategoryInfo>([]);
+
+    Future<void> done(Deadline deadline) async {
+      final next = await repository.markDone(deadline);
+      if (!context.mounted) return;
+      showUndoSnackbar(
+        context,
+        message: next == null ? t.deadlines.done : t.deadlines.doneNext(day: formatDay(readDay(next.dueOn))),
+        onUndo: () => unawaited(repository.undoDone(deadline)),
+      );
+    }
 
     void open(Deadline? deadline, {PendingAttachment? photo, InboxDocument? inbox}) => unawaited(
       showAppSheet<void>(
@@ -78,6 +90,8 @@ class DeadlinesScreen extends HookConsumerWidget {
               onUndo: () => unawaited(repository.restore(deleted, files)),
             );
           },
+          onToggleDone: (deadline) =>
+              unawaited(deadline.doneAt == null ? done(deadline) : repository.undoDone(deadline)),
         ),
       ),
     );
@@ -98,16 +112,6 @@ class DeadlinesScreen extends HookConsumerWidget {
       onPhoto: (photo) => open(null, photo: photo),
     );
 
-    Future<void> done(Deadline deadline) async {
-      final next = await repository.markDone(deadline);
-      if (!context.mounted) return;
-      showUndoSnackbar(
-        context,
-        message: next == null ? t.deadlines.done : t.deadlines.doneNext(day: formatDay(readDay(next.dueOn))),
-        onUndo: () => unawaited(repository.undoDone(deadline, next)),
-      );
-    }
-
     List<Widget> timeline(List<Deadline> items, {required bool interactive}) => [
       for (final group in DeadlineGroup.values)
         if (items.where((deadline) => deadlineGroup(deadline) == group).toList() case final inGroup
@@ -117,6 +121,7 @@ class DeadlinesScreen extends HookConsumerWidget {
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: Text(
                 switch (group) {
+                  DeadlineGroup.overdue => t.deadlines.groups.overdue,
                   DeadlineGroup.week => t.deadlines.groups.week,
                   DeadlineGroup.soon => t.deadlines.groups.soon,
                   DeadlineGroup.later => t.deadlines.groups.later,
@@ -193,7 +198,10 @@ class DeadlinesScreen extends HookConsumerWidget {
           ],
         },
         SliverToBoxAdapter(
-          child: _Templates(
+          child: DoneDeadlines(deadlines: dealtWith, onOpen: open),
+        ),
+        SliverToBoxAdapter(
+          child: SeasonalTemplatesCard(
             existing: {for (final deadline in active ?? const <Deadline>[]) deadline.title},
             onAdd: (template) => unawaited(
               repository.addTemplate(
@@ -210,43 +218,6 @@ class DeadlinesScreen extends HookConsumerWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _Templates extends StatelessWidget {
-  const _Templates({required this.existing, required this.onAdd});
-
-  final Set<String> existing;
-  final ValueChanged<SeasonalTemplate> onAdd;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t.deadlines.templates;
-    final templates = seasonalTemplates().where((template) => !existing.contains(template.title)).toList();
-    if (templates.isEmpty) return const SizedBox.shrink();
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(t.title, style: context.typo.section),
-          Text(t.hint, style: context.typo.secondary),
-          const Gap(AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: [
-              for (final template in templates)
-                AppChip(
-                  label: "${template.title} · ${formatDay(readDay(template.dueOn))}",
-                  icon: AppIcons.plus,
-                  selected: false,
-                  onTap: () => onAdd(template),
-                ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

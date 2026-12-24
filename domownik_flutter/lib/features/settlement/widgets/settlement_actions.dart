@@ -20,7 +20,6 @@ import "../../../widgets/app_sheet.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../api/settlement_exporter.dart";
 import "../api/settlement_writer.dart";
-import "../utils/settlement_math.dart";
 import "../utils/settlement_xlsx.dart";
 import "month_range_sheet.dart";
 import "transfer_sheet.dart";
@@ -30,8 +29,7 @@ class SettlementActions extends HookConsumerWidget {
   const SettlementActions({
     required this.month,
     required this.settlement,
-    required this.breakdown,
-    required this.expenses,
+    required this.hasExpenses,
     required this.correctionA,
     required this.balanceA,
     required this.ratioA,
@@ -44,8 +42,7 @@ class SettlementActions extends HookConsumerWidget {
 
   final String month;
   final Settlement? settlement;
-  final MonthBreakdown breakdown;
-  final List<Expense> expenses;
+  final bool hasExpenses;
   final int correctionA;
   final int balanceA;
   final int ratioA;
@@ -88,6 +85,13 @@ class SettlementActions extends HookConsumerWidget {
       );
     }
 
+    // The same workbook as for a range, so a month changed after closing adds up to what was transferred.
+    Future<void> export() async => AppShare.bytesFile(
+      await ref.read(settlementExporterProvider.notifier).rangeXlsx(month, month),
+      name: t.export.fileName(month: month),
+      mimeType: settlementXlsxMime,
+    );
+
     Future<void> exportRange() async {
       final range = await showAppSheet<({String from, String to})>(
         context,
@@ -102,19 +106,6 @@ class SettlementActions extends HookConsumerWidget {
         mimeType: settlementXlsxMime,
       );
     }
-
-    void export() => unawaited(
-      AppShare.bytesFile(
-        settlementXlsx(
-          title: t.export.title(month: monthName),
-          expenses: expenses,
-          correctionA: correctionA,
-          household: household,
-        ),
-        name: t.export.fileName(month: month),
-        mimeType: settlementXlsxMime,
-      ),
-    );
 
     void showQr() => unawaited(
       showAppSheet<void>(
@@ -152,7 +143,8 @@ class SettlementActions extends HookConsumerWidget {
             approvals: approvals,
             household: household,
             balanceA: balanceA,
-            enabled: enabled && !isFuture,
+            enabled: enabled,
+            opensOn: isFuture ? monthStart(shiftMonth(month, 1)) : null,
             onApprove: () => unawaited(approve()),
             onWithdraw: () => unawaited(writer.withdraw(month)),
             onClose: () => unawaited(close()),
@@ -174,14 +166,16 @@ class SettlementActions extends HookConsumerWidget {
               variant: settlement.transferredAt == null ? AppButtonVariant.primary : AppButtonVariant.soft,
               onPressed: () => unawaited(writer.setTransferred(settlement, done: settlement.transferredAt == null)),
             ),
-          AppButton(label: t.reopen, variant: AppButtonVariant.text, onPressed: () => unawaited(reopen(settlement))),
+          // A month already paid would ask for the whole transfer again. What changed later goes to the next month.
+          if (balanceA == 0 || settlement.transferredAt == null)
+            AppButton(label: t.reopen, variant: AppButtonVariant.text, onPressed: () => unawaited(reopen(settlement))),
         ],
-        if (expenses.isNotEmpty)
+        if (hasExpenses)
           AppButton(
             label: t.export.button,
             icon: AppIcons.export,
             variant: AppButtonVariant.text,
-            onPressed: enabled ? export : null,
+            onPressed: enabled ? () => unawaited(export()) : null,
           ),
         AppButton(
           label: t.export.range,
@@ -206,6 +200,7 @@ class _Approval extends StatelessWidget {
     required this.household,
     required this.balanceA,
     required this.enabled,
+    required this.opensOn,
     required this.onApprove,
     required this.onWithdraw,
     required this.onClose,
@@ -215,6 +210,9 @@ class _Approval extends StatelessWidget {
   final HouseholdState? household;
   final int balanceA;
   final bool enabled;
+
+  /// The day the month can be approved from, null when it already can.
+  final DateTime? opensOn;
   final VoidCallback onApprove;
   final VoidCallback onWithdraw;
   final VoidCallback onClose;
@@ -228,7 +226,10 @@ class _Approval extends StatelessWidget {
     final theirs = approvals.where((approval) => approval.memberId == partner?.id).firstOrNull;
     final iApproved = mine != null && mine.balanceA == balanceA;
     final theyApproved = theirs != null && theirs.balanceA == balanceA;
+    final opensOn = this.opensOn;
+    final enabled = this.enabled && opensOn == null;
     final status = switch ((partner, theirs)) {
+      _ when opensOn != null => t.approval.notYet(day: formatDay(opensOn)),
       (null, _) => null,
       _ when iApproved && theyApproved => t.approval.both,
       (final partner?, null) => t.approval.waiting(name: partner.name),

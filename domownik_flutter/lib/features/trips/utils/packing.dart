@@ -63,8 +63,16 @@ class ManualReason extends PackingReason {
   const ManualReason();
 }
 
-/// What a diabetes supply's stock and papers say about the trip.
-typedef SupplyCheck = ({int? stock, bool short, DateTime? buyFrom, DateTime? prescriptionEndsOn});
+/// What a diabetes supply's stock and papers say about the trip: `left` is what remains of the `stock` on its first
+/// day, `expiresOn` the batch date when it passes before the trip is over.
+typedef SupplyCheck = ({
+  int? stock,
+  int? left,
+  bool short,
+  DateTime? buyFrom,
+  DateTime? prescriptionEndsOn,
+  DateTime? expiresOn,
+});
 
 /// One line of a person's packing list.
 class PackingLine {
@@ -270,18 +278,40 @@ extension RuleReasonX on RuleReason {
 int supplyQuantity(SupplyReason reason) =>
     reason.source == SupplySource.unknown ? 1 : math.max(1, (reason.need * reason.reserve - 1e-9).ceil());
 
-/// Whether the stock covers [quantity], from when the next purchase is possible, and a prescription ending before the
-/// trip is over.
-SupplyCheck supplyCheck(Medicine medicine, int quantity, DateTime end) {
+/// Pieces of [medicine] that will be changed before [start], from the wear time of one. None are counted when a
+/// purchase is due before then: it fills the stock up again.
+int _usedBefore(Medicine medicine, DateTime start) {
+  final wear = medicine.wearDays;
+  if (wear == null || wear <= 0) return 0;
+  final next = medicine.nextPurchaseOn == null ? null : readDay(medicine.nextPurchaseOn!);
+  if (next != null && !next.isBefore(today()) && !next.isAfter(start)) return 0;
+  final since = medicine.inUseSince == null ? today() : readDay(medicine.inUseSince!);
+  var change = addDays(since, wear);
+  // Overdue: one new piece, from today.
+  if (change.isBefore(today())) change = today();
+  var used = 0;
+  while (change.isBefore(start)) {
+    used++;
+    change = addDays(change, wear);
+  }
+  return used;
+}
+
+/// Whether the stock left on [start] covers [quantity], from when the next purchase is possible, and what runs out (a
+/// prescription, the batch) before the trip is over on [end].
+SupplyCheck supplyCheck(Medicine medicine, int quantity, DateTime start, DateTime end) {
   final stock = medicine.stock;
-  final short = stock != null && stock < quantity;
+  final left = stock == null ? null : math.max(0, stock - _usedBefore(medicine, start));
+  final short = left != null && left < quantity;
   final earliest = medicine.earliestPurchaseOn;
   final ends = medicine.prescriptionExpiresOn;
   return (
     stock: stock,
+    left: left,
     short: short,
     buyFrom: short && earliest != null && daysFromToday(readDay(earliest)) > 0 ? readDay(earliest) : null,
     prescriptionEndsOn: ends != null && !readDay(ends).isAfter(end) ? readDay(ends) : null,
+    expiresOn: expiryBefore(medicine, end),
   );
 }
 
@@ -325,8 +355,8 @@ const _medicineKeyPrefix = "medicine:";
 /// The key of the line for the picked medicine with [id].
 String medicineLineKey(UuidValue id) => "$_medicineKeyPrefix$id";
 
-/// One person's packing list: the rules that apply, their diabetes supplies, the medicines they picked, then what they added by hand, with their
-/// own changes (packed, quantity, left out) on top. [name] gives a built-in rule's name.
+/// One person's packing list: the rules that apply, their diabetes supplies, the medicines they picked, then what they
+/// added by hand, with their own changes (packed, quantity, left out) on top. [name] gives a built-in rule's name.
 List<PackingLine> workOutPackingList(PackingInput input, String Function(String key) name) {
   final days = tripDayCount(input.start, input.end);
   final supplies = supplyOf(input.medicines, input.memberId);
@@ -355,6 +385,7 @@ List<PackingLine> workOutPackingList(PackingInput input, String Function(String 
     final reason = SupplyReason(source: need.source, need: need.need, reserve: input.supplyReserve);
     final quantity = supplyQuantity(reason);
     final key = "supply:${medicine.id}";
+    final item = itemFor(key);
     lines.add(
       PackingLine(
         key: key,
@@ -362,8 +393,8 @@ List<PackingLine> workOutPackingList(PackingInput input, String Function(String 
         category: PackingCategory.diabetes,
         computed: quantity,
         reason: reason,
-        item: itemFor(key),
-        check: supplyCheck(medicine, quantity, input.end),
+        item: item,
+        check: supplyCheck(medicine, item?.quantity ?? quantity, input.start, input.end),
       ),
     );
   }

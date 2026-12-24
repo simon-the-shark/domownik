@@ -1,6 +1,8 @@
 import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 
+import "../../../config/trips_config.dart";
+
 /// A built-in packing rule before it gets its name: the starting set every list is worked out from, so nobody has to
 /// set anything up. Each can be changed or switched off per person (a PackingRule row with its key).
 typedef BuiltInRule = ({
@@ -75,8 +77,8 @@ final builtInRules = <BuiltInRule>[
   _rule("coolingCase", PackingCategory.diabetes, hotFrom: 25),
   _rule("idCard", PackingCategory.documents),
   _rule("wallet", PackingCategory.documents),
-  _rule("passport", PackingCategory.documents, tag: "za granicą"),
-  _rule("insuranceCard", PackingCategory.documents, tag: "za granicą"),
+  _rule("passport", PackingCategory.documents, tag: TripsConfig.abroadTag),
+  _rule("insuranceCard", PackingCategory.documents, tag: TripsConfig.abroadTag),
   _rule("phoneCharger", PackingCategory.electronics),
   _rule("powerbank", PackingCategory.electronics),
   _rule("headphones", PackingCategory.electronics),
@@ -84,9 +86,9 @@ final builtInRules = <BuiltInRule>[
   _rule("umbrella", PackingCategory.gear, rain: true),
   _rule("sunglasses", PackingCategory.gear, hotFrom: 18),
   _rule("waterBottle", PackingCategory.gear),
-  _rule("backpack", PackingCategory.gear, tag: "góry"),
-  _rule("hikingBoots", PackingCategory.gear, tag: "góry"),
-  _rule("beachTowel", PackingCategory.gear, tag: "plaża"),
+  _rule("backpack", PackingCategory.gear, tag: TripsConfig.mountainsTag),
+  _rule("hikingBoots", PackingCategory.gear, tag: TripsConfig.mountainsTag),
+  _rule("beachTowel", PackingCategory.gear, tag: TripsConfig.beachTag),
 ];
 
 /// [rule] as a PackingRule named [name], the shape stored when someone changes it.

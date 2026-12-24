@@ -1,6 +1,7 @@
 {
   "appName": "Domownik",
   "notFound": "This page doesn't exist",
+  "goToToday": "Go to Today",
   "undo": "Undo",
   "close": "Close",
   "save": "Save",
@@ -78,6 +79,9 @@
     "monthYear": "{month} {year}",
     "dayMonth": "{month} {day}",
     "dayMonthYear": "{month} {day}, {year}",
+    "daysMonth": "{month} {from}–{to}",
+    "daysMonthYear": "{month} {from}–{to}, {year}",
+    "range": "{from} – {to}",
     "week": "week {n}",
     "today": "today",
     "tomorrow": "tomorrow",
@@ -112,6 +116,7 @@
     "invoice": "Invoice",
     "other": "Other"
   },
+  "overdue": "overdue",
   "inDays(param=n)": {
     "zero": "today",
     "one": "tomorrow",
@@ -127,7 +132,8 @@
     "addFile": "PDF file",
     "addAnyFile": "File",
     "remove": "Remove attachment",
-    "tooBig": "That file is too big. The limit is 15 MB."
+    "tooBig": "That file is too big. The limit is 15 MB.",
+    "downloadFailed": "Couldn't download the file. Check the internet and try again."
   },
   "shared": "shared",
   "money": "PLN {amount}",

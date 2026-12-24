@@ -7,10 +7,12 @@ import "package:domownik/features/medicine/api/medicine_repository.dart";
 import "package:domownik/features/medicine/models/diabetyk24_status.dart";
 import "package:domownik/features/medicine/utils/diabetyk24_proposals.dart";
 import "package:domownik/features/medicine/utils/diabetyk24_setup.dart";
+import "package:domownik/providers/auth_provider.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
+import "package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart" show AuthSuccess;
 import "package:shared_preferences/shared_preferences.dart";
 
 import "../../../testing/create_container.dart";
@@ -50,6 +52,8 @@ class _FakeSessionStore extends Diabetyk24SessionStore {
   _FakeSessionStore(this.session);
 
   Diabetyk24Session? session;
+  String? owner;
+  var webCookiesCleared = false;
 
   @override
   Future<Diabetyk24Session?> read() async => session;
@@ -58,7 +62,27 @@ class _FakeSessionStore extends Diabetyk24SessionStore {
   Future<void> write(Diabetyk24Session session) async => this.session = session;
 
   @override
-  Future<void> clear() async => session = null;
+  Future<String?> readOwner() async => owner;
+
+  @override
+  Future<void> writeOwner(String userId) async => owner = userId;
+
+  @override
+  Future<void> clear() async {
+    session = null;
+    owner = null;
+  }
+
+  /// The WebView and its cookies exist only on a phone.
+  @override
+  Future<void> clearWebCookies() async => webCookiesCleared = true;
+}
+
+class _SwitchingAuth extends FakeAuth {
+  _SwitchingAuth(super.userId);
+
+  void signInAs(UuidValue userId) =>
+      state = AuthSuccess(authStrategy: "jwt", token: "test", authUserId: userId, scopeNames: const {});
 }
 
 Map<String, String> _year() => {
@@ -271,8 +295,7 @@ void main() {
     final (container, fake) = await connected(shop);
     shop.meanwhile = () async {
       shop.meanwhile = null;
-      // The WebView's cookies, cleared last, exist only on a phone.
-      await expectLater(container.read(diabetyk24Provider.notifier).disconnect(), throwsA(anything));
+      await container.read(diabetyk24Provider.notifier).disconnect();
     };
 
     final status = await check(container);
@@ -296,5 +319,89 @@ void main() {
     await Household.db.insertRow(fake.session, Household(name: "Dom", createdAt: DateTime.utc(2026), ratioA: 5000));
     final next = await check(container, force: true);
     expect(next.added, hasLength(4));
+  });
+
+  shopTest("skipped lines come back, and skipping keeps orders that came meanwhile", () async {
+    final (container, _) = await connected(_FakeShop(_year()));
+    final notifier = container.read(diabetyk24Provider.notifier);
+    await Future.wait([
+      notifier.dismiss(["a", "b"]),
+      notifier.refresh(),
+    ]);
+    var status = await container.read(diabetyk24Provider.future);
+    expect(status.dismissed, {"a", "b"});
+    expect(status.orders, hasLength(5));
+
+    await notifier.undismiss(["a"]);
+    status = await container.read(diabetyk24Provider.future);
+    expect(status.dismissed, {"b"});
+    expect((await SharedPreferences.getInstance()).getStringList(Diabetyk24Config.dismissedKey), ["b"]);
+  });
+
+  shopTest("a connection from before the app remembered whose it is goes to the person signed in", () async {
+    final (container, fake) = await connected(_FakeShop(_year()));
+    final status = await check(container);
+    expect(status.connected, isTrue);
+    expect(await container.read(diabetyk24SessionStoreProvider).readOwner(), fake.userId.uuid);
+  });
+
+  shopTest("someone else signing in on this phone starts without the first person's orders", () async {
+    final shop = _FakeShop(_year());
+    final store = _FakeSessionStore(_session)..owner = "somebody-else";
+    SharedPreferences.setMockInitialValues({
+      Diabetyk24Config.ordersKey: "[]",
+      Diabetyk24Config.checkedAtKey: DateTime(2026, 12, 18, 11).toIso8601String(),
+      Diabetyk24Config.addedKey: ["sensor simplera"],
+      Diabetyk24Config.dismissedKey: ["diabetyk24:1:sensor"],
+    });
+    final fake = await FakeHousehold.create();
+    final container = createContainer(
+      overrides: [
+        ...fake.overrides,
+        diabetyk24ApiProvider.overrideWithValue(shop),
+        diabetyk24SessionStoreProvider.overrideWithValue(store),
+      ],
+    );
+
+    final status = await check(container, force: true);
+
+    expect(status, const Diabetyk24Status());
+    expect(shop.asked, isEmpty);
+    expect((store.session, store.owner, store.webCookiesCleared), (null, null, true));
+    expect((await SharedPreferences.getInstance()).getKeys().where((key) => key.startsWith("diabetyk24")), isEmpty);
+
+    // The account they connect then is theirs.
+    await container.read(diabetyk24Provider.notifier).connect(_session);
+    expect(store.owner, fake.userId.uuid);
+    expect((await container.read(diabetyk24Provider.future)).orders, isNotEmpty);
+  });
+
+  shopTest("somebody signing in during a check gets nothing of it", () async {
+    final shop = _FakeShop(_year());
+    final store = _FakeSessionStore(_session);
+    final fake = await FakeHousehold.create();
+    final container = createContainer(
+      overrides: [
+        authProvider.overrideWith(() => _SwitchingAuth(fake.userId)),
+        ...fake.overrides.skip(1),
+        diabetyk24ApiProvider.overrideWithValue(shop),
+        diabetyk24SessionStoreProvider.overrideWithValue(store),
+      ],
+    )..listen(diabetyk24Provider, (_, _) {});
+    shop.meanwhile = () async {
+      shop.meanwhile = null;
+      (container.read(authProvider.notifier) as _SwitchingAuth).signInAs(
+        UuidValue.fromString("01900000-0000-7000-8000-000000000002"),
+      );
+      await container.read(diabetyk24Provider.future);
+    };
+
+    final status = await check(container);
+
+    expect(shop.asked, [_first]);
+    expect(status, const Diabetyk24Status());
+    expect(store.session, isNull);
+    expect((await SharedPreferences.getInstance()).getString(Diabetyk24Config.ordersKey), isNull);
+    expect(await Medicine.db.count(fake.session), 0);
   });
 }

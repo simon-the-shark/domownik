@@ -1,14 +1,23 @@
 import "package:domownik_client/domownik_client.dart";
 
-import "../../../models/person_slot.dart";
-import "../../../utils/dates.dart";
-import "../../../utils/expense_split.dart";
-import "../../../utils/month_key.dart";
+import "../models/person_slot.dart";
+import "dates.dart";
+import "expense_split.dart";
+import "month_key.dart";
 
 /// The settlements that close a month. When both phones closed the same month offline, sync keeps one and renames
 /// the other's month (`2026-10__conflict__…`, the unique index on month); those are left out.
 Iterable<Settlement> closedMonths(Iterable<Settlement> settlements) =>
     settlements.where((settlement) => parseMonthKey(settlement.month) != null);
+
+/// The first month after [month] that is not in [closed]: where a late change of [month] goes.
+String nextOpenMonth(String month, Set<String> closed) {
+  var next = shiftMonth(month, 1);
+  while (closed.contains(next)) {
+    next = shiftMonth(next, 1);
+  }
+  return next;
+}
 
 /// What changed in closed months after closing and has not been carried into a later closed month yet, for the
 /// open [month] right after a closed one (0 for any other month: the change waits for the first open month).

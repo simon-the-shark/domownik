@@ -15,11 +15,10 @@ List<SeasonalTemplate> seasonalTemplates() {
     return storeDay(date);
   }
 
-  final pitDue = next(4, 30);
   return [
     (title: names.tyresSpring, type: DeadlineType.other, dueOn: next(4, 1)),
     (title: names.tyresAutumn, type: DeadlineType.other, dueOn: next(11, 1)),
-    (title: names.pit(year: pitDue.year - 1), type: DeadlineType.other, dueOn: pitDue),
+    (title: names.pit, type: DeadlineType.other, dueOn: next(4, 30)),
     (title: names.radiators, type: DeadlineType.other, dueOn: next(10, 1)),
     (title: names.medicineCheck, type: DeadlineType.other, dueOn: next(3, 1)),
   ];

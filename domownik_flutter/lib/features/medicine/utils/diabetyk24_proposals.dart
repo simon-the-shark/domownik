@@ -33,7 +33,7 @@ List<Diabetyk24Proposal> diabetyk24Proposals({
   for (final order in orders) {
     if (daysFromToday(order.placedOn) < -Diabetyk24Config.proposalWindowDays) continue;
     if (isCancelled(order)) continue;
-    for (final item in order.items) {
+    for (final item in _bySlug(order.items)) {
       final ref = diabetyk24Ref(order.number, item.slug);
       if (recorded.contains(ref) || dismissed.contains(ref)) continue;
       final medicine = _supplyFor(item, purchases, supplies);
@@ -45,6 +45,24 @@ List<Diabetyk24Proposal> diabetyk24Proposals({
     }
   }
   return proposals..sort((a, b) => b.order.placedOn.compareTo(a.order.placedOn));
+}
+
+/// One line per product: an order with the same product twice (refunded and paid) counts its pieces together, for both
+/// lines have the same ref.
+Iterable<Diabetyk24Item> _bySlug(List<Diabetyk24Item> items) {
+  final lines = <String, Diabetyk24Item>{};
+  for (final item in items) {
+    lines.update(
+      item.slug,
+      (line) => (
+        name: line.name,
+        slug: line.slug,
+        units: line.units == null && item.units == null ? null : (line.units ?? 0) + (item.units ?? 0),
+      ),
+      ifAbsent: () => item,
+    );
+  }
+  return lines.values;
 }
 
 bool isCancelled(Diabetyk24Order order) => order.status.toLowerCase().contains(_cancelled);

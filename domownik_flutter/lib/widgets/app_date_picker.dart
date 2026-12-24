@@ -53,7 +53,8 @@ class AppMonthGrid extends HookWidget {
                   onTap: () => pickingMonth.value = !pickingMonth.value,
                   shape: const StadiumBorder(),
                   semanticLabel: d.pickMonth,
-                  child: Padding(
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: AppSizes.tap),
                     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -231,11 +232,13 @@ class _MonthCell extends StatelessWidget {
           color: selected ? colors.cobalt : null,
         ),
         child: Center(
-          child: Text(
-            label,
-            style: context.typo.body.copyWith(color: selected ? colors.onCobalt : colors.ink),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          child: ExcludeSemantics(
+            child: Text(
+              label,
+              style: context.typo.body.copyWith(color: selected ? colors.onCobalt : colors.ink),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ),
       ),
@@ -269,7 +272,9 @@ class _Day extends StatelessWidget {
               child: DecoratedBox(
                 decoration: ShapeDecoration(shape: shape, color: selected ? c.cobalt : null),
                 child: Center(
-                  child: Text("${day.day}", style: context.typo.body.copyWith(color: selected ? c.onCobalt : c.ink)),
+                  child: ExcludeSemantics(
+                    child: Text("${day.day}", style: context.typo.body.copyWith(color: selected ? c.onCobalt : c.ink)),
+                  ),
                 ),
               ),
             ),

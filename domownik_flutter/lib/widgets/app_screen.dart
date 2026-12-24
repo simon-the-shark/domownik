@@ -35,6 +35,9 @@ class AppScreen extends HookWidget {
   static const _mainFlex = 3;
   static const _sideFlex = 2;
 
+  /// The title is large already: with a big system font it grows up to here, so long words are not broken in half.
+  static const _titleMaxTextScale = 1.4;
+
   final String title;
   final String? subtitle;
 
@@ -110,6 +113,9 @@ class AppScreen extends HookWidget {
         (onBack == null
             ? null
             : AppIconButton(icon: AppIcons.caretLeft, tooltip: context.t.common.back, onPressed: onBack));
+    // The buttons go above the title when they would leave too little room for its words.
+    final titleRoom = width - horizontal * 2 - trailing.length * (AppSizes.tap + AppSpacing.sm);
+    final stacked = trailing.isNotEmpty && titleRoom < MediaQuery.textScalerOf(context).scale(AppSizes.titleMin);
     final footer = this.footer;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final content = SafeArea(
@@ -122,7 +128,26 @@ class AppScreen extends HookWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (leading != null && !roomy) ...[leading, const Gap(AppSpacing.sm)],
+                  if (stacked) ...[
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (leading != null && !roomy) leading,
+                        Expanded(
+                          child: Wrap(
+                            alignment: WrapAlignment.end,
+                            spacing: AppSpacing.sm,
+                            runSpacing: AppSpacing.sm,
+                            children: trailing,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Gap(AppSpacing.md),
+                  ] else if (leading != null && !roomy) ...[
+                    leading,
+                    const Gap(AppSpacing.sm),
+                  ],
                   Row(
                     crossAxisAlignment: roomy ? CrossAxisAlignment.center : CrossAxisAlignment.end,
                     children: [
@@ -133,7 +158,10 @@ class AppScreen extends HookWidget {
                           children: [
                             Semantics(
                               header: true,
-                              child: Text(title, style: context.typo.screenTitle.copyWith(color: titleColor)),
+                              child: MediaQuery.withClampedTextScaling(
+                                maxScaleFactor: _titleMaxTextScale,
+                                child: Text(title, style: context.typo.screenTitle.copyWith(color: titleColor)),
+                              ),
                             ),
                             if (subtitle != null && subtitleTrailing == null) ...[
                               const Gap(AppSpacing.xxs),
@@ -142,7 +170,8 @@ class AppScreen extends HookWidget {
                           ],
                         ),
                       ),
-                      for (final widget in trailing) ...[const Gap(AppSpacing.sm), widget],
+                      if (!stacked)
+                        for (final widget in trailing) ...[const Gap(AppSpacing.sm), widget],
                     ],
                   ),
                   if (subtitle != null && subtitleTrailing != null) ...[

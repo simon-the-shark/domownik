@@ -14,6 +14,10 @@ import "diabetyk24_api.dart";
 import "diabetyk24_sign_in_log.dart";
 import "logger.dart";
 
+/// Whether the shop can be connected here: its sign-in needs a phone's WebView, and only a phone keeps the session.
+bool get diabetyk24Supported =>
+    !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+
 /// The Diabetyk24 website in a WebView, opened on the order history: signed out, the shop shows its sign-in form
 /// (its reCAPTCHA needs a real browser) and comes back afterwards. On the first page that has the "Wyloguj się"
 /// link, [onSignedIn] gets the WebView's cookies and user agent, once. Android and iOS only.

@@ -4,6 +4,7 @@ import "package:domownik/features/shopping/shopping.dart";
 import "package:domownik/i18n/strings.g.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
+import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:spot/spot.dart";
 
@@ -92,5 +93,29 @@ void main() {
     await tester.pump();
 
     spotText(t.shopping.empty).existsOnce();
+  });
+
+  testWidgets("large text on a small phone: whole names and labels", (tester) async {
+    await pumpApp(
+      tester,
+      MediaQuery.withClampedTextScaling(
+        minScaleFactor: 2,
+        child: ShoppingScreen(onAddReceipt: (_) {}, onCamera: () {}),
+      ),
+      window: const Size(320, 844),
+      overrides: [
+        ...widgetTestOverrides(),
+        shoppingRepositoryProvider.overrideWith(
+          () => _FakeShopping([_item("Cebula", ShopSection.vegetables, source: ShoppingSource.recipe)]),
+        ),
+        storesRepositoryProvider.overrideWith(_NoStores.new),
+      ],
+    );
+    await tester.pump();
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+    await tester.pump();
+    // The badge went below the name instead of squeezing it.
+    final name = tester.getRect(find.text("Cebula"));
+    expect(tester.getTopLeft(find.text(t.shopping.sources.recipe)).dy, greaterThanOrEqualTo(name.bottom));
   });
 }

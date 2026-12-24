@@ -47,10 +47,13 @@ Future<OfflineSyncDatabaseSession> syncSession(Ref ref) async {
 
   Future<void> syncLoop() async {
     var attempt = 0;
+    var failure = SyncStatus.offline;
     while (!disposed) {
       attempt++;
       subscription = null;
-      status.report(SyncStatus.pending);
+      // A version that doesn't match stays shown between the attempts.
+      if (failure != SyncStatus.outdated) status.report(SyncStatus.pending);
+      Object? failedWith;
       try {
         // A finite round first: it ends once both sides have each other's changes, so "synced" is known for sure
         // (a continuous stream stays silent while nothing changes).
@@ -68,14 +71,16 @@ Future<OfflineSyncDatabaseSession> syncSession(Ref ref) async {
         appLogger.info("Sync stream ended");
       } on Object catch (error, stackTrace) {
         // Not only Exceptions: an Error here must not stop syncing for good.
+        failedWith = error;
         appLogger.warning("Sync failed (attempt $attempt, ${error.runtimeType})", error, stackTrace);
       }
       if (disposed) return;
+      failure = syncStatusAfter(failedWith);
       if (reconnecting) {
         reconnecting = false;
         continue;
       }
-      status.report(SyncStatus.offline);
+      status.report(failure);
       wake = Completer<void>();
       await Future.any([Future<void>.delayed(SyncConfig.retryDelay), wake.future]);
     }

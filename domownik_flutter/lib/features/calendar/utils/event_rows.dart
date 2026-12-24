@@ -4,6 +4,7 @@ import "package:domownik_client/domownik_client.dart";
 import "../../../utils/blank_to_null.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/google_event_mapping.dart";
+import "../../../utils/recurrence.dart";
 import "../models/event_form.dart";
 
 /// When an event starts and ends as stored: UTC, or UTC midnights for whole days.
@@ -56,7 +57,14 @@ CalendarEvent occurrenceRow(
   createdAt: clock.now().toUtc(),
 );
 
-/// The row to save: [before] with its changes, or a new event.
+DateTime _dayOf(DateTime at, {required bool allDay}) => allDay ? readDay(at) : dateOnly(at);
+
+/// How many days after [from] something starting at [startsAt] is.
+int _daysMoved(CalendarEvent from, {required DateTime startsAt, required bool allDay}) =>
+    storeDay(_dayOf(startsAt, allDay: allDay)).difference(storeDay(_dayOf(from.startsAt, allDay: from.allDay))).inDays;
+
+/// The row to save: [before] with its changes, or a new event. The weekdays its rule names move with it, unless another
+/// rule was picked.
 CalendarEvent eventRow(
   CalendarEvent? before, {
   required EventForm form,
@@ -73,24 +81,47 @@ CalendarEvent eventRow(
       place: form.place.blankToNull,
       notes: form.notes.blankToNull,
       memberId: memberId,
-      recurrence: recurrence,
-      originalStartsAt: null,
+      recurrence: before != null && recurrence != null && recurrence == before.recurrence
+          ? shiftWeekdays(recurrence, _daysMoved(before, startsAt: times.startsAt, allDay: allDay))
+          : recurrence,
     );
 
-/// The times of a whole [series] after its [occurrence] was moved to [times]: the series' own first day moved by as many
-/// days, at the new hours. In calendar days and hours, not as a difference of instants, so a move across a clock change
-/// (or to and from whole days, [allDay] now) keeps the hours picked.
+/// A changed or skipped [day] of a series that went from [before] to [after]: still the same day of it, so it stands
+/// for the day at the new hours, moved by as many days as the series. One that kept its hours goes along.
+CalendarEvent followSeries(CalendarEvent day, {required CalendarEvent before, required CalendarEvent after}) {
+  final original = day.originalStartsAt;
+  if (original == null) return day.copyWith(memberId: after.memberId);
+  final planned = addDays(
+    _dayOf(original, allDay: before.allDay),
+    _daysMoved(before, startsAt: after.startsAt, allDay: after.allDay),
+  );
+  final hours = after.startsAt.toLocal();
+  final moved = after.allDay
+      ? storeDay(planned)
+      : DateTime(planned.year, planned.month, planned.day, hours.hour, hours.minute).toUtc();
+  final sameHours = day.startsAt == original && day.allDay == before.allDay && before.allDay == after.allDay;
+  return day.copyWith(
+    memberId: after.memberId,
+    originalStartsAt: moved,
+    startsAt: day.cancelled || sameHours ? moved : day.startsAt,
+    endsAt: sameHours ? day.endsAt?.add(moved.difference(original)) : day.endsAt,
+    allDay: day.cancelled ? after.allDay : day.allDay,
+  );
+}
+
+/// The times of a whole [series] after its [occurrence] was moved to [times]: the series' own first day moved by as
+/// many days, at the new hours. In calendar days and hours, not as a difference of instants, so a move across a clock
+/// change (or to and from whole days, [allDay] now) keeps the hours picked.
 EventTimes seriesTimes(
   CalendarEvent series, {
   required CalendarEvent occurrence,
   required EventTimes times,
   required bool allDay,
 }) {
-  DateTime dayOf(DateTime at, {required bool allDay}) => allDay ? readDay(at) : dateOnly(at);
-  final first = dayOf(series.startsAt, allDay: series.allDay);
-  final from = storeDay(dayOf(occurrence.startsAt, allDay: occurrence.allDay));
+  final first = _dayOf(series.startsAt, allDay: series.allDay);
+  final from = storeDay(_dayOf(occurrence.startsAt, allDay: occurrence.allDay));
   DateTime move(DateTime at) {
-    final day = addDays(first, storeDay(dayOf(at, allDay: allDay)).difference(from).inDays);
+    final day = addDays(first, storeDay(_dayOf(at, allDay: allDay)).difference(from).inDays);
     if (allDay) return storeDay(day);
     final local = at.toLocal();
     return DateTime(day.year, day.month, day.day, local.hour, local.minute).toUtc();

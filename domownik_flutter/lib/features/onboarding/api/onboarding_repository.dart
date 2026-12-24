@@ -24,7 +24,8 @@ class OnboardingRepository extends _$OnboardingRepository {
   void build() {}
 
   /// Creates the shared space, then the household and you as person A inside it. A retry after a failure reuses the
-  /// space the first attempt created (kept on this phone until the household is written).
+  /// space the first attempt created (kept on this phone until the household is written). Someone whose account already
+  /// has a household gets into that one: founding or joining was cut short, or it was done on another phone.
   Future<void> createHousehold({required String name, required String myName}) async {
     final client = ref.read(serverpodClientProvider);
     final session = await ref.read(syncSessionProvider.future);
@@ -33,7 +34,10 @@ class OnboardingRepository extends _$OnboardingRepository {
     final pendingKey = "${HouseholdConfig.pendingSpaceKey}${userId.uuid}";
 
     final existing = await currentHousehold(session);
-    if (existing?.spaceUuid != null) return;
+    if (existing?.spaceUuid case final space?) {
+      await _enter(session, userId: userId, space: space, myName: myName);
+      return;
+    }
     final kept = prefs.getString(pendingKey);
     final space = kept == null ? await client.household.createSpace() : UuidValue.fromString(kept);
     await prefs.setString(pendingKey, space.uuid);
@@ -41,7 +45,8 @@ class OnboardingRepository extends _$OnboardingRepository {
     await client.offlineSync.syncOnce(session);
     // The same account founded a household on another phone and it has just arrived: don't found a second one.
     final synced = await currentHousehold(session);
-    if (synced?.spaceUuid != null) {
+    if (synced?.spaceUuid case final space?) {
+      await _enter(session, userId: userId, space: space, myName: myName);
       await prefs.remove(pendingKey);
       return;
     }
@@ -62,8 +67,8 @@ class OnboardingRepository extends _$OnboardingRepository {
   }
 
   /// Joins with a code from someone in the household. The first to join becomes person B and settles the expenses with
-  /// A; everyone after that is a household member outside the settlement. When B has left, the next person to join is B.
-  /// Someone who comes back gets their own row again, with what they wrote before.
+  /// A; everyone after that is a household member outside the settlement. When B has left, the next person to join is
+  /// B. Someone who comes back gets their own row again, with what they wrote before.
   Future<void> join({required String code, required String myName}) async {
     final client = ref.read(serverpodClientProvider);
     final session = await ref.read(syncSessionProvider.future);
@@ -75,6 +80,19 @@ class OnboardingRepository extends _$OnboardingRepository {
     ref.read(syncRequestsProvider.notifier).syncNow();
     await _joinedHousehold(session, space).timeout(HouseholdConfig.joinSyncTimeout);
     appLogger.info("Join: the household arrived");
+    await _enter(session, userId: userId, space: space, myName: myName);
+    await householdReady(ref).timeout(HouseholdConfig.joinReadyTimeout);
+    appLogger.info("Join: the household is ready");
+  }
+
+  /// Makes the signed-in person a member of the household in [space], which is in the local database already. Changes
+  /// nothing for someone who is one (a retry after the member was written).
+  Future<void> _enter(
+    OfflineSyncDatabaseSession session, {
+    required UuidValue userId,
+    required UuidValue space,
+    required String myName,
+  }) async {
     final existing = await Member.db.findFirstRow(session, where: (t) => t.userId.equals(userId));
     if (existing == null) {
       await _writeJoinedMember(session, userId: userId, space: space, myName: myName);
@@ -88,9 +106,6 @@ class OnboardingRepository extends _$OnboardingRepository {
       );
       appLogger.info("Join: the member is back");
     }
-    // Otherwise a retry after the member was written already.
-    await householdReady(ref).timeout(HouseholdConfig.joinReadyTimeout);
-    appLogger.info("Join: the household is ready");
   }
 
   /// Completes once the household of [space] is in the local database. Its rows come after the space's grant, so the

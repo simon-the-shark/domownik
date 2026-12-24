@@ -15,8 +15,6 @@ MailParts _mail({List<MailFile> files = const []}) => (
   messageId: "<1@example.com>",
   senderName: "PGE Obrót",
   senderAddress: "efaktura@gkpge.pl",
-  senderAuthenticated: true,
-  recipients: const ["dom+abc@example.com"],
   subject: "Faktura VAT nr 12/2026",
   text: "W załączniku faktura za energię.",
   sentAt: DateTime.utc(2026, 12, 2, 9),

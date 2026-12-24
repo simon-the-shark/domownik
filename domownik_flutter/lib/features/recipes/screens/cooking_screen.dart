@@ -1,5 +1,6 @@
 import "dart:async";
 
+import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
@@ -10,7 +11,10 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "../../../config/motion_config.dart";
 import "../../../config/recipes_config.dart";
 import "../../../config/spacing_config.dart";
+import "../../../core/haptics.dart";
+import "../../../core/notifications.dart";
 import "../../../hooks/use_keep_screen_on.dart";
+import "../../../hooks/use_save.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
@@ -19,6 +23,7 @@ import "../../../widgets/app_button.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_sheet.dart";
 import "../../../widgets/empty_state.dart";
+import "../../../widgets/section_label.dart";
 import "../api/recipe_detail_provider.dart";
 import "../api/recipes_repository.dart";
 import "../hooks/use_countdown.dart";
@@ -83,7 +88,6 @@ class _Cooking extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.recipes;
-    final c = context.appColors;
     final recipe = detail.recipe;
     final servings = this.servings ?? recipe.servings;
     final scale = servings / recipe.servings;
@@ -96,22 +100,18 @@ class _Cooking extends HookConsumerWidget {
           timer: null,
           child: ListView(
             children: [
-              for (final item in detail.ingredients)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  child: Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: "${formatQuantity(item.quantity == null ? null : item.quantity! * scale, item.unit)} ",
-                          style: context.typo.cookingStep.copyWith(color: c.clay),
-                        ),
-                        TextSpan(text: item.name),
-                      ],
-                    ),
-                    style: context.typo.cookingStep,
+              for (final MapEntry(key: section, value: items) in detail.ingredientsBySection.entries) ...[
+                if (section != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.sm),
+                    child: SectionLabel(section),
                   ),
-                ),
+                for (final item in items)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: _IngredientLine(item: item, scale: scale),
+                  ),
+              ],
             ],
           ),
         ),
@@ -138,7 +138,29 @@ class _Cooking extends HookConsumerWidget {
     }
     final controller = usePageController();
     final page = useState(0);
-    final countdown = useCountdown();
+    final notifications = ref.watch(appNotificationsProvider);
+    final timerTitle = t.cooking.timerDone;
+    final countdown = useCountdown(
+      onDone: () {
+        AppHaptics.alert();
+        unawaited(notifications.ringTimer(title: timerTitle, body: recipe.title));
+      },
+    );
+    void startTimer(Duration duration) {
+      countdown.start(duration);
+      unawaited(notifications.planTimer(at: clock.now().add(duration), title: timerTitle, body: recipe.title));
+    }
+
+    void stopTimer() {
+      countdown.stop();
+      unawaited(notifications.cancelTimer());
+    }
+
+    useEffect(
+      () =>
+          () => unawaited(notifications.cancelTimer()),
+      [notifications],
+    );
     useKeepScreenOn();
     final current = pages[page.value.clamp(0, pages.length - 1)];
     final timer = current.timer;
@@ -152,7 +174,7 @@ class _Cooking extends HookConsumerWidget {
       }
     }
 
-    Future<void> finish() async {
+    final finish = useSave(() async {
       final rating = await showAppSheet<int?>(
         context,
         title: t.cooking.rateTitle,
@@ -160,8 +182,8 @@ class _Cooking extends HookConsumerWidget {
       );
       if (rating == null) return;
       await ref.read(recipesRepositoryProvider.notifier).logCooked(recipe.id!, rating: rating == 0 ? null : rating);
-      onDone();
-    }
+      if (context.mounted) onDone();
+    });
 
     final left = countdown.left;
     return CallbackShortcuts(
@@ -199,7 +221,7 @@ class _Cooking extends HookConsumerWidget {
                   controller: controller,
                   onPageChanged: (index) {
                     // A running timer goes on while the next steps are read.
-                    if (countdown.left == Duration.zero) countdown.stop();
+                    if (countdown.left == Duration.zero) stopTimer();
                     page.value = index;
                   },
                   children: [for (final entry in pages) entry.child],
@@ -215,7 +237,7 @@ class _Cooking extends HookConsumerWidget {
                   icon: AppIcons.timer,
                   variant: AppButtonVariant.soft,
                   expand: true,
-                  onPressed: left == null ? () => countdown.start(shown) : countdown.stop,
+                  onPressed: left == null ? () => startTimer(shown) : stopTimer,
                 ),
                 const Gap(AppSpacing.sm),
               ],
@@ -235,7 +257,7 @@ class _Cooking extends HookConsumerWidget {
                     flex: 2,
                     child: page.value < pages.length - 1
                         ? AppButton(label: t.cooking.next, onPressed: () => go(page.value + 1))
-                        : AppButton(label: t.cooking.finish, onPressed: () => unawaited(finish())),
+                        : AppButton(label: t.cooking.finish, onPressed: finish),
                   ),
                 ],
               ),
@@ -251,5 +273,31 @@ class _Cooking extends HookConsumerWidget {
     final minutes = duration.inMinutes;
     final seconds = (duration.inSeconds % Duration.secondsPerMinute).toString().padLeft(2, "0");
     return "$minutes:$seconds";
+  }
+}
+
+class _IngredientLine extends StatelessWidget {
+  const _IngredientLine({required this.item, required this.scale});
+
+  final Ingredient item;
+  final double scale;
+
+  @override
+  Widget build(BuildContext context) {
+    final quantity = item.quantity;
+    final amount = formatQuantity(quantity == null ? null : quantity * scale, item.unit);
+    return Text.rich(
+      TextSpan(
+        children: [
+          if (amount.isNotEmpty)
+            TextSpan(
+              text: "$amount ",
+              style: context.typo.cookingStep.copyWith(color: context.appColors.clay),
+            ),
+          TextSpan(text: item.name),
+        ],
+      ),
+      style: context.typo.cookingStep,
+    );
   }
 }

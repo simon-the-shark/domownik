@@ -2,6 +2,8 @@ import "package:clock/clock.dart";
 import "package:domownik/features/expenses/expenses.dart";
 import "package:domownik/i18n/strings.g.dart";
 import "package:domownik/providers/month_expenses_provider.dart";
+import "package:domownik/providers/month_settlement_provider.dart";
+import "package:domownik/providers/settlement_correction_provider.dart";
 import "package:domownik/utils/money.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
@@ -28,6 +30,8 @@ void main() {
         ),
         overrides: [
           ...widgetTestOverrides(),
+          monthSettlementProvider("2026-12").overrideWith((ref) => Stream.value(null)),
+          settlementCorrectionProvider("2026-12").overrideWith((ref) => Stream.value(0)),
           monthExpensesProvider("2026-12").overrideWith(
             (ref) => Stream.value(
               [

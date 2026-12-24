@@ -33,23 +33,36 @@ Future<void> writeApartment(Session session, TomojdomAccount account, ApartmentS
   }, spaceId: space);
 }
 
-/// Removes what ToMojDom wrote only for the apartment screen (balances, ledger, notices) and the links. Rent,
-/// deadlines and meetings stay: they are the household's own rows now, and the meetings can be edited.
+/// The key of the rent's link.
+const _rentKey = "charge";
+
+/// Removes what ToMojDom wrote only for the apartment screen (balances, ledger, notices). Rent, deadlines and meetings
+/// stay: they are the household's own rows now, and the meetings can be edited. Their links stay, too, so connecting
+/// again follows the same rows instead of making a second rent. Only a rent deleted by hand is made anew then.
 Future<void> clearApartment(Session session, TomojdomAccount account) async {
   final space = account.spaceUuid;
   final writer = await householdWriter(session, space);
-  if (writer == null) {
-    await TomojdomLink.db.deleteWhere(session, where: (t) => t.spaceUuid.equals(space));
-    return;
-  }
+  // Nobody is left: the links went when the last person did (HouseholdEndpoint.leave).
+  if (writer == null) return;
   await session.db.transactionForUser(writer, (transaction) async {
     await _releaseMeetings(session, space, transaction);
-    await TomojdomLink.db.deleteWhere(session, where: (t) => t.spaceUuid.equals(space), transaction: transaction);
+    await _forgetDeletedRent(session, space, transaction);
     // The writer may be in other households, too; without the space the rows of all of them would go.
     await ApartmentBalance.db.deleteWhere(session, where: (t) => t.spaceEquals(space), transaction: transaction);
     await ApartmentEntry.db.deleteWhere(session, where: (t) => t.spaceEquals(space), transaction: transaction);
     await ApartmentNotice.db.deleteWhere(session, where: (t) => t.spaceEquals(space), transaction: transaction);
   }, spaceId: space);
+}
+
+Future<void> _forgetDeletedRent(Session session, UuidValue space, Transaction transaction) async {
+  final link = await TomojdomLink.db.findFirstRow(
+    session,
+    where: (t) => t.spaceUuid.equals(space) & t.key.equals(_rentKey),
+    transaction: transaction,
+  );
+  if (link == null) return;
+  final rent = await RecurringCharge.db.findById(session, link.rowId, transaction: transaction);
+  if (rent == null) await TomojdomLink.db.deleteRow(session, link, transaction: transaction);
 }
 
 /// Makes the meetings ordinary events: nobody updates them any more, so people may.
@@ -150,8 +163,7 @@ class _ApartmentWriter {
   Future<void> _writeRent() async {
     final rent = rentOf(snapshot, now);
     if (rent == null) return;
-    const key = "charge";
-    if (links[key] case final id?) {
+    if (links[_rentKey] case final id?) {
       final charge = await RecurringCharge.db.findById(session, id, transaction: transaction);
       if (charge == null) return;
       await charge.copyWith(amount: rent.amount).storeChanges(session, since: charge, transaction: transaction);
@@ -178,16 +190,17 @@ class _ApartmentWriter {
       ),
       transaction: transaction,
     );
-    await _link(key, charge.id!);
+    await _link(_rentKey, charge.id!);
   }
 
   /// Each coming due as a deadline in the safe (and so in "Dom").
   Future<void> _writeDues() async {
     for (final due in duesOf(snapshot, now)) {
-      final notes = dueNotes(due);
       if (links[due.key] case final id?) {
         final deadline = await Deadline.db.findById(session, id, transaction: transaction);
-        if (deadline == null || deadline.doneAt != null || deadline.notes == notes) continue;
+        if (deadline == null || deadline.doneAt != null) continue;
+        final notes = updatedDueNotes(deadline.notes, due);
+        if (notes == null || deadline.notes == notes) continue;
         await deadline
             .copyWith(notes: notes, updatedAt: now)
             .storeChanges(session, since: deadline, transaction: transaction);
@@ -200,7 +213,7 @@ class _ApartmentWriter {
           type: DeadlineType.invoice,
           dueOn: due.dueOn,
           repeat: DeadlineRepeat.once,
-          notes: notes,
+          notes: dueNotes(due),
           updatedAt: now,
           createdAt: now,
         ),
@@ -210,11 +223,12 @@ class _ApartmentWriter {
     }
   }
 
-  /// Marks the dues that came as done.
+  /// Marks the dues that came as done: those of the accounts read, not of a community followed before.
   Future<void> _closePaidDues() async {
+    final read = {for (final account in snapshot.balances) dueKeyOf(account.key)};
     final dueIds = {
       for (final MapEntry(:key, :value) in links.entries)
-        if (key.startsWith(dueKeyPrefix)) value,
+        if (read.any(key.startsWith)) value,
     };
     if (dueIds.isEmpty) return;
     final open = await Deadline.db.find(

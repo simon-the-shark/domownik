@@ -14,6 +14,11 @@ abstract class AppHaptics {
 
   static VoidCallback wrapperSelection(VoidCallback callback) => _wrap(HapticFeedback.selectionClick, callback);
 
+  /// Something finished on its own (the kitchen timer), without a tap to answer.
+  static void alert() {
+    if (enabled) unawaited(HapticFeedback.vibrate());
+  }
+
   static VoidCallback _wrap(Future<void> Function() haptic, VoidCallback callback) => () {
     if (enabled) unawaited(haptic());
     callback();

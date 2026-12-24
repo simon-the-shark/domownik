@@ -15,6 +15,7 @@ import "../../../utils/dates.dart";
 import "../../../utils/expense_labels.dart";
 import "../../../utils/money.dart";
 import "../../../utils/month_key.dart";
+import "../../../widgets/amount_text.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
@@ -105,12 +106,12 @@ class _Total extends StatelessWidget {
         children: [
           Text(t.total, style: context.typo.bodyStrong.copyWith(color: c.onCobaltSoft)),
           const Gap(AppSpacing.xs),
-          Text(formatMoney(report.total), style: context.typo.amount.copyWith(color: c.cobalt)),
+          AmountText(formatMoney(report.total), style: context.typo.amount.copyWith(color: c.cobalt)),
           const Gap(AppSpacing.xs),
           Text(switch ((report.previousTotal, change)) {
             (0, _) => t.noPrevious,
             (_, 0) => t.sameAsPrevious,
-            _ => t.vsPrevious(change: "${change > 0 ? "+" : "−"}${formatMoney(change.abs())}"),
+            _ => t.vsPrevious(change: signedMoney(change)),
           }, style: context.typo.secondary.copyWith(color: c.onCobaltSoft)),
         ],
       ),

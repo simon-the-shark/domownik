@@ -2,6 +2,7 @@
   "channel": "Reminders",
   "channelDescription": "Deadlines, prescriptions, purchases, medicines and settling the month",
   "deadline": "Due {when}, {day}",
+  "deadlineOverdue": "Overdue since {day}",
   "expiry": "Expires on {day}. Check the cabinet.",
   "prescriptionTitle": "{name}: prescription ending",
   "prescription": "Book a visit for a new one before {day}.",
@@ -25,6 +26,8 @@
   "tasksChannel": "Tasks",
   "tasksChannelDescription": "Tasks and requests from the household",
   "taskForYou": "{name}: a new task for you",
+  "timerChannel": "Timer",
+  "timerChannelDescription": "The end of a countdown in cooking mode",
   "suggestion": {
     "complete": "{name} asks to tick off a task",
     "delete": "{name} asks to delete a task",

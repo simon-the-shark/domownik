@@ -6,11 +6,13 @@ import "package:domownik/i18n/strings.g.dart";
 import "package:domownik/models/household_state.dart";
 import "package:domownik/providers/auth_provider.dart";
 import "package:domownik/providers/sync_session_provider.dart";
+import "package:domownik/theme/app_colors.dart";
 import "package:domownik/widgets/tab_shell.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart" show AuthSuccess;
+import "package:skeletonizer/skeletonizer.dart";
 import "package:spot/spot.dart";
 
 import "../testing/create_container.dart";
@@ -99,6 +101,18 @@ void main() {
     await tester.pumpAndSettle();
     spot<TabShell>().existsOnce();
     spot<OnboardingScreen>().doesNotExist();
+  });
+
+  testWidgets("skeletons shimmer in theme colours and stand still with reduced motion", (tester) async {
+    await pumpRouterApp(tester, createContainer(overrides: widgetTestOverrides()));
+    PaintingEffect effect() =>
+        SkeletonizerConfig.of(tester.element(find.byType(TabShell))).resolveEffect(Brightness.light);
+    expect((effect() as ShimmerEffect).colors, contains(AppColors.light.line));
+
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await tester.pump();
+    expect(effect(), isA<SolidColorEffect>());
   });
 }
 

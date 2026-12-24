@@ -22,6 +22,8 @@ class AppButton extends StatelessWidget {
     super.key,
   });
 
+  static const _maxLines = 2;
+
   final String label;
 
   /// Null disables the button.
@@ -58,7 +60,7 @@ class AppButton extends StatelessWidget {
               minWidth: small ? AppSizes.buttonSmall : AppSizes.tap,
             ),
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: small ? AppSpacing.md : AppSpacing.xl),
+              padding: EdgeInsets.symmetric(horizontal: small ? AppSpacing.md : AppSpacing.xl, vertical: AppSpacing.xs),
               child: Row(
                 mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -71,6 +73,9 @@ class AppButton extends StatelessWidget {
                     child: Text(
                       label,
                       style: context.typo.button.copyWith(color: foreground),
+                      textAlign: TextAlign.center,
+                      // A label that doesn't fit wraps; what the button does must never be cut.
+                      maxLines: _maxLines,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),

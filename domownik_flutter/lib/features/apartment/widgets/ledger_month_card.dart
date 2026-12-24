@@ -6,8 +6,8 @@ import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
+import "../../../utils/money.dart";
 import "../../../widgets/app_card.dart";
-import "../utils/apartment_format.dart";
 import "../utils/apartment_ledger.dart";
 import "amount_row.dart";
 

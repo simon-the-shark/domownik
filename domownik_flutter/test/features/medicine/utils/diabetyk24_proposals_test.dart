@@ -115,4 +115,20 @@ void main() {
     expect(sensor.medicine, minimedSensor);
     expect(sensor.coverageDays, 35, reason: "5 sensors of 7 days");
   });
+
+  test("a product on two lines of one order is one purchase with all its pieces", () {
+    final proposal = _proposals([
+      _order("1", DateTime(2026, 12, 10), [_sensor, (name: _sensor.name, slug: _sensor.slug, units: 2), _set]),
+    ]).singleWhere((proposal) => proposal.item.slug == _sensor.slug);
+    expect(proposal.item.units, 7);
+  });
+
+  test("patches for a sensor are not offered as that sensor", () {
+    final proposal = _proposals([
+      _order("1", DateTime(2026, 12, 10), [
+        (name: "Plastry ochronne na sensory Simplera - 10 szt.", slug: "plastry", units: 3),
+      ]),
+    ]).single;
+    expect(proposal.medicine, isNull);
+  });
 }

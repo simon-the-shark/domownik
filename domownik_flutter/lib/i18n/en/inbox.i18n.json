@@ -27,10 +27,20 @@
     "document": "Document",
     "unknown": "Message"
   },
+  "message": {
+    "title": "Message",
+    "show": "Show message",
+    "empty": "This message has no text."
+  },
   "saveExpense": "As expense",
   "saveDeadline": "To the safe",
   "dismiss": "Dismiss",
   "dismissed": "Message dismissed",
+  "own": {
+    "title": "Your addresses",
+    "hint": "Mail from these gets in right away. Add any other address of yours to the trusted senders.",
+    "list": "Your addresses: {addresses}"
+  },
   "trusted": {
     "title": "Trusted senders",
     "hint": "Besides the two of you. Enter an address (bills@supplier.com) or a whole domain (@supplier.com).",
@@ -39,6 +49,7 @@
     "remove": "Remove {sender}",
     "invalid": "That doesn't look like an address or a domain.",
     "failed": "Could not save. This needs the internet.",
-    "none": "Only your own addresses so far."
+    "none": "Only your own addresses so far.",
+    "full": "You already trust {n} senders, which is the limit. Remove one to add another."
   }
 }

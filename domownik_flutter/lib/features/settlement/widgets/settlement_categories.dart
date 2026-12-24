@@ -8,6 +8,7 @@ import "../../../theme/theme_context.dart";
 import "../../../utils/expense_labels.dart";
 import "../../../utils/format_ratio.dart";
 import "../../../utils/money.dart";
+import "../../../widgets/amount_text.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_shapes.dart";
 import "../../../widgets/pressable.dart";
@@ -66,14 +67,38 @@ class _CategoryRow extends StatelessWidget {
       onTap: onTap,
       shape: AppShapes.rounded(AppRadius.xs),
       semanticLabel: "$label, ${formatMoney(amount)}",
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-        child: Row(
-          children: [
-            Expanded(child: Text(label, style: context.typo.body)),
-            if (ratio != null) ...[Text(ratio, style: context.typo.secondary), const Gap(AppSpacing.md)],
-            Text(formatMoney(amount), style: context.typo.bodyStrong),
-          ],
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppSizes.tap),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final name = Text(label, style: context.typo.body);
+            final ratioText = [
+              if (ratio != null) ...[Text(ratio, style: context.typo.secondary), const Gap(AppSpacing.md)],
+            ];
+            final money = AmountText(formatMoney(amount), style: context.typo.bodyStrong);
+            // With a big system font the numbers go below the name.
+            return constraints.maxWidth < MediaQuery.textScalerOf(context).scale(AppSizes.moneyRowMin)
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      name,
+                      Row(
+                        children: [
+                          ...ratioText,
+                          Flexible(child: money),
+                        ],
+                      ),
+                    ],
+                  )
+                : Row(
+                    children: [
+                      Expanded(child: name),
+                      ...ratioText,
+                      money,
+                    ],
+                  );
+          },
         ),
       ),
     );

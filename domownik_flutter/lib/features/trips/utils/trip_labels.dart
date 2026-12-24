@@ -1,15 +1,15 @@
 import "package:domownik_client/domownik_client.dart";
 
+import "../../../config/trips_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/format_quantity.dart";
 import "packing.dart";
 
-/// "20 grudnia – 28 grudnia · 9 dni".
+/// "20–28 grudnia · 9 dni".
 String tripDatesLabel(DateTime start, DateTime end) {
   final days = t.trips.days(n: tripDayCount(start, end));
-  if (isSameDay(start, end)) return "${formatDay(start)} · $days";
-  return "${t.trips.dates(from: formatDay(start), to: formatDay(end))} · $days";
+  return "${formatDayRange(start, end)} · $days";
 }
 
 /// "−1…6°C · deszcz 2 dni", or null without weather.
@@ -120,11 +120,28 @@ String? lineWarning(PackingLine line) {
   if (check == null) return null;
   final w = t.trips.warnings;
   final parts = [
-    if (check.short) w.short(stock: check.stock ?? 0, need: line.quantity),
+    if (check.short && check.left == check.stock)
+      w.short(stock: check.stock ?? 0, need: line.quantity)
+    else if (check.short)
+      w.shortByThen(left: check.left ?? 0, need: line.quantity),
     if (check.buyFrom case final day?) w.buyFrom(day: formatDay(day)),
     if (check.prescriptionEndsOn case final day?) w.prescription(day: formatDay(day)),
+    if (check.expiresOn case final day?) w.expiresBatch(day: formatDay(day)),
   ];
   return parts.isEmpty ? null : parts.join(" · ");
+}
+
+/// How a tag is shown. The usual ones ([TripsConfig.tags]) are stored in Polish on every phone and shown in the app's
+/// language; the others are as typed.
+String tagLabel(String tag) {
+  final names = t.trips.tagNames;
+  return switch (tag) {
+    TripsConfig.mountainsTag => names.mountains,
+    TripsConfig.beachTag => names.beach,
+    TripsConfig.abroadTag => names.abroad,
+    TripsConfig.workTag => names.work,
+    _ => tag,
+  };
 }
 
 /// The conditions of a rule: "poniżej 5°C · gdy pada · tag: góry · bez tagu: plaża".
@@ -135,8 +152,8 @@ String ruleConditionsLabel(PackingRule rule) {
     if (rule.hotFrom case final n?) w.hot(n: n),
     if (rule.rain) w.rain,
     if (rule.snow) w.snow,
-    if (rule.tag case final tag?) w.tag(tag: tag),
-    if (rule.notTag case final tag?) w.notTag(tag: tag),
+    if (rule.tag case final tag?) w.tag(tag: tagLabel(tag)),
+    if (rule.notTag case final tag?) w.notTag(tag: tagLabel(tag)),
     if (rule.minNights case final n?) w.nights(n: n),
   ].join(" · ");
 }

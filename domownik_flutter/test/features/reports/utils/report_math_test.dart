@@ -43,6 +43,7 @@ void main() {
         expense(1000, SplitKind.household, payer: a, category: ExpenseCategory.travel),
       ],
       slotOf: slotOf,
+      isHidden: (_) => false,
     );
     expect(spending.total, 60000);
     expect(spending.shared, 15000);
@@ -66,9 +67,26 @@ void main() {
       ],
       previous: [expense(12000, SplitKind.household, payer: a, others: 12000)],
       slotOf: slotOf,
+      isHidden: (_) => false,
     );
     expect((spending.total, spending.shared, spending.personalB), (10500, 8000, 2500));
     expect(spending.categories, [(category: ExpenseCategory.groceries, amount: 10500, previous: 0)]);
     expect(spending.stores, [(store: "Biedronka", amount: 8000, count: 1)]);
+  });
+
+  test("a store is one however it was typed; someone else's personal shopping counts, its store does not show", () {
+    final spending = spendingOf(
+      expenses: [
+        expense(1000, SplitKind.household, payer: a, store: "Biedronka"),
+        expense(500, SplitKind.household, payer: b, store: "biedronka "),
+        expense(90000, SplitKind.onlyB, payer: b, store: "Jubiler", category: ExpenseCategory.gifts),
+      ],
+      previous: const [],
+      slotOf: slotOf,
+      isHidden: (expense) => expense.payerId == b && expense.split == SplitKind.onlyB,
+    );
+    expect(spending.stores, [(store: "Biedronka", amount: 1500, count: 2)]);
+    expect((spending.total, spending.personalB), (91500, 90000));
+    expect(spending.categories.first, (category: ExpenseCategory.gifts, amount: 90000, previous: 0));
   });
 }

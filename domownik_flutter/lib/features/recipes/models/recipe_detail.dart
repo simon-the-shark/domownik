@@ -17,6 +17,15 @@ abstract class RecipeDetail with _$RecipeDetail {
 
   const RecipeDetail._();
 
+  /// The ingredients by group ("Sos"; null = no group), in the recipe's order.
+  Map<String?, List<Ingredient>> get ingredientsBySection {
+    final sections = <String?, List<Ingredient>>{};
+    for (final item in ingredients) {
+      (sections[item.section] ??= []).add(item);
+    }
+    return sections;
+  }
+
   int get timesCooked => cookLogs.length;
 
   /// Whole days since it was last cooked, or null if never.

@@ -13,6 +13,9 @@ enum GoogleSyncError {
   /// No internet or Google did not answer; the next sync tries again.
   offline,
 
+  /// "Dom" was deleted in Google: the person's own calendar is in sync, the shared one is not.
+  homeMissing,
+
   /// Anything else; details are in the log.
   failed,
 }

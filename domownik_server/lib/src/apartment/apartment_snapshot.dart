@@ -179,8 +179,8 @@ Set<ApartmentNoticeKind> readNoticeKinds(ApartmentSnapshot snapshot) => {
   if (snapshot.meetings != null) ApartmentNoticeKind.meeting,
 };
 
-/// Keys of the dues' links start with this.
-const dueKeyPrefix = "due:";
+/// What the keys of the links of the dues of settlement account [accountKey] start with.
+String dueKeyOf(String accountKey) => "due:$accountKey:";
 
 /// Dues to pay that are not past: one deadline each.
 typedef ApartmentDue = ({String key, DateTime dueOn, int amount, String? bankAccount});
@@ -192,7 +192,7 @@ List<ApartmentDue> duesOf(ApartmentSnapshot snapshot, DateTime now) {
       for (final due in account.dues)
         if (due.amount < 0 && due.dueOn != null && !due.dueOn!.isBefore(today))
           (
-            key: "$dueKeyPrefix${account.key}:${dayKey(due.dueOn!)}",
+            key: "${dueKeyOf(account.key)}${dayKey(due.dueOn!)}",
             dueOn: due.dueOn!,
             amount: -due.amount,
             bankAccount: account.bankAccount,
@@ -221,3 +221,15 @@ String dueNotes(ApartmentDue due) => [
   if (due.bankAccount case final account?) ApartmentTexts.account(formatBankAccount(account)),
   ApartmentTexts.fromTomojdom,
 ].join("\n");
+
+/// [notes] of a deadline made from [due] with its amount and account as they are now; everything people wrote stays,
+/// also when they removed those lines.
+String? updatedDueNotes(String? notes, ApartmentDue due) {
+  final account = due.bankAccount;
+  final updated = notes?.replaceFirst(_toPayText, ApartmentTexts.toPay(formatZloty(due.amount)));
+  if (account == null) return updated;
+  return updated?.replaceFirst(_accountText, ApartmentTexts.account(formatBankAccount(account)));
+}
+
+final _toPayText = RegExp("^${ApartmentTexts.toPay(r"-?[\d\s]+,\d\d zł")}", multiLine: true);
+final _accountText = RegExp("^${ApartmentTexts.account(r"\d[\d ]*\d")}", multiLine: true);

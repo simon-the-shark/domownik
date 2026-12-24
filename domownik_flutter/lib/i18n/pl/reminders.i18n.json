@@ -2,6 +2,7 @@
   "channel": "Przypomnienia",
   "channelDescription": "Terminy, recepty, wykupy, leki i rozliczenie miesiąca",
   "deadline": "Termin {when}, {day}",
+  "deadlineOverdue": "Termin minął {day}",
   "expiry": "Ważny do {day}. Sprawdź apteczkę.",
   "prescriptionTitle": "{name}: kończy się zlecenie",
   "prescription": "Umów wizytę po nowe przed {day}.",
@@ -27,6 +28,8 @@
   "tasksChannel": "Zadania",
   "tasksChannelDescription": "Zadania i prośby od domowników",
   "taskForYou": "{name}: nowe zadanie dla Ciebie",
+  "timerChannel": "Minutnik",
+  "timerChannelDescription": "Koniec odliczania w trybie gotowania",
   "suggestion": {
     "complete": "{name} prosi o odhaczenie zadania",
     "delete": "{name} prosi o usunięcie zadania",

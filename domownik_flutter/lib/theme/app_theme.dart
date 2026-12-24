@@ -1,4 +1,5 @@
 import "package:material_ui/material_ui.dart";
+import "package:skeletonizer/skeletonizer.dart";
 
 import "../config/spacing_config.dart";
 import "../gen/fonts.gen.dart";
@@ -12,6 +13,13 @@ abstract class AppTheme {
   static ThemeData light() => _base(Brightness.light, AppColors.light);
 
   static ThemeData dark() => _base(Brightness.dark, AppColors.dark);
+
+  /// Skeletons in our colours: the package's own follow the phone's brightness, not the theme picked in Settings.
+  static SkeletonizerConfigData skeletons(AppColors colors, {required bool animated}) => SkeletonizerConfigData(
+    effectResolver: (_) => animated
+        ? ShimmerEffect(baseColor: colors.line, highlightColor: colors.surfaceSunk)
+        : SolidColorEffect(color: colors.line),
+  );
 
   static ThemeData _base(Brightness brightness, AppColors colors) {
     final typography = AppTypography.from(colors);

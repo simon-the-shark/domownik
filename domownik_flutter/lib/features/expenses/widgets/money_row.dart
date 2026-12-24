@@ -12,10 +12,12 @@ import "../../../utils/expense_labels.dart";
 import "../../../utils/expense_split.dart";
 import "../../../utils/format_ratio.dart";
 import "../../../utils/money.dart";
+import "../../../widgets/amount_text.dart";
 import "../../../widgets/app_shapes.dart";
 import "../../../widgets/pressable.dart";
 
-/// A row with an amount: an expense in the month list or a recurring charge.
+/// A row with an amount: an expense in the month list or a recurring charge. The amount goes below the text when the
+/// row is too narrow for both (large text on a small phone).
 class MoneyRow extends StatelessWidget {
   const MoneyRow({
     required this.icon,
@@ -44,24 +46,30 @@ class MoneyRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.appColors;
     final titleStyle = context.typo.bodyStrong.copyWith(color: muted ? c.inkMuted : null);
+    final money = AmountText(amount, style: titleStyle);
     final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: Row(
-        children: [
-          Icon(icon, size: AppSizes.icon, color: c.inkMuted),
-          const Gap(AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: titleStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
-                Text(detail, style: context.typo.secondary, maxLines: 2, overflow: TextOverflow.ellipsis),
-              ],
-            ),
-          ),
-          const Gap(AppSpacing.sm),
-          Text(amount, style: titleStyle),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final stacked = constraints.maxWidth < MediaQuery.textScalerOf(context).scale(AppSizes.moneyRowMin);
+          return Row(
+            children: [
+              Icon(icon, size: AppSizes.icon, color: c.inkMuted),
+              const Gap(AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: titleStyle, maxLines: 2, overflow: TextOverflow.ellipsis),
+                    Text(detail, style: context.typo.secondary, maxLines: 2, overflow: TextOverflow.ellipsis),
+                    if (stacked) money,
+                  ],
+                ),
+              ),
+              if (!stacked) ...[const Gap(AppSpacing.sm), money],
+            ],
+          );
+        },
       ),
     );
     final onTap = this.onTap;

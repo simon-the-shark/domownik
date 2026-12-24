@@ -19,6 +19,7 @@ import "../utils/dates.dart";
 import "auth_provider.dart";
 import "household_provider.dart";
 import "sync_session_provider.dart";
+import "sync_status_provider.dart";
 
 part "google_calendar_provider.g.dart";
 
@@ -43,12 +44,20 @@ class GoogleCalendar extends _$GoogleCalendar {
   Future<void>? _running;
   var _again = false;
 
+  /// The last run left something in Google that may have been deleted in the app, until our own sync has caught up.
+  var _deletesHeldBack = false;
+
   /// Changes when the phone is disconnected, so a sync still running then stops.
   var _connection = 0;
 
   @override
   Future<GoogleCalendarStatus> build() async {
     final userId = ref.watch(authProvider.select((auth) => auth?.authUserId))?.uuid;
+    ref.listen(syncStatusProvider, (_, status) {
+      if (status != SyncStatus.synced || !_deletesHeldBack) return;
+      _deletesHeldBack = false;
+      schedule();
+    });
     ref.onDispose(() {
       _pushTimer?.cancel();
       _pullTimer?.cancel();
@@ -142,6 +151,13 @@ class GoogleCalendar extends _$GoogleCalendar {
     }
   }
 
+  /// Another run follows once our own sync has finished a round, soon when it did during this run.
+  void _holdDeletesBack() {
+    if (!ref.mounted) return;
+    if (ref.read(syncStatusProvider) == SyncStatus.synced) return schedule();
+    _deletesHeldBack = true;
+  }
+
   void _startTimers() {
     _pullTimer?.cancel();
     _pullTimer = Timer.periodic(GoogleCalendarConfig.pullInterval, (_) => unawaited(sync()));
@@ -158,6 +174,7 @@ class GoogleCalendar extends _$GoogleCalendar {
         ref.read(googleCalendarApiProvider),
         email: status.email,
         active: () => ref.mounted && connection == _connection,
+        onDeletesHeldBack: _holdDeletesBack,
       );
       final notifications = ref.read(appNotificationsProvider);
       final google = t.calendar.google;
@@ -175,6 +192,9 @@ class GoogleCalendar extends _$GoogleCalendar {
         GoogleCalendarException(status: 0) => GoogleSyncError.offline,
         _ => GoogleSyncError.failed,
       };
+    } on HomeCalendarMissingException catch (e, stackTrace) {
+      appLogger.warning("Google Calendar synced without the shared calendar", e, stackTrace);
+      error = GoogleSyncError.homeMissing;
     } on Exception catch (e, stackTrace) {
       appLogger.warning("Google Calendar sync failed", e, stackTrace);
       error = GoogleSyncError.failed;
@@ -189,12 +209,14 @@ class GoogleCalendar extends _$GoogleCalendar {
 }
 
 /// One run of the sync for the signed-in person with [api], stopped as soon as [active] says this phone isn't connected
-/// anymore. Returns the deadlines whose change made in the app gave way to one made in Google.
+/// anymore. Returns the deadlines whose change made in the app gave way to one made in Google. [onDeletesHeldBack] is
+/// called when something has to be deleted in Google by a later run, after our own sync has finished a round.
 Future<List<OverwrittenDeadline>> runGoogleCalendarSync(
   Ref ref,
   GoogleCalendarApi api, {
   required String? email,
   required bool Function() active,
+  required void Function() onDeletesHeldBack,
 }) async => GoogleCalendarSync(
   session: await ref.read(syncSessionProvider.future),
   write: <R>(action) => writeInHousehold<R>(ref, action),
@@ -202,5 +224,7 @@ Future<List<OverwrittenDeadline>> runGoogleCalendarSync(
   prefs: await SharedPreferences.getInstance(),
   userId: ref.read(authProvider)?.authUserId,
   active: active,
+  complete: () => ref.read(syncStatusProvider) == SyncStatus.synced,
+  onDeletesHeldBack: onDeletesHeldBack,
   email: email,
 ).run();

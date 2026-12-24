@@ -57,8 +57,48 @@ void main() {
     final today = DateTime(2027, 2, 28);
     final charges = [_charge(31), _charge(10, last: "2027-02"), _charge(5, active: false)].lock;
     expect(chargeDay(charges.first, "2027-02"), DateTime(2027, 2, 28));
-    expect(dueCharges(charges, today), [charges.first]);
-    expect(dueCharges(charges, DateTime(2027, 2, 27)), isEmpty);
+    expect(dueCharges(charges, today), [(charge: charges.first, month: "2027-01")]);
+    final january = [_charge(31, last: "2027-01"), charges[1], charges[2]].lock;
+    expect(dueCharges(january, today), [(charge: january.first, month: "2027-02")]);
+    expect(dueCharges(january, DateTime(2027, 2, 27)), isEmpty);
+  });
+
+  test("a charge missed on the last day of a month is still offered in the next one", () {
+    final rent = _charge(31, last: "2026-11");
+    final charges = [rent].lock;
+    expect(dueCharges(charges, DateTime(2026, 12, 31)), [(charge: rent, month: "2026-12")]);
+    expect(dueCharges(charges, DateTime(2027)), [(charge: rent, month: "2026-12")]);
+    // Not older ones: a charge left alone for months does not pile up.
+    expect(dueCharges([_charge(5, last: "2026-06")].lock, DateTime(2027)).single.month, "2026-12");
+  });
+
+  test("a charge is not offered for months from before it was created", () {
+    final charge = _charge(10).copyWith(createdAt: DateTime.utc(2026, 12, 20));
+    expect(dueCharges([charge].lock, DateTime(2027, 1, 5)), isEmpty);
+    expect(dueCharges([charge].lock, DateTime(2027, 1, 10)).single.month, "2027-01");
+  });
+
+  test("a recurring charge added twice for a month is a possible duplicate, one in another currency is not", () {
+    final chargeId = UuidValue.fromString("01900000-0000-7000-8000-0000000000c1");
+    Expense rent(int id, int month) => _expense("Czynsz", ExpenseCategory.bills, SplitKind.household).copyWith(
+      id: UuidValue.fromString("01900000-0000-7000-8000-00000000000$id"),
+      spentOn: DateTime.utc(2026, month, 10),
+      recurringChargeId: chargeId,
+    )..store = null;
+    final expenses = [rent(1, 11), rent(2, 12), rent(3, 12)];
+    expect(duplicateCount(expenses), 1);
+    expect(possibleDuplicates(expenses), expenses.skip(1));
+
+    final lidl = _expense("Lidl", ExpenseCategory.groceries, SplitKind.household);
+    expect(duplicateCount([lidl, lidl.copyWith(currency: "EUR")]), 0);
+  });
+
+  test("a store where receipts were split their own way is suggested as shared", () {
+    final history = [
+      for (final split in [SplitKind.custom, SplitKind.items, SplitKind.custom, SplitKind.onlyA])
+        _expense("Allegro", ExpenseCategory.home, split),
+    ].lock;
+    expect(storeHint("Allegro", history)?.split, SplitKind.household);
   });
 
   test("category exceptions and saved schemes", () {

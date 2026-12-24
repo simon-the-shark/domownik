@@ -31,7 +31,8 @@ class NotSyncedException implements Exception {
 ///
 /// An empty local database doesn't mean "no household" yet: on a new phone (or after reinstalling) the household of an
 /// existing account only arrives with the first sync round. Until a round has finished, no household stays loading,
-/// so the router doesn't send the person to onboarding to found a second one.
+/// so the router doesn't send the person to onboarding to found a second one. The same goes for a household without the
+/// signed-in person in it: their row may still be on its way.
 @Riverpod(keepAlive: true)
 Stream<HouseholdState> householdState(Ref ref) async* {
   final userId = ref.watch(authProvider.select((auth) => auth?.authUserId));
@@ -42,13 +43,19 @@ Stream<HouseholdState> householdState(Ref ref) async* {
     households,
   ) async {
     var household = households.firstOrNull;
-    if (household == null && !synced) {
+    Future<HouseholdState> read() async => HouseholdState.of(
+      userId: userId,
+      household: household,
+      all: await Member.db.find(session, orderBy: (t) => t.joinedAt),
+    );
+    var state = await read();
+    if (!state.joined && !synced) {
       await _firstSyncRound(ref);
       household = await currentHousehold(session);
+      state = await read();
     }
     synced = true;
-    final members = await Member.db.find(session, orderBy: (t) => t.joinedAt);
-    return HouseholdState.of(userId: userId, household: household, all: members);
+    return state;
   });
 }
 
@@ -112,6 +119,10 @@ Future<UuidValue?> householdSpace(Ref ref) async {
   final session = await ref.read(syncSessionProvider.future);
   return (await currentHousehold(session))?.spaceUuid;
 }
+
+/// The same space for a provider that has to start over when another account signs in or the household changes.
+UuidValue? watchHouseholdSpace(Ref ref) =>
+    ref.watch(householdStateProvider.select((state) => state.value?.household?.spaceUuid));
 
 /// [householdSpace] where a screen only shows up with a household.
 Future<UuidValue> requireHouseholdSpace(Ref ref) async =>

@@ -20,6 +20,7 @@ import "../../../utils/recurrence.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/undo_snackbar.dart";
+import "../../../widgets/until_read.dart";
 import "../api/events_repository.dart";
 import "../api/tasks_repository.dart";
 import "../models/agenda_entry.dart";
@@ -39,7 +40,8 @@ class TodayCalendar extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.calendar;
     final household = ref.watch(householdStateProvider).value;
-    final events = ref.watch(eventsRepositoryProvider).value ?? const IListConst<CalendarEvent>([]);
+    final stored = ref.watch(eventsRepositoryProvider);
+    final events = stored.value ?? const IListConst<CalendarEvent>([]);
     final data = ref.watch(tasksRepositoryProvider).value ?? const TasksData();
     final deadlines = ref.watch(activeDeadlinesProvider).value ?? const IListConst<Deadline>([]);
     final medicines = ref.watch(medicinesProvider).value ?? const IListConst<Medicine>([]);
@@ -68,76 +70,79 @@ class TodayCalendar extends HookConsumerWidget {
       showUndoSnackbar(context, message: t.tasks.requestSent(name: owner.name));
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(child: Text(t.today.title, style: context.typo.section)),
-                  AppButton(
-                    label: t.today.week,
-                    variant: AppButtonVariant.text,
-                    size: AppButtonSize.small,
-                    onPressed: onOpenCalendar,
-                  ),
-                ],
-              ),
-              const Gap(AppSpacing.xs),
-              if (agenda.isEmpty)
-                Text(t.nothingThisDay, style: context.typo.secondary)
-              else
-                for (final entry in agenda)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                    child: AgendaRow(entry: entry, day: day, household: household, onTap: onOpenCalendar),
-                  ),
-            ],
-          ),
-        ),
-        if (tasks.isNotEmpty) ...[
-          const Gap(AppSpacing.md),
+    return UntilRead(
+      read: stored.hasValue || !stored.isLoading,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
           AppCard(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.xs),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
                   children: [
-                    Expanded(child: Text(t.today.tasksTitle, style: context.typo.section)),
-                    Text(
-                      t.today.tasksCount(done: done, all: tasks.length),
-                      style: context.typo.secondary,
+                    Expanded(child: Text(t.today.title, style: context.typo.section)),
+                    AppButton(
+                      label: t.today.week,
+                      variant: AppButtonVariant.text,
+                      size: AppButtonSize.small,
+                      onPressed: onOpenCalendar,
                     ),
                   ],
                 ),
-                for (final task in tasks)
-                  TaskRow(
-                    key: ValueKey(task.id),
-                    task: task,
-                    household: household,
-                    pending: switch (data.suggestionFor(task)) {
-                      final suggestion? when suggestion.requestedBy == household?.me?.id => suggestion,
-                      _ => null,
-                    },
-                    onChecked: (checked) => unawaited(
-                      checked
-                          ? repository.complete(task).then((requested) => requested ? requestSent(task) : null)
-                          : repository.reopen(task),
+                const Gap(AppSpacing.xs),
+                if (agenda.isEmpty)
+                  Text(t.nothingThisDay, style: context.typo.secondary)
+                else
+                  for (final entry in agenda)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                      child: AgendaRow(entry: entry, day: day, household: household, onTap: onOpenCalendar),
                     ),
-                    onTap: onOpenCalendar,
-                    onTake: null,
-                  ),
               ],
             ),
           ),
+          if (tasks.isNotEmpty) ...[
+            const Gap(AppSpacing.md),
+            AppCard(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.xs),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(child: Text(t.today.tasksTitle, style: context.typo.section)),
+                      Text(
+                        t.today.tasksCount(done: done, all: tasks.length),
+                        style: context.typo.secondary,
+                      ),
+                    ],
+                  ),
+                  for (final task in tasks)
+                    TaskRow(
+                      key: ValueKey(task.id),
+                      task: task,
+                      household: household,
+                      pending: switch (data.suggestionFor(task)) {
+                        final suggestion? when suggestion.requestedBy == household?.me?.id => suggestion,
+                        _ => null,
+                      },
+                      onChecked: (checked) => unawaited(
+                        checked
+                            ? repository.complete(task).then((requested) => requested ? requestSent(task) : null)
+                            : repository.reopen(task),
+                      ),
+                      onTap: onOpenCalendar,
+                      onTake: null,
+                    ),
+                ],
+              ),
+            ),
+          ],
+          const Gap(AppSpacing.md),
+          _Upcoming(days: upcoming, household: household, onOpenCalendar: onOpenCalendar),
         ],
-        const Gap(AppSpacing.md),
-        _Upcoming(days: upcoming, household: household, onOpenCalendar: onOpenCalendar),
-      ],
+      ),
     );
   }
 }

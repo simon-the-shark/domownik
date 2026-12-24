@@ -6,11 +6,15 @@ import "../generated/protocol.dart";
 /// The forecast reaches this many days ahead, today included.
 const forecastDays = 16;
 
+/// The archive of measured weather is complete up to about this many days ago.
+const archiveDelayDays = 7;
+
 /// The longest stretch asked for: a longer trip is summed up from its first weeks.
 const maxWeatherDays = 31;
 
 /// Which days to ask for and from where. Within the forecast's reach: the forecast from today (or the first day) to
-/// the last day it reaches. Beyond it, or for days already past: the same days a year ago.
+/// the last day it reaches. Beyond it, or for days already past: the same days a year ago (or the last year that has
+/// them measured).
 ({TripWeatherSource source, DateTime from, DateTime to}) weatherRange(
   DateTime startsOn,
   DateTime endsOn,
@@ -26,8 +30,14 @@ const maxWeatherDays = 31;
       to: end.isAfter(lastForecast) ? lastForecast : end,
     );
   }
-  DateTime yearBefore(DateTime day) => DateTime.utc(day.year - 1, day.month, day.day);
-  return (source: TripWeatherSource.lastYear, from: yearBefore(startsOn), to: yearBefore(end));
+  DateTime before(DateTime day, int years) => DateTime.utc(day.year - years, day.month, day.day);
+  // A trip about a year ahead or later: last year's days have not been measured yet either.
+  final measured = today.subtract(const Duration(days: archiveDelayDays));
+  var years = 1;
+  while (before(end, years).isAfter(measured)) {
+    years++;
+  }
+  return (source: TripWeatherSource.lastYear, from: before(startsOn, years), to: before(end, years));
 }
 
 /// A day with at least this much rain (mm) counts as rainy.

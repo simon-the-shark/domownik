@@ -14,6 +14,7 @@ import "../../../theme/theme_context.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_screen.dart";
+import "../../../widgets/app_sheet.dart";
 import "../../../widgets/copy_text.dart";
 import "../../../widgets/empty_state.dart";
 import "../../../widgets/reading_width.dart";
@@ -21,6 +22,7 @@ import "../../../widgets/sliver_cards.dart";
 import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/undo_snackbar.dart";
 import "../widgets/inbox_card.dart";
+import "../widgets/message_sheet.dart";
 import "inbox_screen_fixtures.dart";
 
 /// "Do przejrzenia": what came to the household e-mail. Each message becomes an expense or a deadline only through
@@ -59,6 +61,15 @@ class InboxScreen extends ConsumerWidget {
             InboxCard(
               key: ValueKey(document.id),
               document: document,
+              onOpen: interactive
+                  ? () => unawaited(
+                      showAppSheet<void>(
+                        context,
+                        title: t.message.title,
+                        builder: (_) => MessageSheet(document: document),
+                      ),
+                    )
+                  : () {},
               onExpense: interactive ? () => onExpense(document.id!.uuid) : () {},
               onDeadline: interactive ? () => onDeadline(document.id!.uuid) : () {},
               onDismiss: interactive ? () => dismiss(document) : () {},
@@ -99,7 +110,9 @@ class _AddressCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.inbox;
-    final address = ref.watch(mailboxProvider).value?.address;
+    final mailbox = ref.watch(mailboxProvider).value;
+    final address = mailbox?.address;
+    final own = mailbox?.ownAddresses ?? const <String>[];
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -108,6 +121,10 @@ class _AddressCard extends ConsumerWidget {
           const Gap(AppSpacing.xs),
           Text(address == null ? t.addressMissing : t.addressHint, style: context.typo.secondary),
           if (address != null) ...[
+            if (own.isNotEmpty) ...[
+              const Gap(AppSpacing.xs),
+              Text(t.own.list(addresses: own.join(", ")), style: context.typo.secondary),
+            ],
             const Gap(AppSpacing.sm),
             Row(
               children: [

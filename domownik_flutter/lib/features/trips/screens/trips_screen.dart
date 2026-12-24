@@ -26,9 +26,11 @@ import "../../../widgets/empty_state.dart";
 import "../../../widgets/section_label.dart";
 import "../../../widgets/sliver_cards.dart";
 import "../../../widgets/sliver_error_view.dart";
+import "../../../widgets/undo_snackbar.dart";
 import "../api/trips_provider.dart";
 import "../api/trips_repository.dart";
 import "../models/trip_view.dart";
+import "../providers/dismissed_suggestions_provider.dart";
 import "../utils/trip_labels.dart";
 import "../widgets/trip_card.dart";
 import "../widgets/trip_sheet.dart";
@@ -53,10 +55,22 @@ class TripsScreen extends HookConsumerWidget {
     final trips = ref.watch(tripsProvider);
     final suggestions = ref.watch(tripSuggestionsProvider).value ?? const IListConst<CalendarEvent>([]);
     final repository = ref.watch(tripsRepositoryProvider.notifier);
+    final dismissed = ref.watch(dismissedSuggestionsProvider.notifier);
 
     Future<void> plan(UuidValue eventId) async {
       final trip = await repository.fromEvent(eventId);
       if (trip != null && context.mounted) onOpenTrip(trip.id.toString());
+    }
+
+    Future<void> dismiss(CalendarEvent event) async {
+      final id = event.id.toString();
+      await dismissed.dismiss(id);
+      if (!context.mounted) return;
+      showUndoSnackbar(
+        context,
+        message: t.suggestions.dismissed(title: event.title),
+        onUndo: () => unawaited(dismissed.restore(id)),
+      );
     }
 
     useEffect(() {
@@ -106,7 +120,12 @@ class TripsScreen extends HookConsumerWidget {
           _Header(t.suggestions.title),
           SliverCards(
             children: [
-              for (final event in suggestions) _Suggestion(event: event, onPlan: () => unawaited(plan(event.id!))),
+              for (final event in suggestions)
+                _Suggestion(
+                  event: event,
+                  onPlan: () => unawaited(plan(event.id!)),
+                  onDismiss: () => unawaited(dismiss(event)),
+                ),
             ],
           ),
           const SliverGap(AppSpacing.sm),
@@ -140,12 +159,13 @@ class _Header extends StatelessWidget {
   );
 }
 
-/// A calendar event that looks like a trip, with the button that plans it.
+/// A calendar event that looks like a trip, with the buttons that plan it or say it is none.
 class _Suggestion extends StatelessWidget {
-  const _Suggestion({required this.event, required this.onPlan});
+  const _Suggestion({required this.event, required this.onPlan, required this.onDismiss});
 
   final CalendarEvent event;
   final VoidCallback onPlan;
+  final VoidCallback onDismiss;
 
   @override
   Widget build(BuildContext context) {
@@ -153,23 +173,29 @@ class _Suggestion extends StatelessWidget {
     final days = eventDays(event);
     return AppCard(
       color: context.appColors.cobaltSoft,
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(event.title, style: context.typo.bodyStrong.copyWith(color: context.appColors.onCobaltSoft)),
-                Text(
-                  [tripDatesLabel(days.start, days.end), ?event.place].join(" · "),
-                  style: context.typo.secondary.copyWith(color: context.appColors.onCobaltSoft),
-                ),
-                Text(t.hint, style: context.typo.caption.copyWith(color: context.appColors.onCobaltSoft)),
-              ],
-            ),
+          Text(event.title, style: context.typo.bodyStrong.copyWith(color: context.appColors.onCobaltSoft)),
+          Text(
+            [tripDatesLabel(days.start, days.end), ?event.place].join(" · "),
+            style: context.typo.secondary.copyWith(color: context.appColors.onCobaltSoft),
           ),
+          Text(t.hint, style: context.typo.caption.copyWith(color: context.appColors.onCobaltSoft)),
           const Gap(AppSpacing.sm),
-          AppButton(label: t.plan, size: AppButtonSize.small, onPressed: onPlan),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            children: [
+              AppButton(label: t.plan, size: AppButtonSize.small, onPressed: onPlan),
+              AppButton(
+                label: t.dismiss,
+                size: AppButtonSize.small,
+                variant: AppButtonVariant.text,
+                onPressed: onDismiss,
+              ),
+            ],
+          ),
         ],
       ),
     );

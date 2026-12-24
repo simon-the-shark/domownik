@@ -3,14 +3,15 @@ import "dart:convert";
 
 import "package:clock/clock.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 import "package:shared_preferences/shared_preferences.dart";
 
 import "../../../config/diabetyk24_config.dart";
 import "../../../core/diabetyk24_api.dart";
 import "../../../core/diabetyk24_session_store.dart";
-import "../../../core/diabetyk24_sign_in_view.dart";
 import "../../../core/logger.dart";
+import "../../../providers/auth_provider.dart";
 import "../models/diabetyk24_order.dart";
 import "../models/diabetyk24_status.dart";
 import "../utils/diabetyk24_history.dart";
@@ -31,13 +32,33 @@ Diabetyk24SessionStore diabetyk24SessionStore(Ref ref) => const Diabetyk24Sessio
 class Diabetyk24 extends _$Diabetyk24 {
   Future<void>? _running;
 
-  /// Changes when the phone is disconnected, so a check still running then stops and stores nothing.
+  /// Changes when the phone is disconnected or another person signs in, so a check still running then stops and stores
+  /// nothing.
   var _connection = 0;
 
   @override
   Future<Diabetyk24Status> build() async {
-    final session = await ref.read(diabetyk24SessionStoreProvider).read();
+    final userId = ref.watch(authProvider.select((auth) => auth?.authUserId))?.uuid;
+    _connection++;
+    final store = ref.read(diabetyk24SessionStoreProvider);
+    final session = await store.read();
     final prefs = await SharedPreferences.getInstance();
+    // The shop's account belongs to the person who connected it: the orders tell about their health.
+    if (session != null && userId != null) {
+      final owner = await store.readOwner();
+      if (owner == null) {
+        await store.writeOwner(userId);
+      } else if (owner != userId) {
+        // The cookies go first: while the WebView has them, "Połącz konto" would open the other person's account.
+        await store.clearWebCookies();
+        await store.clear();
+        await _forgetOrders(prefs);
+        await prefs.remove(Diabetyk24Config.dismissedKey);
+        await prefs.remove(Diabetyk24Config.addedKey);
+        return const Diabetyk24Status();
+      }
+    }
+    if (userId == null) return const Diabetyk24Status();
     final raw = prefs.getString(Diabetyk24Config.ordersKey);
     final checkedAt = prefs.getString(Diabetyk24Config.checkedAtKey);
     return Diabetyk24Status(
@@ -50,8 +71,12 @@ class Diabetyk24 extends _$Diabetyk24 {
 
   /// Stores the session from the WebView and checks the orders right away.
   Future<void> connect(Diabetyk24Session session) async {
-    await ref.read(diabetyk24SessionStoreProvider).write(session);
+    final userId = ref.read(authProvider)?.authUserId;
+    if (userId == null) return;
+    final store = ref.read(diabetyk24SessionStoreProvider);
     final current = await future;
+    await store.writeOwner(userId.uuid);
+    await store.write(session);
     if (!ref.mounted) return;
     state = AsyncData(current.copyWith(connected: true, problem: null));
     await refresh(force: true);
@@ -60,14 +85,18 @@ class Diabetyk24 extends _$Diabetyk24 {
   /// Forgets the session, the WebView's cookies and the cached orders. Recorded purchases stay.
   Future<void> disconnect() async {
     _connection++;
-    await ref.read(diabetyk24SessionStoreProvider).clear();
-    final prefs = await SharedPreferences.getInstance();
+    final store = ref.read(diabetyk24SessionStoreProvider);
+    await store.clear();
+    await _forgetOrders(await SharedPreferences.getInstance());
+    final current = await future;
+    if (ref.mounted) state = AsyncData(Diabetyk24Status(dismissed: current.dismissed));
+    await store.clearWebCookies();
+  }
+
+  Future<void> _forgetOrders(SharedPreferences prefs) async {
     await prefs.remove(Diabetyk24Config.ordersKey);
     await prefs.remove(Diabetyk24Config.checkedAtKey);
     await prefs.remove(Diabetyk24Config.historyReadKey);
-    final current = await future;
-    if (ref.mounted) state = AsyncData(Diabetyk24Status(dismissed: current.dismissed));
-    await clearDiabetyk24WebCookies();
   }
 
   /// Reads the new orders, at most once per [Diabetyk24Config.refreshInterval] unless [force]d (the shop allowed about
@@ -98,6 +127,7 @@ class Diabetyk24 extends _$Diabetyk24 {
   Future<void> _refresh({required bool force}) async {
     final current = await future;
     if (!current.connected) return;
+    final connection = _connection;
     final prefs = await SharedPreferences.getInstance();
     // Null: never tried, also on a phone connected before the app read more than the first page.
     final historyRead = prefs.getBool(Diabetyk24Config.historyReadKey);
@@ -111,14 +141,13 @@ class Diabetyk24 extends _$Diabetyk24 {
     final session = await ref.read(diabetyk24SessionStoreProvider).read();
     if (session == null) return;
 
-    final connection = _connection;
     Diabetyk24Problem? problem;
     var orders = current.orders.unlock;
     var checked = current.checkedAt;
     var added = const IList<String>.empty();
     try {
       final read = await _readOrders(session, known: historyRead ?? false ? orders : const []);
-      if (connection != _connection) return;
+      if (!ref.mounted || connection != _connection) return;
       orders = mergeOrders(orders, read.orders);
       checked = clock.now();
       await prefs.setString(Diabetyk24Config.ordersKey, jsonEncode(diabetyk24OrdersToJson(orders)));
@@ -162,7 +191,7 @@ class Diabetyk24 extends _$Diabetyk24 {
         return (orders: read.values.toList(), complete: false);
       }
       // Disconnected meanwhile: the session was just forgotten.
-      if (connection != _connection) break;
+      if (!ref.mounted || connection != _connection) break;
       current = page.session;
       await store.write(current);
       final orders = parseDiabetyk24Orders(page.html);
@@ -197,13 +226,19 @@ class Diabetyk24 extends _$Diabetyk24 {
     }
   }
 
-  /// Hides order lines from the proposals for good (on this phone).
-  Future<void> dismiss(Iterable<String> refs) async {
-    final current = await future;
-    final dismissed = current.dismissed.addAll(refs);
+  /// Hides order lines from the proposals (on this phone); [undismiss] brings them back.
+  Future<void> dismiss(Iterable<String> refs) => _changeDismissed((dismissed) => dismissed.addAll(refs));
+
+  Future<void> undismiss(Iterable<String> refs) => _changeDismissed((dismissed) => dismissed.removeAll(refs));
+
+  Future<void> _changeDismissed(ISet<String> Function(ISet<String> dismissed) change) async {
+    await future;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(Diabetyk24Config.dismissedKey, dismissed.toList());
     if (!ref.mounted) return;
+    // As it is now: a check may have brought new orders meanwhile.
+    final current = state.value ?? const Diabetyk24Status();
+    final dismissed = change(current.dismissed);
     state = AsyncData(current.copyWith(dismissed: dismissed));
+    await prefs.setStringList(Diabetyk24Config.dismissedKey, dismissed.toList());
   }
 }

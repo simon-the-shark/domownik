@@ -9,6 +9,7 @@ import "../../../i18n/strings.g.dart";
 import "../../../models/household_state.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/money.dart";
+import "../../../widgets/amount_text.dart";
 import "../../../widgets/app_card.dart";
 
 /// The month's balance so far: who transfers how much to whom; the joint account is listed apart.
@@ -63,7 +64,7 @@ class BalanceCard extends StatelessWidget {
         children: [
           Text(t.title, style: context.typo.bodyStrong.copyWith(color: c.onCobaltSoft)),
           const Gap(AppSpacing.xs),
-          Text(money(main), style: context.typo.amount.copyWith(color: c.cobalt)),
+          AmountText(money(main), style: context.typo.amount.copyWith(color: c.cobalt)),
           Text(line, style: context.typo.body.copyWith(color: c.onCobaltSoft)),
           for (final text in more) Text(text, style: context.typo.bodyStrong.copyWith(color: c.onCobaltSoft)),
           if (joint.isNotEmpty)

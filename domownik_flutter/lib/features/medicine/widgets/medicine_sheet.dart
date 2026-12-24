@@ -12,6 +12,7 @@ import "../../../models/household_state.dart";
 import "../../../models/pending_attachment.dart";
 import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
+import "../../../utils/whole_number_validator.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_sheet_body.dart";
@@ -94,6 +95,7 @@ class MedicineSheet extends HookConsumerWidget {
               _SupplyPresets(onPick: (name) => form.nameControl.value = name),
             const Gap(AppSpacing.md),
             MedicineStockFields(form: form, diabetes: diabetes),
+            if (diabetes) _InUseSince(wearDays: form.wearDaysControl, day: editing.inUseSince),
             const Gap(AppSpacing.md),
             ReactiveAppTextField<String>(
               formControl: form.locationControl,
@@ -245,6 +247,25 @@ class _SubstanceFields extends StatelessWidget {
       ),
     );
   }
+}
+
+/// When the piece in use was put on: only for a supply worn for a number of days.
+class _InUseSince extends StatelessWidget {
+  const _InUseSince({required this.wearDays, required this.day});
+
+  final FormControl<String> wearDays;
+  final ValueNotifier<DateTime?> day;
+
+  @override
+  Widget build(BuildContext context) => ReactiveValueListenableBuilder<String>(
+    formControl: wearDays,
+    builder: (context, wear, _) => (parseWholeNumber(wear.value ?? "") ?? 0) <= 0
+        ? const SizedBox.shrink()
+        : Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            child: _OptionalDay(label: context.t.medicine.sheet.inUseSinceLabel, day: day),
+          ),
+  );
 }
 
 /// A day that can be left out.

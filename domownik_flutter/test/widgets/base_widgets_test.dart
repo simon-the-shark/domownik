@@ -4,14 +4,17 @@ import "package:domownik/theme/app_icons.dart";
 import "package:domownik/widgets/app_button.dart";
 import "package:domownik/widgets/app_card.dart";
 import "package:domownik/widgets/app_checkbox.dart";
+import "package:domownik/widgets/app_chip.dart";
 import "package:domownik/widgets/app_sheet.dart";
 import "package:domownik/widgets/app_tab_bar.dart";
+import "package:domownik/widgets/date_chip_field.dart";
 import "package:domownik/widgets/module_tile.dart";
 import "package:domownik/widgets/module_tone.dart";
 import "package:domownik/widgets/oczko.dart";
 import "package:domownik/widgets/person_avatar.dart";
 import "package:domownik/widgets/status_badge.dart";
 import "package:domownik/widgets/undo_snackbar.dart";
+import "package:flutter/rendering.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:spot/spot.dart";
@@ -33,6 +36,23 @@ void main() {
         spot<AppButton>().spotText("Zapisz").existsOnce();
         await act.tap(spot<AppButton>());
         expect(pressed, 1);
+      });
+
+      testWidgets("a label too long for the button wraps instead of being cut", (tester) async {
+        await pumpApp(
+          tester,
+          Center(
+            child: SizedBox(
+              width: 340,
+              child: AppButton(label: "Wyczyść odhaczone pozycje", expand: true, onPressed: () {}),
+            ),
+          ),
+          brightness: brightness,
+        );
+        final label = tester.renderObject<RenderParagraph>(find.text("Wyczyść odhaczone pozycje"));
+        expect(label.didExceedMaxLines, isFalse);
+        expect(label.size.height, greaterThan(label.getMaxIntrinsicHeight(double.infinity)));
+        expect(tester.takeException(), isNull);
       });
 
       testWidgets("disabled AppButton ignores taps", (tester) async {
@@ -146,6 +166,36 @@ void main() {
     await act.tap(spot<AppButton>());
     await tester.pump(const Duration(seconds: 6));
     spot<UndoSnackbar>().doesNotExist();
+  });
+
+  testWidgets("a screen reader hears each text of a chip and a tile once", (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpApp(
+      tester,
+      Column(
+        children: [
+          AppChip(label: "Wspólne", selected: true, onTap: () {}),
+          ModuleTile(
+            tone: ModuleTone.medicine,
+            icon: AppIcons.drop,
+            title: "Sensory",
+            status: "wykup jutro",
+            badge: const StatusBadge(label: "1 po terminie", tone: StatusTone.danger),
+            onTap: () {},
+          ),
+        ],
+      ),
+    );
+    expect(tester.getSemantics(find.byType(AppChip)).label, "Wspólne");
+    expect(tester.getSemantics(find.byType(ModuleTile)).label, "Sensory\nwykup jutro\n1 po terminie");
+    handle.dispose();
+  });
+
+  testWidgets("a day that can't be changed is not announced as a button", (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpApp(tester, DateChipField(label: "Od", day: DateTime(2026, 12, 5), onChanged: null));
+    expect(tester.getSemantics(find.byType(AppChip)).flagsCollection.isButton, isFalse);
+    handle.dispose();
   });
 
   test("AppColors lerp keeps the endpoints", () {

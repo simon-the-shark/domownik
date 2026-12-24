@@ -22,6 +22,8 @@ class AppCard extends StatelessWidget {
   final VoidCallback? onTap;
   final EdgeInsetsGeometry padding;
   final double radius;
+
+  /// See [Pressable.semanticLabel].
   final String? semanticLabel;
 
   @override

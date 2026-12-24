@@ -1,5 +1,7 @@
 import "package:clock/clock.dart";
 import "package:domownik/features/trips/utils/packing.dart";
+import "package:domownik/features/trips/utils/trip_labels.dart";
+import "package:domownik/i18n/strings.g.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -262,5 +264,64 @@ void main() {
     expect(choices.sublist(choices.length - 2), ["Narty", "kajak"]);
     expect(choices.where((tag) => tag.toLowerCase() == "góry"), hasLength(1));
     expect(choices, isNot(contains("rower")));
+  });
+
+  group("the supply warning", () {
+    Medicine sensor({int stock = 3, DateTime? next, DateTime? expires}) => Medicine(
+      id: UuidValue.fromString("0190a0a0-0000-7000-8000-0000000000a1"),
+      name: "Sensor",
+      kind: MedicineKind.diabetes,
+      memberId: _me,
+      wearDays: 7,
+      // Changed on 17 Dec, before the trip of 20-28 Dec, and on 24 Dec, during it.
+      inUseSince: DateTime.utc(2026, 12, 10),
+      stock: stock,
+      nextPurchaseOn: next,
+      expiresOn: expires,
+      createdAt: _now,
+    );
+    PackingLine line(Medicine medicine, {int? typed}) => _list(
+      _trip(),
+      medicines: [medicine],
+      items: [
+        if (typed != null)
+          TripItem(
+            tripId: UuidValue.fromString("0190a0a0-0000-7000-8000-0000000000f1"),
+            memberId: _me,
+            lineKey: "supply:${medicine.id}",
+            quantity: typed,
+            updatedAt: _now,
+          ),
+      ],
+    ).singleWhere((line) => line.key == "supply:${medicine.id}");
+
+    test("counts what is left on the first day", () {
+      expect(lineWarning(line(sensor())), isNull);
+      expect(lineWarning(line(sensor(stock: 2))), t.trips.warnings.shortByThen(left: 1, need: 2));
+      expect(lineWarning(line(sensor(stock: 1))), t.trips.warnings.shortByThen(left: 0, need: 2));
+    });
+
+    test("leaves out the changes before when a purchase is due by then", () {
+      expect(lineWarning(line(sensor(stock: 2, next: DateTime.utc(2026, 12, 18)))), isNull);
+      expect(
+        lineWarning(line(sensor(stock: 1, next: DateTime.utc(2026, 12, 18)))),
+        t.trips.warnings.short(stock: 1, need: 2),
+      );
+    });
+
+    test("goes by the quantity typed by hand", () {
+      expect(lineWarning(line(sensor(), typed: 9)), t.trips.warnings.shortByThen(left: 2, need: 9));
+      expect(lineWarning(line(sensor(stock: 2), typed: 1)), isNull);
+    });
+
+    test("names a batch that expires before the end", () {
+      withClock(
+        Clock.fixed(_now),
+        () => expect(
+          lineWarning(line(sensor(expires: DateTime.utc(2026, 12, 22)))),
+          t.trips.warnings.expiresBatch(day: "22 grudnia"),
+        ),
+      );
+    });
   });
 }

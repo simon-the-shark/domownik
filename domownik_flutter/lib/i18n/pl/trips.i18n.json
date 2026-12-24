@@ -6,7 +6,9 @@
   "suggestions": {
     "title": "W kalendarzu",
     "hint": "Wygląda na wyjazd. Każde z Was może wygenerować swoją listę.",
-    "plan": "Zaplanuj"
+    "plan": "Zaplanuj",
+    "dismiss": "To nie wyjazd",
+    "dismissed": "„{title}” nie jest już na liście wyjazdów"
   },
   "upcoming": "Najbliższe",
   "past": "Minione",
@@ -16,7 +18,6 @@
     "many": "{n} dni",
     "other": "{n} dni"
   },
-  "dates": "{from} – {to}",
   "progress": "spakowane {packed} z {total}",
   "notStarted": "bez Twojej listy",
   "today": {
@@ -78,6 +79,12 @@
     "change": "Godziny"
   },
   "tags": "Tagi wyjazdu",
+  "tagNames": {
+    "mountains": "góry",
+    "beach": "plaża",
+    "abroad": "za granicą",
+    "work": "praca"
+  },
   "laundry": "Pranie na miejscu",
   "lists": {
     "mine": "Moja lista",
@@ -134,7 +141,9 @@
   },
   "warnings": {
     "expires": "ważny do {day}",
+    "expiresBatch": "partia ważna do {day}",
     "short": "Masz {stock}, potrzeba {need}",
+    "shortByThen": "Do wyjazdu zostanie {left}, potrzeba {need}",
     "buyFrom": "wykup możliwy od {day}",
     "prescription": "zlecenie kończy się {day}"
   },

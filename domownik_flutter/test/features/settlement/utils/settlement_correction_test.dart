@@ -1,5 +1,5 @@
-import "package:domownik/features/settlement/utils/settlement_correction.dart";
 import "package:domownik/models/person_slot.dart";
+import "package:domownik/utils/settlement_correction.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter_test/flutter_test.dart";
 
@@ -135,5 +135,10 @@ void main() {
     final october = [paidByA(DateTime.utc(2026, 10, 3), 1000)];
     final settlements = [closed("2026-10", 1000), closed("2026-10__conflict__0190", 1000)];
     expect(pendingCorrection(month: "2026-11", settlements: settlements, earlierExpenses: october, slotOf: slotOf), 0);
+  });
+
+  test("a late change goes to the first month that is still open", () {
+    expect(nextOpenMonth("2026-10", {"2026-10"}), "2026-11");
+    expect(nextOpenMonth("2026-10", {"2026-10", "2026-11", "2026-12"}), "2027-01");
   });
 }

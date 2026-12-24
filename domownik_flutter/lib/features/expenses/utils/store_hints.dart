@@ -22,7 +22,15 @@ StoreHint? storeHint(String store, IList<Expense> history) {
 
   return (
     category: mostCommon(matching.map((expense) => expense.category)),
-    split: mostCommon(matching.map((expense) => expense.split)),
+    // Its own ratio, amounts or lines belong to one receipt, so such a split is suggested as shared.
+    split: mostCommon(
+      matching.map(
+        (expense) => switch (expense.split) {
+          SplitKind.custom || SplitKind.items => SplitKind.household,
+          final split => split,
+        },
+      ),
+    ),
   );
 }
 

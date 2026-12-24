@@ -13,7 +13,9 @@ class AppChip extends StatelessWidget {
 
   final String label;
   final bool selected;
-  final VoidCallback onTap;
+
+  /// Null when the chip only shows something.
+  final VoidCallback? onTap;
   final IconData? icon;
 
   @override
@@ -27,6 +29,7 @@ class AppChip extends StatelessWidget {
         onTap: onTap,
         shape: AppShapes.pill,
         semanticLabel: label,
+        button: onTap != null,
         child: DecoratedBox(
           decoration: ShapeDecoration(shape: AppShapes.pill, color: selected ? c.cobalt : c.surfaceSunk),
           child: Padding(
@@ -39,11 +42,13 @@ class AppChip extends StatelessWidget {
                   const Gap(AppSpacing.xs),
                 ],
                 Flexible(
-                  child: Text(
-                    label,
-                    style: context.typo.secondary.copyWith(color: foreground),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  child: ExcludeSemantics(
+                    child: Text(
+                      label,
+                      style: context.typo.secondary.copyWith(color: foreground),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ],

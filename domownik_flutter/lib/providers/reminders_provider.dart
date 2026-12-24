@@ -40,6 +40,8 @@ Future<int> reminders(Ref ref) async {
         deadlineCategoryOf(deadline, categories)?.daysBefore ?? ReminderConfig.deadlineDaysBefore,
     shoppingItems: shoppingItems,
   );
-  await ref.read(appNotificationsProvider).replaceAll(planned);
+  await ref
+      .read(appNotificationsProvider)
+      .replaceAll(planned, openDeadlines: {for (final deadline in deadlines) ?deadline.id?.uuid});
   return planned.length;
 }

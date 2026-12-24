@@ -81,7 +81,7 @@ class MedicineActions {
       units: input.units,
       externalRef: input.externalRef,
     );
-    if (!_context.mounted) return;
+    if (recorded == null || !_context.mounted) return;
     showUndoSnackbar(
       _context,
       message: _t.medicine.purchase.saved(day: formatDay(readDay(recorded.after.nextPurchaseOn!))),
@@ -157,7 +157,38 @@ class MedicineActions {
 
   /// Purchases and uses so far.
   void openHistory() => unawaited(
-    showAppSheet<void>(_context, title: _t.medicine.history.title, builder: (_) => const PurchaseHistory()),
+    showAppSheet<void>(
+      _context,
+      title: _t.medicine.history.title,
+      builder: (_) => PurchaseHistory(
+        onDeletePurchase: (purchase) => unawaited(_deletePurchase(purchase)),
+        onDeleteUsage: (usage) => unawaited(_deleteUsage(usage)),
+      ),
+    ),
+  );
+
+  /// A purchase recorded by mistake.
+  Future<void> _deletePurchase(MedicinePurchase purchase) async {
+    final deleted = await _repository.deletePurchase(purchase);
+    if (deleted == null || !_context.mounted) return;
+    _showRemoved(deleted.after, onUndo: () => unawaited(_repository.undoDeletePurchase(deleted)));
+  }
+
+  /// A use recorded by mistake.
+  Future<void> _deleteUsage(MedicineUsage usage) async {
+    final deleted = await _repository.deleteUsage(usage);
+    if (deleted == null || !_context.mounted) return;
+    _showRemoved(deleted.after, onUndo: () => unawaited(_repository.undoDeleteUsage(deleted)));
+  }
+
+  /// Says what is in stock now: it may have been corrected by hand after the mistake.
+  void _showRemoved(Medicine medicine, {required VoidCallback onUndo}) => showUndoSnackbar(
+    _context,
+    message: switch (medicine.stock) {
+      final stock? => _t.medicine.history.removedStock(name: medicine.name, n: stock),
+      null => _t.medicine.history.removed(name: medicine.name),
+    },
+    onUndo: onUndo,
   );
 
   /// Puts the medicine on the shopping list.

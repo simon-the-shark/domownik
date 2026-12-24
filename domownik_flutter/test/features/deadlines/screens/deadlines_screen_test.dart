@@ -1,6 +1,8 @@
 import "package:clock/clock.dart";
 import "package:domownik/features/deadlines/api/deadlines_repository.dart";
+import "package:domownik/features/deadlines/api/done_deadlines_provider.dart";
 import "package:domownik/features/deadlines/deadlines.dart";
+import "package:domownik/features/deadlines/widgets/deadline_sheet.dart";
 import "package:domownik/i18n/strings.g.dart";
 import "package:domownik/models/pending_attachment.dart";
 import "package:domownik/providers/active_deadlines_provider.dart";
@@ -8,8 +10,10 @@ import "package:domownik/providers/deadline_categories_provider.dart";
 import "package:domownik/providers/pending_photo_provider.dart";
 import "package:domownik/utils/deadline_categories.dart";
 import "package:domownik/widgets/app_chip.dart";
+import "package:domownik/widgets/undo_snackbar.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
+import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:spot/spot.dart";
 
@@ -27,6 +31,14 @@ class _FakeDeadlines extends DeadlinesRepository {
     done.add(deadline.title);
     return null;
   }
+}
+
+/// Remembers what was put back.
+class _PutBack extends DeadlinesRepository {
+  final reopened = <String>[];
+
+  @override
+  Future<void> undoDone(Deadline deadline) async => reopened.add(deadline.title);
 }
 
 class _Photo extends PendingPhoto {
@@ -75,6 +87,85 @@ void main() {
       expect(done, ["Przegląd auta"]);
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
+    });
+  });
+
+  testWidgets("overdue comes first, another year is on the date, a sheet deals with one due much later", (
+    tester,
+  ) async {
+    final done = <String>[];
+    await withClock(Clock.fixed(DateTime(2026, 12, 23, 9)), () async {
+      await pumpApp(
+        tester,
+        DeadlinesScreen(onBack: () {}),
+        window: const Size(390, 1600),
+        overrides: [
+          ...widgetTestOverrides(),
+          deadlinesRepositoryProvider.overrideWith(() => _FakeDeadlines(done)),
+          activeDeadlinesProvider.overrideWith(
+            (ref) => Stream.value(
+              [
+                _deadline("Przegląd auta", DateTime.utc(2026, 12, 20)),
+                _deadline("Paszport", DateTime.utc(2028, 1, 27)),
+              ].lock,
+            ),
+          ),
+          doneDeadlinesProvider.overrideWith((ref) => Stream.value(const IListConst([]))),
+        ],
+      );
+      await tester.pump();
+
+      spotText(t.deadlines.groups.overdue.toUpperCase()).existsOnce();
+      spotText(t.deadlines.groups.week.toUpperCase()).doesNotExist();
+      spotText("2028", whole: true).existsOnce();
+      spotText("2026", whole: true).doesNotExist();
+      spotText(t.deadlines.templates.radiators, whole: true).existsOnce();
+
+      await act.tap(spotText("Paszport"));
+      await tester.pumpAndSettle();
+      final button = find.descendant(of: find.byType(DeadlineSheet), matching: find.text(t.deadlines.done));
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(done, ["Paszport"]);
+      expect(find.byType(DeadlineSheet), findsNothing);
+      hideUndoSnackbar();
+      await tester.pumpAndSettle();
+    });
+  });
+
+  testWidgets("deadlines dealt with are folded, open with their sheet and can be put back", (tester) async {
+    final repository = _PutBack();
+    await withClock(Clock.fixed(DateTime(2026, 12, 23, 9)), () async {
+      await pumpApp(
+        tester,
+        DeadlinesScreen(onBack: () {}),
+        window: const Size(390, 1600),
+        overrides: [
+          ...widgetTestOverrides(),
+          deadlinesRepositoryProvider.overrideWith(() => repository),
+          activeDeadlinesProvider.overrideWith((ref) => Stream.value(const IListConst([]))),
+          doneDeadlinesProvider.overrideWith(
+            (ref) => Stream.value(
+              [_deadline("Przegląd auta", DateTime.utc(2026, 12, 20)).copyWith(doneAt: DateTime(2026, 12, 18, 10))]
+                  .lock,
+            ),
+          ),
+        ],
+      );
+      await tester.pump();
+      spotText("Przegląd auta").doesNotExist();
+
+      await act.tap(spotText(t.deadlines.doneCount(n: 1)));
+      await tester.pumpAndSettle();
+      spotText(t.deadlines.doneRow(due: "20 grudnia", done: "18 grudnia")).existsOnce();
+      await act.tap(spotText("Przegląd auta"));
+      await tester.pumpAndSettle();
+      final button = find.text(t.deadlines.sheet.reopen);
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(repository.reopened, ["Przegląd auta"]);
     });
   });
 

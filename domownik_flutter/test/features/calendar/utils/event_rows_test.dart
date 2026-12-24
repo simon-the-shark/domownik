@@ -72,6 +72,46 @@ void main() {
       expect((row.id, row.startsAt, row.recurrence), (series.id, times.startsAt, series.recurrence));
     });
 
+    test("the weekday named by the rule moves along, a picked rule stays as picked", () {
+      final mondays = series.copyWith(recurrence: "RRULE:FREQ=WEEKLY;BYDAY=MO");
+      CalendarEvent row(String recurrence) => eventRow(
+        mondays,
+        form: form,
+        times: (startsAt: DateTime.utc(2026, 11, 4, 17), endsAt: null),
+        allDay: false,
+        memberId: null,
+        recurrence: recurrence,
+      );
+      expect(row(mondays.recurrence!).recurrence, "RRULE:FREQ=WEEKLY;BYDAY=WE");
+      expect(row("RRULE:FREQ=WEEKLY").recurrence, "RRULE:FREQ=WEEKLY");
+    });
+
+    test("its changed days follow: other hours, another day, whole days", () {
+      CalendarEvent day(DateTime startsAt) => series.copyWith(
+        startsAt: startsAt,
+        endsAt: startsAt.add(const Duration(hours: 1)),
+        recurringEventId: "s1",
+        originalStartsAt: DateTime(2026, 12, 7, 18).toUtc(),
+      );
+      final before = series.copyWith(startsAt: DateTime(2026, 11, 2, 18).toUtc());
+      final later = before.copyWith(startsAt: DateTime(2026, 11, 3, 20).toUtc());
+      final renamed = followSeries(day(DateTime(2026, 12, 7, 18).toUtc()), before: before, after: later);
+      final planned = DateTime(2026, 12, 8, 20).toUtc();
+      expect((renamed.originalStartsAt, renamed.startsAt), (planned, planned));
+      expect(renamed.endsAt, DateTime(2026, 12, 8, 21).toUtc());
+
+      final moved = followSeries(day(DateTime(2026, 12, 9, 10).toUtc()), before: before, after: later);
+      expect((moved.originalStartsAt, moved.startsAt), (planned, DateTime(2026, 12, 9, 10).toUtc()));
+
+      final wholeDay = before.copyWith(startsAt: DateTime.utc(2026, 11, 2), allDay: true);
+      final skipped = followSeries(
+        day(DateTime(2026, 12, 7, 18).toUtc()).copyWith(cancelled: true),
+        before: before,
+        after: wholeDay,
+      );
+      expect((skipped.originalStartsAt, skipped.allDay), (DateTime.utc(2026, 12, 7), true));
+    });
+
     test("the series keeps the picked hours whatever the clock did in between", () {
       // Local days, so this also holds where the clock changes between the two (Poland: 25 October 2026).
       final summer = series.copyWith(

@@ -1,6 +1,7 @@
 import "package:go_router/go_router.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:material_ui/material_ui.dart";
+import "package:skeletonizer/skeletonizer.dart";
 
 import "../i18n/strings.g.dart";
 import "../providers/settings_provider.dart";
@@ -37,7 +38,10 @@ class App extends ConsumerWidget {
           child: MediaQuery.removeViewInsets(
             context: context,
             removeBottom: true,
-            child: DefaultTextStyle(style: context.typo.body, child: child ?? const SizedBox.shrink()),
+            child: SkeletonizerConfig(
+              data: AppTheme.skeletons(context.appColors, animated: !MediaQuery.disableAnimationsOf(context)),
+              child: DefaultTextStyle(style: context.typo.body, child: child ?? const SizedBox.shrink()),
+            ),
           ),
         ),
       ),

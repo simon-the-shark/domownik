@@ -3,6 +3,7 @@ import "dart:async";
 import "package:domownik/core/photo_taker.dart";
 import "package:domownik/features/camera/camera.dart";
 import "package:domownik/i18n/strings.g.dart";
+import "package:domownik/models/pending_attachment.dart";
 import "package:domownik/providers/pending_photo_provider.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter/widgets.dart";
@@ -59,4 +60,34 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     }
   });
+
+  testWidgets("giving up on another photo keeps the first one", (tester) async {
+    usePhoneSize(tester);
+    final kinds = <PhotoKind>[];
+    var cancelled = false;
+    final camera = _CameraOnce();
+    await pumpApp(
+      tester,
+      CameraScreen(onKind: kinds.add, onCancel: () => cancelled = true),
+      overrides: [...widgetTestOverrides(), photoTakerProvider.overrideWithValue(camera)],
+    );
+    await tester.pumpAndSettle();
+    await act.tap(spotText(t.camera.again));
+    await tester.pumpAndSettle();
+    expect(camera.asked, 2);
+    expect(cancelled, isFalse);
+    await act.tap(spotText(t.camera.kinds.receipt));
+    expect(kinds, [PhotoKind.receipt]);
+    final container = ProviderScope.containerOf(tester.element(find.byType(CameraScreen)));
+    expect(container.read(pendingPhotoProvider)?.fileName, "photo.jpg");
+  });
+}
+
+/// Gives a photo the first time; then the person closes the camera.
+class _CameraOnce extends FakePhotoTaker {
+  var asked = 0;
+
+  @override
+  Future<PendingAttachment?> take({double maxSide = 0}) async =>
+      asked++ == 0 ? await super.take(maxSide: maxSide) : null;
 }

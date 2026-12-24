@@ -24,6 +24,7 @@ import "../../../widgets/status_badge.dart";
 class InboxCard extends ConsumerWidget {
   const InboxCard({
     required this.document,
+    required this.onOpen,
     required this.onExpense,
     required this.onDeadline,
     required this.onDismiss,
@@ -31,6 +32,9 @@ class InboxCard extends ConsumerWidget {
   });
 
   final InboxDocument document;
+
+  /// Shows the message itself.
+  final VoidCallback onOpen;
   final VoidCallback onExpense;
   final VoidCallback onDeadline;
   final VoidCallback onDismiss;
@@ -125,6 +129,13 @@ class InboxCard extends ConsumerWidget {
                 size: AppButtonSize.small,
                 variant: prefersDeadline ? AppButtonVariant.primary : AppButtonVariant.soft,
                 onPressed: onDeadline,
+              ),
+              AppButton(
+                label: t.message.show,
+                icon: AppIcons.envelope,
+                size: AppButtonSize.small,
+                variant: AppButtonVariant.text,
+                onPressed: onOpen,
               ),
               AppButton(
                 label: t.dismiss,

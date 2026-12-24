@@ -8,6 +8,7 @@ import "../../../models/household_state.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/money.dart";
+import "../../../widgets/amount_text.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/status_badge.dart";
 
@@ -36,7 +37,7 @@ class SettlementHero extends StatelessWidget {
             style: context.typo.bodyStrong.copyWith(color: c.onCobaltSoft),
           ),
           const Gap(AppSpacing.xs),
-          Text(formatMoney(balanceA.abs()), style: context.typo.amount.copyWith(color: c.cobalt)),
+          AmountText(formatMoney(balanceA.abs()), style: context.typo.amount.copyWith(color: c.cobalt)),
           if (settlement != null) ...[
             const Gap(AppSpacing.sm),
             Wrap(

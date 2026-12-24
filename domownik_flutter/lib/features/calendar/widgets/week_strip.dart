@@ -1,6 +1,7 @@
 import "package:flutter/widgets.dart";
 import "package:gap/gap.dart";
 
+import "../../../config/calendar_config.dart";
 import "../../../config/spacing_config.dart";
 import "../../../i18n/strings.g.dart";
 import "../../../theme/app_icons.dart";
@@ -26,75 +27,84 @@ class WeekStrip extends StatelessWidget {
     final c = context.appColors;
     final monday = startOfWeek(selected);
     final now = today();
-    return Row(
-      children: [
-        AppIconButton(
-          icon: AppIcons.caretLeft,
-          tooltip: t.calendar.previousWeek,
-          onPressed: () => onSelect(DateTime(selected.year, selected.month, selected.day - DateTime.daysPerWeek)),
-        ),
-        for (var index = 0; index < DateTime.daysPerWeek; index++)
-          Expanded(
-            child: switch (DateTime(monday.year, monday.month, monday.day + index)) {
-              final day => Semantics(
-                selected: isSameDay(day, selected),
-                child: Pressable(
-                  onTap: () => onSelect(day),
-                  shape: AppShapes.rounded(AppRadius.md),
-                  semanticLabel: formatDay(day),
-                  child: DecoratedBox(
-                    decoration: ShapeDecoration(
-                      shape: AppShapes.rounded(
-                        AppRadius.md,
-                        side: isSameDay(day, now) && !isSameDay(day, selected)
-                            ? BorderSide(color: c.cobalt)
-                            : BorderSide.none,
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: CalendarConfig.maxGridTextScale,
+      child: Row(
+        children: [
+          AppIconButton(
+            icon: AppIcons.caretLeft,
+            tooltip: t.calendar.previousWeek,
+            onPressed: () => onSelect(DateTime(selected.year, selected.month, selected.day - DateTime.daysPerWeek)),
+          ),
+          for (var index = 0; index < DateTime.daysPerWeek; index++)
+            Expanded(
+              child: switch (DateTime(monday.year, monday.month, monday.day + index)) {
+                final day => Semantics(
+                  selected: isSameDay(day, selected),
+                  child: Pressable(
+                    onTap: () => onSelect(day),
+                    shape: AppShapes.rounded(AppRadius.md),
+                    semanticLabel: [formatDay(day), if (busyDays.contains(day)) t.calendar.hasEntries].join(", "),
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        shape: AppShapes.rounded(
+                          AppRadius.md,
+                          side: isSameDay(day, now) && !isSameDay(day, selected)
+                              ? BorderSide(color: c.cobalt)
+                              : BorderSide.none,
+                        ),
+                        color: isSameDay(day, selected) ? c.cobalt : null,
                       ),
-                      color: isSameDay(day, selected) ? c.cobalt : null,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                      child: Column(
-                        children: [
-                          Text(
-                            t.common.dates.weekdaysShort[index],
-                            style: context.typo.caption.copyWith(
-                              color: isSameDay(day, selected) ? c.onCobalt : c.inkMuted,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                        child: Column(
+                          children: [
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                t.common.dates.weekdaysShort[index],
+                                style: context.typo.caption.copyWith(
+                                  color: isSameDay(day, selected) ? c.onCobalt : c.inkMuted,
+                                ),
+                              ),
                             ),
-                          ),
-                          const Gap(AppSpacing.xxs),
-                          Text(
-                            "${day.day}",
-                            style: context.typo.bodyStrong.copyWith(
-                              color: isSameDay(day, selected) ? c.onCobalt : c.ink,
+                            const Gap(AppSpacing.xxs),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                "${day.day}",
+                                style: context.typo.bodyStrong.copyWith(
+                                  color: isSameDay(day, selected) ? c.onCobalt : c.ink,
+                                ),
+                              ),
                             ),
-                          ),
-                          const Gap(AppSpacing.xxs),
-                          SizedBox.square(
-                            dimension: AppSizes.personDot / 2,
-                            child: busyDays.contains(day)
-                                ? DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: isSameDay(day, selected) ? c.onCobalt : c.cobalt,
-                                    ),
-                                  )
-                                : null,
-                          ),
-                        ],
+                            const Gap(AppSpacing.xxs),
+                            SizedBox.square(
+                              dimension: AppSizes.personDot / 2,
+                              child: busyDays.contains(day)
+                                  ? DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: isSameDay(day, selected) ? c.onCobalt : c.cobalt,
+                                      ),
+                                    )
+                                  : null,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            },
+              },
+            ),
+          AppIconButton(
+            icon: AppIcons.caretRight,
+            tooltip: t.calendar.nextWeek,
+            onPressed: () => onSelect(DateTime(selected.year, selected.month, selected.day + DateTime.daysPerWeek)),
           ),
-        AppIconButton(
-          icon: AppIcons.caretRight,
-          tooltip: t.calendar.nextWeek,
-          onPressed: () => onSelect(DateTime(selected.year, selected.month, selected.day + DateTime.daysPerWeek)),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

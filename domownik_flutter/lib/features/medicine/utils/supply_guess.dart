@@ -13,6 +13,7 @@ SupplyGuess? guessSupply(String name) {
   final text = name.toLowerCase();
   bool has(List<String> words) => words.any(text.contains);
   if (has(_accessories)) return null;
+  if (_isPatch(text)) return (type: SupplyType.patches, wearDays: null);
   final extended = has(_extended);
   if (has(_reservoir)) {
     return (
@@ -34,9 +35,19 @@ SupplyGuess? guessSupply(String name) {
   if (has(_strips)) return (type: SupplyType.strips, wearDays: null);
   if (has(_lancets)) return (type: SupplyType.lancets, wearDays: null);
   if (has(_needles)) return (type: SupplyType.needles, wearDays: null);
-  if (has(_patches)) return (type: SupplyType.patches, wearDays: null);
   if (has(_insulin)) return (type: SupplyType.insulin, wearDays: null);
   return null;
+}
+
+/// Patches are named after what they hold ("Plastry na sensor FreeStyle Libre"), so the word that comes first decides:
+/// a sensor sold with a patch stays a sensor.
+bool _isPatch(String text) {
+  int? first(Iterable<String> words) =>
+      words.map(text.indexOf).where((index) => index >= 0).fold<int?>(null, (a, b) => a == null || b < a ? b : a);
+  final patch = first(_patches);
+  if (patch == null) return false;
+  final held = first([..._sensor, ..._transmitter, ..._infusionSet, ..._reservoir]);
+  return held == null || patch < held;
 }
 
 /// A short supply name from a shop product name: "Sensor CGM Simplera™ Sync 1 szt. - do pompy MiniMed 780G
@@ -52,8 +63,22 @@ String supplyName(String productName) {
   return name.isEmpty ? productName.trim() : name;
 }
 
-// Cases, bags and pump belts, even "na insulinę" or "na sensor".
-const _accessories = ["etui", "pokrowiec", "futerał", "saszetk", "torb", "plecak", "chłodz", "pasek do pomp", "pas do"];
+// Cases, bags and pump belts, even "na insulinę" or "na sensor"; chargers, inserters and patch removers.
+const _accessories = [
+  "etui",
+  "pokrowiec",
+  "futerał",
+  "saszetk",
+  "torb",
+  "plecak",
+  "chłodz",
+  "pasek do pomp",
+  "pas do",
+  "ładowark",
+  "-serter",
+  "spray",
+  "do usuwania",
+];
 
 // Checked in this order: a reservoir is "pojemnik na insulinę", so it goes before insulin, and "transmiter do
 // sensora" is a transmitter, so it goes before a sensor.

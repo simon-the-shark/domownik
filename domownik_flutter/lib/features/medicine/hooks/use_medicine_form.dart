@@ -22,6 +22,7 @@ class MedicineEditing {
     required this.expires,
     required this.prescription,
     required this.earliest,
+    required this.inUseSince,
     required this.pending,
     required this.save,
   });
@@ -36,6 +37,9 @@ class MedicineEditing {
 
   /// The earliest day of the next purchase.
   final ValueNotifier<DateTime?> earliest;
+
+  /// The day the piece in use was put on.
+  final ValueNotifier<DateTime?> inUseSince;
 
   /// Files that wait for the medicine to be saved.
   final ValueNotifier<List<PendingAttachment>> pending;
@@ -65,6 +69,7 @@ MedicineEditing useMedicineForm(
   final expires = useState(_read(medicine?.expiresOn));
   final prescription = useState(_read(medicine?.prescriptionExpiresOn));
   final earliest = useState(_read(medicine?.earliestPurchaseOn));
+  final inUseSince = useState(_read(medicine?.inUseSince));
   final pending = useState<List<PendingAttachment>>([?photo]);
 
   final save = useSave(() async {
@@ -77,6 +82,7 @@ MedicineEditing useMedicineForm(
       expires: expires.value,
       prescriptionExpires: prescription.value,
       earliestPurchase: earliest.value,
+      inUseSince: inUseSince.value,
     );
     final saved = await ref.read(medicineRepositoryProvider.notifier).save(row, before: medicine);
     if (saved.id case final id?) {
@@ -94,6 +100,7 @@ MedicineEditing useMedicineForm(
     expires: expires,
     prescription: prescription,
     earliest: earliest,
+    inUseSince: inUseSince,
     pending: pending,
     save: save,
   );

@@ -29,10 +29,20 @@
     "document": "Dokument",
     "unknown": "Wiadomość"
   },
+  "message": {
+    "title": "Wiadomość",
+    "show": "Pokaż wiadomość",
+    "empty": "Ta wiadomość nie ma tekstu."
+  },
   "saveExpense": "Jako wydatek",
   "saveDeadline": "Do sejfu",
   "dismiss": "Odrzuć",
   "dismissed": "Odrzucono wiadomość",
+  "own": {
+    "title": "Wasze adresy",
+    "hint": "Maile z tych adresów wpadają od razu. Inne swoje adresy dodaj do zaufanych nadawców.",
+    "list": "Wasze adresy: {addresses}"
+  },
   "trusted": {
     "title": "Zaufani nadawcy",
     "hint": "Poza Wami. Wpisz adres (faktury@dostawca.pl) albo całą domenę (@pge.pl).",
@@ -41,6 +51,7 @@
     "remove": "Usuń {sender}",
     "invalid": "To nie wygląda na adres ani domenę.",
     "failed": "Nie udało się zapisać. Potrzebny jest internet.",
-    "none": "Na razie tylko Wasze adresy."
+    "none": "Na razie tylko Wasze adresy.",
+    "full": "Masz już {n} zaufanych nadawców, więcej się nie zmieści. Usuń któregoś, żeby dodać nowego."
   }
 }

@@ -104,7 +104,8 @@ class AgendaRow extends ConsumerWidget {
       child: Row(
         children: [
           SizedBox(
-            width: AppSizes.tap,
+            // Grows with the text, so "cały dzień" breaks only between the words.
+            width: MediaQuery.textScalerOf(context).scale(AppSizes.tap),
             child: Text(time, style: context.typo.secondary.copyWith(color: onColor)),
           ),
           const Gap(AppSpacing.sm),

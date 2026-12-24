@@ -61,14 +61,19 @@ class DeadlineRow extends StatelessWidget {
               decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(AppRadius.sm)),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                child: Column(
-                  children: [
-                    Text("${day.day}", style: context.typo.title.copyWith(color: foreground)),
-                    Text(
-                      t.common.dates.monthsOf[day.month - 1].substring(0, _monthAbbreviation),
-                      style: context.typo.caption.copyWith(color: foreground),
-                    ),
-                  ],
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    children: [
+                      Text("${day.day}", style: context.typo.title.copyWith(color: foreground)),
+                      Text(
+                        t.common.dates.monthsOf[day.month - 1].substring(0, _monthAbbreviation),
+                        style: context.typo.caption.copyWith(color: foreground),
+                      ),
+                      if (day.year != today().year)
+                        Text("${day.year}", style: context.typo.caption.copyWith(color: foreground)),
+                    ],
+                  ),
                 ),
               ),
             ),

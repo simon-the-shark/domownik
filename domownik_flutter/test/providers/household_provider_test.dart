@@ -78,6 +78,24 @@ void main() {
     expect(state.me?.name, "Szymon");
   });
 
+  test("a household without me in it waits for the first sync: my row may still be on its way", () async {
+    final fake = await FakeHousehold.create(withHousehold: false);
+    final now = clock.now().toUtc();
+    await Household.db.insertRow(fake.session, Household(name: "Dom", createdAt: now));
+    final container = fake.container();
+    container.read(syncStatusProvider.notifier).report(SyncStatus.pending);
+    final future = readAsync(container, householdStateProvider, container.read(householdStateProvider.future));
+    await pumpEventQueue();
+    expect(container.read(householdStateProvider).hasValue, isFalse);
+
+    await Member.db.insertRow(
+      fake.session,
+      Member(userId: fake.userId, name: "Szymon", slot: MemberSlot.a, joinedAt: now),
+    );
+    container.read(syncStatusProvider.notifier).report(SyncStatus.synced);
+    expect((await future).me?.name, "Szymon");
+  });
+
   test("householdReady waits until the household with me in it is in the local database", () async {
     final fake = await FakeHousehold.create(withHousehold: false);
     final container = fake.container();

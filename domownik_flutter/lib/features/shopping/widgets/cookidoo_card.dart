@@ -3,6 +3,7 @@ import "dart:async";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
+import "package:flutter_hooks/flutter_hooks.dart";
 import "package:gap/gap.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:reactive_forms/reactive_forms.dart";
@@ -32,6 +33,10 @@ class CookidooCard extends HookConsumerWidget {
     final status = ref.watch(cookidooProvider);
     final notifier = ref.watch(cookidooProvider.notifier);
     final action = useAsyncAction();
+    useEffect(() {
+      unawaited(notifier.refresh());
+      return null;
+    }, const []);
     final form = CookidooSignInFormForm(
       useFormGroup(() => CookidooSignInFormForm.formElements(const CookidooSignInForm())),
       null,

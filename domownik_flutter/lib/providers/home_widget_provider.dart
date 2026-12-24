@@ -9,7 +9,7 @@ import "../utils/month_key.dart";
 import "active_deadlines_provider.dart";
 import "household_provider.dart";
 import "medicines_provider.dart";
-import "month_expenses_provider.dart";
+import "month_balance_provider.dart";
 import "settings_provider.dart";
 import "sync_session_provider.dart";
 
@@ -40,10 +40,10 @@ HomeWidgetInputs? homeWidgetInputs(Ref ref) {
   final tasks = ref.watch(openTasksProvider).value;
   final medicines = ref.watch(medicinesProvider).value;
   final deadlines = ref.watch(activeDeadlinesProvider).value;
-  final expenses = ref.watch(monthExpensesProvider(monthKey(today()))).value;
+  final balance = ref.watch(monthBalanceProvider(monthKey(today()))).value;
   final household = ref.watch(householdStateProvider).value;
   final undatedTasks = ref.watch(settingsProvider.select((settings) => settings.widgetUndatedTasks));
-  if (shopping == null || tasks == null || medicines == null || deadlines == null || expenses == null) return null;
+  if (shopping == null || tasks == null || medicines == null || deadlines == null || balance == null) return null;
   final me = household?.me?.id;
   return (
     shopping: shopping.unlock,
@@ -53,7 +53,7 @@ HomeWidgetInputs? homeWidgetInputs(Ref ref) {
     ],
     medicines: medicines.unlock,
     deadlines: deadlines.unlock,
-    monthExpenses: expenses.unlock,
+    balanceA: balance.balanceA,
     household: household,
     undatedTasks: undatedTasks,
   );

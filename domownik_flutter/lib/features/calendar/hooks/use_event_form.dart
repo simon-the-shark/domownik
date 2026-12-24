@@ -57,7 +57,8 @@ EventEditing useEventForm(
   );
   final endBeforeStart = useState(false);
   final EventDraft(:allDay, :wholeSeries) = draft.value;
-  final onlyOneDay = event != null && isOccurrence(event) && !wholeSeries;
+  final occurrence = event != null && isOccurrence(event);
+  final onlyOneDay = event?.recurringEventId != null || (occurrence && !wholeSeries);
 
   // The hours are hidden for whole days: a mistake left in them must not block saving.
   useEffect(() {
@@ -86,7 +87,7 @@ EventEditing useEventForm(
     if (!validateForm(form.form) || times == null) return;
 
     final repository = ref.read(eventsRepositoryProvider.notifier);
-    if (onlyOneDay) {
+    if (occurrence && onlyOneDay) {
       await repository.save(occurrenceRow(event, form: form.model, times: times, allDay: allDay));
     } else {
       final before = event == null ? null : seriesOf(ref, event);
@@ -96,7 +97,7 @@ EventEditing useEventForm(
           eventRow(
             before,
             form: form.model,
-            times: before != null && isOccurrence(event!)
+            times: before != null && occurrence
                 ? seriesTimes(before, occurrence: event, times: times, allDay: allDay)
                 : times,
             allDay: allDay,
@@ -123,7 +124,7 @@ EventEditing useEventForm(
   );
 }
 
-/// Whether [event] is one day of a series, as `expandEvents` unfolds it.
+/// Whether [event] is one day of a series, as `expandEvents` unfolds it. A day changed before has a row of its own.
 bool isOccurrence(CalendarEvent event) => event.recurrence != null && event.originalStartsAt != null;
 
 /// The stored row [event] is a day of, null when the series is gone; any other event is its own row.

@@ -1,9 +1,11 @@
 import "package:domownik/core/photo_taker.dart";
 import "package:domownik/features/recipes/api/recipe_importer.dart";
 import "package:domownik/features/recipes/api/recipes_repository.dart";
+import "package:domownik/features/recipes/models/recipe_detail.dart";
 import "package:domownik/features/recipes/models/recipe_draft.dart";
 import "package:domownik/features/recipes/recipes.dart";
 import "package:domownik/i18n/strings.g.dart";
+import "package:domownik/models/pending_attachment.dart";
 import "package:domownik/widgets/undo_snackbar.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter/widgets.dart";
@@ -20,17 +22,21 @@ class _FakeImporter extends RecipeImporter {
     "https://www.kwestiasmaku.com/zurek" => WebRecipe(
       name: "Żurek",
       sourceUrl: url,
+      imageUrl: "https://www.kwestiasmaku.com/zurek.jpg",
       servings: 6,
       ingredients: ["1 l zakwasu", "2 jajka"],
       steps: ["Zagotuj.", "Podaj."],
     ),
     _ => throw WebFetchException(reason: WebFetchError.notFound),
   };
+
+  @override
+  Future<PendingAttachment?> picture(String url) async => fakePhoto("zurek.jpg");
 }
 
 class _BrokenRepository extends RecipesRepository {
   @override
-  Future<UuidValue> save(RecipeDraft draft, {Recipe? existing}) async => throw Exception("no database");
+  Future<UuidValue> save(RecipeDraft draft, {RecipeDetail? existing}) async => throw Exception("no database");
 }
 
 void main() {
@@ -78,6 +84,7 @@ void main() {
       tester.widgetList<EditableText>(find.byType(EditableText)).map((e) => e.controller.text),
       contains("kwestiasmaku.com"),
     );
+    expect(find.bySemanticsLabel(RegExp("zurek.jpg")), findsWidgets);
 
     await tester.enterText(find.byType(EditableText).first, "https://example.com/blog");
     await act.tap(spotText(t.recipes.edit.import.button));

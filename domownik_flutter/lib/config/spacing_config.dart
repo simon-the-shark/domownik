@@ -46,6 +46,18 @@ abstract class AppSizes {
   /// Narrowest card in a grid; decides the number of columns.
   static const double cardMin = 320;
 
+  /// Room a screen's title needs next to its buttons, at the normal text size.
+  static const double titleMin = 120;
+
+  /// Narrowest module tile, at the normal text size: with a larger one the tiles go one below the other.
+  static const double moduleTileMin = 120;
+
+  /// Narrowest row with an amount beside its text, at the normal text size.
+  static const double moneyRowMin = 240;
+
+  /// Narrowest table with a label and an amount per person in one row, at the normal text size.
+  static const double personTableMin = 300;
+
   /// The side rail (medium windows) and the side bar (wide ones), see `WindowSize`.
   static const double rail = 88;
   static const double sideBar = 240;

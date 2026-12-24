@@ -8,7 +8,10 @@ import "package:shared_preferences/shared_preferences.dart";
 
 import "../config/google_calendar_config.dart";
 import "../utils/current_household.dart";
+import "../utils/dates.dart";
 import "../utils/google_event_mapping.dart";
+import "../utils/recurrence.dart";
+import "../utils/series_days.dart";
 import "../utils/store_changes.dart";
 import "google_calendar_api.dart";
 import "google_event_writer.dart";
@@ -17,12 +20,37 @@ import "logger.dart";
 /// Where a synced row lives in Google.
 typedef _Place = ({String calendarId, String eventId});
 
+/// A row as it was sent to Google, where to, and when Google changed the event.
+typedef _Sent<T> = ({T row, _Place place, DateTime? updated});
+
+/// What one calendar in Google brings: its changed events, and the token to ask for the next ones with.
+typedef _Pulled = ({String calendarId, List<GoogleEvent> events, String tokenKey, String? nextToken});
+
+/// A changed day of a series on its way to its place in Google.
+typedef _DayToSend = ({
+  CalendarEvent day,
+  CalendarEvent series,
+  String seriesId,
+  Map<String, Object?> body,
+  _Place place,
+  bool pending,
+});
+
 /// The phone was disconnected from Google during a run: nothing more is sent or remembered.
 class _Disconnected implements Exception {
   const _Disconnected();
 }
 
-/// One run of the Google Calendar sync (see `GoogleCalendar`): local database on one side, the REST client on the other.
+/// "Dom" was deleted in Google. This person's own calendar was synced all the same.
+class HomeCalendarMissingException implements Exception {
+  const HomeCalendarMissingException();
+
+  @override
+  String toString() => "HomeCalendarMissingException: the shared calendar is not in Google anymore";
+}
+
+/// One run of the Google Calendar sync (see `GoogleCalendar`): local database on one side, the REST client on the
+/// other.
 class GoogleCalendarSync {
   GoogleCalendarSync({
     required this._session,
@@ -31,6 +59,8 @@ class GoogleCalendarSync {
     required this._prefs,
     required this._userId,
     required this._active,
+    required this._complete,
+    required this._onDeletesHeldBack,
     required this.email,
   });
 
@@ -46,6 +76,13 @@ class GoogleCalendarSync {
   /// Whether this phone is still connected to Google.
   final bool Function() _active;
 
+  /// Whether a round of our own sync has finished in this run of the app. Until then a row missing here may only not
+  /// have arrived yet: a phone restored from a backup remembers what is in Google, but starts with an empty database.
+  final bool Function() _complete;
+
+  /// Something that may have been deleted in the app stays in Google until [_complete]; another run has to follow then.
+  final void Function() _onDeletesHeldBack;
+
   /// The connected Google account (null on web, where Google does not tell it).
   final String? email;
 
@@ -55,11 +92,15 @@ class GoogleCalendarSync {
   /// Everyone else in the household now: the founder shares "Dom" with each of them.
   List<Member> _others = const [];
   String? _home;
+
+  /// "Dom" was deleted in Google: its rows wait here, the rest is synced.
+  var _homeMissing = false;
   late final String _mine = email ?? "primary";
   final _overwritten = <OverwrittenDeadline>[];
 
   /// Pulls Google's changes, then pushes the app's. Returns the deadlines whose change made in the app gave way to one
-  /// made in Google (events keep a note about it themselves).
+  /// made in Google (events keep a note about it themselves). Throws [HomeCalendarMissingException] at the end when
+  /// there is no "Dom" in Google anymore.
   Future<List<OverwrittenDeadline>> run() async {
     final household = await currentHousehold(_session);
     final members = await Member.db.find(_session, where: (t) => t.leftAt.equals(null));
@@ -71,13 +112,28 @@ class GoogleCalendarSync {
     try {
       await _forgetOtherHousehold(household.id!);
       await _prepare();
-      await _pull(_mine, apiId: "primary");
-      if (_home case final home?) await _pull(home);
+      final pulled = [await _pull(_mine, apiId: "primary")];
+      if (_home case final home?) {
+        try {
+          pulled.add(await _pull(home));
+        } on GoogleCalendarException catch (e) {
+          if (!e.notFound) rethrow;
+          _missHome();
+        }
+      }
+      await _apply(pulled);
       await _push();
     } on _Disconnected {
       // What was done so far stays in both places, as after any disconnect.
+      return _overwritten;
     }
+    if (_homeMissing) throw const HomeCalendarMissingException();
     return _overwritten;
+  }
+
+  void _missHome() {
+    _home = null;
+    _homeMissing = true;
   }
 
   void _checkActive() {
@@ -131,9 +187,14 @@ class GoogleCalendarSync {
           if (other.googleEmail case final email?) email.toLowerCase(),
       };
       if (emails.isNotEmpty) {
-        final shared = await _api.sharedWith(home);
-        for (final email in emails.difference(shared)) {
-          await _api.share(home, email);
+        try {
+          final shared = await _api.sharedWith(home);
+          for (final email in emails.difference(shared)) {
+            await _api.share(home, email);
+          }
+        } on GoogleCalendarException catch (e) {
+          if (!e.notFound) rethrow;
+          return _missHome();
         }
       }
     } else if (home != null) {
@@ -148,8 +209,8 @@ class GoogleCalendarSync {
     _home = home;
   }
 
-  /// Reads Google's changes of one calendar and applies them locally.
-  Future<void> _pull(String calendarId, {String? apiId}) async {
+  /// Reads Google's changes of one calendar.
+  Future<_Pulled> _pull(String calendarId, {String? apiId}) async {
     final tokenKey = "${GoogleCalendarConfig.syncTokenKey}$calendarId";
     var token = _prefs.getString(tokenKey);
     final items = <Map<String, Object?>>[];
@@ -178,24 +239,42 @@ class GoogleCalendarSync {
       if (page == null) break;
     }
 
+    return (
+      calendarId: calendarId,
+      events: [for (final json in items) googleEventFrom(json)],
+      tokenKey: tokenKey,
+      nextToken: nextToken,
+    );
+  }
+
+  /// Applies what was [pulled] locally. What is there goes first and what is gone last: an event given to another
+  /// calendar in Google is gone from one and new in the other, and its row has to move, not to be deleted.
+  Future<void> _apply(List<_Pulled> pulled) async {
     final now = clock.now().toUtc();
-    final home = calendarId == _home;
+    final known = _readKnown();
     _checkActive();
     await _write((session, transaction) async {
-      final writer = GoogleEventWriter(
-        session,
-        transaction,
-        calendarId: calendarId,
-        home: home,
-        me: _me.id!,
-        now: now,
-        onOverwritten: _overwritten.add,
-      );
-      for (final json in items) {
-        await writer.apply(googleEventFrom(json));
+      for (final gone in const [false, true]) {
+        for (final (:calendarId, :events, tokenKey: _, nextToken: _) in pulled) {
+          final writer = GoogleEventWriter(
+            session,
+            transaction,
+            calendarId: calendarId,
+            home: calendarId == _home,
+            me: _me.id!,
+            now: now,
+            inGoogle: (id) => known.containsKey(id.uuid),
+            onOverwritten: _overwritten.add,
+          );
+          for (final event in events.where((event) => event.cancelled == gone)) {
+            await writer.apply(event);
+          }
+        }
       }
     });
-    if (nextToken != null) await _remember(tokenKey, nextToken);
+    for (final (calendarId: _, events: _, :tokenKey, :nextToken) in pulled) {
+      if (nextToken != null) await _remember(tokenKey, nextToken);
+    }
   }
 
   /// The calendar a row belongs in on this phone, or null when it is the other person's.
@@ -203,129 +282,276 @@ class GoogleCalendarSync {
 
   /// Sends rows changed in the app and deletes in Google what was deleted in the app.
   Future<void> _push() async {
-    final events = await CalendarEvent.db.find(_session);
-    final deadlines = await Deadline.db.find(_session);
-    final seriesById = {for (final event in events) event.googleEventId ?? googleIdOf(event.id!): event};
-    final sentEvents = <(CalendarEvent, _Place)>[];
-    final sentDeadlines = <(Deadline, _Place)>[];
+    final sentEvents = <_Sent<CalendarEvent>>[];
+    final sentDeadlines = <_Sent<Deadline>>[];
+    try {
+      await _sendEvents(sentEvents);
+      await _sendDeadlines(sentDeadlines);
+    } finally {
+      // Also when the run ends half-way: a row moved between calendars must not look deleted in the old one.
+      if (sentEvents.isNotEmpty || sentDeadlines.isNotEmpty) await _markSent(sentEvents, sentDeadlines);
+    }
+    await _deleteGone({
+      for (final (:row, :place, updated: _) in sentEvents) row.id!.uuid: place,
+      for (final (:row, :place, updated: _) in sentDeadlines) row.id!.uuid: place,
+    });
+  }
 
+  Future<void> _sendEvents(List<_Sent<CalendarEvent>> sent) async {
+    final events = await CalendarEvent.db.find(_session);
+    // Where the series sent in this run are now: their days follow them.
+    final places = <UuidValue, _Place>{};
+    // Series before their days: Google knows a day only once its series has it.
     for (final event in events) {
       _checkActive();
-      if (event.busyOnly || !pendingForGoogle(updatedAt: event.updatedAt, syncedAt: event.googleSyncedAt)) continue;
-      final series = event.recurringEventId == null ? null : seriesById[event.recurringEventId];
-      final calendarId = series?.googleCalendarId ?? _calendarOf(event.memberId);
+      if (event.recurringEventId != null || event.busyOnly) continue;
+      final calendarId = _calendarOf(event.memberId);
+      // Someone else's calendar, or "Dom" while it can't be reached.
       if (calendarId == null) continue;
+      if (!pendingForGoogle(updatedAt: event.updatedAt, syncedAt: event.googleSyncedAt)) continue;
       final previous = event.googleCalendarId;
-      final body = eventToGoogle(event.copyWith(googleEventId: previous == calendarId ? event.googleEventId : null));
+      final old = event.googleEventId;
+      final body = eventToGoogle(event.copyWith(googleEventId: previous == calendarId ? old : null));
       final eventId = body["id"]! as String;
-      final sent = await _unlessRefused(() async {
-        if (previous != null && previous != calendarId && event.googleEventId != null) {
-          await _api.delete(_apiId(previous), event.googleEventId!);
+      DateTime? updated;
+      final done = await _unlessRefused(() async {
+        if (previous != null && old != null && (previous != calendarId || old != eventId)) {
+          await _api.delete(_apiId(previous), old);
         }
-        if (event.recurringEventId != null) {
-          try {
-            await _api.update(_apiId(calendarId), eventId, {"status": "confirmed", ...body});
-          } on GoogleCalendarException catch (e) {
-            if (e.notFound) return false; // its series is not in Google yet; next sync
-            rethrow;
-          }
+        final known = previous == calendarId && old != null && event.googleSyncedAt != null;
+        updated = await _put(_apiId(calendarId), body, known: known);
+        return true;
+      });
+      if (!done) continue;
+      final place = (calendarId: calendarId, eventId: eventId);
+      places[event.id!] = place;
+      sent.add((row: event, place: place, updated: updated));
+    }
+    await _sendDays(events, places, sent);
+  }
+
+  /// Sends the changed days of series. All of them first leave the places they had: a series moved by a day gives each
+  /// of its changed days the place of the next one.
+  Future<void> _sendDays(
+    List<CalendarEvent> events,
+    Map<UuidValue, _Place> places,
+    List<_Sent<CalendarEvent>> sent,
+  ) async {
+    final index = SeriesIndex(events);
+    final days = [
+      for (final event in events)
+        if (event.recurringEventId != null && !event.busyOnly)
+          if (index.of(event) case final series?) ?_dayToSend(event, series, places[series.id!]),
+    ];
+    final taken = {for (final day in days) day.place};
+    final pending = days.where((day) => day.pending).toList();
+    for (final (:day, :series, :seriesId, body: _, :place, pending: _) in pending) {
+      _checkActive();
+      final (previous, old) = (day.googleCalendarId, day.googleEventId);
+      if (previous == null || old == null) continue;
+      final from = (calendarId: previous, eventId: old);
+      if (from == place || taken.contains(from)) continue;
+      // Still a day of the series: it goes on as planned.
+      final planned = previous == place.calendarId ? _plannedDay(series, seriesId, old) : null;
+      await _unlessRefused(() async {
+        if (planned == null) {
+          await _api.delete(_apiId(previous), old);
         } else {
-          final known = previous == calendarId && event.googleEventId != null && event.googleSyncedAt != null;
-          await _put(_apiId(calendarId), body, known: known);
+          await _api.update(_apiId(previous), old, {"status": "confirmed", ...planned});
         }
         return true;
       });
-      if (sent) sentEvents.add((event, (calendarId: calendarId, eventId: eventId)));
     }
-
-    final home = _home;
-    if (home != null) {
-      for (final deadline in deadlines) {
-        _checkActive();
-        if (deadline.deletedInGoogleAt != null) continue;
-        if (!pendingForGoogle(updatedAt: deadline.updatedAt, syncedAt: deadline.googleSyncedAt)) continue;
-        final body = deadlineToGoogle(deadline);
-        final sent = await _unlessRefused(() async {
-          final known = deadline.googleEventId != null && deadline.googleSyncedAt != null;
-          await _put(home, body, known: known);
+    for (final (:day, series: _, seriesId: _, :body, :place, pending: _) in pending) {
+      _checkActive();
+      DateTime? updated;
+      final done = await _unlessRefused(() async {
+        try {
+          final event = {"status": "confirmed", ...body};
+          updated = googleUpdated(await _api.update(_apiId(place.calendarId), place.eventId, event));
           return true;
-        });
-        if (sent) sentDeadlines.add((deadline, (calendarId: home, eventId: body["id"]! as String)));
-      }
-    }
-
-    // Marks what was sent, unless it was edited again meanwhile (then it stays pending for the next sync).
-    final now = clock.now().toUtc();
-    if (sentEvents.isNotEmpty || sentDeadlines.isNotEmpty) {
-      await _write((session, transaction) async {
-        for (final (sent, place) in sentEvents) {
-          final current = await CalendarEvent.db.findById(session, sent.id!, transaction: transaction);
-          if (current == null) continue;
-          final unchanged = current.updatedAt == sent.updatedAt;
-          await current
-              .copyWith(
-                googleEventId: place.eventId,
-                googleCalendarId: place.calendarId,
-                updatedAt: unchanged ? now : current.updatedAt,
-                googleSyncedAt: unchanged ? now : current.googleSyncedAt,
-              )
-              .storeChanges(session, since: current, transaction: transaction);
-        }
-        for (final (sent, place) in sentDeadlines) {
-          final current = await Deadline.db.findById(session, sent.id!, transaction: transaction);
-          if (current == null) continue;
-          final unchanged = current.updatedAt == sent.updatedAt;
-          await current
-              .copyWith(
-                googleEventId: place.eventId,
-                updatedAt: unchanged ? now : current.updatedAt,
-                googleSyncedAt: unchanged ? now : current.googleSyncedAt,
-              )
-              .storeChanges(session, since: current, transaction: transaction);
+        } on GoogleCalendarException catch (e) {
+          if (e.notFound) return false; // its series is not in Google yet; next sync
+          rethrow;
         }
       });
+      if (done) sent.add((row: day, place: place, updated: updated));
+    }
+  }
+
+  /// Where the changed [day] of [series] belongs, which was sent to [sentTo] in this run; null when that is not for
+  /// this phone to write.
+  _DayToSend? _dayToSend(CalendarEvent day, CalendarEvent series, _Place? sentTo) {
+    final calendarId = sentTo?.calendarId ?? series.googleCalendarId ?? _calendarOf(series.memberId);
+    // Someone else's calendar, or "Dom" while it can't be reached.
+    if (calendarId == null || (calendarId != _mine && calendarId != _home)) return null;
+    final previous = day.googleCalendarId;
+    // A day of another person's own copy of the event.
+    if (day.memberId != series.memberId && previous != null && previous != _mine && previous != _home) return null;
+    final seriesId = sentTo?.eventId ?? series.googleEventId ?? googleIdOf(series.id!);
+    final body = _dayBody(
+      day.copyWith(googleEventId: previous == calendarId ? day.googleEventId : null),
+      series,
+      seriesId,
+    );
+    return (
+      day: day,
+      series: series,
+      seriesId: seriesId,
+      body: body,
+      place: (calendarId: calendarId, eventId: body["id"]! as String),
+      pending:
+          previous != calendarId ||
+          day.recurringEventId != seriesId ||
+          pendingForGoogle(updatedAt: day.updatedAt, syncedAt: day.googleSyncedAt),
+    );
+  }
+
+  Map<String, Object?> _dayBody(CalendarEvent day, CalendarEvent series, String seriesId) =>
+      eventToGoogle(day.copyWith(recurringEventId: seriesId), seriesAllDay: series.allDay);
+
+  /// The Google body of the day of [series] with the id [eventId] as the series plans it, null when it has no such day
+  /// (anymore).
+  Map<String, Object?>? _plannedDay(CalendarEvent series, String seriesId, String eventId) {
+    final day = eventId.startsWith("${seriesId}_") ? DateTime.tryParse(eventId.substring(seriesId.length + 1)) : null;
+    if (day == null) return null;
+    for (final planned in expandEvents([series], addDays(dateOnly(day), -1), addDays(dateOnly(day), 2))) {
+      final body = _dayBody(planned.copyWith()..googleEventId = null, series, seriesId);
+      if (body["id"] == eventId) return body;
+    }
+    return null;
+  }
+
+  Future<void> _sendDeadlines(List<_Sent<Deadline>> sent) async {
+    final home = _home;
+    if (home == null) return;
+    for (final deadline in await Deadline.db.find(_session)) {
+      _checkActive();
+      if (deadline.deletedInGoogleAt != null) continue;
+      if (!pendingForGoogle(updatedAt: deadline.updatedAt, syncedAt: deadline.googleSyncedAt)) continue;
+      final body = deadlineToGoogle(deadline);
+      DateTime? updated;
+      final done = await _unlessRefused(() async {
+        final known = deadline.googleEventId != null && deadline.googleSyncedAt != null;
+        updated = await _put(home, body, known: known);
+        return true;
+      });
+      if (!done) continue;
+      sent.add((row: deadline, place: (calendarId: home, eventId: body["id"]! as String), updated: updated));
+    }
+  }
+
+  /// Marks what was sent as in sync, by Google's own time of the change: with the next pull it comes back, and has to
+  /// be told apart from a change someone made there. A row edited again meanwhile stays pending for the next sync.
+  Future<void> _markSent(List<_Sent<CalendarEvent>> events, List<_Sent<Deadline>> deadlines) {
+    final now = clock.now().toUtc();
+    ({DateTime updatedAt, DateTime syncedAt}) stamps(DateTime? google, {required DateTime? sent, DateTime? current}) {
+      final syncedAt = google ?? now;
+      if (sent == current) return (updatedAt: syncedAt, syncedAt: syncedAt);
+      final edited = current ?? now;
+      return (updatedAt: edited.isAfter(syncedAt) ? edited : editedAt(syncedAt), syncedAt: syncedAt);
     }
 
+    return _write((session, transaction) async {
+      for (final (row: sent, :place, :updated) in events) {
+        final current = await CalendarEvent.db.findById(session, sent.id!, transaction: transaction);
+        if (current == null) continue;
+        final (:updatedAt, :syncedAt) = stamps(updated, sent: sent.updatedAt, current: current.updatedAt);
+        await current
+            .copyWith(
+              googleEventId: place.eventId,
+              googleCalendarId: place.calendarId,
+              updatedAt: updatedAt,
+              googleSyncedAt: syncedAt,
+            )
+            .storeChanges(session, since: current, transaction: transaction);
+        final oldId = sent.googleEventId ?? googleIdOf(sent.id!);
+        if (sent.recurrence == null || sent.recurringEventId != null || oldId == place.eventId) continue;
+        // The series has a new id in its new calendar: its days point to it.
+        for (final day in await seriesDays(session, sent, transaction: transaction)) {
+          await day
+              .copyWith(recurringEventId: place.eventId)
+              .storeChanges(session, since: day, transaction: transaction);
+        }
+      }
+      for (final (row: sent, :place, :updated) in deadlines) {
+        final current = await Deadline.db.findById(session, sent.id!, transaction: transaction);
+        if (current == null) continue;
+        final (:updatedAt, :syncedAt) = stamps(updated, sent: sent.updatedAt, current: current.updatedAt);
+        await current
+            .copyWith(googleEventId: place.eventId, updatedAt: updatedAt, googleSyncedAt: syncedAt)
+            .storeChanges(session, since: current, transaction: transaction);
+      }
+    });
+  }
+
+  /// Deletes in Google the rows this phone had there, or has just [sent], that are gone locally: they were deleted in
+  /// the app, here or on the other phone; also those that live in another calendar now. Remembers what is in Google
+  /// now.
+  Future<void> _deleteGone(Map<String, _Place> sent) async {
+    // Asked before reading the rows: a round that ends in between says nothing about what was read.
+    final complete = _complete();
+    var heldBack = false;
+    final events = await CalendarEvent.db.find(_session);
+    final deadlines = await Deadline.db.find(_session);
     // Left the household during this run: its rows may be missing above for that reason alone.
     if (await Household.db.findById(_session, _household.id!) == null) return;
 
-    // Rows this phone had in Google that are gone locally were deleted in the app (here or on the other phone).
+    final home = _home;
     final present = {for (final event in events) event.id!.uuid, for (final deadline in deadlines) deadline.id!.uuid};
-    for (final MapEntry(key: id, value: place) in _readKnown().entries) {
-      _checkActive();
-      if (!present.contains(id)) await _api.delete(_apiId(place.calendarId), place.eventId);
-    }
+    final calendars = {for (final event in events) event.id!.uuid: ?event.googleCalendarId};
     final known = <String, _Place>{
-      for (final event in await CalendarEvent.db.find(_session))
+      for (final event in events)
         if ((event.googleCalendarId, event.googleEventId) case (final calendarId?, final eventId?)
             when event.googleSyncedAt != null && (calendarId == _mine || calendarId == home))
           event.id!.uuid: (calendarId: calendarId, eventId: eventId),
       if (home != null)
-        for (final deadline in await Deadline.db.find(_session))
+        for (final deadline in deadlines)
           if (deadline.googleEventId case final eventId? when deadline.googleSyncedAt != null)
             deadline.id!.uuid: (calendarId: home, eventId: eventId),
     };
+    for (final MapEntry(key: id, value: place) in {..._readKnown(), ...sent}.entries) {
+      _checkActive();
+      if (place.calendarId != _mine && place.calendarId != home) {
+        // "Dom" can't be reached now: what was deleted from it is deleted there later.
+        known.putIfAbsent(id, () => place);
+        continue;
+      }
+      // Given by the other phone to another calendar: only this one can take it out of its person's own.
+      final moved = (calendars[id] ?? place.calendarId) != place.calendarId;
+      if (present.contains(id) && !moved) continue;
+      if (!present.contains(id) && !complete) {
+        known[id] = place;
+        heldBack = true;
+        continue;
+      }
+      final deleted = await _unlessRefused(() async {
+        await _api.delete(_apiId(place.calendarId), place.eventId);
+        return true;
+      });
+      if (!deleted) known.putIfAbsent(id, () => place);
+    }
     await _remember(
       GoogleCalendarConfig.knownKey,
       jsonEncode({
         for (final MapEntry(:key, :value) in known.entries) key: [value.calendarId, value.eventId],
       }),
     );
+    if (heldBack) _onDeletesHeldBack();
   }
 
   /// Writes an event to Google. One [known] to be there is updated: Google's own ids ("abc_R20261208") are refused when
-  /// inserted. One that is gone is added again.
-  Future<void> _put(String apiId, Map<String, Object?> body, {required bool known}) async {
+  /// inserted. One that is gone is added again. Returns when Google changed it, by its own clock.
+  Future<DateTime?> _put(String apiId, Map<String, Object?> body, {required bool known}) async {
     final event = {...body, "status": "confirmed"};
     if (known) {
       try {
-        await _api.update(apiId, body["id"]! as String, event);
-        return;
+        return googleUpdated(await _api.update(apiId, body["id"]! as String, event));
       } on GoogleCalendarException catch (e) {
         if (!e.notFound) rethrow;
       }
     }
-    await _api.insert(apiId, event);
+    return googleUpdated(await _api.insert(apiId, event));
   }
 
   /// Runs [send] for one row. False when Google refuses this very row (an event of someone else's, data it won't take):

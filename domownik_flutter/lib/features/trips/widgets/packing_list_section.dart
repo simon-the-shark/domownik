@@ -99,14 +99,15 @@ class PackingListSection extends HookConsumerWidget {
           ],
           AsyncValue(value: final all?) => [
             SliverToBoxAdapter(
-              child: Row(
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
                 children: [
-                  Expanded(
-                    child: Text(switch (packingProgress(all)) {
-                      (:final packed, :final total) => t.today.progress(packed: packed, total: total),
-                    }, style: context.typo.section),
-                  ),
-                  const Gap(AppSpacing.sm),
+                  Text(switch (packingProgress(all)) {
+                    (:final packed, :final total) => t.today.progress(packed: packed, total: total),
+                  }, style: context.typo.section),
                   AppChip(
                     label: t.onlyLeft,
                     icon: AppIcons.listChecks,
@@ -163,7 +164,8 @@ class PackingListSection extends HookConsumerWidget {
                                 key: ValueKey(line.key),
                                 direction: DismissDirection.endToStart,
                                 background: const _RemoveBackground(),
-                                // The row leaves (or is struck through) once the change is stored, so it never dismisses itself.
+                                // The row leaves (or is struck through) once the change is stored, so it never
+                                // dismisses itself.
                                 confirmDismiss: (_) async {
                                   unawaited(actions.removeLine(line));
                                   return false;

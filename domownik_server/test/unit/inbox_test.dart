@@ -16,11 +16,24 @@ import "package:test/test.dart";
 void main() {
   test("messages that keep failing do not hold back the new ones", () {
     final unseen = [for (var uid = 1; uid <= 40; uid++) uid];
-    expect(InboxPoller.nextBatch(unseen, const {}), unseen.take(InboxPoller.batchSize));
-    final failed = {for (var uid = 1; uid <= 30; uid++) uid};
-    final batch = InboxPoller.nextBatch(unseen, failed);
+    expect(InboxPoller.nextBatch(unseen, const {}, DateTime.utc(2026)), unseen.take(InboxPoller.batchSize));
+    final now = DateTime.utc(2026, 12, 23, 12);
+    final failed = {
+      for (var uid = 1; uid <= 30; uid++) uid: (times: 1, retryAt: now.add(Duration(minutes: uid == 2 ? 1 : 0))),
+    };
+    final batch = InboxPoller.nextBatch(unseen, failed, now);
     expect(batch, hasLength(InboxPoller.batchSize));
-    expect(batch.take(11), [31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 1]);
+    expect(batch.take(12), [31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 1, 3], reason: "2 waits for its time");
+  });
+
+  test("a message that keeps failing waits longer each time, up to a few hours", () {
+    final now = DateTime.utc(2026, 12, 23, 12);
+    FailedMail? failed;
+    final waits = [
+      for (var i = 0; i < 12; i++) (failed = InboxPoller.failedAgain(failed, now)).retryAt.difference(now).inMinutes,
+    ];
+    expect(waits.take(4), [2, 4, 8, 16]);
+    expect(waits.last, 360);
   });
 
   group("classifyMail", () {
@@ -99,6 +112,21 @@ void main() {
     test("readAmount prefers the labelled amount over a larger one", () {
       expect(readAmount("Abonament 500,00 zł\nDo zapłaty: 89,99 zł")?.amount, 8999);
       expect(readAmount("Total: EUR 12.50")?.currency, "EUR");
+    });
+
+    test("readAmount takes the total, not the net amount or the tax alone", () {
+      expect(readAmount("Kwota netto: 100,00 zł\nVAT: 23,00 zł\nKwota brutto: 123,00 zł")?.amount, 12300);
+      expect(readAmount("Suma VAT 23,00 zł\nRazem 123,00 zł")?.amount, 12300);
+      expect(readAmount("Razem netto 100,00 zł")?.amount, 10000, reason: "better than nothing");
+    });
+
+    test("readAmount takes thousands written with a narrow space", () {
+      expect(readAmount("Do zapłaty 1\u202f234,56 zł")?.amount, 123456);
+    });
+
+    test("a number too long for an amount is none", () {
+      expect(readAmount("${"9" * 400} zł"), isNull);
+      expect(readAmount("${"9" * 25} zł"), isNull);
     });
 
     test("readDate rejects impossible days", () {
@@ -183,17 +211,41 @@ void main() {
         "--b1--",
         "",
       ].join("\r\n");
-      final mail = readMail(MimeMessage.parseFromText(raw));
+      final message = MimeMessage.parseFromText(raw);
+      final mail = readMail(message);
+      final envelope = readEnvelope(message);
       expect(mail.messageId, "<abc@gkpge.pl>");
       expect(mail.senderName, "PGE Obrót");
       expect(mail.senderAddress, "efaktura@gkpge.pl");
-      expect(mail.senderAuthenticated, isFalse);
-      expect(mail.recipients, containsAll(["someone@example.com", "dom+ab12cd34@example.com"]));
+      expect(envelope.senderAddress, mail.senderAddress);
+      expect(envelope.senderAuthenticated, isFalse);
+      expect(envelope.recipients, containsAll(["someone@example.com", "dom+ab12cd34@example.com"]));
       expect(mail.text, contains("Do zapłaty 10,00 zł"));
       expect(mail.files.single.name, "faktura.pdf");
       expect(mail.files.single.mimeType, "application/pdf");
       expect(utf8.decode(mail.files.single.bytes), "%PDF-1.4 test");
     });
+
+    test("messages without an id are told apart by what they say", () {
+      MailParts mail(String text) =>
+          readMail(MimeMessage.parseFromText("From: a@pge.pl\r\nSubject: Faktura\r\n\r\n$text\r\n"));
+      expect(mail("Styczeń").messageId, mail("Styczeń").messageId);
+      expect(mail("Styczeń").messageId, isNot(mail("Luty").messageId));
+    });
+
+    test("a mail made to be slow is read at once", () {
+      final watch = Stopwatch()..start();
+      for (final piece in ["<", "<style>", "<head ", "&"]) {
+        htmlToText(piece * 1000000);
+      }
+      readEnvelope(
+        MimeMessage.parseFromText(
+          "From: a@evil.example\r\nDelivered-To: ${"a" * 1000000}\r\n"
+          "Authentication-Results: x; dkim=${"a" * 1000000}\r\n\r\nx\r\n",
+        ),
+      );
+      expect(watch.elapsed, lessThan(const Duration(seconds: 20)));
+    }, timeout: const Timeout(Duration(minutes: 1)));
 
     test("htmlToText decodes entities and drops styles", () {
       expect(htmlToText("<style>p{}</style><p>A&amp;B</p><p>C</p>"), "A&B\nC");
@@ -256,6 +308,23 @@ void main() {
         isFalse,
       );
       expect(isSenderAuthenticated(mail(const []), "efaktura@gkpge.pl"), isFalse);
+    });
+
+    test("results written into quotes or comments by the sender are not results", () {
+      for (final forged in [
+        'mx.google.com; spf=pass smtp.mailfrom="x; dmarc=pass header.from=gkpge.pl "@evil.example; dmarc=fail',
+        r'mx.google.com; spf=pass (domain of "a\) ; dmarc=pass "@evil.example ok) smtp.mailfrom=evil.example',
+        "mx.google.com; spf=pass (a (b) ; dmarc=pass ) smtp.mailfrom=evil.example",
+        'mx.google.com; dmarc=pass header.from=gkpge.pl; spf=pass smtp.mailfrom="x',
+        "mx.google.com; dmarc=pass header.from=gkpge.pl; spf=pass (x",
+      ]) {
+        expect(isSenderAuthenticated(mail([forged]), "efaktura@gkpge.pl"), isFalse, reason: forged);
+      }
+    });
+
+    test("a forwarder's envelope address with more = in it is read to the end", () {
+      const header = "mx.google.com; spf=pass smtp.mailfrom=SRS0=ab=cd=pge.pl=x@gkpge.pl; dmarc=none";
+      expect(isSenderAuthenticated(mail([header]), "efaktura@gkpge.pl"), isTrue);
     });
 
     test("with authServId only that host's header counts", () {

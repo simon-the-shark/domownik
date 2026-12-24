@@ -12,6 +12,7 @@ import "../../../models/household_state.dart";
 import "../../../providers/active_deadlines_provider.dart";
 import "../../../providers/household_provider.dart";
 import "../../../providers/medicines_provider.dart";
+import "../../../providers/month_balance_provider.dart";
 import "../../../providers/month_expenses_provider.dart";
 import "../../../providers/shopping_list_keys_provider.dart";
 import "../../../theme/app_icons.dart";
@@ -20,15 +21,16 @@ import "../../../utils/balance_label.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/deadline_labels.dart";
 import "../../../utils/expense_currency.dart";
-import "../../../utils/expense_split.dart";
 import "../../../utils/medicine_dates.dart";
 import "../../../utils/money.dart";
 import "../../../utils/month_key.dart";
+import "../../../widgets/amount_text.dart";
 import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/module_tile.dart";
 import "../../../widgets/module_tone.dart";
 import "../../../widgets/status_badge.dart";
+import "../../../widgets/until_read.dart";
 
 /// The month's balance, last month's report in its first days and the most urgent thing of each module. Shared by
 /// the Today tab and board mode.
@@ -57,44 +59,51 @@ class TodayOverview extends HookConsumerWidget {
     final t = context.t;
     final day = useToday();
     final household = ref.watch(householdStateProvider).value;
-    final next = ref.watch(activeDeadlinesProvider).value?.firstOrNull;
+    final deadlines = ref.watch(activeDeadlinesProvider);
+    final next = deadlines.value?.firstOrNull;
     final nextDays = next == null ? null : daysFromToday(readDay(next.dueOn));
-    final medicines = ref.watch(medicinesProvider).value ?? const IListConst<Medicine>([]);
+    final cabinet = ref.watch(medicinesProvider);
+    final medicines = cabinet.value ?? const IListConst<Medicine>([]);
     final purchase = nextMedicinePurchase(medicines);
     final purchaseDays = purchase == null ? null : daysFromToday(readDay(purchase.nextPurchaseOn!));
     final expired = expiredMedicineCount(medicines);
-    final shopping = ref.watch(shoppingListKeysProvider).value?.length;
+    final list = ref.watch(shoppingListKeysProvider);
+    final shopping = list.value?.length;
     final expenses = ref.watch(monthExpensesProvider(monthKey(day))).value;
+    final balance = ref.watch(monthBalanceProvider(monthKey(day))).value;
     // Expenses kept in a foreign currency are settled in it, apart from this balance.
     final zloty = expenses == null ? null : zlotyExpenses(expenses).toList();
     final tiles = [
-      ModuleTile(
-        tone: ModuleTone.deadlines,
-        icon: AppIcons.shieldCheck,
-        title: next?.title ?? t.today.modules.deadlines,
-        status: next == null ? t.today.modules.deadlinesEmpty : formatDay(readDay(next.dueOn)),
-        badge: nextDays != null && nextDays <= deadlineWarningDays
-            ? StatusBadge(
-                label: nextDays < 0 ? t.deadlines.overdue : t.common.inDays(n: nextDays),
-                tone: nextDays < 0 ? StatusTone.danger : StatusTone.warning,
-              )
-            : null,
-        onTap: onOpenDeadlines,
+      UntilRead(
+        read: deadlines.hasValue || !deadlines.isLoading,
+        child: ModuleTile(
+          tone: ModuleTone.deadlines,
+          icon: AppIcons.shieldCheck,
+          title: next?.title ?? t.today.modules.deadlines,
+          status: next == null ? t.today.modules.deadlinesEmpty : formatDay(readDay(next.dueOn)),
+          badge: nextDays != null && nextDays <= deadlineWarningDays
+              ? StatusBadge(label: formatDueIn(nextDays), tone: nextDays < 0 ? StatusTone.danger : StatusTone.warning)
+              : null,
+          onTap: onOpenDeadlines,
+        ),
       ),
-      ModuleTile(
-        tone: ModuleTone.medicine,
-        icon: purchase == null ? AppIcons.firstAidKit : AppIcons.drop,
-        title: purchase?.name ?? t.today.modules.medicine,
-        status: purchase == null
-            ? t.today.modules.medicineEmpty
-            : t.today.modules.medicinePurchase(when: t.common.inDays(n: purchaseDays!)),
-        badge: expired > 0
-            ? StatusBadge(
-                label: t.today.modules.medicineExpired(n: expired),
-                tone: StatusTone.danger,
-              )
-            : null,
-        onTap: onOpenMedicine,
+      UntilRead(
+        read: cabinet.hasValue || !cabinet.isLoading,
+        child: ModuleTile(
+          tone: ModuleTone.medicine,
+          icon: purchase == null ? AppIcons.firstAidKit : AppIcons.drop,
+          title: purchase?.name ?? t.today.modules.medicine,
+          status: purchase == null
+              ? t.today.modules.medicineEmpty
+              : t.today.modules.medicinePurchase(when: formatDueIn(purchaseDays!)),
+          badge: expired > 0
+              ? StatusBadge(
+                  label: t.today.modules.medicineExpired(n: expired),
+                  tone: StatusTone.danger,
+                )
+              : null,
+          onTap: onOpenMedicine,
+        ),
       ),
       ModuleTile(
         tone: ModuleTone.kitchen,
@@ -103,33 +112,30 @@ class TodayOverview extends HookConsumerWidget {
         status: t.today.modules.recipesStatus,
         onTap: onOpenRecipes,
       ),
-      ModuleTile(
-        tone: ModuleTone.neutral,
-        icon: AppIcons.basket,
-        title: t.today.modules.shopping,
-        status: shopping == null || shopping == 0
-            ? t.today.modules.shoppingEmpty
-            : t.today.modules.shoppingCount(n: shopping),
-        onTap: onOpenShopping,
+      UntilRead(
+        read: list.hasValue || !list.isLoading,
+        child: ModuleTile(
+          tone: ModuleTone.neutral,
+          icon: AppIcons.basket,
+          title: t.today.modules.shopping,
+          status: shopping == null || shopping == 0
+              ? t.today.modules.shoppingEmpty
+              : t.today.modules.shoppingCount(n: shopping),
+          onTap: onOpenShopping,
+        ),
       ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // No balance to show while A or B is missing (nobody joined yet, or they left).
-        if (zloty != null && household != null && household.hasSettlingPair) ...[
-          _BalanceHero(
-            balanceA: balanceA(zloty, household.slotOf),
-            count: zloty.length,
-            household: household,
-            onOpen: onOpenSettlement,
-          ),
+        if (zloty != null && balance != null && household != null && household.hasSettlingPair) ...[
+          _BalanceHero(balanceA: balance.balanceA, count: zloty.length, household: household, onOpen: onOpenSettlement),
           const Gap(AppSpacing.md),
         ],
         if (day.day <= ReportConfig.todayCardDays) ...[
           AppCard(
             onTap: onOpenReport,
-            semanticLabel: t.today.report.title(month: formatMonthYear(DateTime(day.year, day.month - 1))),
             child: Row(
               children: [
                 Icon(AppIcons.chartBar, size: AppSizes.icon, color: context.appColors.inkMuted),
@@ -152,22 +158,43 @@ class TodayOverview extends HookConsumerWidget {
           ),
           const Gap(AppSpacing.sm),
         ],
-        for (var index = 0; index < tiles.length; index += 2) ...[
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: tiles[index]),
-                const Gap(AppSpacing.sm),
-                Expanded(child: tiles.elementAtOrNull(index + 1) ?? const SizedBox.shrink()),
-              ],
-            ),
-          ),
-          const Gap(AppSpacing.sm),
-        ],
+        _Tiles(tiles),
       ],
     );
   }
+}
+
+/// Two tiles side by side, or one below the other when a big system font needs the whole width.
+class _Tiles extends StatelessWidget {
+  const _Tiles(this.tiles);
+
+  final List<Widget> tiles;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final tileMin = MediaQuery.textScalerOf(context).scale(AppSizes.moduleTileMin);
+      final columns = constraints.maxWidth >= tileMin * 2 + AppSpacing.sm ? 2 : 1;
+      return Column(
+        children: [
+          for (var start = 0; start < tiles.length; start += columns) ...[
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (index, tile) in tiles.skip(start).take(columns).indexed) ...[
+                    if (index > 0) const Gap(AppSpacing.sm),
+                    Expanded(child: tile),
+                  ],
+                ],
+              ),
+            ),
+            const Gap(AppSpacing.sm),
+          ],
+        ],
+      );
+    },
+  );
 }
 
 class _BalanceHero extends StatelessWidget {
@@ -186,29 +213,31 @@ class _BalanceHero extends StatelessWidget {
     return AppCard(
       color: c.cobaltSoft,
       onTap: onOpen,
-      semanticLabel: "$label ${formatMoney(mine.abs())}",
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label, style: context.typo.bodyStrong.copyWith(color: c.onCobaltSoft)),
-          Text(formatMoney(mine.abs()), style: context.typo.amount.copyWith(color: c.cobalt)),
+          AmountText(formatMoney(mine.abs()), style: context.typo.amount.copyWith(color: c.cobalt)),
           const Gap(AppSpacing.xs),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
                   t.monthSoFar(month: context.t.common.dates.months[today().month - 1], n: count),
                   style: context.typo.secondary.copyWith(color: c.onCobaltSoft),
                 ),
-              ),
-              AppButton(
-                label: t.open,
-                icon: AppIcons.caretRight,
-                variant: AppButtonVariant.text,
-                size: AppButtonSize.small,
-                onPressed: onOpen,
-              ),
-            ],
+                AppButton(
+                  label: t.open,
+                  icon: AppIcons.caretRight,
+                  variant: AppButtonVariant.text,
+                  size: AppButtonSize.small,
+                  onPressed: onOpen,
+                ),
+              ],
+            ),
           ),
         ],
       ),

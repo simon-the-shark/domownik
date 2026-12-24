@@ -12,6 +12,7 @@ import "../../../theme/app_icons.dart";
 import "../../../theme/theme_context.dart";
 import "../../../utils/dates.dart";
 import "../../../utils/money.dart";
+import "../../../widgets/app_button.dart";
 import "../../../widgets/app_checkbox.dart";
 import "../../../widgets/app_chip.dart";
 import "../../../widgets/app_sheet.dart";
@@ -26,12 +27,14 @@ class CurrencyField extends StatelessWidget {
     required this.convert,
     required this.onChanged,
     required this.onConvert,
+    required this.onRetryRate,
     super.key,
   });
 
   final String currency;
 
-  /// Null for złoty and for a foreign amount kept in its currency; loading, the rate, or an error (offline) otherwise.
+  /// Null for złoty, for a foreign amount kept in its currency and for a saved amount that did not change; loading, the
+  /// rate, or an error (offline) otherwise.
   final AsyncValue<ExchangeRate>? rate;
 
   /// The amount in złoty grosze.
@@ -41,6 +44,9 @@ class CurrencyField extends StatelessWidget {
   final bool convert;
   final ValueChanged<String> onChanged;
   final ValueChanged<bool> onConvert;
+
+  /// Asks for the rate again after it failed.
+  final VoidCallback onRetryRate;
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +71,7 @@ class CurrencyField extends StatelessWidget {
     final foreign = currency != CurrencyConfig.home;
     final rate = this.rate;
     final (text, color) = switch (rate) {
+      null when foreign && convert => (t.saved(amount: formatMoney(pln)), c.inkMuted),
       null when foreign => (t.kept(currency: currency), c.inkMuted),
       null => (null, c.inkMuted),
       AsyncData(:final value) => (
@@ -75,7 +82,8 @@ class CurrencyField extends StatelessWidget {
         ),
         c.inkMuted,
       ),
-      AsyncError() => (t.offline, c.danger),
+      // Also while Riverpod tries again on its own.
+      AsyncValue(hasError: true) => (t.offline, c.danger),
       _ => (t.loading, c.inkMuted),
     };
     return Column(
@@ -92,6 +100,16 @@ class CurrencyField extends StatelessWidget {
             ],
           ],
         ),
+        if (rate != null && rate.hasError)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppButton(
+              label: t.retry,
+              variant: AppButtonVariant.text,
+              size: AppButtonSize.small,
+              onPressed: onRetryRate,
+            ),
+          ),
         if (foreign)
           Row(
             children: [

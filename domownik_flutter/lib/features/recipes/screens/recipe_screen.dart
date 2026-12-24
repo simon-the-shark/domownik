@@ -22,8 +22,10 @@ import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_icon_button.dart";
 import "../../../widgets/app_screen.dart";
+import "../../../widgets/copy_text.dart";
 import "../../../widgets/empty_state.dart";
 import "../../../widgets/member_avatar.dart";
+import "../../../widgets/record_attachments.dart";
 import "../../../widgets/sliver_error_view.dart";
 import "../../../widgets/status_badge.dart";
 import "../../../widgets/undo_snackbar.dart";
@@ -95,10 +97,12 @@ class _RecipeView extends HookConsumerWidget {
     final t = context.t;
     final c = context.appColors;
     final recipe = detail.recipe;
-    final servings = useState(recipe.servings);
+    // Null until someone chooses: then the recipe's own number counts, also after an edit changes it.
+    final chosenServings = useState<int?>(null);
+    final servings = chosenServings.value ?? recipe.servings;
     final missing = useState<ISet<UuidValue>>(const ISetConst({}));
     final household = ref.watch(householdStateProvider).value;
-    final scale = servings.value / recipe.servings;
+    final scale = servings / recipe.servings;
     final tags = splitTags(recipe.tags);
     final minutes = recipe.totalMinutes;
     // "Ostatnio 3 dni temu" is counted from today.
@@ -160,8 +164,8 @@ class _RecipeView extends HookConsumerWidget {
         SliverToBoxAdapter(
           child: IngredientsCard(
             detail: detail,
-            servings: servings.value,
-            onServings: (value) => servings.value = value,
+            servings: servings,
+            onServings: (value) => chosenServings.value = value,
             missing: missing.value,
             onMissing: (value) => missing.value = value,
             onAddMissing: addMissing,
@@ -187,9 +191,25 @@ class _RecipeView extends HookConsumerWidget {
             label: t.recipes.cook,
             icon: AppIcons.chefHat,
             expand: true,
-            onPressed: () => onCook(servings.value),
+            onPressed: () => onCook(servings),
           ),
         ),
+        if (recipe.sourceUrl case final url? when url.isNotEmpty) ...[
+          const SliverGap(AppSpacing.lg),
+          SliverToBoxAdapter(child: _SourceLink(url: url)),
+        ],
+        if (recipe.id case final id?) ...[
+          const SliverGap(AppSpacing.lg),
+          SliverToBoxAdapter(
+            child: RecordAttachments(
+              kind: AttachmentOwner.recipe,
+              ownerId: id,
+              pending: const [],
+              onAddPending: (_) {},
+              onRemovePending: (_) {},
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -273,6 +293,28 @@ class _Notes extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The page the recipe comes from; a tap copies the link.
+class _SourceLink extends StatelessWidget {
+  const _SourceLink({required this.url});
+
+  final String url;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+    onTap: () => copyText(context, url),
+    semanticLabel: "${context.t.common.copy}: $url",
+    child: Row(
+      children: [
+        Icon(AppIcons.copy, size: AppSizes.icon, color: context.appColors.inkMuted),
+        const Gap(AppSpacing.md),
+        Expanded(
+          child: Text(url, style: context.typo.secondary, maxLines: 2, overflow: TextOverflow.ellipsis),
+        ),
+      ],
+    ),
+  );
 }
 
 /// What each person thought of it.

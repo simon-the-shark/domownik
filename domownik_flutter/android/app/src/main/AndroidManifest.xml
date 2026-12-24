@@ -3,7 +3,11 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- Talks to the Domownik server; release builds get no INTERNET from Flutter. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- No backups: a phone restored with an old copy of the database never gets back what it wrote after the copy (the
+         sync server takes it for something the phone still has). A reinstalled app downloads everything from the server. -->
     <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:label="Domownik"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

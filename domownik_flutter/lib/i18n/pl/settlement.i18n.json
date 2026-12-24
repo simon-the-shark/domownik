@@ -48,7 +48,7 @@
     "what": "Co",
     "payer": "Kto zapłacił",
     "split": "Podział",
-    "amount": "Kwota (gr)",
+    "amount": "Kwota (zł)",
     "joint": "Wspólne konto",
     "paid": "Zapłacone wspólne (P)",
     "shareOfShared": "Udział we wspólnych (U)",
@@ -65,18 +65,22 @@
     "correction": "Korekty",
     "rangeFileName": "domownik-rozliczenie-{from}-{to}.xlsx",
     "create": "Eksportuj",
-    "inGrosze": "Kwoty w groszach",
-    "balanceInZloty": "Saldo (zł)",
     "ratioA": "Proporcja A (na {scale})",
-    "itemsShare": "Udział {slot} przy pozycjach (gr)",
-    "correctionA": "Korekta A (gr)",
+    "itemsShare": "Udział {slot} (zł)",
+    "correctionA": "Korekta A (zł)",
     "sheets": {
       "summary": "Podsumowanie",
       "expenses": "Wydatki",
       "splits": "Podziały",
       "corrections": "Korekty"
     },
-    "others": "Dla kogoś innego (gr)"
+    "others": "Dla kogoś innego (zł)",
+    "inZloty": "Kwoty w złotych",
+    "store": "Sklep",
+    "category": "Kategoria",
+    "originalAmount": "Kwota w walucie",
+    "originalCurrency": "Waluta",
+    "personal": "Osobiste: {name}"
   },
   "qr": {
     "button": "Kod przelewu",
@@ -101,8 +105,10 @@
     "approved": "{name}: zatwierdzone",
     "stale": "{name} zatwierdza {amount}, ale saldo się zmieniło",
     "both": "Oboje zatwierdziliście saldo. Zamknijcie miesiąc.",
-    "onlySettling": "Saldo zatwierdzają i rozliczają {a} i {b}."
+    "onlySettling": "Saldo zatwierdzają i rozliczają {a} i {b}.",
+    "notYet": "Saldo zatwierdzicie, gdy miesiąc się skończy: od {day}."
   },
   "openReport": "Raport miesiąca",
-  "withoutOthers": "z {amount}, reszta ({others}) dla kogoś innego"
+  "withoutOthers": "z {amount}, reszta ({others}) dla kogoś innego",
+  "reviewTitle": "Możliwe duplikaty"
 }

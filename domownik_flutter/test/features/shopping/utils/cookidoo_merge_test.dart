@@ -2,6 +2,7 @@ import "package:domownik/features/shopping/utils/cookidoo_merge.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter_test/flutter_test.dart";
 
+final _space = UuidValue.fromString("01900000-0000-7000-8000-0000000000aa");
 final _now = DateTime.utc(2026, 12, 6, 12);
 
 ShoppingItem _item(
@@ -70,7 +71,8 @@ void main() {
           _remote("i3", "sól"),
         ],
         memory: {"i3": false},
-        sent: (changes: const [], add: const []),
+        sent: (changes: const [], add: const [], ticks: const {}),
+        space: _space,
         now: _now,
       );
       expect(merge.insert.map((i) => (i.name, i.quantity, i.unit, i.sourceLabel, i.cookidooId)), [
@@ -87,7 +89,12 @@ void main() {
         local: [rice, onion],
         remote: [_remote("i1", "ryż", owned: true), _remote("i2", "cebula", owned: true)],
         memory: {"i1": false, "i2": true},
-        sent: (changes: [CookidooChange(id: "i2", isOwned: false, additional: false)], add: const []),
+        sent: (
+          changes: [CookidooChange(id: "i2", isOwned: false, additional: false)],
+          add: const [],
+          ticks: const {"i1": false, "i2": false},
+        ),
+        space: _space,
         now: _now,
       );
       expect(merge.update.single.name, "ryż");
@@ -101,7 +108,8 @@ void main() {
         local: [open, bought],
         remote: const [],
         memory: {"i1": false, "i2": true},
-        sent: (changes: const [], add: const []),
+        sent: (changes: const [], add: const [], ticks: const {}),
+        space: _space,
         now: _now,
       );
       expect(merge.delete, [open]);
@@ -115,11 +123,84 @@ void main() {
         local: [bread],
         remote: [_remote("a9", "chleb", additional: true)],
         memory: const {},
-        sent: (changes: const [], add: ["Chleb"]),
+        sent: (changes: const [], add: ["Chleb"], ticks: const {}),
+        space: _space,
         now: _now,
       );
       expect(merge.insert, isEmpty);
       expect(merge.update.single.cookidooId, "a9");
     });
+
+    test("a tick made while Cookidoo was answering stays and goes out next time", () {
+      final rice = _item("ryż", cookidooId: "i1");
+      final memory = {"i1": false};
+      final sent = cookidooOutgoing([rice], memory, pushAdditional: false);
+      final ticked = rice.copyWith(checkedAt: _now);
+      final merge = _merge([ticked], [_remote("i1", "ryż")], memory: memory, sent: sent);
+      expect(merge.update, isEmpty);
+      expect(cookidooOutgoing([ticked], merge.memory, pushAdditional: false).changes.single.isOwned, isTrue);
+    });
+
+    test("two phones make the same row from one Cookidoo item", () {
+      final remote = [_remote("i1", "ryż")];
+      expect(_merge([], remote).insert.single.id, _merge([], remote).insert.single.id);
+    });
+
+    test("doubled rows from before: both phones keep the same one, ticked if either was", () {
+      final a = _item("ryż", cookidooId: "i1");
+      final b = _item("ryż", cookidooId: "i1", checked: true);
+      final first = "${a.id}".compareTo("${b.id}") < 0 ? a : b;
+      for (final local in [
+        [a, b],
+        [b, a],
+      ]) {
+        final sent = cookidooOutgoing(local, {"i1": false}, pushAdditional: false);
+        expect(sent.changes.single.isOwned, isTrue);
+        final merge = _merge(local, [_remote("i1", "ryż", owned: true)], memory: {"i1": false}, sent: sent);
+        expect(merge.delete.map((row) => row.id), [if (first == a) b.id else a.id]);
+        final kept = merge.update.where((row) => row.id == first.id).firstOrNull ?? first;
+        expect(kept.checkedAt, isNotNull);
+      }
+    });
+
+    test("what is new here but already bought in Cookidoo is not brought in", () {
+      expect(_merge([], [_remote("i1", "ryż", owned: true)]).insert, isEmpty);
+    });
+
+    test("an item deleted in the app is ticked in Cookidoo, unless it was brought back", () {
+      final out = cookidooOutgoing([], {"i1": false}, pushAdditional: false, removed: {"i1": false, "a2": true});
+      expect(out.changes.map((c) => (c.id, c.isOwned, c.additional)), [("i1", true, false), ("a2", true, true)]);
+      final back = _item("ryż", cookidooId: "i1");
+      expect(cookidooOutgoing([back], {"i1": false}, pushAdditional: false, removed: {"i1": false}).changes, isEmpty);
+    });
+
+    test("an item put back on Cookidoo's list is to buy again", () {
+      final bought = _item("ryż", checked: true).copyWith(id: cookidooRowId(_space, "i1"));
+      final merge = _merge([bought], [_remote("i1", "ryż")]);
+      expect(merge.insert, isEmpty);
+      expect((merge.update.single.cookidooId, merge.update.single.checkedAt), ("i1", null));
+    });
+
+    test("the same product typed twice goes out once and no row is lost", () {
+      final local = [_item("Mleko", source: ShoppingSource.manual), _item("mleko", source: ShoppingSource.manual)];
+      final sent = cookidooOutgoing(local, {}, pushAdditional: true);
+      expect(sent.add, hasLength(1));
+      final merge = _merge(local, [
+        _remote("a1", "mleko", owned: true, additional: true),
+        _remote("a2", "mleko", additional: true),
+      ], sent: sent);
+      expect([...merge.insert, ...merge.delete], isEmpty);
+      expect(merge.update.map((row) => row.cookidooId), ["a2", "a2"]);
+
+      final next = _merge(merge.update, [_remote("a2", "mleko", additional: true)], memory: merge.memory);
+      expect([...next.insert, ...next.update, ...next.delete], isEmpty);
+    });
   });
 }
+
+CookidooMerge _merge(
+  List<ShoppingItem> local,
+  List<CookidooItem> remote, {
+  CookidooMemory memory = const {},
+  CookidooOutgoing sent = (changes: const [], add: const [], ticks: const {}),
+}) => mergeCookidoo(local: local, remote: remote, memory: memory, sent: sent, space: _space, now: _now);

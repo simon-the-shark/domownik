@@ -55,6 +55,8 @@ abstract class ExpenseDraft with _$ExpenseDraft {
 
   const ExpenseDraft._();
 
+  static const _defaultCategory = ExpenseCategory.groceries;
+
   /// A new expense, also one filled from a message of the household e-mail.
   factory ExpenseDraft.fresh({required HouseholdState household, InboxDocument? inbox}) => ExpenseDraft(
     day: switch (inbox?.issuedOn) {
@@ -67,7 +69,7 @@ abstract class ExpenseDraft with _$ExpenseDraft {
     split: SplitKind.household,
     customRatioA: household.ratioA,
     amountsMode: false,
-    category: inbox?.category ?? ExpenseCategory.groceries,
+    category: inbox?.category ?? _defaultCategory,
     categoryTouched: inbox?.category != null,
   );
 
@@ -117,7 +119,16 @@ abstract class ExpenseDraft with _$ExpenseDraft {
     // The scheme of the store typed before says nothing about this one.
     final plain = copyWith(scheme: null, lineRules: null);
     final hint = storeHint(store, history);
-    if (hint == null) return plain.copyWith(suggested: false);
+    if (hint == null) {
+      // Neither does what the store typed before usually is.
+      return suggested
+          ? plain.copyWith(
+              category: _defaultCategory,
+              split: splitTouched ? split : SplitKind.household,
+              suggested: false,
+            )
+          : plain;
+    }
     return plain.copyWith(category: hint.category, split: splitTouched ? split : hint.split, suggested: true);
   }
 }

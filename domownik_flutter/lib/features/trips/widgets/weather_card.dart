@@ -80,13 +80,15 @@ class WeatherCard extends StatelessWidget {
                   variant: AppButtonVariant.soft,
                   onPressed: loading ? null : onRefresh,
                 ),
-              AppButton(
-                label: context.t.trips.outdoor.change,
-                icon: AppIcons.clock,
-                size: AppButtonSize.small,
-                variant: AppButtonVariant.text,
-                onPressed: onOutdoorHours,
-              ),
+              // Weather set by hand is for the whole day.
+              if (trip.weatherSource != TripWeatherSource.manual)
+                AppButton(
+                  label: context.t.trips.outdoor.change,
+                  icon: AppIcons.clock,
+                  size: AppButtonSize.small,
+                  variant: AppButtonVariant.text,
+                  onPressed: onOutdoorHours,
+                ),
               AppButton(
                 label: t.setManually,
                 size: AppButtonSize.small,

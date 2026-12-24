@@ -31,6 +31,7 @@ class GoogleCalendarCard extends HookConsumerWidget {
       GoogleSyncError.authorization => t.errors.authorization,
       GoogleSyncError.apiDisabled => t.errors.apiDisabled,
       GoogleSyncError.offline => t.errors.offline,
+      GoogleSyncError.homeMissing => t.errors.homeMissing,
       GoogleSyncError.failed => t.errors.failed,
       null => action.error == null ? null : t.errors.connect,
     };

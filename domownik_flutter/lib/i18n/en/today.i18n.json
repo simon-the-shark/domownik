@@ -35,7 +35,8 @@
   "sync": {
     "synced": "synced",
     "pending": "syncing",
-    "offline": "offline"
+    "offline": "offline",
+    "outdated": "update the app"
   },
   "report": {
     "title": "Report for {month}",

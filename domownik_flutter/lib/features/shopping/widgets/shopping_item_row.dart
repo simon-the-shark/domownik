@@ -65,19 +65,28 @@ class ShoppingItemRow extends HookWidget {
                   AppCheckbox(value: checked, onChanged: onChecked, semanticLabel: group.name),
                   const Gap(AppSpacing.md),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    // The badge goes below a name that needs the width (large text, a narrow phone).
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
                       children: [
-                        Text(
-                          group.merged && quantity.isNotEmpty ? "${group.name} · $quantity" : group.name,
-                          style: nameStyle,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              group.merged && quantity.isNotEmpty ? "${group.name} · $quantity" : group.name,
+                              style: nameStyle,
+                            ),
+                            if (detail.isNotEmpty && !group.merged) Text(detail, style: context.typo.secondary),
+                          ],
                         ),
-                        if (detail.isNotEmpty && !group.merged) Text(detail, style: context.typo.secondary),
+                        ?_badge(context),
                       ],
                     ),
                   ),
-                  const Gap(AppSpacing.sm),
-                  _Trailing(group: group, household: household, expanded: expanded.value),
+                  ?_trailing(context, expanded: expanded.value),
                 ],
               ),
             ),
@@ -102,6 +111,46 @@ class ShoppingItemRow extends HookWidget {
       ],
     );
   }
+
+  /// Where a product comes from; one typed in by hand has none.
+  Widget? _badge(BuildContext context) {
+    if (group.merged) {
+      final fromRecipes = group.items.where((item) => item.source != ShoppingSource.manual).length;
+      if (fromRecipes == 0) return null;
+      return StatusBadge(
+        label: context.t.shopping.recipes(n: fromRecipes),
+        tone: StatusTone.kitchen,
+      );
+    }
+    final source = group.items.first.source;
+    return switch (source) {
+      ShoppingSource.manual => null,
+      ShoppingSource.medicine => StatusBadge(label: _sourceName(source), tone: StatusTone.success),
+      ShoppingSource.recipe ||
+      ShoppingSource.cookidoo => StatusBadge(label: _sourceName(source), tone: StatusTone.kitchen),
+    };
+  }
+
+  /// The arrow of a merged product, or who added one by hand.
+  Widget? _trailing(BuildContext context, {required bool expanded}) {
+    final first = group.items.first;
+    final Widget child;
+    if (group.merged) {
+      child = Icon(
+        expanded ? AppIcons.caretUp : AppIcons.caretDown,
+        size: AppSizes.iconSmall,
+        color: context.appColors.inkMuted,
+      );
+    } else if ((first.source, household?.memberById(first.addedBy)) case (ShoppingSource.manual, final member?)) {
+      child = MemberAvatar(member: member, size: AppSizes.avatarSmall);
+    } else {
+      return null;
+    }
+    return Padding(
+      padding: const EdgeInsets.only(left: AppSpacing.sm),
+      child: child,
+    );
+  }
 }
 
 String _sourceName(ShoppingSource source) => switch (source) {
@@ -110,44 +159,3 @@ String _sourceName(ShoppingSource source) => switch (source) {
   ShoppingSource.cookidoo => t.shopping.sources.cookidoo,
   ShoppingSource.medicine => t.shopping.sources.medicine,
 };
-
-class _Trailing extends StatelessWidget {
-  const _Trailing({required this.group, required this.household, required this.expanded});
-
-  final ShoppingGroup group;
-  final HouseholdState? household;
-  final bool expanded;
-
-  @override
-  Widget build(BuildContext context) {
-    final first = group.items.first;
-    if (group.merged) {
-      final fromRecipes = group.items.where((item) => item.source != ShoppingSource.manual).length;
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (fromRecipes > 0)
-            StatusBadge(
-              label: context.t.shopping.recipes(n: fromRecipes),
-              tone: StatusTone.kitchen,
-            ),
-          const Gap(AppSpacing.xs),
-          Icon(
-            expanded ? AppIcons.caretUp : AppIcons.caretDown,
-            size: AppSizes.iconSmall,
-            color: context.appColors.inkMuted,
-          ),
-        ],
-      );
-    }
-    return switch (first.source) {
-      ShoppingSource.manual => switch (household?.memberById(first.addedBy)) {
-        final member? => MemberAvatar(member: member, size: AppSizes.avatarSmall),
-        null => const SizedBox.shrink(),
-      },
-      ShoppingSource.medicine => StatusBadge(label: _sourceName(first.source), tone: StatusTone.success),
-      ShoppingSource.recipe ||
-      ShoppingSource.cookidoo => StatusBadge(label: _sourceName(first.source), tone: StatusTone.kitchen),
-    };
-  }
-}

@@ -1,6 +1,8 @@
 import "package:freezed_annotation/freezed_annotation.dart";
 import "package:reactive_forms_annotations/reactive_forms_annotations.dart";
 
+import "../../../utils/parse_quantity_line.dart";
+
 part "shopping_item_form.freezed.dart";
 part "shopping_item_form.gform.dart";
 
@@ -15,16 +17,14 @@ abstract class ShoppingItemForm with _$ShoppingItemForm {
   }) = _ShoppingItemForm;
 }
 
-/// Empty or a number with a dot or a comma.
+/// Empty or a quantity: "1,5", "1 500", "1/2".
 class DecimalValidator extends Validator<dynamic> {
   const DecimalValidator();
 
   @override
   Map<String, dynamic>? validate(AbstractControl<dynamic> control) {
     final value = (control.value as String?)?.trim() ?? "";
-    if (value.isEmpty || parseDecimal(value) != null) return null;
+    if (value.isEmpty || parseQuantity(value) != null) return null;
     return {ValidationMessage.number: value};
   }
 }
-
-double? parseDecimal(String value) => double.tryParse(value.trim().replaceAll(",", "."));

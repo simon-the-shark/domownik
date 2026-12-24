@@ -1,6 +1,8 @@
 import "package:domownik/features/inbox/inbox.dart";
 import "package:domownik/i18n/strings.g.dart";
+import "package:domownik/providers/attachments_provider.dart";
 import "package:domownik/providers/inbox_provider.dart";
+import "package:domownik/widgets/app_sheet.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -50,6 +52,42 @@ void main() {
     await act.tap(spotText(t.inbox.saveExpense));
     await act.tap(spotText(t.inbox.saveDeadline));
     expect(opened, ["expense ${invoice.id}", "deadline ${invoice.id}"]);
+  });
+
+  testWidgets("shows the message itself with its files, and whose mail gets in", (tester) async {
+    final file = Attachment(
+      ownerKind: AttachmentOwner.inbox,
+      ownerId: invoice.id!,
+      storagePath: "a/b.pdf",
+      fileName: "faktura.pdf",
+      mimeType: "application/pdf",
+      sizeBytes: 10,
+      createdAt: invoice.createdAt,
+    );
+    const body = "Do zapłaty: 1234,56 zł\nhttps://pge.pl/zaplac";
+    await pumpApp(
+      tester,
+      InboxScreen(onBack: () {}, onExpense: (_) {}, onDeadline: (_) {}),
+      overrides: [
+        ...widgetTestOverrides(),
+        pendingInboxProvider.overrideWith((ref) => Stream.value([invoice.copyWith(bodyText: body)].lock)),
+        recordAttachmentsProvider.overrideWith((ref, id) => Stream.value([file].lock)),
+        mailboxProvider.overrideWith(
+          (ref) => Future.syncValue(
+            MailboxInfo(address: "dom+ab12@example.com", ownAddresses: ["ania@example.com"], trustedSenders: []),
+          ),
+        ),
+      ],
+    );
+    await tester.pump();
+    spotText(t.inbox.own.list(addresses: "ania@example.com")).existsOnce();
+
+    await act.tap(spotText(t.inbox.message.show));
+    await tester.pumpAndSettle();
+
+    final sheet = spot<AppSheet>()..existsOnce();
+    sheet.spotText(body).existsOnce();
+    sheet.spotText("faktura.pdf").existsOnce();
   });
 
   testWidgets("says so when nothing is waiting", (tester) async {

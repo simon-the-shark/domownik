@@ -38,9 +38,11 @@ void main() {
     expect(list, contains("Biedronka &amp; syn"));
     final splits = utf8.decode(book.findFile("xl/worksheets/sheet3.xml")!.content);
     expect(summary, contains("SUM('Podziały'!B2:B2)"));
-    expect(summary, contains("'Korekty'!B1"));
-    expect(summary, contains("B7/100"));
-    expect(splits, contains("INT(('Wydatki'!D2-'Wydatki'!J2)*'Wydatki'!G2/10000)"));
+    expect(summary, contains("ROUND('Korekty'!B1*100,0)"));
+    // Amounts are shown in złoty, with two decimals.
+    expect(list, contains('<c r="F2" s="1"><v>100.0</v></c>'));
+    expect(utf8.decode(book.findFile("xl/styles.xml")!.content), contains('numFmtId="4"'));
+    expect(splits, contains("INT((ROUND('Wydatki'!F2*100,0)-ROUND('Wydatki'!N2*100,0))*'Wydatki'!K2/10000)"));
     expect(utf8.decode(book.findFile("xl/workbook.xml")!.content), contains('fullCalcOnLoad="1"'));
   });
 
@@ -79,20 +81,50 @@ void main() {
     final sheets = XlsxFormulas(
       settlementXlsx(title: "Listopad", correctionA: 50, household: household, expenses: expenses),
     );
-    expect(
-      (sheets.number("Podsumowanie", "B3"), sheets.number("Podsumowanie", "C3")),
-      (breakdown.paidShared.a, breakdown.paidShared.b),
-    );
-    expect(
-      (sheets.number("Podsumowanie", "B4"), sheets.number("Podsumowanie", "C4")),
-      (breakdown.shareShared.a, breakdown.shareShared.b),
-    );
-    expect(
-      (sheets.number("Podsumowanie", "B5"), sheets.number("Podsumowanie", "C5")),
-      (breakdown.forOther.a, breakdown.forOther.b),
-    );
-    expect(sheets.number("Podsumowanie", "B7"), breakdown.balanceA + 50);
-    expect(sheets.number("Podsumowanie", "B9"), breakdown.joint.amount);
+    int grosze(String cell) => (sheets.number("Podsumowanie", cell) * 100).round();
+    expect((grosze("B3"), grosze("C3")), (breakdown.paidShared.a, breakdown.paidShared.b));
+    expect((grosze("B4"), grosze("C4")), (breakdown.shareShared.a, breakdown.shareShared.b));
+    expect((grosze("B5"), grosze("C5")), (breakdown.forOther.a, breakdown.forOther.b));
+    expect(grosze("B7"), breakdown.balanceA + 50);
+    expect(grosze("B8"), breakdown.joint.amount);
     expect(breakdown.balanceA, balanceA(expenses, household.slotOf));
+  });
+
+  test("an expense has its store, category and amount in a foreign currency; Ola's personal ones are one sum", () {
+    final household = fixtureHouseholdState();
+    final b = household.memberBySlot(MemberSlot.b)!.id;
+    Expense expense(String title, int amount, SplitKind split, {String? store, int? euro}) => Expense(
+      title: title,
+      store: store,
+      amount: amount,
+      currency: euro == null ? "PLN" : "EUR",
+      originalAmount: euro,
+      category: ExpenseCategory.gifts,
+      spentOn: DateTime.utc(2026, 11, 2),
+      payerId: b,
+      split: split,
+      shareA: split == SplitKind.onlyB ? 0 : amount,
+      shareB: split == SplitKind.onlyB ? amount : 0,
+      createdAt: DateTime.utc(2026),
+    );
+    final bytes = settlementXlsx(
+      title: "Listopad",
+      correctionA: 0,
+      household: household,
+      expenses: [
+        expense("Pierścionek", 90000, SplitKind.onlyB, store: "Jubiler"),
+        expense("Prezent", 4251, SplitKind.onlyA, store: "Spar", euro: 1000),
+        expense("Kolczyki", 10000, SplitKind.onlyB, store: "Jubiler"),
+      ],
+    );
+    final list = utf8.decode(ZipDecoder().decodeBytes(bytes).findFile("xl/worksheets/sheet2.xml")!.content);
+    for (final hidden in ["Pierścionek", "Kolczyki", "Jubiler"]) {
+      expect(list, isNot(contains(hidden)));
+    }
+    for (final shown in ["Prezent", "Spar", "Prezenty", "EUR", "<v>10.0</v>", "Osobiste: Ola", "<v>1000.0</v>"]) {
+      expect(list, contains(shown));
+    }
+    final sheets = XlsxFormulas(bytes);
+    expect(sheets.number("Podsumowanie", "B7"), closeTo(-42.51, 0.001));
   });
 }

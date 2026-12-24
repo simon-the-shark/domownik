@@ -47,6 +47,18 @@ void main() {
       await expectLater(endpoints.assistant.photoKind(as(user), space, photo), refuses(AssistantError.limit));
     });
 
+    test("packing rules: a prompt made huge through its tags is refused", () async {
+      final user = const Uuid().v4obj();
+      final space = await endpoints.household.createSpace(as(user));
+      AssistantEndpoint.model = FakeAiModel({"proposals": const <Object?>[]});
+      Future<void> ask(List<String> tags) =>
+          endpoints.assistant.packingRules(as(user), space, "Weź kurtki", const [], tags, const []);
+      final huge = "x" * 60000;
+      await expectLater(ask([huge]), refuses(AssistantError.failed));
+      await expectLater(ask(List.filled(60000, "")), refuses(AssistantError.failed));
+      await ask(["Góry", "Morze"]);
+    });
+
     test("a model that fails or answers nothing is a failure, not a crash", () async {
       final user = const Uuid().v4obj();
       final space = await endpoints.household.createSpace(as(user));

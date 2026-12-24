@@ -41,7 +41,8 @@
   "sync": {
     "synced": "zsynchronizowano",
     "pending": "synchronizuję",
-    "offline": "offline"
+    "offline": "offline",
+    "outdated": "zaktualizuj aplikację"
   },
   "report": {
     "title": "Raport za {month}",
