@@ -16,7 +16,7 @@ import "next_purchase_card.dart";
 import "prescription_card.dart";
 import "supply_row.dart";
 
-/// Diabetes supplies: the next purchase, the ending prescription, what is left, and the Diabetyk24 orders.
+/// Diabetes supplies: the next purchase, the ending prescriptions, what is left, and the Diabetyk24 orders.
 class DiabetesSection extends StatelessWidget {
   const DiabetesSection({
     required this.items,
@@ -41,7 +41,6 @@ class DiabetesSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.medicine;
     final supplies = items.where((item) => item.kind == MedicineKind.diabetes).toList();
-    final prescription = endingPrescription(items);
     final lastPurchase = <UuidValue, MedicinePurchase>{};
     for (final purchase in purchases) {
       lastPurchase.putIfAbsent(purchase.medicineId, () => purchase);
@@ -53,7 +52,8 @@ class DiabetesSection extends StatelessWidget {
         children: [
           if (supplies.isEmpty) ?card,
           NextPurchaseCard(next: nextMedicinePurchase(items), onRecord: onRecord, onHistory: onHistory),
-          if (prescription != null) PrescriptionCard(medicine: prescription, onTap: () => onOpen(prescription)),
+          for (final supply in endingPrescriptions(items))
+            PrescriptionCard(medicine: supply, onTap: () => onOpen(supply)),
           if (supplies.isEmpty)
             EmptyState(message: t.supplies.empty, icon: AppIcons.drop, actionLabel: t.add, onAction: () => onOpen(null))
           else

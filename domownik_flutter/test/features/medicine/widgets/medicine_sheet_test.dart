@@ -154,4 +154,30 @@ void main() {
     spotText("5 × 3 ml").existsAtLeastOnce();
     expect(_stock(tester), "5");
   });
+
+  testWidgets("a worn supply has the day its piece was put on", (tester) async {
+    await pumpApp(
+      tester,
+      MedicineSheet(
+        medicine: Medicine(
+          id: UuidValue.fromString("0193f3a2-0000-7000-8000-000000000001"),
+          name: "Sensory",
+          kind: MedicineKind.diabetes,
+          createdAt: DateTime.utc(2026),
+        ),
+        kind: MedicineKind.diabetes,
+        household: fixtureHouseholdState(),
+        onDeleted: (_, _) {},
+      ),
+      overrides: [...widgetTestOverrides(), medicineRepositoryProvider.overrideWith(_Offline.new)],
+    );
+    await tester.pump();
+    spotText(t.medicine.sheet.inUseSinceLabel).doesNotExist();
+    await tester.enterText(
+      find.byWidgetPredicate((widget) => widget is AppTextField && widget.label == t.medicine.sheet.wearDaysLabel),
+      "14",
+    );
+    await tester.pump();
+    spotText(t.medicine.sheet.inUseSinceLabel).existsOnce();
+  });
 }

@@ -12,6 +12,7 @@ import "../../../widgets/app_chip.dart";
 import "../api/packing_provider.dart";
 import "../api/trips_repository.dart";
 import "../utils/packing.dart";
+import "../utils/trip_labels.dart";
 
 /// What the trip is about: tags the packing rules look at, and whether there is a laundry.
 class TripTagsField extends ConsumerWidget {
@@ -39,7 +40,7 @@ class TripTagsField extends ConsumerWidget {
       children: [
         for (final tag in choices)
           AppChip(
-            label: tag,
+            label: tagLabel(tag),
             selected: tags.any((own) => own.toLowerCase() == tag.toLowerCase()),
             onTap: () => unawaited(repository.changeTrip(trip, (stored) => withTagToggled(stored, tag))),
           ),

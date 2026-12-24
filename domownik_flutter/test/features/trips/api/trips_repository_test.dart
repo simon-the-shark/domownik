@@ -4,14 +4,18 @@ import "package:clock/clock.dart";
 import "package:domownik/config/trips_config.dart";
 import "package:domownik/core/serverpod_client.dart";
 import "package:domownik/features/trips/api/packing_provider.dart";
+import "package:domownik/features/trips/api/trips_provider.dart";
 import "package:domownik/features/trips/api/trips_repository.dart";
+import "package:domownik/features/trips/providers/dismissed_suggestions_provider.dart";
 import "package:domownik/features/trips/utils/packing.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:hooks_riverpod/misc.dart" show ProviderListenable;
+import "package:shared_preferences/shared_preferences.dart";
 
 import "../../../testing/create_container.dart";
+import "../../../testing/eventually.dart";
 import "../../../testing/fake_household.dart";
 
 /// Answers with the forecast after [meanwhile], what happens on the phone during the call.
@@ -241,6 +245,62 @@ void main() {
       ("Apap 500 mg", false, false),
       ("Smecta", false, false),
     });
+  });
+
+  test("weather fetched for days that changed meanwhile is dropped", () async {
+    final fake = await FakeHousehold.create();
+    final client = _Client();
+    addTearDown(client.close);
+    final repository = createContainer(
+      overrides: [...fake.overrides, serverpodClientProvider.overrideWithValue(client)],
+    ).read(tripsRepositoryProvider.notifier);
+    final trip = await repository.save(
+      Trip(
+        title: "Tatry",
+        destination: "Zakopane",
+        startsOn: DateTime.utc(2027, 1, 10),
+        endsOn: DateTime.utc(2027, 1, 12),
+        createdAt: DateTime.utc(2026),
+      ),
+    );
+    client.weather.meanwhile = () => repository.save(
+      trip.copyWith(startsOn: DateTime.utc(2027, 7, 10), endsOn: DateTime.utc(2027, 7, 12)),
+      before: trip,
+    );
+    await repository.refreshWeather((
+      trip: trip,
+      start: DateTime(2027, 1, 10),
+      end: DateTime(2027, 1, 12),
+      event: null,
+    ));
+    expect((await Trip.db.findById(fake.session, trip.id!))!.weatherSource, isNull);
+  });
+
+  test("an event said not to be a trip leaves the suggestions until that is taken back", () async {
+    SharedPreferences.setMockInitialValues({});
+    final fake = await FakeHousehold.create();
+    final container = fake.container();
+    final day = clock.now().add(const Duration(days: 5));
+    final event = await CalendarEvent.db.insertRow(
+      fake.session,
+      CalendarEvent(
+        title: "Goście",
+        startsAt: DateTime.utc(day.year, day.month, day.day),
+        endsAt: DateTime.utc(day.year, day.month, day.day + 2),
+        allDay: true,
+        createdAt: DateTime.utc(2026),
+      ),
+    );
+    container.listen(tripSuggestionsProvider, (_, _) {});
+    Future<void> suggested(int count) =>
+        eventually(() => expect(container.read(tripSuggestionsProvider).value, hasLength(count)));
+
+    await suggested(1);
+    final dismissed = container.read(dismissedSuggestionsProvider.notifier);
+    await dismissed.dismiss(event.id.toString());
+    await suggested(0);
+    await dismissed.restore(event.id.toString());
+    await suggested(1);
   });
 }
 

@@ -312,12 +312,15 @@ class TripsRepository extends _$TripsRepository {
         .weather
         .forTrip(destination, storeDay(view.start), storeDay(view.end), trip.outdoorFrom, trip.outdoorTo);
     final session = await ref.read(syncSessionProvider.future);
-    // The call can take a while: weather set by hand meanwhile stays, and an answer for another place or other hours
-    // is out of date.
+    // The call can take a while: weather set by hand meanwhile stays, and an answer for another place, other days or
+    // other hours is out of date.
     final stored = await Trip.db.findById(session, trip.id!);
     if (stored == null || (!force && stored.weatherSource == TripWeatherSource.manual)) return;
     final sameHours = stored.outdoorFrom == trip.outdoorFrom && stored.outdoorTo == trip.outdoorTo;
-    if (stored.destination != trip.destination || !sameHours) return;
+    if (!sameHours) return;
+    final eventId = stored.eventId;
+    final now = tripView(stored, eventId == null ? null : await CalendarEvent.db.findById(session, eventId));
+    if (tripDestination(now) != destination || now.start != view.start || now.end != view.end) return;
     await save(
       stored.copyWith(
         weatherSource: weather.source,
@@ -333,14 +336,14 @@ class TripsRepository extends _$TripsRepository {
     );
   }
 
-  /// Fetches the weather when it is missing or old, or right away when the trip got a new place; quietly keeps what is
-  /// there when offline.
-  Future<void> refreshWeatherIfStale(TripView view, {bool placeChanged = false}) async {
+  /// Fetches the weather when it is missing or old, or right away when the place, days or hours [changed]; quietly
+  /// keeps what is there when offline.
+  Future<void> refreshWeatherIfStale(TripView view, {bool changed = false}) async {
     final trip = view.trip;
     if (trip.weatherSource == TripWeatherSource.manual || view.end.isBefore(today())) return;
     final updated = trip.weatherUpdatedAt;
     final fresh = updated != null && clock.now().difference(updated) < TripsConfig.weatherStaleAfter;
-    if (fresh && !placeChanged) return;
+    if (fresh && !changed) return;
     try {
       await refreshWeather(view);
     } on Exception catch (e, stackTrace) {
@@ -356,7 +359,7 @@ class TripsRepository extends _$TripsRepository {
       before: view.trip,
     );
     // New hours make the stored weather stale, like a new place.
-    await refreshWeatherIfStale((trip: trip, start: view.start, end: view.end, event: view.event), placeChanged: true);
+    await refreshWeatherIfStale((trip: trip, start: view.start, end: view.end, event: view.event), changed: true);
   }
 
   /// Weather picked by hand: [weather] sets the temperatures, [rain] and [snow] the days with them.

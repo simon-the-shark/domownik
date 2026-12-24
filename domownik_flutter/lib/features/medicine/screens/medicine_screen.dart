@@ -2,7 +2,6 @@ import "dart:async";
 
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
-import "package:flutter/foundation.dart";
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
@@ -12,6 +11,7 @@ import "package:skeletonizer/skeletonizer.dart";
 
 import "../../../config/spacing_config.dart";
 import "../../../core/barcode_scanner.dart";
+import "../../../core/diabetyk24_sign_in_view.dart";
 import "../../../hooks/use_photo_on_open.dart";
 import "../../../hooks/use_today.dart";
 import "../../../i18n/strings.g.dart";
@@ -90,7 +90,7 @@ class MedicineScreen extends HookConsumerWidget {
             onUse: interactive ? (medicine) => unawaited(actions.use(medicine)) : (_) {},
             onRecord: interactive && supplies.isNotEmpty ? actions.openPurchase : null,
             onHistory: interactive ? actions.openHistory : () {},
-            diabetyk24: interactive && !kIsWeb
+            diabetyk24: interactive && diabetyk24Supported
                 ? Diabetyk24Card(
                     supplies: supplies,
                     purchases: purchases,

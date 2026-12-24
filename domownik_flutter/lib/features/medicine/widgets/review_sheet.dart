@@ -52,22 +52,27 @@ class ReviewSheet extends HookConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(child: Text(medicine.name, style: context.typo.bodyStrong)),
-                        if (medicine.expiresOn case final expires?)
-                          StatusBadge(
-                            label: switch (expiryState(expires)) {
-                              ExpiryState.expired => context.t.medicine.medicines.expired,
-                              _ => context.t.medicine.medicines.expiresOn(date: formatDay(readDay(expires))),
-                            },
-                            tone: switch (expiryState(expires)) {
-                              ExpiryState.expired => StatusTone.danger,
-                              ExpiryState.soon => StatusTone.warning,
-                              ExpiryState.ok => StatusTone.neutral,
-                            },
-                          ),
-                      ],
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: AppSpacing.sm,
+                        children: [
+                          Text(medicine.name, style: context.typo.bodyStrong),
+                          if (medicine.expiresOn case final expires?)
+                            StatusBadge(
+                              label: switch (expiryState(expires)) {
+                                ExpiryState.expired => context.t.medicine.medicines.expired,
+                                _ => context.t.medicine.medicines.expiresOn(date: formatDay(readDay(expires))),
+                              },
+                              tone: switch (expiryState(expires)) {
+                                ExpiryState.expired => StatusTone.danger,
+                                ExpiryState.soon => StatusTone.warning,
+                                ExpiryState.ok => StatusTone.neutral,
+                              },
+                            ),
+                        ],
+                      ),
                     ),
                     const Gap(AppSpacing.xs),
                     Wrap(

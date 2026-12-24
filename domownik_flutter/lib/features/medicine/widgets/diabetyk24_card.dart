@@ -17,6 +17,7 @@ import "../../../widgets/app_button.dart";
 import "../../../widgets/app_card.dart";
 import "../../../widgets/app_checkbox.dart";
 import "../../../widgets/card_header.dart";
+import "../../../widgets/undo_snackbar.dart";
 import "../api/diabetyk24_repository.dart";
 import "../models/diabetyk24_status.dart";
 import "../models/imported_supply.dart";
@@ -65,6 +66,17 @@ class Diabetyk24Card extends HookConsumerWidget {
       return null;
     }, const []);
     if (status == null) return const SizedBox.shrink();
+
+    // Skipped by mistake, the lines come back with "Cofnij".
+    Future<void> skip(List<String> refs) async {
+      await notifier.dismiss(refs);
+      if (!context.mounted) return;
+      showUndoSnackbar(
+        context,
+        message: t.skipped(n: refs.length),
+        onUndo: () => unawaited(notifier.undismiss(refs)),
+      );
+    }
 
     final header = CardHeader(icon: AppIcons.storefront, title: t.title);
 
@@ -131,7 +143,7 @@ class Diabetyk24Card extends HookConsumerWidget {
               _ProposalRow(
                 proposal: proposal,
                 onRecord: () => onRecord(proposal),
-                onSkip: () => unawaited(action.run(() => notifier.dismiss([proposal.ref]))),
+                onSkip: () => unawaited(action.run(() => skip([proposal.ref]))),
               ),
             ],
             if (known.length > 1) ...[
@@ -187,7 +199,7 @@ class Diabetyk24Card extends HookConsumerWidget {
                   variant: AppButtonVariant.text,
                   onPressed: action.busy
                       ? null
-                      : () => unawaited(action.run(() => notifier.dismiss(proposals.map((p) => p.ref)))),
+                      : () => unawaited(action.run(() => skip([for (final proposal in proposals) proposal.ref]))),
                 ),
               AppButton(
                 label: t.disconnect,

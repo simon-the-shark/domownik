@@ -272,7 +272,7 @@ class _TagPicker extends StatelessWidget {
           runSpacing: AppSpacing.xs,
           children: [
             for (final tag in tags)
-              AppChip(label: tag, selected: choice.isPicked(tag), onTap: () => choice.toggle(tag)),
+              AppChip(label: tagLabel(tag), selected: choice.isPicked(tag), onTap: () => choice.toggle(tag)),
             AppChip(
               label: t.otherTag,
               icon: AppIcons.plus,

@@ -42,7 +42,7 @@ class SupplyRow extends StatelessWidget {
     final detail = [
       ?medicine.quantity,
       if (medicine.stock case final stock?) t.medicine.supplies.stock(n: stock),
-      if (next != null) t.medicine.supplies.nextPurchase(when: t.common.inDays(n: daysFromToday(readDay(next)))),
+      if (next != null) t.medicine.supplies.nextPurchase(when: formatDueIn(daysFromToday(readDay(next)))),
       if (medicine.expiresOn case final expires?) t.medicine.supplies.batch(date: formatBatch(expires)),
     ].join(" · ");
     final changeOn = forecast.changeOn;
@@ -77,21 +77,27 @@ class SupplyRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(child: Text(medicine.name, style: context.typo.bodyStrong)),
-                      if (batch != ExpiryState.ok)
-                        StatusBadge(
-                          label: batch == ExpiryState.expired
-                              ? t.medicine.medicines.expired
-                              : t.common.inDays(n: daysFromToday(readDay(medicine.expiresOn!))),
-                          tone: batch == ExpiryState.expired ? StatusTone.danger : StatusTone.warning,
-                        )
-                      else if (short)
-                        StatusBadge(label: t.medicine.supplies.tooFew, tone: StatusTone.warning)
-                      else if (location != null)
-                        Text(location, style: context.typo.secondary),
-                    ],
+                  // The badge goes below a name that leaves no room for it.
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: AppSpacing.sm,
+                      children: [
+                        Text(medicine.name, style: context.typo.bodyStrong),
+                        if (batch != ExpiryState.ok)
+                          StatusBadge(
+                            label: batch == ExpiryState.expired
+                                ? t.medicine.medicines.expired
+                                : t.medicine.supplies.batchLeft(n: daysFromToday(readDay(medicine.expiresOn!))),
+                            tone: batch == ExpiryState.expired ? StatusTone.danger : StatusTone.warning,
+                          )
+                        else if (short)
+                          StatusBadge(label: t.medicine.supplies.tooFew, tone: StatusTone.warning)
+                        else if (location != null)
+                          Text(location, style: context.typo.secondary),
+                      ],
+                    ),
                   ),
                   if (detail.isNotEmpty) Text(detail, style: context.typo.secondary),
                   if (usage.isNotEmpty)

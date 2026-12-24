@@ -31,7 +31,9 @@ void main() {
         _supply("Igły"),
       ].lock;
       expect(nextMedicinePurchase(items)?.name, "Sensory");
-      expect(endingPrescription(items)?.name, "Sensory");
+      expect(endingPrescriptions(items).map((item) => item.name), ["Sensory"]);
+      final ended = _supply("Paski", prescription: DateTime.utc(2026, 11));
+      expect(endingPrescriptions(items.add(ended)).map((item) => item.name), ["Paski", "Sensory"]);
       final purchase = MedicinePurchase(
         medicineId: UuidValue.fromString("0190d3a0-0000-7000-8000-000000000001"),
         purchasedOn: DateTime.utc(2026, 11, 14),

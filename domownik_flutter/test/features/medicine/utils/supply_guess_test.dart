@@ -49,4 +49,26 @@ void main() {
       expect(guessSupply(name), isNull, reason: name);
     }
   });
+
+  test("patches named after the sensor they hold are patches, a sensor sold with one is a sensor", () {
+    for (final name in [
+      "Plastry ochronne na sensory Medtronic Guardian - 10 szt. kolor czarny",
+      "Plastry ochronne na sensor FreeStyle Libre 2 - 10 szt.",
+      "Plastry na sensor CGM CureTape - 25 szt., beżowe",
+      "3M™ Tegaderm™ plaster do mocowania wkłuć przezroczysty",
+    ]) {
+      expect(guessSupply(name), (type: SupplyType.patches, wearDays: null), reason: name);
+    }
+    expect(guessSupply("Sensor Dexcom G7 z plastrem"), (type: SupplyType.sensor, wearDays: 10));
+  });
+
+  test("chargers, inserters and patch removers are not supplies", () {
+    for (final name in [
+      "Uniwersalna ładowarka do transmiterów Medtronic (MMT-7715)",
+      "Medtronic Sil-serter® do zestawów infuzyjnych Silhouette",
+      "AKUTOL spray do usuwania plastrów 35 ml",
+    ]) {
+      expect(guessSupply(name), isNull, reason: name);
+    }
+  });
 }

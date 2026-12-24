@@ -7,6 +7,7 @@ import "package:domownik/providers/medicines_provider.dart";
 import "package:domownik/widgets/app_button.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
+import "package:flutter/foundation.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:spot/spot.dart";
@@ -104,6 +105,51 @@ void main() {
       expect(find.text("23"), findsOneWidget);
     });
   });
+
+  testWidgets("a supply with a long place and an expiring batch fits a small phone with large text", (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    Medicine supply(String name, {DateTime? expires}) => Medicine(
+      name: name,
+      kind: MedicineKind.diabetes,
+      location: "szafka w łazience, górna półka po lewej",
+      expiresOn: expires,
+      stock: 3,
+      createdAt: DateTime.utc(2026),
+    );
+    await withClock(Clock.fixed(DateTime(2026, 12, 5, 9)), () async {
+      await pumpApp(
+        tester,
+        MedicineScreen(onBack: () {}, onConnectDiabetyk24: () {}),
+        window: const Size(320, 3000),
+        overrides: [
+          ...widgetTestOverrides(),
+          diabetyk24Provider.overrideWith(_SignedOutDiabetyk24.new),
+          medicinesProvider.overrideWith(
+            (ref) => Stream.value([supply("Sensory"), supply("Insulina", expires: DateTime.utc(2026, 12, 25))].lock),
+          ),
+        ],
+      );
+      await tester.pump();
+      spotText("szafka w łazience, górna półka po lewej").existsOnce();
+      spotText("ważne 20 dni").existsOnce();
+    });
+  });
+
+  testWidgets("a computer is not offered the shop it cannot sign in to", (tester) async {
+    await pumpApp(
+      tester,
+      MedicineScreen(onBack: () {}, onConnectDiabetyk24: () {}),
+      overrides: [
+        ...widgetTestOverrides(),
+        diabetyk24Provider.overrideWith(_SignedOutDiabetyk24.new),
+        medicinesProvider.overrideWith((ref) => Stream.value(const IListConst([]))),
+      ],
+    );
+    await tester.pump();
+    final shop = spotText(t.medicine.diabetyk24.connect);
+    debugDefaultTargetPlatformOverride == TargetPlatform.linux ? shop.doesNotExist() : shop.existsOnce();
+  }, variant: const TargetPlatformVariant({TargetPlatform.android, TargetPlatform.linux}));
 }
 
 class _SignedOutDiabetyk24 extends Diabetyk24 {

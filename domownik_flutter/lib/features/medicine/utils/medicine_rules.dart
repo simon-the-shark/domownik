@@ -22,16 +22,14 @@ ExpiryState expiryState(DateTime? expiresOn) {
   return days <= medicineExpiryWarningDays ? ExpiryState.soon : ExpiryState.ok;
 }
 
-/// The diabetes supply whose prescription or order ends first, if that is within the warning window (or past).
-Medicine? endingPrescription(IList<Medicine> medicines) {
-  final ending =
-      medicines
-          .where((item) => item.kind == MedicineKind.diabetes && item.prescriptionExpiresOn != null)
-          .where((item) => daysFromToday(readDay(item.prescriptionExpiresOn!)) <= medicineExpiryWarningDays)
-          .toList()
-        ..sort((a, b) => a.prescriptionExpiresOn!.compareTo(b.prescriptionExpiresOn!));
-  return ending.firstOrNull;
-}
+/// The diabetes supplies whose prescription or order ends within the warning window (or has ended), the first one
+/// first.
+List<Medicine> endingPrescriptions(IList<Medicine> medicines) =>
+    medicines
+        .where((item) => item.kind == MedicineKind.diabetes && item.prescriptionExpiresOn != null)
+        .where((item) => daysFromToday(readDay(item.prescriptionExpiresOn!)) <= medicineExpiryWarningDays)
+        .toList()
+      ..sort((a, b) => a.prescriptionExpiresOn!.compareTo(b.prescriptionExpiresOn!));
 
 /// Share of the last purchase still left (1 = just bought, 0 = time for the next one), or null when unknown.
 double? supplyLeft(Medicine medicine, MedicinePurchase? lastPurchase) {

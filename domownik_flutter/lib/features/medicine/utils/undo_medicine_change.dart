@@ -12,6 +12,7 @@ Medicine undoMedicineChange(Medicine stored, {required Medicine before, required
   final stock = stored.stock;
   return stored.copyWith()
     ..nextPurchaseOn = undo((medicine) => medicine.nextPurchaseOn)
+    ..earliestPurchaseOn = undo((medicine) => medicine.earliestPurchaseOn)
     ..quantity = undo((medicine) => medicine.quantity)
     ..inUseSince = undo((medicine) => medicine.inUseSince)
     ..stock = stock == after.stock || stock == null

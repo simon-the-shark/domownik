@@ -13,6 +13,7 @@ import "../../../utils/dates.dart";
 import "../../../utils/store_changes.dart";
 import "../models/imported_supply.dart";
 import "../utils/diabetyk24_history.dart";
+import "../utils/stock_history.dart";
 import "../utils/undo_medicine_change.dart";
 
 part "medicine_repository.g.dart";
@@ -97,10 +98,10 @@ class MedicineRepository extends _$MedicineRepository {
     transaction: transaction,
   );
 
-  /// Records a purchase of a diabetes supply; the next purchase falls [coverageDays] after [purchasedOn].
-  /// [units] (sensors, pens, boxes) are added to the stock. [externalRef] marks an imported order line, which does not
-  /// bring forward a next purchase that a newer one already moved further.
-  Future<RecordedPurchase> recordPurchase(
+  /// Records a purchase of a diabetes supply; the next purchase falls [coverageDays] after [purchasedOn], unless a
+  /// newer purchase already moved it further. [units] (sensors, pens, boxes) are added to the stock. [externalRef]
+  /// marks an imported order line: null when it is recorded already (on the other phone meanwhile).
+  Future<RecordedPurchase?> recordPurchase(
     Medicine medicine, {
     required DateTime purchasedOn,
     required int coverageDays,
@@ -108,11 +109,18 @@ class MedicineRepository extends _$MedicineRepository {
     int? units,
     String? externalRef,
   }) => writeInHousehold(ref, (session, transaction) async {
+    if (externalRef != null && await _isRecorded(session, externalRef, transaction)) return null;
     final me = await myMemberId(ref, session, transaction: transaction);
     final before = await _stored(session, medicine, transaction);
+    final newer = await MedicinePurchase.db.count(
+      session,
+      where: (t) => t.medicineId.equals(medicine.id) & (t.purchasedOn > storeDay(purchasedOn)),
+      transaction: transaction,
+    );
     final purchase = await MedicinePurchase.db.insertRow(
       session,
       MedicinePurchase(
+        id: externalRef == null ? null : importedPurchaseId(medicine.id!, externalRef),
         medicineId: medicine.id!,
         purchasedOn: storeDay(purchasedOn),
         quantity: quantity,
@@ -123,20 +131,27 @@ class MedicineRepository extends _$MedicineRepository {
       ),
       transaction: transaction,
     );
-    final next = storeDay(addDays(purchasedOn, coverageDays));
-    final previous = before.nextPurchaseOn;
-    final after = await before
-        .copyWith(
-          nextPurchaseOn: externalRef != null && previous != null && previous.isAfter(next) ? previous : next,
-          quantity: quantity ?? before.quantity,
-          stock: units == null ? before.stock : (before.stock ?? 0) + units,
-        )
-        .storeChanges(session, since: before, transaction: transaction);
+    final after = await withPurchase(
+      before,
+      purchasedOn: purchasedOn,
+      coverageDays: coverageDays,
+      quantity: quantity,
+      units: units,
+      keepLater: externalRef != null || newer > 0,
+    ).storeChanges(session, since: before, transaction: transaction);
     return (purchase: purchase, before: before, after: after);
   });
 
+  Future<bool> _isRecorded(DatabaseSession session, String externalRef, Transaction transaction) async =>
+      await MedicinePurchase.db.count(
+        session,
+        where: (t) => t.externalRef.equals(externalRef),
+        transaction: transaction,
+      ) >
+      0;
+
   /// Records imported order lines of existing supplies in one go, oldest first: each adds its pieces to the stock
-  /// and the next purchase becomes the latest one any of them covers until.
+  /// and the next purchase becomes the latest one any of them covers until. Lines recorded already are left out.
   Future<RecordedPurchases> recordPurchases(
     List<({UuidValue medicineId, ImportedPurchase purchase})> lines,
   ) => writeInHousehold(ref, (session, transaction) async {
@@ -147,28 +162,21 @@ class MedicineRepository extends _$MedicineRepository {
     final purchases = <MedicinePurchase>[];
     for (final (:medicineId, :purchase) in sorted) {
       final medicine = current[medicineId] ?? await Medicine.db.findById(session, medicineId, transaction: transaction);
-      if (medicine == null) continue;
+      if (medicine == null || await _isRecorded(session, purchase.externalRef, transaction)) continue;
       before.putIfAbsent(medicineId, () => medicine);
       purchases.add(
         await MedicinePurchase.db.insertRow(
           session,
-          MedicinePurchase(
-            medicineId: medicineId,
-            purchasedOn: storeDay(purchase.purchasedOn),
-            units: purchase.units,
-            coverageDays: purchase.coverageDays,
-            purchasedBy: me,
-            externalRef: purchase.externalRef,
-          ),
+          _importedRow(purchase, medicineId: medicineId, me: me),
           transaction: transaction,
         ),
       );
-      final next = storeDay(addDays(purchase.purchasedOn, purchase.coverageDays));
-      final previous = medicine.nextPurchaseOn;
-      final units = purchase.units;
-      current[medicineId] = medicine.copyWith(
-        nextPurchaseOn: previous != null && previous.isAfter(next) ? previous : next,
-        stock: units == null ? medicine.stock : (medicine.stock ?? 0) + units,
+      current[medicineId] = withPurchase(
+        medicine,
+        purchasedOn: purchase.purchasedOn,
+        coverageDays: purchase.coverageDays,
+        units: purchase.units,
+        keepLater: true,
       );
     }
     final supplies = [
@@ -177,6 +185,17 @@ class MedicineRepository extends _$MedicineRepository {
     ];
     return (purchases: purchases, supplies: supplies);
   });
+
+  MedicinePurchase _importedRow(ImportedPurchase purchase, {required UuidValue medicineId, required UuidValue? me}) =>
+      MedicinePurchase(
+        id: importedPurchaseId(medicineId, purchase.externalRef),
+        medicineId: medicineId,
+        purchasedOn: storeDay(purchase.purchasedOn),
+        units: purchase.units,
+        coverageDays: purchase.coverageDays,
+        purchasedBy: me,
+        externalRef: purchase.externalRef,
+      );
 
   Future<void> undoPurchases(RecordedPurchases recorded) => writeInHousehold(ref, (session, transaction) async {
     await MedicinePurchase.db.delete(session, recorded.purchases, transaction: transaction);
@@ -210,14 +229,7 @@ class MedicineRepository extends _$MedicineRepository {
         purchases.add(
           await MedicinePurchase.db.insertRow(
             session,
-            MedicinePurchase(
-              medicineId: medicine.id!,
-              purchasedOn: storeDay(purchase.purchasedOn),
-              units: purchase.units,
-              coverageDays: purchase.coverageDays,
-              purchasedBy: me,
-              externalRef: purchase.externalRef,
-            ),
+            _importedRow(purchase, medicineId: medicine.id!, me: me),
             transaction: transaction,
           ),
         );
@@ -287,5 +299,54 @@ class MedicineRepository extends _$MedicineRepository {
   Future<void> undoUsage(RecordedUsage recorded) => writeInHousehold(ref, (session, transaction) async {
     await MedicineUsage.db.deleteRow(session, recorded.usage, transaction: transaction);
     await _undo(session, before: recorded.before, after: recorded.after, transaction: transaction);
+  });
+
+  /// Deletes a purchase recorded by mistake and works out the stock and the next purchase without it. Null when the
+  /// supply or the purchase is gone; [undoDeletePurchase] puts it back.
+  Future<RecordedPurchase?> deletePurchase(MedicinePurchase purchase) =>
+      writeInHousehold(ref, (session, transaction) async {
+        final before = await Medicine.db.findById(session, purchase.medicineId, transaction: transaction);
+        final purchases = await MedicinePurchase.db.find(
+          session,
+          where: (t) => t.medicineId.equals(purchase.medicineId),
+          transaction: transaction,
+        );
+        if (before == null || !purchases.any((other) => other.id == purchase.id)) return null;
+        await MedicinePurchase.db.deleteRow(session, purchase, transaction: transaction);
+        final after = await withoutPurchase(
+          before,
+          purchase,
+          purchases.where((other) => other.id != purchase.id),
+        ).storeChanges(session, since: before, transaction: transaction);
+        return (purchase: purchase, before: before, after: after);
+      });
+
+  Future<void> undoDeletePurchase(RecordedPurchase deleted) => writeInHousehold(ref, (session, transaction) async {
+    await MedicinePurchase.db.insertRow(session, deleted.purchase, transaction: transaction);
+    await _undo(session, before: deleted.before, after: deleted.after, transaction: transaction);
+  });
+
+  /// Deletes a use recorded by mistake: its piece is back in the stock. Null when the item or the use is gone;
+  /// [undoDeleteUsage] puts it back.
+  Future<RecordedUsage?> deleteUsage(MedicineUsage usage) => writeInHousehold(ref, (session, transaction) async {
+    final before = await Medicine.db.findById(session, usage.medicineId, transaction: transaction);
+    final usages = await MedicineUsage.db.find(
+      session,
+      where: (t) => t.medicineId.equals(usage.medicineId),
+      transaction: transaction,
+    );
+    if (before == null || !usages.any((other) => other.id == usage.id)) return null;
+    await MedicineUsage.db.deleteRow(session, usage, transaction: transaction);
+    final after = await withoutUsage(
+      before,
+      usage,
+      usages.where((other) => other.id != usage.id),
+    ).storeChanges(session, since: before, transaction: transaction);
+    return (usage: usage, before: before, after: after);
+  });
+
+  Future<void> undoDeleteUsage(RecordedUsage deleted) => writeInHousehold(ref, (session, transaction) async {
+    await MedicineUsage.db.insertRow(session, deleted.usage, transaction: transaction);
+    await _undo(session, before: deleted.before, after: deleted.after, transaction: transaction);
   });
 }
