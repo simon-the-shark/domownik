@@ -1,7 +1,8 @@
-name: CD - macOS and Windows (artifacts)
+name: CD - macOS (TestFlight) and Windows (GitHub release)
 
-# Builds the desktop apps and keeps them as artifacts of the run (Actions → the run → Artifacts). They are not signed
-# with a developer certificate, see docs/release.md.
+# On main: the macOS app goes to TestFlight and the Windows installer to a GitHub release, where installed copies look
+# for updates (docs/release.md, section 7). Started by hand on another branch it only builds both, to check that they
+# still do; the Windows installer is then an artifact of the run.
 
 on:
   workflow_call:
@@ -12,7 +13,7 @@ permissions:
 
 env:
   SERVERPOD_VERSION: "4.2.0"
-  ARTIFACT_DAYS: 90
+  RELEASE: ${{ github.ref == 'refs/heads/main' }}
 
 jobs:
   build:
@@ -27,8 +28,10 @@ jobs:
           - name: Windows
             runner: windows-latest
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     environment: cd
+    permissions:
+      contents: write # the GitHub release
     defaults:
       run:
         shell: bash
@@ -71,22 +74,71 @@ jobs:
         id: version
         run: echo "version=$(grep '^version:' domownik_flutter/pubspec.yaml | sed 's/version:[[:space:]]*//' | tr -d '\r\n ')" >> "$GITHUB_OUTPUT"
 
-      - name: Build for macOS
-        if: runner.os == 'macOS'
+      # macOS
+
+      - name: Build for macOS (check only)
+        if: runner.os == 'macOS' && env.RELEASE != 'true'
         working-directory: domownik_flutter
-        env:
-          DMG: domownik-macos-${{ steps.version.outputs.version }}.dmg
         # Swift package resolution sometimes crashes in Xcode (see deploy_ios.yaml), so try again before failing.
         run: |
           for attempt in 1 2 3; do
-            if flutter build macos --release; then built=1; break; fi
+            if flutter build macos --release; then exit 0; fi
             echo "::warning::Attempt $attempt of 3 failed"
           done
-          [ -n "${built:-}" ]
-          mkdir -p build/desktop/dmg
-          ditto build/macos/Build/Products/Release/domownik.app build/desktop/dmg/Domownik.app
-          ln -s /Applications build/desktop/dmg/Applications
-          hdiutil create -volname Domownik -srcfolder build/desktop/dmg -format UDZO "build/desktop/$DMG"
+          exit 1
+
+      - name: Flutter build settings for Xcode
+        if: runner.os == 'macOS' && env.RELEASE == 'true'
+        working-directory: domownik_flutter
+        run: |
+          for attempt in 1 2 3; do
+            if flutter build macos --release --config-only; then exit 0; fi
+            echo "::warning::Attempt $attempt of 3 failed"
+          done
+          exit 1
+
+      - uses: ruby/setup-ruby@v1
+        if: runner.os == 'macOS' && env.RELEASE == 'true'
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: domownik_flutter/ios
+
+      - name: SSH key for the match repo
+        if: runner.os == 'macOS' && env.RELEASE == 'true'
+        env:
+          MATCH_GIT_PRIVATE_KEY: ${{ secrets.MATCH_GIT_PRIVATE_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$MATCH_GIT_PRIVATE_KEY" > ~/.ssh/match_key
+          chmod 600 ~/.ssh/match_key
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts
+
+      - name: App Store Connect API key
+        if: runner.os == 'macOS' && env.RELEASE == 'true'
+        env:
+          APP_STORE_CONNECT_API_KEY_P8_B64: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8_B64 }}
+        run: echo "$APP_STORE_CONNECT_API_KEY_P8_B64" | base64 -d > domownik_flutter/ios/AuthKey.p8
+
+      - name: Build and upload to TestFlight
+        if: runner.os == 'macOS' && env.RELEASE == 'true'
+        # The lanes of both Apple platforms live in ios/fastlane.
+        working-directory: domownik_flutter/ios
+        env:
+          CI: "true"
+          FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "60"
+          FASTLANE_XCODEBUILD_SETTINGS_RETRIES: "6"
+          MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/match_key -o IdentitiesOnly=yes
+          APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY_ID }}
+          APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY_KEY_PATH: ${{ github.workspace }}/domownik_flutter/ios/AuthKey.p8
+          APP_VERSION: ${{ steps.version.outputs.version }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: bundle exec fastlane mac internal
+
+      # Windows
 
       - name: Build for Windows
         if: runner.os == 'Windows'
@@ -94,26 +146,82 @@ jobs:
         # The Visual C++ runtime goes next to the app: a fresh Windows does not have it.
         run: |
           flutter build windows --release
-          mkdir -p build/desktop
-          cp -r build/windows/x64/runner/Release build/desktop/Domownik
           for dll in msvcp140.dll vcruntime140.dll vcruntime140_1.dll; do
-            cp "/c/Windows/System32/$dll" build/desktop/Domownik/
+            cp "/c/Windows/System32/$dll" build/windows/x64/runner/Release/
           done
 
-      - uses: actions/upload-artifact@v4
-        if: runner.os == 'macOS'
-        with:
-          name: domownik-macos-${{ steps.version.outputs.version }}
-          path: domownik_flutter/build/desktop/*.dmg
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: ${{ env.ARTIFACT_DAYS }}
+      - name: Installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: domownik_flutter
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress --yes }
+          & $iscc "/DAppVersion=$($env:VERSION.Split('+')[0])" `
+            "/DSourceDir=$PWD\build\windows\x64\runner\Release" `
+            "/DOutputDir=$PWD\build\desktop" `
+            windows\installer\domownik.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Install it the way an update does and see the app open
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: domownik_flutter/build/desktop
+        run: |
+          $setup = Get-ChildItem Domownik-Setup-*.exe
+          # Twice: the second time over a running app.
+          foreach ($round in 1, 2) {
+            # Not -Wait: it would also wait for the app the installer opens.
+            $installer = Start-Process $setup -ArgumentList "/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -PassThru
+            $null = $installer.Handle # keeps the exit code readable
+            if (-not $installer.WaitForExit(300000)) { throw "The installer did not finish" }
+            if ($installer.ExitCode -ne 0) { throw "The installer failed: $($installer.ExitCode)" }
+            Start-Sleep -Seconds 15
+            $app = @(Get-Process domownik -ErrorAction SilentlyContinue)
+            if ($app.Count -ne 1) { throw "Expected the app to be running once, found $($app.Count)" }
+            "Round ${round}: running from $($app[0].Path), version $($app[0].ProductVersion)"
+          }
+          $setting = Get-ItemPropertyValue "HKCU:\Software\kowalinski.dev\domownik\WinSparkle" CheckForUpdates
+          if ($setting -ne "1") { throw "Automatic updates are not on" }
+          Stop-Process -Name domownik
+
+      - name: Appcast
+        if: runner.os == 'Windows' && env.RELEASE == 'true'
+        id: appcast
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          WINDOWS_UPDATE_KEY: ${{ secrets.WINDOWS_UPDATE_KEY }}
+        run: |
+          tag="v${VERSION/+/-}"
+          installer="Domownik-Setup-${VERSION%%+*}.exe"
+          scripts/windows_appcast.sh "domownik_flutter/build/desktop/$installer" "$VERSION" \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$installer" \
+            domownik_flutter/build/desktop/appcast.xml
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && env.RELEASE != 'true'
         with:
           name: domownik-windows-${{ steps.version.outputs.version }}
-          # The parent folder, so the zip unpacks into one "Domownik" folder.
           path: domownik_flutter/build/desktop
           if-no-files-found: error
-          retention-days: ${{ env.ARTIFACT_DAYS }}
+          retention-days: 7
+
+      - name: GitHub release
+        if: runner.os == 'Windows' && env.RELEASE == 'true'
+        working-directory: domownik_flutter/build/desktop
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.appcast.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        # The release goes public with its files already there; a repeated run replaces them.
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" Domownik-Setup-*.exe appcast.xml --clobber
+          else
+            gh release create "$TAG" Domownik-Setup-*.exe appcast.xml --latest --target "$GITHUB_SHA" \
+              --title "Domownik ${VERSION%%+*}" \
+              --notes "Instalator dla Windows. Zainstalowana apka aktualizuje się sama. Na macOS, iOS i Androida: TestFlight i Google Play."
+          fi

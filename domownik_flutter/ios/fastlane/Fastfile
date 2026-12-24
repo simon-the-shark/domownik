@@ -1,10 +1,21 @@
+# Both Apple platforms: `fastlane ios <lane>` and `fastlane mac <lane>`.
 default_platform(:ios)
 
-# Bundle id of every target that ships in the App Store build.
+# Bundle id of every target that ships in the App Store build of iOS.
 TARGETS = {
   "Runner" => "dev.kowalinski.domownik",
   "DomownikWidgets" => "dev.kowalinski.domownik.DomownikWidgets",
   "ShareExtension" => "dev.kowalinski.domownik.ShareExtension"
+}.freeze
+
+# The same for macOS (domownik_flutter/macos/Runner.xcodeproj).
+MAC_TARGETS = TARGETS.slice("Runner", "DomownikWidgets").freeze
+
+# Mac App Store builds need an installer certificate next to the one shared with iOS.
+MAC_MATCH = {
+  platform: "macos",
+  app_identifier: MAC_TARGETS.values,
+  additional_cert_types: ["mac_installer_distribution"]
 }.freeze
 
 # Discord message on a failed lane (CI only, when DISCORD_WEBHOOK_URL is set).
@@ -12,7 +23,7 @@ error do |lane, exception|
   if ENV["CI"] == "true" && !ENV["DISCORD_WEBHOOK_URL"].to_s.empty?
     discord_notifier(
       webhook_url: ENV["DISCORD_WEBHOOK_URL"],
-      title: "Domownik iOS: deploy failed",
+      title: "Domownik #{ENV['FASTLANE_PLATFORM_NAME'] == 'mac' ? 'macOS' : 'iOS'}: deploy failed",
       description: exception.message.to_s[0..1000],
       success: false,
       fields: [{ name: "Lane", value: lane.to_s, inline: true }]
@@ -30,6 +41,34 @@ def api_key
   )
 end
 
+# Signs the App Store build of every target with the profile match has just installed for it.
+def use_match_profiles(project:, targets:, profile_type:)
+  targets.each do |target, bundle_id|
+    update_code_signing_settings(
+      path: project,
+      targets: [target],
+      build_configurations: ["Release"],
+      use_automatic_signing: false,
+      team_id: CredentialsManager::AppfileConfig.try_fetch_value(:team_id),
+      bundle_identifier: bundle_id,
+      code_sign_identity: "Apple Distribution",
+      profile_name: ENV.fetch("sigh_#{bundle_id}_#{profile_type}_profile-name")
+    )
+  end
+end
+
+def announce_build(title)
+  return if ENV["CI"] != "true" || ENV["DISCORD_WEBHOOK_URL"].to_s.empty?
+
+  discord_notifier(
+    webhook_url: ENV["DISCORD_WEBHOOK_URL"],
+    title: title,
+    description: "New build on TestFlight (internal testers).",
+    success: true,
+    fields: [{ name: "Version", value: ENV["APP_VERSION"] || "-", inline: true }]
+  )
+end
+
 platform :ios do
   desc "Create the App Store certificate and profiles in the match repo (once, from a Mac)"
   lane :certificates do
@@ -43,18 +82,7 @@ platform :ios do
     match(readonly: true, api_key: key)
 
     # Local builds sign automatically; the App Store build uses match's profiles.
-    TARGETS.each do |target, bundle_id|
-      update_code_signing_settings(
-        path: "Runner.xcodeproj",
-        targets: [target],
-        build_configurations: ["Release"],
-        use_automatic_signing: false,
-        team_id: CredentialsManager::AppfileConfig.try_fetch_value(:team_id),
-        bundle_identifier: bundle_id,
-        code_sign_identity: "Apple Distribution",
-        profile_name: ENV["sigh_#{bundle_id}_appstore_profile-name"]
-      )
-    end
+    use_match_profiles(project: "Runner.xcodeproj", targets: TARGETS, profile_type: "appstore")
 
     build_app(
       workspace: "Runner.xcworkspace",
@@ -70,14 +98,38 @@ platform :ios do
       skip_waiting_for_build_processing: true
     )
 
-    if ENV["CI"] == "true" && !ENV["DISCORD_WEBHOOK_URL"].to_s.empty?
-      discord_notifier(
-        webhook_url: ENV["DISCORD_WEBHOOK_URL"],
-        title: "Domownik iOS",
-        description: "New build on TestFlight (internal testers).",
-        success: true,
-        fields: [{ name: "Version", value: ENV["APP_VERSION"] || "-", inline: true }]
-      )
-    end
+    announce_build("Domownik iOS")
+  end
+end
+
+platform :mac do
+  desc "Create the installer certificate and the macOS profiles in the match repo (once, from a Mac)"
+  lane :certificates do
+    match(readonly: false, api_key: api_key, **MAC_MATCH)
+  end
+
+  desc "Build and upload a macOS TestFlight build for internal testers"
+  lane :internal do
+    setup_ci if ENV["CI"]
+    key = api_key
+    match(readonly: true, api_key: key, **MAC_MATCH)
+
+    use_match_profiles(project: "../macos/Runner.xcodeproj", targets: MAC_TARGETS, profile_type: "appstore_macos")
+
+    build_mac_app(
+      workspace: "../macos/Runner.xcworkspace",
+      scheme: "Runner",
+      configuration: "Release",
+      export_method: "app-store",
+      output_directory: "../build/macos/pkg"
+    )
+    upload_to_testflight(
+      api_key: key,
+      app_platform: "osx",
+      pkg: lane_context[SharedValues::PKG_OUTPUT_PATH],
+      skip_waiting_for_build_processing: true
+    )
+
+    announce_build("Domownik macOS")
   end
 end
