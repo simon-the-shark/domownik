@@ -6,6 +6,7 @@ import "package:freezed_annotation/freezed_annotation.dart";
 import "../config/household_config.dart";
 import "../utils/dates.dart";
 import "../utils/month_key.dart";
+import "../utils/vacant_slot.dart";
 import "person_slot.dart";
 import "person_tone.dart";
 
@@ -128,6 +129,23 @@ abstract class HouseholdState with _$HouseholdState {
       MemberSlot.other || null => null,
     };
   }
+
+  /// Whether [member] can be given a side of the settlement: they have none and somebody's is free. For the one who
+  /// still settles to decide, or for anyone when nobody does.
+  bool canSettleWith(Member member) =>
+      slotOf(member.id) == null &&
+      vacantSlot(members) != null &&
+      (iSettle || (memberBySlot(MemberSlot.a) == null && memberBySlot(MemberSlot.b) == null));
+
+  /// Whether the signed-in person may take [member] out of the household: A anyone, B everyone but A, the others nobody.
+  /// Keep in step with `HouseholdEndpoint.removeMember`.
+  bool canRemove(Member member) =>
+      member.id != me?.id &&
+      switch (slotOf(me?.id)) {
+        PersonSlot.a => true,
+        PersonSlot.b => slotOf(member.id) != PersonSlot.a,
+        null => false,
+      };
 
   /// The member's colour (see [PersonTone]).
   PersonTone toneOf(Member member) => switch (slotOf(member.id)) {

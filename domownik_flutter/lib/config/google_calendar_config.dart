@@ -3,7 +3,7 @@ abstract class GoogleCalendarConfig {
   /// Time zone of new Google events and of the "Dom" calendar.
   static const timeZone = "Europe/Warsaw";
 
-  /// Name of the shared calendar created on the founder's account.
+  /// Name of the shared calendar created on the account of the founder (or whoever takes over after them).
   static const homeCalendarName = "Dom";
 
   /// The first sync reads events from this long ago on.
@@ -39,6 +39,9 @@ abstract class GoogleCalendarConfig {
 
   /// The household [knownKey] and the sync tokens belong to.
   static const householdKey = "${keyPrefix}household";
+
+  /// The "Dom" this phone used last, to take it off the person's calendar list once the household has a new one.
+  static const homeKey = "${keyPrefix}home";
 
   /// Rows this phone has in Google ({row id: [calendar, event]}), to notice rows deleted in the app.
   static const knownKey = "${keyPrefix}known";

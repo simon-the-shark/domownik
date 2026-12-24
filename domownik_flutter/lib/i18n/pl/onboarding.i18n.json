@@ -15,7 +15,8 @@
     "nameHint": "np. Dom na Krzykach",
     "create": "Załóż gospodarstwo",
     "creating": "Zakładanie…",
-    "haveCode": "Mam kod zaproszenia"
+    "haveCode": "Mam kod zaproszenia",
+    "foundingClosed": "Na tym serwerze gospodarstwo mogą założyć tylko wybrane osoby. Jeśli masz kod zaproszenia, wybierz „Mam kod zaproszenia”."
   },
   "join": {
     "title": "Dołącz do gospodarstwa",

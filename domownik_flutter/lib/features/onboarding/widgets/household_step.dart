@@ -1,5 +1,6 @@
 import "dart:async";
 
+import "package:domownik_client/domownik_client.dart";
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
@@ -65,7 +66,11 @@ class HouseholdStep extends HookConsumerWidget {
       button: action.busy ? t.household.creating : t.household.create,
       onButton: () => unawaited(create()),
       action: action,
-      error: action.error == null ? null : t.error,
+      error: switch (action.error) {
+        null => null,
+        HouseholdException(reason: HouseholdError.foundingClosed) => t.household.foundingClosed,
+        _ => t.error,
+      },
       switchLabel: t.household.haveCode,
       onSwitch: onHaveCode,
     );

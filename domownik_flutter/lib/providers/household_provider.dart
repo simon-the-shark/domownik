@@ -12,6 +12,7 @@ import "../core/serverpod_client.dart";
 import "../models/household_state.dart";
 import "../utils/current_household.dart";
 import "../utils/store_changes.dart";
+import "../utils/vacant_slot.dart";
 import "auth_provider.dart";
 import "sync_request_provider.dart";
 import "sync_session_provider.dart";
@@ -19,7 +20,8 @@ import "sync_status_provider.dart";
 
 part "household_provider.g.dart";
 
-/// Leaving the household was refused, because this phone may still hold changes the others don't have.
+/// Leaving the household or deleting the account was refused, because this phone may still hold changes the others
+/// don't have.
 class NotSyncedException implements Exception {
   const NotSyncedException();
 
@@ -157,6 +159,28 @@ class HouseholdActions extends _$HouseholdActions {
     final space = await requireHouseholdSpace(ref);
     return ref.read(serverpodClientProvider).household.createInvite(space);
   }
+
+  /// Takes [member] out of the household, as if they had left (server call). They disappear with the next sync.
+  Future<void> removeMember(Member member) async {
+    final space = await requireHouseholdSpace(ref);
+    await ref.read(serverpodClientProvider).household.removeMember(space, member.userId);
+    ref.read(syncRequestsProvider.notifier).syncNow();
+  }
+
+  /// Gives [member] the side of the settlement left by someone who is gone. Changes nothing when it is taken by now.
+  ///
+  /// What they paid so far counted like money of the joint account, and becomes that: with a side it would change the
+  /// balance of months already settled.
+  Future<void> settleWith(Member member) => writeInHousehold(ref, (session, transaction) async {
+    final slot = vacantSlot(await Member.db.find(session, transaction: transaction));
+    final stored = await Member.db.findById(session, member.id!, transaction: transaction);
+    if (slot == null || stored == null || stored.leftAt != null) return;
+    final paid = await Expense.db.find(session, where: (t) => t.payerId.equals(member.id), transaction: transaction);
+    for (final expense in paid) {
+      await (expense.copyWith()..payerId = null).storeChanges(session, since: expense, transaction: transaction);
+    }
+    await stored.copyWith(slot: slot).storeChanges(session, since: stored, transaction: transaction);
+  });
 
   /// Takes the signed-in person out of the household (server call). What they wrote stays with the others. The next
   /// sync hides the household on this phone, and the router goes to onboarding.

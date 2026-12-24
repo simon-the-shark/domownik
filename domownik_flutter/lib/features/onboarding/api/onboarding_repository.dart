@@ -14,6 +14,7 @@ import "../../../providers/sync_request_provider.dart";
 import "../../../providers/sync_session_provider.dart";
 import "../../../utils/current_household.dart";
 import "../../../utils/store_changes.dart";
+import "../../../utils/vacant_slot.dart";
 
 part "onboarding_repository.g.dart";
 
@@ -67,8 +68,8 @@ class OnboardingRepository extends _$OnboardingRepository {
   }
 
   /// Joins with a code from someone in the household. The first to join becomes person B and settles the expenses with
-  /// A; everyone after that is a household member outside the settlement. When B has left, the next person to join is
-  /// B. Someone who comes back gets their own row again, with what they wrote before.
+  /// A; everyone after that is a household member outside the settlement. When A or B has left, the next person to join
+  /// takes their side. Someone who comes back gets their own row again, with what they wrote before.
   Future<void> join({required String code, required String myName}) async {
     final client = ref.read(serverpodClientProvider);
     final session = await ref.read(syncSessionProvider.future);
@@ -123,18 +124,11 @@ class OnboardingRepository extends _$OnboardingRepository {
   }) async {
     // The members came with the sync above. Two people joining at once may both see no B: the household keeps the
     // earlier one as B (HouseholdState.memberBySlot) and treats the other as a member outside the settlement.
-    final hasB =
-        await Member.db.findFirstRow(session, where: (t) => t.slot.equals(MemberSlot.b) & t.leftAt.equals(null)) !=
-        null;
+    final slot = vacantSlot(await Member.db.find(session)) ?? MemberSlot.other;
     await session.db.transactionForUser(userId, spaceId: space, (transaction) async {
       await Member.db.insertRow(
         session,
-        Member(
-          userId: userId,
-          name: myName.trim(),
-          slot: hasB ? MemberSlot.other : MemberSlot.b,
-          joinedAt: clock.now().toUtc(),
-        ),
+        Member(userId: userId, name: myName.trim(), slot: slot, joinedAt: clock.now().toUtc()),
         transaction: transaction,
       );
     });

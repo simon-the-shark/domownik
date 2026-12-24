@@ -140,4 +140,15 @@ void main() {
 
     expect(rows.single.slot, MemberSlot.b);
   });
+
+  test("the next person to join after the founder left takes their side", () async {
+    final rows = await joinWith(
+      (_) => [
+        founder.copyWith(leftAt: leftAt),
+        Member(userId: const Uuid().v7obj(), name: "Ala", slot: MemberSlot.b, joinedAt: joinedAt),
+      ],
+    );
+
+    expect(rows.single.slot, MemberSlot.a);
+  });
 }
