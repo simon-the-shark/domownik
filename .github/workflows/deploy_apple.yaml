@@ -1,18 +1,31 @@
-name: CD - iOS (TestFlight internal)
+name: CD - iOS and macOS (TestFlight internal)
+
+# Both Apple platforms in one job, one after the other: macOS runners are scarce, so a release waits for one, not two.
+# On main they go to TestFlight; started by hand on another branch it only builds them, to check that they still do.
 
 on:
   workflow_call:
   workflow_dispatch:
+    inputs:
+      # App Store Connect refuses a build number it already has, so when one platform of a release failed, ship only
+      # that one instead of re-running the whole job.
+      platform:
+        description: What to build
+        type: choice
+        options: [both, iOS, macOS]
+        default: both
 
 permissions:
   contents: read
 
 env:
   SERVERPOD_VERSION: "4.2.0"
+  RELEASE: ${{ github.ref == 'refs/heads/main' }}
 
 jobs:
   deploy:
     runs-on: xcode-27 # macOS 27; GitHub names this image after Xcode, there is no macos-27
+    timeout-minutes: 120
     environment: cd
     steps:
       - uses: actions/checkout@v7
@@ -51,24 +64,15 @@ jobs:
         id: version
         run: echo "version=$(grep '^version:' domownik_flutter/pubspec.yaml | sed 's/version:[[:space:]]*//' | tr -d '\r\n ')" >> "$GITHUB_OUTPUT"
 
-      - name: Flutter build settings for Xcode
-        working-directory: domownik_flutter
-        # Resolves the Swift packages, where xcodebuild itself sometimes crashes ("insertObjects:atIndexes:", the
-        # 2026-12-22 build of 0.17.0) while the builds before and after it pass, so try again before failing the deploy.
-        run: |
-          for attempt in 1 2 3; do
-            if flutter build ios --release --config-only; then exit 0; fi
-            echo "::warning::Attempt $attempt of 3 failed"
-          done
-          exit 1
-
       - uses: ruby/setup-ruby@v1
+        if: env.RELEASE == 'true'
         with:
           ruby-version: "3.3"
           bundler-cache: true
           working-directory: domownik_flutter/ios
 
       - name: SSH key for the match repo
+        if: env.RELEASE == 'true'
         env:
           MATCH_GIT_PRIVATE_KEY: ${{ secrets.MATCH_GIT_PRIVATE_KEY }}
         run: |
@@ -78,13 +82,37 @@ jobs:
           ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts
 
       - name: App Store Connect API key
+        if: env.RELEASE == 'true'
         env:
           APP_STORE_CONNECT_API_KEY_P8_B64: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8_B64 }}
         run: echo "$APP_STORE_CONNECT_API_KEY_P8_B64" | base64 -d > domownik_flutter/ios/AuthKey.p8
 
-      - name: Build and upload to TestFlight
-        working-directory: domownik_flutter/ios
+      # Everything both platforms need is in place; from here on one failing does not stop the other.
+      - name: Ready to build
+        id: ready
+        run: echo "Building ${{ steps.version.outputs.version }}"
+
+      # iOS
+
+      - name: iOS build settings for Xcode (off main, the whole build)
+        id: ios
+        if: inputs.platform != 'macOS'
         env:
+          MODE: ${{ env.RELEASE == 'true' && '--config-only' || '--no-codesign' }}
+        # Resolves the Swift packages, where xcodebuild itself sometimes crashes ("insertObjects:atIndexes:", the
+        # 2026-12-22 build of 0.17.0) while the builds before and after it pass, so try again before failing the deploy.
+        working-directory: domownik_flutter
+        run: |
+          for attempt in 1 2 3; do
+            if flutter build ios --release $MODE; then exit 0; fi
+            echo "::warning::Attempt $attempt of 3 failed"
+          done
+          exit 1
+
+      - name: Build iOS and upload to TestFlight
+        if: env.RELEASE == 'true' && steps.ios.outcome == 'success'
+        working-directory: domownik_flutter/ios
+        env: &testflight
           CI: "true"
           # The first `xcodebuild -showBuildSettings` on a fresh runner can take minutes; fastlane's default (3 s
           # base, 4 retries) failed the 2026-12-13 build. Seconds; each retry waits longer.
@@ -98,4 +126,26 @@ jobs:
           APP_STORE_CONNECT_API_KEY_KEY_PATH: ${{ github.workspace }}/domownik_flutter/ios/AuthKey.p8
           APP_VERSION: ${{ steps.version.outputs.version }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-        run: bundle exec fastlane internal
+        run: bundle exec fastlane ios internal
+
+      # macOS
+
+      - name: macOS build settings for Xcode (off main, the whole build)
+        id: macos
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' && inputs.platform != 'iOS' }}
+        env:
+          MODE: ${{ env.RELEASE == 'true' && '--config-only' || '' }}
+        working-directory: domownik_flutter
+        run: |
+          for attempt in 1 2 3; do
+            if flutter build macos --release $MODE; then exit 0; fi
+            echo "::warning::Attempt $attempt of 3 failed"
+          done
+          exit 1
+
+      - name: Build macOS and upload to TestFlight
+        if: ${{ !cancelled() && env.RELEASE == 'true' && steps.macos.outcome == 'success' }}
+        # The lanes of both platforms live in ios/fastlane.
+        working-directory: domownik_flutter/ios
+        env: *testflight
+        run: bundle exec fastlane mac internal
