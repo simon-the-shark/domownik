@@ -554,6 +554,36 @@ class _AttachmentEndpoint {
 
   final _is.SerializationManager _serializationManager;
 
+  _ida.Future<bool> upload(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue space,
+    String path,
+    _idt.ByteData bytes,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession = (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'attachment',
+        method: 'upload',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'attachment',
+          methodName: 'upload',
+          parameters: _ist.testObjectToJson({'space': space, 'path': path, 'bytes': bytes}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<bool>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
   _ida.Future<String> uploadDescription(
     _ist.TestSessionBuilder sessionBuilder,
     _is.UuidValue space,

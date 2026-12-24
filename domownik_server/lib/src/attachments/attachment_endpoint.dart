@@ -15,6 +15,18 @@ class AttachmentEndpoint extends Endpoint {
   /// Photos and PDFs larger than this are refused.
   static const maxBytes = 15 * 1024 * 1024;
 
+  /// Files up to this size may also come in the call itself ([upload]). In base64 they fit `maxRequestSize`.
+  static const maxCallBytes = 5 * 1024 * 1024;
+
+  /// Stores a file sent in the call itself. Unlike a direct upload it needs no storage address the phone can reach (a
+  /// store inside the server's network, a browser without CORS). False when it is too large or empty.
+  Future<bool> upload(Session session, UuidValue space, String path, ByteData bytes) async {
+    await _checkAccess(session, space, path);
+    if (bytes.lengthInBytes == 0 || bytes.lengthInBytes > maxCallBytes) return false;
+    await session.storage.storeFile(storageId: attachmentStorageId, path: path, byteData: bytes);
+    return true;
+  }
+
   /// A description for the client's FileUploader; the file goes straight to the storage.
   Future<String> uploadDescription(Session session, UuidValue space, String path) async {
     await _checkAccess(session, space, path);

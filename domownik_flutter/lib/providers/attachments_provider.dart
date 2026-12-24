@@ -1,10 +1,10 @@
 import "dart:async";
 import "dart:convert";
-import "dart:typed_data";
 
 import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
+import "package:flutter/foundation.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 import "package:shared_preferences/shared_preferences.dart";
 
@@ -36,6 +36,10 @@ Stream<IList<Attachment>> recordAttachments(Ref ref, String ownerId) async* {
 class AttachmentWriter extends _$AttachmentWriter {
   final _files = LocalBytes();
   var _uploadingPending = false;
+
+  @visibleForTesting
+  Duration directUploadTimeout = AttachmentConfig.directUploadTimeout;
+
   var _droppingDeleted = false;
 
   @override
@@ -223,10 +227,10 @@ class AttachmentWriter extends _$AttachmentWriter {
 
   Future<void> _upload(Attachment row, Uint8List bytes, UuidValue space) async {
     try {
-      final client = ref.read(serverpodClientProvider);
-      final description = await client.attachment.uploadDescription(space, row.storagePath);
-      final uploaded = await FileUploader(description).uploadByteData(ByteData.sublistView(bytes));
-      if (!uploaded || !await client.attachment.verifyUpload(space, row.storagePath)) return;
+      if (!await _send(row.storagePath, ByteData.sublistView(bytes), space)) {
+        appLogger.warning("Attachment stays on this device: the server did not get it");
+        return;
+      }
       await writeInHousehold(
         ref,
         (session, transaction) => row.changeStored(
@@ -237,6 +241,35 @@ class AttachmentWriter extends _$AttachmentWriter {
       );
     } on Object catch (error, stackTrace) {
       appLogger.warning("Attachment stays on this device until the server is reachable", error, stackTrace);
+    }
+  }
+
+  /// Sends the file through the server, which reaches the storage wherever it is. Straight to the storage when it is too
+  /// large for that, or the server is an older one.
+  Future<bool> _send(String path, ByteData bytes, UuidValue space) async =>
+      (bytes.lengthInBytes <= AttachmentConfig.maxCallBytes && await _sendThroughServer(path, bytes, space)) ||
+      await _sendDirectly(path, bytes, space);
+
+  Future<bool> _sendThroughServer(String path, ByteData bytes, UuidValue space) async {
+    try {
+      return await ref.read(serverpodClientProvider).attachment.upload(space, path, bytes);
+    } on Exception catch (error, stackTrace) {
+      appLogger.warning("Could not send an attachment through the server", error, stackTrace);
+      return false;
+    }
+  }
+
+  Future<bool> _sendDirectly(String path, ByteData bytes, UuidValue space) async {
+    try {
+      final attachments = ref.read(serverpodClientProvider).attachment;
+      final description = await attachments.uploadDescription(space, path);
+      final sent = await FileUploader(description)
+          .uploadByteData(bytes)
+          .timeout(directUploadTimeout, onTimeout: () => false);
+      return sent && await attachments.verifyUpload(space, path);
+    } on Exception catch (error, stackTrace) {
+      appLogger.warning("Could not send an attachment to the storage", error, stackTrace);
+      return false;
     }
   }
 

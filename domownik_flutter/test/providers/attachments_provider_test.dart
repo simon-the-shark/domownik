@@ -1,3 +1,5 @@
+import "dart:typed_data";
+
 import "package:clock/clock.dart";
 import "package:domownik/core/serverpod_client.dart";
 import "package:domownik/providers/attachments_provider.dart";
@@ -6,6 +8,7 @@ import "package:flutter_test/flutter_test.dart";
 import "package:shared_preferences/shared_preferences.dart";
 
 import "../testing/create_container.dart";
+import "../testing/eventually.dart";
 import "../testing/fake_household.dart";
 
 void main() {
@@ -76,13 +79,107 @@ void main() {
     });
     expect(client.attachment.asked, ["space/a.jpg", "space/a.jpg"], reason: "retried once, then done");
   });
+
+  group("a new file", () {
+    late FakeHousehold fake;
+    late _Client client;
+    late AttachmentWriter writer;
+
+    setUp(() async {
+      fake = await FakeHousehold.create();
+      final household = (await Household.db.findFirstRow(fake.session))!;
+      await Household.db.updateRow(fake.session, household.copyWith(spaceUuid: fake.userId));
+      client = _Client();
+      addTearDown(client.close);
+      writer = createContainer(overrides: [...fake.overrides, serverpodClientProvider.overrideWithValue(client)])
+          .read(attachmentWriterProvider.notifier);
+    });
+
+    Future<Attachment> add({int bytes = 3}) async {
+      final saved = await writer.add(
+        kind: AttachmentOwner.member,
+        ownerId: fake.me.id!,
+        fileName: "ja.jpg",
+        mimeType: "image/jpeg",
+        bytes: Uint8List(bytes),
+      );
+      expect(saved, isTrue);
+      return (await Attachment.db.find(fake.session)).single;
+    }
+
+    /// As the last change of the row on this phone says.
+    var uploaded = false;
+    setUp(() {
+      uploaded = false;
+      final watching = Attachment.db
+          .watch(fake.session)
+          .listen((rows) => uploaded = rows.any((row) => row.uploadedAt != null));
+      addTearDown(watching.cancel);
+    });
+    Future<bool> isUploaded() async => (await Attachment.db.find(fake.session)).single.uploadedAt != null;
+
+    test("a profile photo is on the server though the phone can't reach the storage", () async {
+      client.attachment.online = true;
+      final row = await add();
+      await eventually(() => expect(uploaded, isTrue));
+      expect(client.attachment.stored, {row.storagePath: 3});
+      expect(client.attachment.described, 0, reason: "a small file needs no direct upload");
+    });
+
+    test("a storage that can't be reached doesn't hold up the files for good", () async {
+      client.attachment
+        ..online = true
+        ..old = true;
+      writer.directUploadTimeout = const Duration(milliseconds: 50);
+      final row = await add();
+      await writer.uploadPending();
+      expect(await isUploaded(), isFalse);
+      expect(client.attachment.described, 2, reason: "an older server is asked for a direct upload");
+
+      client.attachment.old = false;
+      await writer.uploadPending();
+      expect(await isUploaded(), isTrue);
+      expect(client.attachment.stored.keys, [row.storagePath]);
+    });
+
+    test("one saved while the server was out of reach goes once it answers", () async {
+      final row = await add();
+      await pumpEventQueue();
+      expect(await isUploaded(), isFalse);
+
+      client.attachment.online = true;
+      await writer.uploadPending();
+      expect(await isUploaded(), isTrue);
+      expect(client.attachment.stored.keys, [row.storagePath]);
+    });
+  });
 }
 
 class _Attachments extends EndpointAttachment {
   _Attachments(super.caller);
 
   final asked = <String>[];
+  final stored = <String, int>{};
+  var described = 0;
   var online = false;
+
+  /// A server that doesn't know `upload` yet.
+  var old = false;
+
+  @override
+  Future<bool> upload(UuidValue space, String path, ByteData bytes) async {
+    if (!online || old) throw Exception("offline");
+    stored[path] = bytes.lengthInBytes;
+    return true;
+  }
+
+  /// A storage at an address only the server can reach.
+  @override
+  Future<String> uploadDescription(UuidValue space, String path) async {
+    if (!online) throw Exception("offline");
+    described++;
+    return '{"type":"binary","url":"http://127.0.0.1:9/garage"}';
+  }
 
   @override
   Future<void> delete(UuidValue space, String path) async {
