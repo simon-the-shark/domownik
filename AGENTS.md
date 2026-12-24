@@ -97,7 +97,7 @@ features/notes/
   - screen-level composition (feature A shows a widget from feature B) → do it in the route file by passing widgets/callbacks in, e.g. `NoteDetailScreen(attachmentsSlot: AttachmentsList(...))`.
 - `widgets/`, `hooks/`, `providers/`, `core/`, `utils/`, `models/` must not import from `features/`, `routes/` or `app/`. Features must not import `routes/` (no route classes, no `GoRouter`, no `context.go`).
 
-CI runs `scripts/check_imports.sh`, which fails on `features/<a>/…` importing `features/<b>/…`, `app/`/`routes/` reaching past a feature barrel, shared code importing `features/`, or anything outside `app/`/`routes/` importing `routes/`. Don't weaken it.
+CI (`ci.yaml`: on pull requests, and on `main` as the first job of `cd.yaml`) runs `scripts/check_imports.sh`, which fails on `features/<a>/…` importing `features/<b>/…`, `app/`/`routes/` reaching past a feature barrel, shared code importing `features/`, or anything outside `app/`/`routes/` importing `routes/`. Don't weaken it.
 
 ## Stack (approved packages)
 
@@ -133,6 +133,7 @@ Use these; ask before adding anything else.
 | In-app updates (Windows) | `auto_updater`, `auto_updater_winsparkle` | approved 2026-12-24; WinSparkle over the GitHub releases, only through `core/windows_update.dart` (started by `core/app_update.dart`). Signed with the `WINDOWS_UPDATE_KEY` secret, see `docs/release.md` |
 | Medicine barcodes | `mobile_scanner` (app), `xml` (server) | approved 2026-12-11; the camera only through `core/barcode_scanner.dart` (`BarcodeCamera`). The server keeps the register of medicinal products (RPL, `medicine/medicine_registry.dart`) in memory and answers `medicineRegistry.lookup(gtin)` |
 | Diabetyk24 order import | `flutter_inappwebview`, `flutter_secure_storage`, `html` | approved 2026-12-16; personal use, allowed by the shop. Sign-in in a WebView (`core/diabetyk24_sign_in_view.dart`, the shop's reCAPTCHA needs a real browser), session cookies only in secure storage (`core/diabetyk24_session_store.dart`), account pages over `dio` (`core/diabetyk24_api.dart`) parsed in `features/medicine/utils/diabetyk24_orders.dart`. Phones only: the shop refuses cloud servers, and on web CORS blocks it. At most one automatic check a day. The first check reads a year of orders page by page, later ones only the new ones; every check adds the diabetes supplies the cabinet lacks with stock 0 (`features/medicine/utils/diabetyk24_history.dart`), one the person removed does not come back |
+| Web links | `url_launcher` | approved 2026-12-24; only through `core/link_opener.dart`, in widgets `openLink(context, link)` (`widgets/open_link.dart`): http(s) pages only, in the browser, and the link lands on the clipboard when nothing can open it |
 | Server mail (IMAP), hashing | `enough_mail`, `crypto` (server; `crypto` also in the app, for the sign-in in the browser) | household e-mail poller in `domownik_server/lib/src/inbox/` |
 | AI (server) | none: Gemini REST over `dart:io` | approved 2026-12-21, replaces the on-device model and OCR; everything in `domownik_server/lib/src/ai/` (`AiModel`, `Gemini`), on only with `geminiApiKey`, the cheapest Flash-Lite model the key can reach. Reads photos and answers the packing assistant (`AssistantEndpoint`) and checks household e-mails: there the rules propose first, the answer is validated field by field (`inbox/mail_ai_review.dart`) and a failure keeps the rules' proposal. See AI assistant |
 | Tests | `flutter_test`, `spot`, `mocktail`, `patrol` (E2E, none yet) | |
@@ -361,12 +362,14 @@ class NotesRepository extends _$NotesRepository {
 - **Update rows with `storeChanges`, not `updateRow`** (`utils/store_changes.dart`; the server has its own copy in `lib/src/core/`). Sync merges field by field and a plain `updateRow` stamps every column as new, so it undoes what the other person changed meanwhile. Pass `since:` the row the edit started from, and `together:` for columns that only make sense as a set (an amount and its shares).
 - **Single steps and undo use `changeStored`** (same file): it reads the row as it is now and changes only what the step is about. Never pass a row that may be out of date (from before an undo snackbar, from the list on screen) as `since:`: fields that look the same in both are not written, so the step does nothing.
 - Clear a field of a Serverpod model with `row.copyWith(...)..field = null`. `dart fix` removes a literal `field: null` from `copyWith`, and the old value stays.
+- **What two people may change at once is a row each, not a number both overwrite.** The stock of a medicine is the counted `stock` (at `stockCountedAt`) plus later `Purchase`s minus later `MedicineUsage`s: read it through `medicinesProvider` or `withCurrentStock` (`utils/medicine_stock.dart`), never the raw column. The household's ratio is the newest `HouseholdRatio` not later than the month: `HouseholdState.ratioIn(month)`.
 - Write into the household with `writeInHousehold`; its space for server calls comes from `householdSpace(ref)`, the row from `currentHousehold(session)`.
 
 Verify the exact local-DB query/watch API against current Serverpod docs. The client database and offline sync are still evolving (offline sync is experimental).
 
 ### On the server
 
+- A member must be able to go: a new server-only table or outside connection that belongs to a person or a household is also cleared in `household/household_exit.dart` (leaving, being taken out, deleting the account).
 - `domownik_server/lib/src/core/` holds what endpoints share: `requireMember` (first line of every method that takes a space), `householdWriter`, `storeChanges`, `SpaceLocks` (tokens of outside services: one call per household at a time), `sendHttp`, `Poller`, `RecentCache`.
 - Reads of a synced table cover every household the acting user is in. Filter with `t.spaceEquals(space)`, also in deletes and counts.
 - Addresses people paste are fetched only through `WebFetch` (it keeps them out of the server's network).

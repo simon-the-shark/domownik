@@ -1,10 +1,13 @@
 name: CI
 
+# On main it runs as the first job of cd.yaml, which ships nothing until it has passed.
 on:
-  push:
-    branches: [main]
+  workflow_call:
   pull_request:
     branches: ["**"]
+
+permissions:
+  contents: read
 
 env:
   SERVERPOD_VERSION: "4.2.0"
@@ -106,3 +109,38 @@ jobs:
       - name: Run tests
         working-directory: domownik_server
         run: dart test
+
+  web:
+    name: Web build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: domownik_flutter/pubspec.yaml
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Install Melos and the Serverpod CLI
+        run: |
+          dart pub global activate melos "$(awk '/^  melos:/{f=1} f && /version:/{gsub(/"/,"",$2); print $2; exit}' pubspec.lock)"
+          echo "${PUB_CACHE:-$HOME/.pub-cache}/bin" >> "$GITHUB_PATH"
+          dart install serverpod_cli@$SERVERPOD_VERSION
+          echo "${XDG_STATE_HOME:-$HOME/.local/state}/Dart/install/bin" >> "$GITHUB_PATH"
+
+      - name: Example .env
+        run: cp domownik_flutter/example.env domownik_flutter/.env
+
+      - name: Code generation
+        run: |
+          (cd domownik_server && serverpod generate)
+          (cd domownik_flutter && dart run slang)
+          dart run melos run build_runner --no-select
+
+      - name: Build
+        working-directory: domownik_flutter
+        run: flutter build web --release
