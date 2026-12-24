@@ -64,7 +64,7 @@ class MedicineActions {
           showUndoSnackbar(
             _context,
             message: _t.common.deleted(name: deleted.name),
-            onUndo: () => unawaited(_repository.restore(deleted, history)),
+            onUndo: () => unawaited(_repository.restore(history)),
           );
         },
       ),
@@ -171,14 +171,17 @@ class MedicineActions {
   Future<void> _deletePurchase(MedicinePurchase purchase) async {
     final deleted = await _repository.deletePurchase(purchase);
     if (deleted == null || !_context.mounted) return;
-    _showRemoved(deleted.after, onUndo: () => unawaited(_repository.undoDeletePurchase(deleted)));
+    _showRemoved(
+      await _repository.shown(deleted.after),
+      onUndo: () => unawaited(_repository.undoDeletePurchase(deleted)),
+    );
   }
 
   /// A use recorded by mistake.
   Future<void> _deleteUsage(MedicineUsage usage) async {
     final deleted = await _repository.deleteUsage(usage);
     if (deleted == null || !_context.mounted) return;
-    _showRemoved(deleted.after, onUndo: () => unawaited(_repository.undoDeleteUsage(deleted)));
+    _showRemoved(await _repository.shown(deleted.after), onUndo: () => unawaited(_repository.undoDeleteUsage(deleted)));
   }
 
   /// Says what is in stock now: it may have been corrected by hand after the mistake.
@@ -212,7 +215,7 @@ class MedicineActions {
     showUndoSnackbar(
       _context,
       message: _context.t.common.deleted(name: medicine.name),
-      onUndo: () => unawaited(_repository.restore(medicine, history)),
+      onUndo: () => unawaited(_repository.restore(history)),
     );
   }
 
