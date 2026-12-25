@@ -121,7 +121,7 @@ jobs:
             domownik_flutter/build/desktop/appcast.xml
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: env.RELEASE != 'true'
         with:
           name: domownik-windows-${{ steps.version.outputs.version }}
