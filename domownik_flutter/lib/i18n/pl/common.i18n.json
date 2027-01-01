@@ -137,7 +137,11 @@
     "addAnyFile": "Plik",
     "remove": "Usuń załącznik",
     "tooBig": "Plik jest za duży. Limit to 15 MB.",
-    "downloadFailed": "Nie udało się pobrać pliku. Sprawdź internet i spróbuj ponownie."
+    "downloadFailed": "Nie udało się pobrać pliku. Sprawdź internet i spróbuj ponownie.",
+    "stillSending": "To zdjęcie jeszcze się wysyła z drugiego telefonu. Pojawi się tu samo.",
+    "openPhoto": "Otwórz na całym ekranie",
+    "cannotShow": "Tego zdjęcia nie da się tu pokazać. Udostępnij je, żeby otworzyć w innej aplikacji.",
+    "share": "Udostępnij"
   },
   "shared": "wspólne",
   "money": "{amount} zł",

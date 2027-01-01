@@ -32,6 +32,9 @@ String attachmentMimeType(String fileName) {
   return _mimeTypes[ext] ?? "application/octet-stream";
 }
 
+/// Whether a file of this type is shown as a picture.
+bool isPhoto(String mimeType) => mimeType.toLowerCase().startsWith("image/");
+
 /// Lower-case extension without the dot. The storage path only allows `[a-z0-9]{1,5}`.
 String attachmentExtension({required String mimeType, required String fileName}) {
   final known = _knownExtensions[mimeType.toLowerCase()];

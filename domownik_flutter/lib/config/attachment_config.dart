@@ -10,15 +10,19 @@ abstract class AttachmentConfig {
   /// files after it from going.
   static const directUploadTimeout = Duration(minutes: 3);
 
-  /// Longest side of an attached photo, in pixels, and its JPEG quality (0-100).
-  static const maxPhotoSide = 3072.0;
+  /// Longest side of an attached photo, in pixels, and its JPEG quality (0-100): small print stays readable, the file is
+  /// about 1 MB and gets to the other phones quickly.
+  static const maxPhotoSide = 2048.0;
   static const photoQuality = 85;
+
+  /// How far a photo opened over the whole screen zooms in.
+  static const photoMaxZoom = 6.0;
 
   /// Longest side of a profile photo, in pixels: shown small, downloaded by every phone.
   static const maxProfilePhotoSide = 512.0;
 
-  /// A profile photo that could not be downloaded is asked for again after this long.
-  static const profilePhotoRetryDelay = Duration(minutes: 1);
+  /// A photo on screen that could not be downloaded is asked for again after this long.
+  static const photoRetryDelay = Duration(minutes: 1);
 
   /// Files of a deleted attachment (or of a deleted record) stay this long, so undo can bring them back. Longer than
   /// the undo snackbar is visible.

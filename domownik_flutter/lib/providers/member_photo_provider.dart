@@ -1,4 +1,3 @@
-import "dart:async";
 import "dart:typed_data";
 
 import "package:domownik_client/domownik_client.dart";
@@ -11,7 +10,6 @@ import "../models/pending_attachment.dart";
 import "../utils/shrink_photo.dart";
 import "attachments_provider.dart";
 import "sync_session_provider.dart";
-import "sync_status_provider.dart";
 
 part "member_photo_provider.g.dart";
 
@@ -30,24 +28,15 @@ Stream<IMap<UuidValue, Attachment>> memberPhotos(Ref ref) async* {
 @riverpod
 Future<Uint8List?> memberPhoto(Ref ref, UuidValue memberId) async {
   // Again once the other phone has finished uploading it, not on every change of the row.
-  ref.watch(memberPhotosProvider.select((photos) => _version(photos.value?[memberId])));
+  ref.watch(memberPhotosProvider.select((photos) => fileVersion(photos.value?[memberId])));
   final row = ref.read(memberPhotosProvider).value?[memberId];
   if (row == null) return null;
   final link = ref.keepAlive();
-  final bytes = await ref.read(attachmentWriterProvider.notifier).load(row);
+  final bytes = await loadForScreen(ref, row);
   // Kept once it is here, so avatars don't blink from screen to screen.
-  if (bytes != null || !ref.mounted) return bytes;
-  link.close();
-  // Some avatar is always on screen, so nothing else would ask again: try once sync gets through, and in a while.
-  ref.listen(syncStatusProvider, (_, status) {
-    if (status == SyncStatus.synced) ref.invalidateSelf();
-  });
-  final retry = Timer(AttachmentConfig.profilePhotoRetryDelay, ref.invalidateSelf);
-  ref.onDispose(retry.cancel);
-  return null;
+  if (bytes == null && ref.mounted) link.close();
+  return bytes;
 }
-
-(String, bool)? _version(Attachment? row) => row == null ? null : (row.storagePath, row.uploadedAt != null);
 
 /// Changes the signed-in person's profile photo.
 @Riverpod(keepAlive: true)

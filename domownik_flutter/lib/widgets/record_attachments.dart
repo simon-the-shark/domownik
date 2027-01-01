@@ -10,12 +10,12 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "../config/attachment_config.dart";
 import "../core/logger.dart";
 import "../core/photo_taker.dart";
-import "../core/share.dart";
 import "../i18n/strings.g.dart";
 import "../models/pending_attachment.dart";
 import "../providers/attachments_provider.dart";
 import "../utils/attachment_path.dart";
 import "attachment_list.dart";
+import "attachment_photo.dart";
 import "open_attachment.dart";
 import "undo_snackbar.dart";
 
@@ -28,6 +28,7 @@ class RecordAttachments extends ConsumerWidget {
     required this.onRemovePending,
     this.ownerId,
     this.anyFile = false,
+    this.showPhotos = false,
     super.key,
   });
 
@@ -39,6 +40,9 @@ class RecordAttachments extends ConsumerWidget {
 
   /// Any kind of file instead of only PDFs (notes keep whatever the household needs).
   final bool anyFile;
+
+  /// Saved photos are shown right here instead of as a file name.
+  final bool showPhotos;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -84,12 +88,17 @@ class RecordAttachments extends ConsumerWidget {
         await openAttachment(context, ref, saved[index]);
         return;
       }
-      final file = pending[index - saved.length];
-      await AppShare.bytesFile(file.bytes, name: file.fileName, mimeType: file.mimeType);
+      await openFile(context, pending[index - saved.length]);
     }
 
     return AttachmentList(
       names: names,
+      photos: {
+        if (showPhotos)
+          for (final (index, file) in saved.indexed)
+            if (isPhoto(file.mimeType))
+              index: AttachmentPhoto(key: ValueKey(file.id), row: file, onRemove: () => unawaited(removeAt(index))),
+      },
       onAddPhoto: () => unawaited(ref.read(photoTakerProvider).choose().then(take)),
       anyFile: anyFile,
       onAddFile: () => unawaited(_file(anyFile: anyFile).then(take)),

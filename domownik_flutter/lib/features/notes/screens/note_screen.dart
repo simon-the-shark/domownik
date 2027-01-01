@@ -144,6 +144,7 @@ class NoteScreen extends HookConsumerWidget {
             kind: AttachmentOwner.note,
             ownerId: note.id,
             anyFile: true,
+            showPhotos: true,
             pending: const [],
             onAddPending: (_) {},
             onRemovePending: (_) {},

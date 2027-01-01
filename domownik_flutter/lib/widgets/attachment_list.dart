@@ -10,7 +10,7 @@ import "app_icon_button.dart";
 import "app_shapes.dart";
 import "pressable.dart";
 
-/// Names of files kept with a record, plus the actions that add or remove one.
+/// Files kept with a record (their names, or [photos]), plus the actions that add or remove one.
 class AttachmentList extends StatelessWidget {
   const AttachmentList({
     required this.names,
@@ -18,11 +18,15 @@ class AttachmentList extends StatelessWidget {
     required this.onAddFile,
     required this.onOpen,
     required this.onRemove,
+    this.photos = const {},
     this.anyFile = false,
     super.key,
   });
 
   final List<String> names;
+
+  /// Shown in place of the name of the file with that index, with its own way to open and remove it.
+  final Map<int, Widget> photos;
   final VoidCallback onAddPhoto;
   final VoidCallback onAddFile;
   final ValueChanged<int> onOpen;
@@ -40,18 +44,24 @@ class AttachmentList extends StatelessWidget {
         Text(t.title, style: context.typo.section),
         const Gap(AppSpacing.xs),
         for (final (index, name) in names.indexed)
-          Row(
-            children: [
-              Expanded(
-                child: Pressable(
-                  onTap: () => onOpen(index),
-                  shape: AppShapes.rounded(AppRadius.xs),
-                  child: Text(name, style: context.typo.body, maxLines: 1, overflow: TextOverflow.ellipsis),
+          if (photos[index] case final photo?)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: photo,
+            )
+          else
+            Row(
+              children: [
+                Expanded(
+                  child: Pressable(
+                    onTap: () => onOpen(index),
+                    shape: AppShapes.rounded(AppRadius.xs),
+                    child: Text(name, style: context.typo.body, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ),
                 ),
-              ),
-              AppIconButton(icon: AppIcons.x, tooltip: t.remove, onPressed: () => onRemove(index)),
-            ],
-          ),
+                AppIconButton(icon: AppIcons.x, tooltip: t.remove, onPressed: () => onRemove(index)),
+              ],
+            ),
         const Gap(AppSpacing.xs),
         Wrap(
           spacing: AppSpacing.sm,
