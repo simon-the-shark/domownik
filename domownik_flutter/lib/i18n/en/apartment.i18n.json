@@ -64,7 +64,7 @@
   },
   "connection": {
     "title": "ToMojDom",
-    "hint": "The residents' portal of your housing community. Domownik reads the balance, the ledger, rent, payment dates, meetings and resolutions. The password goes to ToMojDom once and is not stored.",
+    "hint": "The residents' portal of your housing community. Domownik reads the balance, the ledger, rent, payment dates, meetings and resolutions. The password stays only on this device, in its secure storage: when ToMojDom ends the session, Domownik signs in again by itself.",
     "userNumber": "User number",
     "password": "Password",
     "connect": "Connect",

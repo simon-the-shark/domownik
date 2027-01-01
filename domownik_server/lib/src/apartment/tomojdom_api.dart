@@ -113,7 +113,9 @@ class TomojdomApi {
     if (response.status < 200 || response.status >= 300) {
       // A rejected login comes back as an error with a JSON message ({error, key, info}). Its text may hold personal
       // data, so only the status is kept.
-      if (token == null && response.status < 500) throw const TomojdomApiException(ApartmentError.signInFailed);
+      // Too many requests say nothing about the password.
+      final refused = response.status < 500 && response.status != HttpStatus.tooManyRequests;
+      if (token == null && refused) throw const TomojdomApiException(ApartmentError.signInFailed);
       throw TomojdomApiException(ApartmentError.unreachable, "${url.path} ${response.status}");
     }
     if (response.body.isEmpty) return null;

@@ -66,7 +66,7 @@
   },
   "connection": {
     "title": "ToMojDom",
-    "hint": "Portal mieszkańca Twojej wspólnoty. Domownik pobiera saldo, kartotekę, czynsz, terminy płatności, zebrania i uchwały. Hasło trafia do ToMojDom raz i nie jest zapisywane.",
+    "hint": "Portal mieszkańca Twojej wspólnoty. Domownik pobiera saldo, kartotekę, czynsz, terminy płatności, zebrania i uchwały. Hasło zostaje tylko na tym urządzeniu, w jego bezpiecznym schowku: gdy ToMojDom zakończy sesję, Domownik sam zaloguje się ponownie.",
     "userNumber": "Numer użytkownika",
     "password": "Hasło",
     "connect": "Połącz",

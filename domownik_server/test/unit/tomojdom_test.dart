@@ -83,6 +83,14 @@ void main() {
       );
     });
 
+    test("a portal that asks to slow down says nothing about the password", () async {
+      final busy = TomojdomApi(transport: (_, _, _) async => _response(429, ""));
+      await expectLater(
+        busy.login(123456, _FakeTomojdom.password),
+        throwsA(isA<TomojdomApiException>().having((e) => e.reason, "reason", ApartmentError.unreachable)),
+      );
+    });
+
     test("refresh returns a new token", () async {
       final token = await api.login(123456, _FakeTomojdom.password);
       final next = await api.refresh(token);

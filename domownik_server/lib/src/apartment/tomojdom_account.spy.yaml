@@ -1,5 +1,6 @@
 ### The household's ToMojDom login (one per household). Server only. The password is never stored: only the token
-### ToMojDom issues, refreshed before it expires. When it stops working, someone signs in again from the settings.
+### ToMojDom issues, refreshed before it expires. When it stops working, the device that keeps the
+### password signs in again.
 class: TomojdomAccount
 table: tomojdom_account
 database: server
