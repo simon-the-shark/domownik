@@ -5,6 +5,7 @@ import "package:clock/clock.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/foundation.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 import "package:shared_preferences/shared_preferences.dart";
 
@@ -17,6 +18,7 @@ import "../utils/attachment_path.dart";
 import "../utils/store_changes.dart";
 import "household_provider.dart";
 import "sync_session_provider.dart";
+import "sync_status_provider.dart";
 
 part "attachments_provider.g.dart";
 
@@ -28,6 +30,33 @@ Stream<IList<Attachment>> recordAttachments(Ref ref, String ownerId) async* {
   yield* Attachment.db
       .watch(session, where: (t) => t.ownerId.equals(id), orderBy: (t) => t.createdAt)
       .map((rows) => rows.toIList());
+}
+
+/// The bytes of a photo shown with record [ownerId]; null while they can't be had (see [loadForScreen]).
+@riverpod
+Future<Uint8List?> attachmentPhoto(Ref ref, String ownerId, UuidValue id) async {
+  Attachment? find(AsyncValue<IList<Attachment>> rows) => rows.value?.where((row) => row.id == id).firstOrNull;
+  final rows = recordAttachmentsProvider(ownerId);
+  ref.watch(rows.select((rows) => fileVersion(find(rows))));
+  final row = find(ref.read(rows));
+  return row == null ? null : loadForScreen(ref, row);
+}
+
+/// Changes when the file of [row] is worth asking for again: once the phone that added it has finished uploading it, not
+/// on every change of the row.
+(String, bool)? fileVersion(Attachment? row) => row == null ? null : (row.storagePath, row.uploadedAt != null);
+
+/// The bytes of [row] for a provider that shows them. When they can't be had, the provider starts over once sync gets
+/// through, and in a while: the photo stays on screen, so nothing else would ask again.
+Future<Uint8List?> loadForScreen(Ref ref, Attachment row) async {
+  final bytes = await ref.read(attachmentWriterProvider.notifier).load(row);
+  if (bytes != null || !ref.mounted) return bytes;
+  ref.listen(syncStatusProvider, (_, status) {
+    if (status == SyncStatus.synced) ref.invalidateSelf();
+  });
+  final retry = Timer(AttachmentConfig.photoRetryDelay, ref.invalidateSelf);
+  ref.onDispose(retry.cancel);
+  return null;
 }
 
 /// Saves attachment rows locally and uploads the bytes when the server answers; [uploadPending] retries the ones
@@ -101,7 +130,7 @@ class AttachmentWriter extends _$AttachmentWriter {
     final space = await householdSpace(ref);
     if (space == null) return null;
     try {
-      final data = await ref.read(serverpodClientProvider).attachment.download(space, row.storagePath);
+      final data = await ref.read(patientClientProvider).attachment.download(space, row.storagePath);
       final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
       await _files.write(row.storagePath, bytes);
       return bytes;
@@ -252,7 +281,7 @@ class AttachmentWriter extends _$AttachmentWriter {
 
   Future<bool> _sendThroughServer(String path, ByteData bytes, UuidValue space) async {
     try {
-      return await ref.read(serverpodClientProvider).attachment.upload(space, path, bytes);
+      return await ref.read(patientClientProvider).attachment.upload(space, path, bytes);
     } on Exception catch (error, stackTrace) {
       appLogger.warning("Could not send an attachment through the server", error, stackTrace);
       return false;

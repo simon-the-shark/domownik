@@ -60,8 +60,13 @@ void main() {
     await Attachment.db.insertRow(fake.session, photo(me, "old", 1));
     final client = Client("http://localhost:0/");
     addTearDown(client.close);
-    final container = createContainer(overrides: [...fake.overrides, serverpodClientProvider.overrideWithValue(client)])
-      ..listen(memberPhotosProvider, (_, _) {});
+    final container = createContainer(
+      overrides: [
+        ...fake.overrides,
+        serverpodClientProvider.overrideWithValue(client),
+        patientClientProvider.overrideWithValue(client),
+      ],
+    )..listen(memberPhotosProvider, (_, _) {});
 
     expect(await container.read(memberPhotoWriterProvider.notifier).replace(me, await pngPhoto(1200, 600)), isTrue);
 
@@ -129,7 +134,7 @@ void main() {
     expect(await container.read(memberPhotoProvider(me).future), isNull);
 
     writer.reachable = true;
-    await tester.pump(AttachmentConfig.profilePhotoRetryDelay);
+    await tester.pump(AttachmentConfig.photoRetryDelay);
 
     expect(await container.read(memberPhotoProvider(me).future), hasLength(1));
   });

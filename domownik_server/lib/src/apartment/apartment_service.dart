@@ -83,9 +83,11 @@ class ApartmentService {
   /// inside [locked].
   Future<TomojdomAccount> sync(Session session, TomojdomAccount account) async {
     var current = account;
+    TomojdomToken? used;
     try {
       final (fresh, token) = await freshToken(session, current);
       current = fresh;
+      used = token;
       final person = await api.person(token);
       rememberCommunities(current.spaceUuid, person.communities);
       final community = person.communities.where((c) => c.id == current.communityId).firstOrNull;
@@ -100,7 +102,11 @@ class ApartmentService {
       );
     } on TomojdomApiException catch (error) {
       session.log("ToMojDom sync failed: $error", level: LogLevel.info);
-      await TomojdomAccount.db.updateRow(session, current.copyWith(lastError: error.reason.name));
+      // With the cookies the portal set before it failed: the session goes on with them, not with the ones before.
+      await TomojdomAccount.db.updateRow(
+        session,
+        current.copyWith(lastError: error.reason.name, cookies: used?.cookieHeader),
+      );
       rethrow;
     }
   }

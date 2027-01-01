@@ -6,6 +6,7 @@ import "package:serverpod_flutter/serverpod_flutter.dart";
 import "package:shared_preferences/shared_preferences.dart";
 
 import "../config/env.dart";
+import "../config/server_config.dart";
 import "browser_sign_in.dart";
 
 part "serverpod_client.g.dart";
@@ -43,6 +44,16 @@ Client serverpodClient(Ref ref) {
   final client = Client(ref.watch(serverUrlProvider))
     ..connectivityMonitor = FlutterConnectivityMonitor()
     ..authSessionManager = FlutterAuthSessionManager(storage: _sessionStorage());
+  ref.onDispose(client.close);
+  return client;
+}
+
+/// The same server and account as [serverpodClientProvider], for calls that take longer than an ordinary one may: with a
+/// file, or while the server asks an outside service.
+@Riverpod(keepAlive: true)
+Client patientClient(Ref ref) {
+  final client = Client(ref.watch(serverUrlProvider), connectionTimeout: ServerConfig.patientTimeout)
+    ..authKeyProvider = ref.watch(serverpodClientProvider).authKeyProvider;
   ref.onDispose(client.close);
   return client;
 }

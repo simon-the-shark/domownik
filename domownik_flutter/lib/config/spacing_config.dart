@@ -77,6 +77,10 @@ abstract class AppSizes {
   /// Person dot next to a calendar event or payer.
   static const double personDot = 8;
 
+  /// A photo shown in the content: the tallest it gets, and the room kept for it while it loads.
+  static const double photoMax = 520;
+  static const double photoLoading = 220;
+
   static const double oczkoSmall = 40;
   static const double oczkoLarge = 120;
   static const double hairline = 1;

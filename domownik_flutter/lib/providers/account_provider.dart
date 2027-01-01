@@ -7,6 +7,7 @@ import "../core/local_database.dart";
 import "../core/logger.dart";
 import "../core/sentry.dart";
 import "../core/serverpod_client.dart";
+import "../core/tomojdom_login_store.dart";
 import "auth_provider.dart";
 import "google_calendar_provider.dart";
 import "household_provider.dart";
@@ -45,6 +46,7 @@ class AccountActions extends _$AccountActions {
       await store.clear();
       await store.clearWebCookies();
     });
+    await _attempt("ToMojDom", const TomojdomLoginStore().clear);
     await _attempt("the session", ref.read(authProvider.notifier).signOut);
     await _attempt("the preferences", () async {
       final preferences = await SharedPreferences.getInstance();

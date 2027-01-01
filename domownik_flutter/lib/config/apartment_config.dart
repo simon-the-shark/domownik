@@ -7,6 +7,12 @@ abstract class ApartmentConfig {
   /// this phone.
   static const noticesSeenKey = "apartment.noticesSeenAt";
 
+  /// Keychain key of the ToMojDom login (`TomojdomLoginStore`).
+  static const loginKey = "tomojdom.login";
+
+  /// How often an open app checks whether ToMojDom ended the session. The hallway board may stay open for days.
+  static const connectionCheck = Duration(minutes: 15);
+
   /// Highest ToMojDom user number (the portal keeps it in a 32-bit int).
   static const maxUserNumber = 2147483647;
 

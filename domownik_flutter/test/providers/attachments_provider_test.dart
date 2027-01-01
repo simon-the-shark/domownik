@@ -1,10 +1,12 @@
 import "dart:typed_data";
 
 import "package:clock/clock.dart";
+import "package:domownik/config/server_config.dart";
 import "package:domownik/core/serverpod_client.dart";
 import "package:domownik/providers/attachments_provider.dart";
 import "package:domownik_client/domownik_client.dart";
 import "package:flutter_test/flutter_test.dart";
+import "package:hooks_riverpod/misc.dart" show Override;
 import "package:shared_preferences/shared_preferences.dart";
 
 import "../testing/create_container.dart";
@@ -48,7 +50,7 @@ void main() {
     await Household.db.updateRow(fake.session, household.copyWith(spaceUuid: fake.userId));
     final client = _Client();
     addTearDown(client.close);
-    final overrides = [...fake.overrides, serverpodClientProvider.overrideWithValue(client)];
+    final overrides = [...fake.overrides, ..._on(client)];
     AttachmentWriter appStarted() => createContainer(overrides: overrides).read(attachmentWriterProvider.notifier);
 
     final owner = const Uuid().v7obj();
@@ -80,6 +82,45 @@ void main() {
     expect(client.attachment.asked, ["space/a.jpg", "space/a.jpg"], reason: "retried once, then done");
   });
 
+  test("a whole photo has more time than an ordinary call", () {
+    final client = Client("http://localhost:0/");
+    addTearDown(client.close);
+    final container = createContainer(overrides: [serverpodClientProvider.overrideWithValue(client)]);
+    expect(container.read(patientClientProvider).connectionTimeout, ServerConfig.patientTimeout);
+    expect(ServerConfig.patientTimeout, greaterThan(client.connectionTimeout * 2));
+  });
+
+  test("a photo of the other person shows up as soon as their phone has sent it", () async {
+    final fake = await FakeHousehold.create();
+    final storage = _Storage();
+    final container = createContainer(
+      overrides: [...fake.overrides, attachmentWriterProvider.overrideWith(() => storage)],
+    );
+    final note = const Uuid().v7obj();
+    final row = await Attachment.db.insertRow(
+      fake.session,
+      Attachment(
+        ownerKind: AttachmentOwner.note,
+        ownerId: note,
+        storagePath: "space/a.jpg",
+        fileName: "a.jpg",
+        mimeType: "image/jpeg",
+        sizeBytes: 3,
+        createdAt: clock.now().toUtc(),
+      ),
+    );
+    final photo = attachmentPhotoProvider(note.uuid, row.id!);
+    container
+      ..listen(recordAttachmentsProvider(note.uuid), (_, _) {})
+      ..listen(photo, (_, _) {});
+    await container.read(recordAttachmentsProvider(note.uuid).future);
+    expect(await container.read(photo.future), isNull);
+
+    storage.files["space/a.jpg"] = Uint8List(3);
+    await Attachment.db.updateRow(fake.session, row.copyWith(uploadedAt: clock.now().toUtc()));
+    await eventually(() => expect(container.read(photo).value, hasLength(3)));
+  });
+
   group("a new file", () {
     late FakeHousehold fake;
     late _Client client;
@@ -91,8 +132,7 @@ void main() {
       await Household.db.updateRow(fake.session, household.copyWith(spaceUuid: fake.userId));
       client = _Client();
       addTearDown(client.close);
-      writer = createContainer(overrides: [...fake.overrides, serverpodClientProvider.overrideWithValue(client)])
-          .read(attachmentWriterProvider.notifier);
+      writer = createContainer(overrides: [...fake.overrides, ..._on(client)]).read(attachmentWriterProvider.notifier);
     });
 
     Future<Attachment> add({int bytes = 3}) async {
@@ -155,6 +195,11 @@ void main() {
   });
 }
 
+List<Override> _on(_Client client) => [
+  serverpodClientProvider.overrideWithValue(client),
+  patientClientProvider.overrideWithValue(client),
+];
+
 class _Attachments extends EndpointAttachment {
   _Attachments(super.caller);
 
@@ -186,6 +231,14 @@ class _Attachments extends EndpointAttachment {
     asked.add(path);
     if (!online) throw Exception("offline");
   }
+}
+
+/// Downloads only what is there by now.
+class _Storage extends AttachmentWriter {
+  final files = <String, Uint8List>{};
+
+  @override
+  Future<Uint8List?> load(Attachment row) async => files[row.storagePath];
 }
 
 class _Client extends Client {

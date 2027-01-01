@@ -19,6 +19,7 @@ class _RotatingTomojdom {
 
   String valid;
   var dataStatus = 401;
+  var dataCookies = const <String, String>{};
   var issued = 0;
 
   String issue({bool temporary = false}) => valid = _jwt({
@@ -31,7 +32,7 @@ class _RotatingTomojdom {
   Future<TomojdomResponse> send(Uri url, Map<String, String> headers, String body) async {
     if (headers["authorization"] != "Bearer $valid") return (status: 401, body: "", cookies: const <String, String>{});
     if (url.pathSegments.last == "Token") return (status: 200, body: jsonEncode(issue()), cookies: {"fp": "new"});
-    return (status: dataStatus, body: "", cookies: const <String, String>{});
+    return (status: dataStatus, body: "", cookies: dataCookies);
   }
 }
 
@@ -69,6 +70,21 @@ void main() {
       expect(stored.token, portal.valid, reason: "the old token no longer works on the portal");
       expect(stored.cookies, "fp=new");
       expect(stored.lastError, ApartmentError.sessionExpired.name);
+    });
+
+    test("a cookie the portal changed is kept though the sync then fails", () async {
+      final portal = _RotatingTomojdom("")
+        ..dataStatus = 500
+        ..dataCookies = {"fp": "newest"};
+      final account = await connected(portal.issue(), left: const Duration(minutes: 50));
+      final service = ApartmentService(api: TomojdomApi(transport: portal.send));
+
+      await service.tick(sessionBuilder.build());
+
+      final stored = (await TomojdomAccount.db.findById(sessionBuilder.build(), account.id!))!;
+      expect(stored.token, account.token);
+      expect(stored.cookies, "fp=newest");
+      expect(stored.lastError, ApartmentError.unreachable.name);
     });
 
     test("the temporary token of a sign-in is swapped at the first pass", () async {

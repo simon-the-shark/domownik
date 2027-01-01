@@ -19,8 +19,9 @@ class ApartmentEndpoint extends Endpoint {
     return _statusOf(await ApartmentService.current(session, space));
   }
 
-  /// Signs the household in with the ToMojDom user number. The password is passed to ToMojDom once and never
-  /// stored. The first community is followed; [setCommunity] picks another.
+  /// Signs the household in with the ToMojDom user number. The password is passed to ToMojDom and never stored here:
+  /// the device it was typed on keeps it, and calls this again when the session ends. The first community is followed;
+  /// [setCommunity] picks another.
   Future<ApartmentStatus> connect(Session session, UuidValue space, int userNumber, String password) async {
     await _checkMember(session, space);
     final service = ApartmentService();
@@ -77,7 +78,12 @@ class ApartmentEndpoint extends Endpoint {
         if (community.id != fresh.communityId) await clearApartment(session, fresh);
         final saved = await TomojdomAccount.db.updateRow(
           session,
-          fresh.copyWith(communityId: community.id, communityName: community.name, updatedAt: DateTime.now().toUtc()),
+          fresh.copyWith(
+            cookies: token.cookieHeader,
+            communityId: community.id,
+            communityName: community.name,
+            updatedAt: DateTime.now().toUtc(),
+          ),
         );
         return _statusOf(await _syncQuietly(session, service, saved));
       } on TomojdomApiException catch (error) {

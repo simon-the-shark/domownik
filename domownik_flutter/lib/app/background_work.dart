@@ -6,6 +6,7 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "../core/app_update.dart";
 import "../core/notifications.dart";
 import "../core/old_ai_model.dart";
+import "../features/apartment/apartment.dart";
 import "../providers/apartment_notice_alerts_provider.dart";
 import "../providers/attachments_provider.dart";
 import "../providers/auth_provider.dart";
@@ -24,6 +25,8 @@ void startBackgroundWork(ProviderContainer container, {required VoidCallback ope
     ..listen(remindersProvider, (_, _) {})
     ..listen(partnerNoticesProvider, (_, _) {})
     ..listen(apartmentNoticeAlertsProvider, (_, _) {})
+    // Signs in to ToMojDom again when its session ended, on the phone that keeps the password.
+    ..listen(tomojdomConnectionProvider, (_, _) {})
     // Files saved offline go up once sync gets through again, and deleted ones go away.
     ..listen(syncStatusProvider, (previous, next) {
       if (next == SyncStatus.synced && previous != SyncStatus.synced) {
